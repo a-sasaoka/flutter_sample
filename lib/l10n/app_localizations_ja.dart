@@ -1460,4 +1460,89 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get reauthUnavailableProvider =>
       '再認証に利用できる認証方法が見つかりませんでした。一度ログアウトして再度ログイン後にお試しください。';
+
+  @override
+  String get memoEdit => 'メモを編集';
+
+  @override
+  String get memoViewList => 'リスト表示';
+
+  @override
+  String get memoViewCalendar => 'カレンダー表示';
+
+  @override
+  String get memoCalendarFormatMonth => '月';
+
+  @override
+  String get memoCalendarFormatTwoWeeks => '2週間';
+
+  @override
+  String get memoCalendarFormatWeek => '週';
+
+  @override
+  String memoCalendarSelectedDateCount(int count) {
+    return '$count件のメモ';
+  }
+
+  @override
+  String get memoCalendarDayEmpty => '選択した日のメモはありません';
+
+  @override
+  String get memoReminderSection => 'リマインダー通知';
+
+  @override
+  String get memoReminderEnable => '指定日時に通知する';
+
+  @override
+  String get memoReminderDateLabel => '日付';
+
+  @override
+  String get memoReminderTimeLabel => '時刻';
+
+  @override
+  String get memoReminderClear => '解除';
+
+  @override
+  String get memoReminderPastError => '現在より未来の日時を指定してください';
+
+  @override
+  String get memoReminderExpired => '期限切れ';
+
+  @override
+  String get memoReminderPermissionDenied => 'リマインダー通知を予約するには通知権限の許可が必要です';
+
+  @override
+  String get memoReminderOpenSettings => '設定を開く';
+
+  @override
+  String get memoNotFound => '指定されたメモが見つかりませんでした';
+
+  @override
+  String get devNotificationScheduleTestTitle => '10秒後スケジュール通知テスト';
+
+  @override
+  String get devNotificationScheduleTestBody => '10秒後に届く予約通知です。タップしてメモ画面を開きます。';
+
+  @override
+  String get devNotificationScheduleReserved => '10秒後の通知を予約しました';
+
+  @override
+  String get devNotificationPendingSection => '予約済み通知一覧';
+
+  @override
+  String get devNotificationPendingEmpty => '予約済みの通知はありません';
+
+  @override
+  String devNotificationPendingId(int id) {
+    return '通知ID: $id';
+  }
+
+  @override
+  String get devNotificationRefresh => '再読込';
+
+  @override
+  String get devNotificationCancel => 'キャンセル';
+
+  @override
+  String get devNotificationCancelled => '予約通知をキャンセルしました';
 }

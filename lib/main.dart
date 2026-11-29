@@ -27,6 +27,7 @@ import 'package:flutter_sample/src/features/notification/application/memo_remind
 import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
 import 'package:flutter_sample/src/features/notification/data/firebase_messaging_background_handler.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart' show Override;
@@ -39,6 +40,7 @@ Future<void> mainCommon(
   List<Override> additionalOverrides = const [],
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting();
 
   // 1. Flavorの設定
   final isProd = flavor == Flavor.prod;

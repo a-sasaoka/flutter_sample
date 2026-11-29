@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/ui/snackbar_extension.dart';
+import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_state.dart';
 import 'package:flutter_sample/src/features/notification/domain/notification_payload.dart';
@@ -20,6 +23,31 @@ class PushNotificationDemoScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final notificationState = ref.watch(notificationProvider);
+    final pendingNotifications = useState<List<PendingNotificationRequest>>([]);
+    final isLoadingPending = useState(false);
+
+    Future<void> refreshPendingNotifications() async {
+      isLoadingPending.value = true;
+      try {
+        final list = await ref
+            .read(notificationProvider.notifier)
+            .getPendingNotifications();
+        if (context.mounted) {
+          pendingNotifications.value = list;
+        }
+      } finally {
+        if (context.mounted) {
+          isLoadingPending.value = false;
+        }
+      }
+    }
+
+    useEffect(() {
+      if (notificationState is NotificationStateData) {
+        unawaited(refreshPendingNotifications());
+      }
+      return null;
+    }, [notificationState is NotificationStateData]);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.devNotificationTitle)),
@@ -217,12 +245,127 @@ class PushNotificationDemoScreen extends HookConsumerWidget {
                           icon: const Icon(Icons.send),
                         ),
                       ),
+                      const Divider(),
+
+                      // 10秒後スケジュール通知テスト
+                      ListTile(
+                        leading: const Icon(Icons.schedule_send_rounded),
+                        title: Text(l10n.devNotificationScheduleTestTitle),
+                        subtitle: Text(l10n.devNotificationScheduleTestBody),
+                        trailing: IconButton.filledTonal(
+                          onPressed: () async {
+                            final scheduledAt = ref
+                                .read(clockProvider)()
+                                .add(const Duration(seconds: 10));
+                            final scheduled = await ref
+                                .read(notificationProvider.notifier)
+                                .scheduleTestNotification(
+                                  NotificationPayload(
+                                    path: '/memos',
+                                    title:
+                                        l10n.devNotificationScheduleTestTitle,
+                                    body: l10n.devNotificationScheduleTestBody,
+                                  ),
+                                  scheduledAt: scheduledAt,
+                                );
+                            if (scheduled && context.mounted) {
+                              context.showSuccessSnackBar(
+                                l10n.devNotificationScheduleReserved,
+                              );
+                            }
+                            await refreshPendingNotifications();
+                          },
+                          icon: const Icon(Icons.alarm_add_rounded),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // 4. 予約済み通知一覧カード
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.event_note_rounded),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              l10n.devNotificationPendingSection,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: isLoadingPending.value
+                                ? null
+                                : () =>
+                                      unawaited(refreshPendingNotifications()),
+                            tooltip: l10n.devNotificationRefresh,
+                            icon: const Icon(Icons.refresh_rounded),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      if (isLoadingPending.value &&
+                          pendingNotifications.value.isEmpty)
+                        const Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: CircularProgressIndicator(),
+                          ),
+                        )
+                      else if (pendingNotifications.value.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Text(
+                            l10n.devNotificationPendingEmpty,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        )
+                      else
+                        ...pendingNotifications.value.map((request) {
+                          final idLabel = l10n.devNotificationPendingId(
+                            request.id,
+                          );
+                          final body = request.body;
+                          final subtitleText = body != null && body.isNotEmpty
+                              ? '$idLabel • $body'
+                              : idLabel;
+                          return ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              request.title ?? l10n.notificationDefaultTitle,
+                            ),
+                            subtitle: Text(subtitleText),
+                            trailing: IconButton(
+                              tooltip: l10n.devNotificationCancel,
+                              icon: const Icon(Icons.cancel_outlined),
+                              onPressed: () async {
+                                await ref
+                                    .read(notificationProvider.notifier)
+                                    .cancelNotification(request.id);
+                                if (context.mounted) {
+                                  context.showSuccessSnackBar(
+                                    l10n.devNotificationCancelled,
+                                  );
+                                }
+                                await refreshPendingNotifications();
+                              },
+                            ),
+                          );
+                        }),
                     ],
                   ),
                 ),
               ),
 
-              // 4. 直近検知ペイロード表示
+              // 5. 直近検知ペイロード表示
               if (lastReceivedPayload != null) ...[
                 const SizedBox(height: 16),
                 Card(

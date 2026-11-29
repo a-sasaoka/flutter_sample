@@ -368,9 +368,33 @@ void main() {
     when(() => mockL10n.notFoundBackToHome).thenReturn('Back to Home');
     when(() => mockL10n.appTitle).thenReturn('Flutter Sample');
     when(() => mockL10n.memoAdd).thenReturn('Add Memo');
+    when(() => mockL10n.memoEdit).thenReturn('Edit Memo');
     when(() => mockL10n.memoInputTitleHint).thenReturn('Title');
     when(() => mockL10n.memoInputContentHint).thenReturn('Content');
     when(() => mockL10n.memoSave).thenReturn('Save');
+    when(() => mockL10n.memoViewList).thenReturn('List View');
+    when(() => mockL10n.memoViewCalendar).thenReturn('Calendar View');
+    when(() => mockL10n.memoCalendarFormatMonth).thenReturn('Month');
+    when(() => mockL10n.memoCalendarFormatTwoWeeks).thenReturn('2 Weeks');
+    when(() => mockL10n.memoCalendarFormatWeek).thenReturn('Week');
+    when(() => mockL10n.memoCalendarSelectedDateCount(any()))
+        .thenAnswer((inv) => '${inv.positionalArguments[0]} memo(s)');
+    when(() => mockL10n.memoCalendarDayEmpty)
+        .thenReturn('No memos for this date.');
+    when(() => mockL10n.memoReminderSection).thenReturn('Reminder');
+    when(() => mockL10n.memoReminderEnable)
+        .thenReturn('Notify at scheduled time');
+    when(() => mockL10n.memoReminderDateLabel).thenReturn('Date');
+    when(() => mockL10n.memoReminderTimeLabel).thenReturn('Time');
+    when(() => mockL10n.memoReminderClear).thenReturn('Clear');
+    when(() => mockL10n.memoReminderPastError)
+        .thenReturn('Please select a future date and time.');
+    when(() => mockL10n.memoReminderExpired).thenReturn('Expired');
+    when(() => mockL10n.memoReminderPermissionDenied)
+        .thenReturn('Notification permission is required.');
+    when(() => mockL10n.memoReminderOpenSettings).thenReturn('Open Settings');
+    when(() => mockL10n.memoNotFound)
+        .thenReturn('The specified memo could not be found.');
     when(() => mockL10n.semanticsEmailInput).thenReturn('メールアドレス入力欄');
     when(() => mockL10n.semanticsPasswordInput).thenReturn('パスワード入力欄');
     when(() => mockL10n.semanticsLoginButton).thenReturn('ログイン実行ボタン');
@@ -425,8 +449,9 @@ void main() {
         onboardingProvider.overrideWith(
           () => _FakeOnboardingNotifier(completed: isOnboardingCompleted),
         ),
-        if (fakeNotificationNotifier != null)
-          notificationProvider.overrideWith(() => fakeNotificationNotifier),
+        notificationProvider.overrideWith(
+          () => fakeNotificationNotifier ?? _FakeNotificationNotifier(),
+        ),
         if (disableAppLock || appLockState != null)
           appLockServiceProvider.overrideWith(
             () => _FakeAppLockService(

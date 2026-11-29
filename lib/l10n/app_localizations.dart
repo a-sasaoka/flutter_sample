@@ -2863,6 +2863,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No supported re-authentication method was found. Please sign out, sign in again, and try again.'**
   String get reauthUnavailableProvider;
+
+  /// No description provided for @memoEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Memo'**
+  String get memoEdit;
+
+  /// No description provided for @memoViewList.
+  ///
+  /// In en, this message translates to:
+  /// **'List View'**
+  String get memoViewList;
+
+  /// No description provided for @memoViewCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar View'**
+  String get memoViewCalendar;
+
+  /// No description provided for @memoCalendarFormatMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get memoCalendarFormatMonth;
+
+  /// No description provided for @memoCalendarFormatTwoWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'2 Weeks'**
+  String get memoCalendarFormatTwoWeeks;
+
+  /// No description provided for @memoCalendarFormatWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get memoCalendarFormatWeek;
+
+  /// No description provided for @memoCalendarSelectedDateCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} memo(s)'**
+  String memoCalendarSelectedDateCount(int count);
+
+  /// No description provided for @memoCalendarDayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No memos for this date.'**
+  String get memoCalendarDayEmpty;
+
+  /// No description provided for @memoReminderSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get memoReminderSection;
+
+  /// No description provided for @memoReminderEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify at scheduled time'**
+  String get memoReminderEnable;
+
+  /// No description provided for @memoReminderDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get memoReminderDateLabel;
+
+  /// No description provided for @memoReminderTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get memoReminderTimeLabel;
+
+  /// No description provided for @memoReminderClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get memoReminderClear;
+
+  /// No description provided for @memoReminderPastError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a future date and time.'**
+  String get memoReminderPastError;
+
+  /// No description provided for @memoReminderExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get memoReminderExpired;
+
+  /// No description provided for @memoReminderPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission is required to schedule reminders.'**
+  String get memoReminderPermissionDenied;
+
+  /// No description provided for @memoReminderOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get memoReminderOpenSettings;
+
+  /// No description provided for @memoNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The specified memo could not be found.'**
+  String get memoNotFound;
+
+  /// No description provided for @devNotificationScheduleTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled Test (10s later)'**
+  String get devNotificationScheduleTestTitle;
+
+  /// No description provided for @devNotificationScheduleTestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled local notification. Tap to open memos.'**
+  String get devNotificationScheduleTestBody;
+
+  /// No description provided for @devNotificationScheduleReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled a test notification for 10 seconds later.'**
+  String get devNotificationScheduleReserved;
+
+  /// No description provided for @devNotificationPendingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Scheduled Notifications'**
+  String get devNotificationPendingSection;
+
+  /// No description provided for @devNotificationPendingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending scheduled notifications.'**
+  String get devNotificationPendingEmpty;
+
+  /// No description provided for @devNotificationPendingId.
+  ///
+  /// In en, this message translates to:
+  /// **'ID: {id}'**
+  String devNotificationPendingId(int id);
+
+  /// No description provided for @devNotificationRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get devNotificationRefresh;
+
+  /// No description provided for @devNotificationCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get devNotificationCancel;
+
+  /// No description provided for @devNotificationCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled the scheduled notification.'**
+  String get devNotificationCancelled;
 }
 
 class _AppLocalizationsDelegate

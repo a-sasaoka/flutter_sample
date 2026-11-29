@@ -1502,4 +1502,94 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reauthUnavailableProvider =>
       'No supported re-authentication method was found. Please sign out, sign in again, and try again.';
+
+  @override
+  String get memoEdit => 'Edit Memo';
+
+  @override
+  String get memoViewList => 'List View';
+
+  @override
+  String get memoViewCalendar => 'Calendar View';
+
+  @override
+  String get memoCalendarFormatMonth => 'Month';
+
+  @override
+  String get memoCalendarFormatTwoWeeks => '2 Weeks';
+
+  @override
+  String get memoCalendarFormatWeek => 'Week';
+
+  @override
+  String memoCalendarSelectedDateCount(int count) {
+    return '$count memo(s)';
+  }
+
+  @override
+  String get memoCalendarDayEmpty => 'No memos for this date.';
+
+  @override
+  String get memoReminderSection => 'Reminder';
+
+  @override
+  String get memoReminderEnable => 'Notify at scheduled time';
+
+  @override
+  String get memoReminderDateLabel => 'Date';
+
+  @override
+  String get memoReminderTimeLabel => 'Time';
+
+  @override
+  String get memoReminderClear => 'Clear';
+
+  @override
+  String get memoReminderPastError => 'Please select a future date and time.';
+
+  @override
+  String get memoReminderExpired => 'Expired';
+
+  @override
+  String get memoReminderPermissionDenied =>
+      'Notification permission is required to schedule reminders.';
+
+  @override
+  String get memoReminderOpenSettings => 'Open Settings';
+
+  @override
+  String get memoNotFound => 'The specified memo could not be found.';
+
+  @override
+  String get devNotificationScheduleTestTitle => 'Scheduled Test (10s later)';
+
+  @override
+  String get devNotificationScheduleTestBody =>
+      'Scheduled local notification. Tap to open memos.';
+
+  @override
+  String get devNotificationScheduleReserved =>
+      'Scheduled a test notification for 10 seconds later.';
+
+  @override
+  String get devNotificationPendingSection => 'Pending Scheduled Notifications';
+
+  @override
+  String get devNotificationPendingEmpty =>
+      'No pending scheduled notifications.';
+
+  @override
+  String devNotificationPendingId(int id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get devNotificationRefresh => 'Refresh';
+
+  @override
+  String get devNotificationCancel => 'Cancel';
+
+  @override
+  String get devNotificationCancelled =>
+      'Cancelled the scheduled notification.';
 }

@@ -2,6 +2,7 @@ import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
@@ -224,5 +225,22 @@ class _SpyNotificationNotifier extends NotificationNotifier {
   @override
   Future<void> sendTestNotification(NotificationPayload payload) async {
     sentTestNotifications.add(payload);
+  }
+
+  @override
+  Future<bool> scheduleTestNotification(
+    NotificationPayload payload, {
+    required DateTime scheduledAt,
+    int id = 1,
+  }) async {
+    return true;
+  }
+
+  @override
+  Future<void> cancelNotification(int id) async {}
+
+  @override
+  Future<List<PendingNotificationRequest>> getPendingNotifications() async {
+    return const [];
   }
 }

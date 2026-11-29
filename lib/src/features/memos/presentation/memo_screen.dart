@@ -5,15 +5,20 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/services/app_lock_state_provider.dart';
 import 'package:flutter_sample/src/core/ui/error_handler.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
+import 'package:flutter_sample/src/core/ui/snackbar_extension.dart';
 import 'package:flutter_sample/src/core/utils/debouncer.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/core/widgets/empty_state_widget.dart';
-import 'package:flutter_sample/src/core/widgets/highlighted_text.dart';
+import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
 import 'package:flutter_sample/src/features/memos/application/memo_notifier.dart';
+import 'package:flutter_sample/src/features/memos/data/memo_repository.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_category.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_model.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_sort_order.dart';
 import 'package:flutter_sample/src/features/memos/presentation/memo_list_shimmer.dart';
+import 'package:flutter_sample/src/features/memos/presentation/widgets/memo_calendar_view.dart';
+import 'package:flutter_sample/src/features/memos/presentation/widgets/memo_card.dart';
+import 'package:flutter_sample/src/features/memos/presentation/widgets/memo_form_bottom_sheet.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,30 +26,83 @@ import 'package:material_ui/material_ui.dart';
 /// メモ画面
 class MemoScreen extends HookConsumerWidget {
   /// コンストラクタ
-  const new({this.action, super.key});
+  const new({this.action, this.initialMemoId, super.key});
 
   /// ウィジェット等から渡されるアクション（'create' など）
   final String? action;
 
+  /// 通知ディープリンク等から渡される対象メモID
+  final String? initialMemoId;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final isCalendarView = useState(false);
+    final selectedCalendarDate = useState<DateTime?>(null);
+    final handledMemoIdRef = useRef<String?>(null);
 
     // 📱 新規追加アクションが指定されている場合のみ、アプリロック解除を待機して入力シートを開く
     final isCreateAction = action == 'create';
-    final isUnlocked = isCreateAction && ref.watch(isAppUnlockedProvider);
+    final targetMemoId = initialMemoId?.trim();
+    final hasMemoIdAction = targetMemoId != null && targetMemoId.isNotEmpty;
+    final isUnlocked =
+        (isCreateAction || hasMemoIdAction) && ref.watch(isAppUnlockedProvider);
+    final memosAsyncValue = hasMemoIdAction ? ref.watch(memoProvider) : null;
 
     useEffect(() {
       if (isCreateAction && isUnlocked) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) {
             context.replace('/memos');
-            unawaited(_showAddMemoDialog(context, ref));
+            unawaited(showMemoFormBottomSheet(context));
           }
         });
       }
       return null;
     }, [isCreateAction, isUnlocked]);
+
+    // 🔔 通知タップ等で memoId が指定された場合、アプリロック解除後に対象メモの編集シートを開く
+    useEffect(() {
+      if (!hasMemoIdAction ||
+          !isUnlocked ||
+          handledMemoIdRef.value == targetMemoId) {
+        return null;
+      }
+      if (memosAsyncValue case AsyncData(value: final memos)) {
+        handledMemoIdRef.value = targetMemoId;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!context.mounted) {
+            return;
+          }
+          context.replace('/memos');
+          unawaited(() async {
+            var targetMemo = memos
+                .where((m) => m.id == targetMemoId)
+                .firstOrNull;
+            if (targetMemo == null) {
+              final userId = ref.read(currentUserIdProvider);
+              if (userId != null) {
+                final allLocal = await ref
+                    .read(memoRepositoryProvider)
+                    .getLocalMemos(userId);
+                targetMemo = allLocal
+                    .where((m) => m.id == targetMemoId)
+                    .firstOrNull;
+              }
+            }
+            if (!context.mounted) {
+              return;
+            }
+            if (targetMemo != null) {
+              await showMemoFormBottomSheet(context, memo: targetMemo);
+            } else {
+              context.showErrorSnackBar(l10n.memoNotFound);
+            }
+          }());
+        });
+      }
+      return null;
+    }, [hasMemoIdAction, targetMemoId, isUnlocked, memosAsyncValue]);
 
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
@@ -53,6 +111,18 @@ class MemoScreen extends HookConsumerWidget {
         appBar: AppBar(
           title: Text(l10n.memoTitle),
           actions: [
+            IconButton(
+              icon: Icon(
+                isCalendarView.value ? Icons.view_list : Icons.calendar_month,
+              ),
+              tooltip: isCalendarView.value
+                  ? l10n.memoViewList
+                  : l10n.memoViewCalendar,
+              onPressed: () {
+                unawaited(HapticFeedback.selectionClick());
+                isCalendarView.value = !isCalendarView.value;
+              },
+            ),
             IconButton(
               icon: const Icon(Icons.sync),
               onPressed: () async {
@@ -81,7 +151,11 @@ class MemoScreen extends HookConsumerWidget {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () => ref.read(memoProvider.notifier).sync(),
-                child: const _MemoListView(),
+                child: _MemoListView(
+                  isCalendarView: isCalendarView.value,
+                  selectedCalendarDate: selectedCalendarDate.value,
+                  onDateSelected: (date) => selectedCalendarDate.value = date,
+                ),
               ),
             ),
           ],
@@ -89,135 +163,18 @@ class MemoScreen extends HookConsumerWidget {
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () {
             unawaited(HapticFeedback.lightImpact());
-            unawaited(_showAddMemoDialog(context, ref));
+            unawaited(
+              showMemoFormBottomSheet(
+                context,
+                initialReminderDate: isCalendarView.value
+                    ? selectedCalendarDate.value
+                    : null,
+              ),
+            );
           },
           icon: const Icon(Icons.add),
           label: Text(l10n.memoAdd),
         ),
-      ),
-    );
-  }
-
-  Future<void> _showAddMemoDialog(BuildContext context, WidgetRef ref) async {
-    return await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => HookBuilder(
-        builder: (context) {
-          final l10n = context.l10n;
-          final titleController = useTextEditingController();
-          final contentController = useTextEditingController();
-          final selectedCategory = useState<MemoCategory?>(null);
-          final isLoading = useState(false);
-
-          return GestureDetector(
-            onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-            behavior: HitTestBehavior.opaque,
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                24,
-                24,
-                24,
-                MediaQuery.of(context).viewInsets.bottom + 24,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.memoAdd,
-                    style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 24),
-                  TextField(
-                    controller: titleController,
-                    decoration: InputDecoration(
-                      labelText: l10n.memoInputTitleHint,
-                      prefixIcon: const Icon(Icons.title),
-                      border: const OutlineInputBorder(),
-                    ),
-                    enabled: !isLoading.value,
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: contentController,
-                    decoration: InputDecoration(
-                      labelText: l10n.memoInputContentHint,
-                      prefixIcon: const Icon(Icons.notes),
-                      border: const OutlineInputBorder(),
-                    ),
-                    maxLines: 3,
-                    enabled: !isLoading.value,
-                  ),
-                  const SizedBox(height: 16),
-                  // カテゴリ選択用のチップ
-                  Text(
-                    l10n.memoCategorySelect,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: MemoCategory.values.map((cat) {
-                      final isSelected = selectedCategory.value == cat;
-                      return ChoiceChip(
-                        avatar: Icon(cat.icon, size: 16),
-                        label: Text(cat.label(l10n)),
-                        selected: isSelected,
-                        onSelected: (selected) {
-                          unawaited(HapticFeedback.selectionClick());
-                          selectedCategory.value = selected ? cat : null;
-                        },
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton.icon(
-                    onPressed: isLoading.value
-                        ? null
-                        : () async {
-                            final title = titleController.text;
-                            if (title.isNotEmpty) {
-                              isLoading.value = true;
-                              unawaited(HapticFeedback.lightImpact());
-                              try {
-                                await ref
-                                    .read(memoProvider.notifier)
-                                    .addMemo(
-                                      title,
-                                      contentController.text,
-                                      category: selectedCategory.value,
-                                    );
-                                unawaited(HapticFeedback.mediumImpact());
-                                if (context.mounted) {
-                                  Navigator.pop(context);
-                                }
-                              } finally {
-                                if (context.mounted) {
-                                  isLoading.value = false;
-                                }
-                              }
-                            }
-                          },
-                    icon: isLoading.value
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white70,
-                            ),
-                          )
-                        : const Icon(Icons.save),
-                    label: Text(l10n.memoSave),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
       ),
     );
   }
@@ -414,9 +371,17 @@ class _PendingUndo {
   final Future<void> Function() onPressed;
 }
 
-/// メモ一覧を表示するウィジェット
+/// メモ一覧（リスト・カレンダー）を表示するウィジェット
 class _MemoListView extends HookConsumerWidget {
-  const new();
+  const new({
+    required this.isCalendarView,
+    required this.selectedCalendarDate,
+    required this.onDateSelected,
+  });
+
+  final bool isCalendarView;
+  final DateTime? selectedCalendarDate;
+  final ValueChanged<DateTime> onDateSelected;
 
   /// メモ画面が現在アクティブ（表示中）かどうかを判定する
   /// - TickerMode: StatefulShellRoute で非選択タブ（非表示・お休み中）になっていないかを判定
@@ -564,6 +529,14 @@ class _MemoListView extends HookConsumerWidget {
     }
 
     return switch (memosAsyncValue) {
+      AsyncData(value: final memos) when isCalendarView => MemoCalendarView(
+        memos: memos,
+        selectedDate: selectedCalendarDate,
+        onDateSelected: onDateSelected,
+        onMemoTap: (memo) =>
+            unawaited(showMemoFormBottomSheet(context, memo: memo)),
+        onMemoDismiss: handleDismissMemo,
+      ),
       AsyncData(value: final memos) when memos.isEmpty => ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
@@ -602,11 +575,13 @@ class _MemoListView extends HookConsumerWidget {
         },
         itemBuilder: (_, index) {
           final memo = memos[index];
-          return _MemoCard(
+          return MemoCard(
             key: ValueKey(memo.id),
             index: index,
             memo: memo,
             canReorder: canReorder,
+            onTap: () =>
+                unawaited(showMemoFormBottomSheet(context, memo: memo)),
             onDismiss: () => handleDismissMemo(memo),
           );
         },
@@ -623,159 +598,5 @@ class _MemoListView extends HookConsumerWidget {
       ),
       _ => const MemoListShimmer(),
     };
-  }
-}
-
-class _MemoCard extends ConsumerWidget {
-  const new({
-    required this.index,
-    required this.memo,
-    required this.canReorder,
-    required this.onDismiss,
-    super.key,
-  });
-
-  final int index;
-  final MemoModel memo;
-  final bool canReorder;
-  final Future<bool> Function() onDismiss;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final colorScheme = Theme.of(context).colorScheme;
-    final searchQuery = ref.watch(memoFilterProvider).query;
-
-    return Dismissible(
-      key: ValueKey(memo.id),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 24),
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-          color: colorScheme.error,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(Icons.delete, color: colorScheme.onError),
-      ),
-      // スワイプ完了前に非同期削除を試行し、画面の生存状態に応じてUndoを表示
-      confirmDismiss: (_) => onDismiss(),
-      child: Card(
-        margin: const EdgeInsets.only(bottom: 12),
-        child: ListTile(
-          contentPadding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-          title: Row(
-            children: [
-              Expanded(
-                child: HighlightedText(
-                  text: memo.title,
-                  highlight: searchQuery,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-              if (memo.category case final MemoCategory cat) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colorScheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        cat.icon,
-                        size: 12,
-                        color: colorScheme.onSecondaryContainer,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        cat.label(l10n),
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSecondaryContainer,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 4),
-              HighlightedText(
-                text: memo.content,
-                highlight: searchQuery,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Icon(
-                    memo.isSynced ? Icons.cloud_done : Icons.cloud_off,
-                    size: 14,
-                    color: memo.isSynced
-                        ? colorScheme.primary
-                        : colorScheme.error,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    memo.isSynced ? l10n.memoSynced : l10n.memoUnsynced,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: memo.isSynced
-                          ? colorScheme.primary
-                          : colorScheme.error,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    '${memo.createdAt.month}/${memo.createdAt.day} ${memo.createdAt.hour.toString().padLeft(2, '0')}:${memo.createdAt.minute.toString().padLeft(2, '0')}',
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: 10),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: Icon(
-                  Icons.delete_outline,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-                tooltip: l10n.delete,
-                onPressed: () => unawaited(onDismiss()),
-              ),
-              if (canReorder)
-                ReorderableDragStartListener(
-                  index: index,
-                  child: Icon(
-                    Icons.drag_handle,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                )
-              else
-                Icon(
-                  Icons.drag_handle,
-                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }

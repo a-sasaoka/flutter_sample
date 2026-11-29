@@ -64,6 +64,27 @@ void main() {
       when(() => mockL10n.memoSortCustom).thenReturn('カスタム順');
       when(() => mockL10n.memoDeleted).thenReturn('メモを削除しました');
       when(() => mockL10n.memoUndo).thenReturn('元に戻す');
+      when(() => mockL10n.memoEdit).thenReturn('メモを編集');
+      when(() => mockL10n.memoViewList).thenReturn('リスト表示');
+      when(() => mockL10n.memoViewCalendar).thenReturn('カレンダー表示');
+      when(() => mockL10n.memoCalendarFormatMonth).thenReturn('月');
+      when(() => mockL10n.memoCalendarFormatTwoWeeks).thenReturn('2週間');
+      when(() => mockL10n.memoCalendarFormatWeek).thenReturn('週');
+      when(() => mockL10n.memoCalendarSelectedDateCount(any()))
+          .thenAnswer((inv) => '${inv.positionalArguments[0]}件のメモ');
+      when(() => mockL10n.memoCalendarDayEmpty).thenReturn('この日のメモはありません');
+      when(() => mockL10n.memoReminderSection).thenReturn('リマインダー');
+      when(() => mockL10n.memoReminderEnable).thenReturn('指定日時に通知する');
+      when(() => mockL10n.memoReminderDateLabel).thenReturn('日付');
+      when(() => mockL10n.memoReminderTimeLabel).thenReturn('時刻');
+      when(() => mockL10n.memoReminderClear).thenReturn('解除');
+      when(() => mockL10n.memoReminderPastError)
+          .thenReturn('現在より後の日時を選択してください');
+      when(() => mockL10n.memoReminderExpired).thenReturn('期限切れ');
+      when(() => mockL10n.memoReminderPermissionDenied)
+          .thenReturn('リマインダー通知を使うには通知の許可が必要です');
+      when(() => mockL10n.memoReminderOpenSettings).thenReturn('設定を開く');
+      when(() => mockL10n.memoNotFound).thenReturn('対象のメモが見つかりませんでした');
     });
 
     Widget buildMemoForGolden({

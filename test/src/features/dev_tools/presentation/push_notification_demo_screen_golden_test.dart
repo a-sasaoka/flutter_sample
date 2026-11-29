@@ -1,5 +1,6 @@
 import 'package:alchemist/alchemist.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_sample/src/features/dev_tools/presentation/push_notification_demo_screen.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_state.dart';
@@ -75,4 +76,9 @@ class _FakeNotificationNotifier extends NotificationNotifier {
 
   @override
   NotificationState build() => _initialState;
+
+  @override
+  Future<List<PendingNotificationRequest>> getPendingNotifications() async {
+    return const [];
+  }
 }
