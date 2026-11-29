@@ -1,7 +1,7 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/features/settings/presentation/widgets/account_deletion_dialogs.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../../golden_test_helper.dart';
@@ -14,32 +14,24 @@ void main() {
     setUp(() {
       mockL10n = MockAppLocalizations();
       when(() => mockL10n.accountDeletionStep1Title).thenReturn('アカウント削除の確認');
-      when(
-        () => mockL10n.accountDeletionStep1Description,
-      ).thenReturn('アカウントを削除すると、以下のデータが完全に消去され、元に戻すことはできません。');
-      when(
-        () => mockL10n.accountDeletionItemAccount,
-      ).thenReturn('・アカウントおよびログイン情報');
-      when(
-        () => mockL10n.accountDeletionItemProfile,
-      ).thenReturn('・プロフィール情報およびアバター画像');
-      when(
-        () => mockL10n.accountDeletionItemMemos,
-      ).thenReturn('・クラウドおよび端末内のすべてのメモ');
-      when(
-        () => mockL10n.accountDeletionItemHistory,
-      ).thenReturn('・QRスキャン履歴・キャッシュ・アプリロック設定');
+      when(() => mockL10n.accountDeletionStep1Description)
+          .thenReturn('アカウントを削除すると、以下のデータが完全に消去され、元に戻すことはできません。');
+      when(() => mockL10n.accountDeletionItemAccount)
+          .thenReturn('・アカウントおよびログイン情報');
+      when(() => mockL10n.accountDeletionItemProfile)
+          .thenReturn('・プロフィール情報およびアバター画像');
+      when(() => mockL10n.accountDeletionItemMemos)
+          .thenReturn('・クラウドおよび端末内のすべてのメモ');
+      when(() => mockL10n.accountDeletionItemHistory)
+          .thenReturn('・QRスキャン履歴・キャッシュ・アプリロック設定');
       when(() => mockL10n.accountDeletionStep1Continue).thenReturn('退会手続きへ進む');
       when(() => mockL10n.accountDeletionStep2Title).thenReturn('最終確認');
-      when(
-        () => mockL10n.accountDeletionStep2Description,
-      ).thenReturn('本当によろしいですか？\nこの操作は取り消せません。アカウントと関連する全データが完全に削除されます。');
-      when(
-        () => mockL10n.accountDeletionStep2Confirm,
-      ).thenReturn('アカウントを完全に削除する');
-      when(
-        () => mockL10n.accountDeletionProcessing,
-      ).thenReturn('アカウントとデータを削除しています...');
+      when(() => mockL10n.accountDeletionStep2Description)
+          .thenReturn('本当によろしいですか？\nこの操作は取り消せません。アカウントと関連する全データが完全に削除されます。');
+      when(() => mockL10n.accountDeletionStep2Confirm)
+          .thenReturn('アカウントを完全に削除する');
+      when(() => mockL10n.accountDeletionProcessing)
+          .thenReturn('アカウントとデータを削除しています...');
       when(() => mockL10n.cancel).thenReturn('キャンセル');
     });
 

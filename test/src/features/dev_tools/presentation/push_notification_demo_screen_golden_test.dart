@@ -1,12 +1,12 @@
 import 'package:alchemist/alchemist.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/features/dev_tools/presentation/push_notification_demo_screen.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_state.dart';
 import 'package:flutter_sample/src/features/notification/domain/notification_payload.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../golden_test_helper.dart';
 
@@ -69,7 +69,7 @@ void main() {
 }
 
 class _FakeNotificationNotifier extends NotificationNotifier {
-  _FakeNotificationNotifier(this._initialState);
+  new(this._initialState);
 
   final NotificationState _initialState;
 

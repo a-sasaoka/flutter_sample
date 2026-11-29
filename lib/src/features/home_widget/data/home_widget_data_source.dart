@@ -35,7 +35,7 @@ abstract interface class HomeWidgetDataSource {
 /// [HomeWidgetDataSource] の本番用実装クラス
 class HomeWidgetDataSourceImpl implements HomeWidgetDataSource {
   /// コンストラクタ
-  const HomeWidgetDataSourceImpl();
+  const new();
 
   @override
   Future<bool?> setAppGroupId(String appGroupId) {
@@ -77,7 +77,7 @@ class HomeWidgetDataSourceImpl implements HomeWidgetDataSource {
 }
 
 /// [HomeWidgetDataSource] を提供するプロバイダー
-@riverpod
+@Riverpod(keepAlive: true)
 HomeWidgetDataSource homeWidgetDataSource(Ref ref) {
   return const HomeWidgetDataSourceImpl();
 }

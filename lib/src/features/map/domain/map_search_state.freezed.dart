@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'map_search_state.dart';
@@ -9,6 +9,7 @@ part of 'map_search_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$MapSearchState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapSearchState);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MapSearchState);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'MapSearchState()';
+    return 'MapSearchState()';
 }
 
 
@@ -203,7 +204,7 @@ class MapSearchStateInitial implements MapSearchState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapSearchStateInitial);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MapSearchStateInitial);
 }
 
 
@@ -212,7 +213,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'MapSearchState.initial()';
+    return 'MapSearchState.initial()';
 }
 
 
@@ -235,7 +236,7 @@ class MapSearchStateLoading implements MapSearchState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapSearchStateLoading);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MapSearchStateLoading);
 }
 
 
@@ -244,7 +245,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'MapSearchState.loading()';
+    return 'MapSearchState.loading()';
 }
 
 
@@ -257,7 +258,7 @@ String toString() {
 
 
 class MapSearchStateSuccess implements MapSearchState {
-  const MapSearchStateSuccess({required final  List<LocationCandidate> locations, required this.query}): _locations = locations;
+  const MapSearchStateSuccess({required  List<LocationCandidate> locations, required this.query}): _locations = locations;
   
 
  final  List<LocationCandidate> _locations;
@@ -279,16 +280,18 @@ $MapSearchStateSuccessCopyWith<MapSearchStateSuccess> get copyWith => _$MapSearc
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapSearchStateSuccess&&const DeepCollectionEquality().equals(other._locations, _locations)&&(identical(other.query, query) || other.query == query));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MapSearchStateSuccess&&const DeepCollectionEquality().equals(other.locations, _locations)&&(identical(other.query, query) || other.query == query));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_locations),query);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_locations),query);
+}
 
 @override
 String toString() {
-  return 'MapSearchState.success(locations: $locations, query: $query)';
+    return 'MapSearchState.success(locations: $locations, query: $query)';
 }
 
 
@@ -346,16 +349,18 @@ $MapSearchStateEmptyCopyWith<MapSearchStateEmpty> get copyWith => _$MapSearchSta
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapSearchStateEmpty&&(identical(other.query, query) || other.query == query));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MapSearchStateEmpty&&(identical(other.query, query) || other.query == query));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,query);
+int get hashCode {
+    return Object.hash(runtimeType,query);
+}
 
 @override
 String toString() {
-  return 'MapSearchState.empty(query: $query)';
+    return 'MapSearchState.empty(query: $query)';
 }
 
 
@@ -412,16 +417,18 @@ $MapSearchStateErrorCopyWith<MapSearchStateError> get copyWith => _$MapSearchSta
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapSearchStateError&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MapSearchStateError&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
 
 @override
 String toString() {
-  return 'MapSearchState.error(message: $message)';
+    return 'MapSearchState.error(message: $message)';
 }
 
 

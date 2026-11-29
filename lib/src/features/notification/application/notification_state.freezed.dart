@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'notification_state.dart';
@@ -9,6 +9,7 @@ part of 'notification_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$NotificationState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationState);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationState);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'NotificationState()';
+    return 'NotificationState()';
 }
 
 
@@ -191,7 +192,7 @@ class NotificationStateLoading implements NotificationState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationStateLoading);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationStateLoading);
 }
 
 
@@ -200,7 +201,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'NotificationState.loading()';
+    return 'NotificationState.loading()';
 }
 
 
@@ -237,16 +238,18 @@ $NotificationStateDataCopyWith<NotificationStateData> get copyWith => _$Notifica
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationStateData&&(identical(other.fcmToken, fcmToken) || other.fcmToken == fcmToken)&&(identical(other.authorizationStatus, authorizationStatus) || other.authorizationStatus == authorizationStatus)&&(identical(other.latestPayload, latestPayload) || other.latestPayload == latestPayload)&&(identical(other.lastReceivedPayload, lastReceivedPayload) || other.lastReceivedPayload == lastReceivedPayload)&&(identical(other.initialPayload, initialPayload) || other.initialPayload == initialPayload));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationStateData&&(identical(other.fcmToken, fcmToken) || other.fcmToken == fcmToken)&&(identical(other.authorizationStatus, authorizationStatus) || other.authorizationStatus == authorizationStatus)&&(identical(other.latestPayload, latestPayload) || other.latestPayload == latestPayload)&&(identical(other.lastReceivedPayload, lastReceivedPayload) || other.lastReceivedPayload == lastReceivedPayload)&&(identical(other.initialPayload, initialPayload) || other.initialPayload == initialPayload));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,fcmToken,authorizationStatus,latestPayload,lastReceivedPayload,initialPayload);
+int get hashCode {
+    return Object.hash(runtimeType,fcmToken,authorizationStatus,latestPayload,lastReceivedPayload,initialPayload);
+}
 
 @override
 String toString() {
-  return 'NotificationState.data(fcmToken: $fcmToken, authorizationStatus: $authorizationStatus, latestPayload: $latestPayload, lastReceivedPayload: $lastReceivedPayload, initialPayload: $initialPayload)';
+    return 'NotificationState.data(fcmToken: $fcmToken, authorizationStatus: $authorizationStatus, latestPayload: $latestPayload, lastReceivedPayload: $lastReceivedPayload, initialPayload: $initialPayload)';
 }
 
 
@@ -343,16 +346,18 @@ $NotificationStateErrorCopyWith<NotificationStateError> get copyWith => _$Notifi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationStateError&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationStateError&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
 
 @override
 String toString() {
-  return 'NotificationState.error(message: $message)';
+    return 'NotificationState.error(message: $message)';
 }
 
 

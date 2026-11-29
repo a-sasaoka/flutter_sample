@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'account_deletion_precheck.dart';
@@ -9,6 +9,7 @@ part of 'account_deletion_precheck.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -28,16 +29,21 @@ $AccountDeletionPrecheckCopyWith<AccountDeletionPrecheck> get copyWith => _$Acco
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountDeletionPrecheck&&(identical(other.requiresReauthentication, requiresReauthentication) || other.requiresReauthentication == requiresReauthentication)&&const DeepCollectionEquality().equals(other.availableMethods, availableMethods)&&(identical(other.email, email) || other.email == email));
+  final _this = this as AccountDeletionPrecheck;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountDeletionPrecheck&&(identical(other.requiresReauthentication, _this.requiresReauthentication) || other.requiresReauthentication == _this.requiresReauthentication)&&const DeepCollectionEquality().equals(other.availableMethods, _this.availableMethods)&&(identical(other.email, _this.email) || other.email == _this.email));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,requiresReauthentication,const DeepCollectionEquality().hash(availableMethods),email);
+int get hashCode {
+  final _this = this as AccountDeletionPrecheck;
+  return Object.hash(runtimeType,_this.requiresReauthentication,const DeepCollectionEquality().hash(_this.availableMethods),_this.email);
+}
 
 @override
 String toString() {
-  return 'AccountDeletionPrecheck(requiresReauthentication: $requiresReauthentication, availableMethods: $availableMethods, email: $email)';
+  final _this = this as AccountDeletionPrecheck;
+  return 'AccountDeletionPrecheck(requiresReauthentication: ${_this.requiresReauthentication}, availableMethods: ${_this.availableMethods}, email: ${_this.email})';
 }
 
 
@@ -66,7 +72,7 @@ class _$AccountDeletionPrecheckCopyWithImpl<$Res>
 /// Create a copy of AccountDeletionPrecheck
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? requiresReauthentication = null,Object? availableMethods = null,Object? email = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AccountDeletionPrecheck(
 requiresReauthentication: null == requiresReauthentication ? _self.requiresReauthentication : requiresReauthentication // ignore: cast_nullable_to_non_nullable
 as bool,availableMethods: null == availableMethods ? _self.availableMethods : availableMethods // ignore: cast_nullable_to_non_nullable
 as Set<ReauthMethod>,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -205,7 +211,7 @@ return $default(_that.requiresReauthentication,_that.availableMethods,_that.emai
 
 
 class _AccountDeletionPrecheck implements AccountDeletionPrecheck {
-  const _AccountDeletionPrecheck({required this.requiresReauthentication, required final  Set<ReauthMethod> availableMethods, this.email}): _availableMethods = availableMethods;
+  const _AccountDeletionPrecheck({required this.requiresReauthentication, required  Set<ReauthMethod> availableMethods, this.email}): _availableMethods = availableMethods;
   
 
 /// 破壊的削除を始める前に再認証モーダルを表示すべきか
@@ -232,16 +238,18 @@ _$AccountDeletionPrecheckCopyWith<_AccountDeletionPrecheck> get copyWith => __$A
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountDeletionPrecheck&&(identical(other.requiresReauthentication, requiresReauthentication) || other.requiresReauthentication == requiresReauthentication)&&const DeepCollectionEquality().equals(other._availableMethods, _availableMethods)&&(identical(other.email, email) || other.email == email));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountDeletionPrecheck&&(identical(other.requiresReauthentication, requiresReauthentication) || other.requiresReauthentication == requiresReauthentication)&&const DeepCollectionEquality().equals(other.availableMethods, _availableMethods)&&(identical(other.email, email) || other.email == email));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,requiresReauthentication,const DeepCollectionEquality().hash(_availableMethods),email);
+int get hashCode {
+    return Object.hash(runtimeType,requiresReauthentication,const DeepCollectionEquality().hash(_availableMethods),email);
+}
 
 @override
 String toString() {
-  return 'AccountDeletionPrecheck(requiresReauthentication: $requiresReauthentication, availableMethods: $availableMethods, email: $email)';
+    return 'AccountDeletionPrecheck(requiresReauthentication: $requiresReauthentication, availableMethods: $availableMethods, email: $email)';
 }
 
 

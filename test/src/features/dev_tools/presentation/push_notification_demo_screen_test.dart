@@ -1,8 +1,9 @@
 import 'package:checks/checks.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/features/dev_tools/presentation/push_notification_demo_screen.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_sample/src/features/notification/application/notificatio
 import 'package:flutter_sample/src/features/notification/domain/notification_payload.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   Widget buildTestWidget({required NotificationNotifier notifier}) {
@@ -173,9 +175,8 @@ void main() {
       await tester.pump();
 
       check(spyNotifier.sentTestNotifications.length).equals(3);
-      check(
-        spyNotifier.sentTestNotifications[2].path,
-      ).equals('/settings/profile');
+      check(spyNotifier.sentTestNotifications[2].path)
+          .equals('/settings/profile');
     });
 
     testWidgets('lastReceivedPayload が存在する場合にカードが表示されること', (tester) async {
@@ -206,7 +207,7 @@ void main() {
 }
 
 class _SpyNotificationNotifier extends NotificationNotifier {
-  _SpyNotificationNotifier(this._initialState);
+  new(this._initialState);
 
   final NotificationState _initialState;
   int requestPermissionCallCount = 0;

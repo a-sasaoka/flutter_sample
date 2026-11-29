@@ -13,9 +13,9 @@ import 'package:url_launcher_platform_interface/url_launcher_platform_interface.
 
 class MockUrlLauncherPlatform extends Mock
     with MockPlatformInterfaceMixin
-    implements UrlLauncherPlatform {}
+    implements UrlLauncherPlatform;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 void main() {
   late UrlLauncherPlatform originalPlatform;
@@ -70,15 +70,12 @@ void main() {
       check(uri.host).equals(MapConstants.googleMapsHost);
       check(uri.path).equals(MapConstants.googleMapsDirectionsPath);
       check(uri.queryParameters[MapConstants.googleMapsParamApi]).equals('1');
-      check(
-        uri.queryParameters[MapConstants.googleMapsParamOrigin],
-      ).equals('35.681236,139.767125');
-      check(
-        uri.queryParameters[MapConstants.googleMapsParamDestination],
-      ).equals('東京タワー');
-      check(
-        uri.queryParameters[MapConstants.googleMapsParamTravelMode],
-      ).equals('transit');
+      check(uri.queryParameters[MapConstants.googleMapsParamOrigin])
+          .equals('35.681236,139.767125');
+      check(uri.queryParameters[MapConstants.googleMapsParamDestination])
+          .equals('東京タワー');
+      check(uri.queryParameters[MapConstants.googleMapsParamTravelMode])
+          .equals('transit');
     });
 
     test('buildGoogleMapsTransitUri で目的地名称が null または空白の場合、座標が使われること', () {
@@ -86,24 +83,21 @@ void main() {
         origin: origin,
         destination: destination,
       );
-      check(
-        uriNull.queryParameters[MapConstants.googleMapsParamDestination],
-      ).equals('35.658581,139.745433');
+      check(uriNull.queryParameters[MapConstants.googleMapsParamDestination])
+          .equals('35.658581,139.745433');
 
       final uriBlank = service.buildGoogleMapsTransitUri(
         origin: origin,
         destination: destination,
         destinationName: '   ',
       );
-      check(
-        uriBlank.queryParameters[MapConstants.googleMapsParamDestination],
-      ).equals('35.658581,139.745433');
+      check(uriBlank.queryParameters[MapConstants.googleMapsParamDestination])
+          .equals('35.658581,139.745433');
     });
 
     test('launchTransitRoute で起動が成功した場合 true を返し、誤ロック抑止を実行すること', () async {
-      when(
-        () => mockUrlLauncherPlatform.launchUrl(any(), any()),
-      ).thenAnswer((_) async => true);
+      when(() => mockUrlLauncherPlatform.launchUrl(any(), any()))
+          .thenAnswer((_) async => true);
 
       final result = await service.launchTransitRoute(
         origin: origin,
@@ -126,9 +120,8 @@ void main() {
     });
 
     test('launchTransitRoute で起動が失敗（false）した場合、警告ログを出力し false を返すこと', () async {
-      when(
-        () => mockUrlLauncherPlatform.launchUrl(any(), any()),
-      ).thenAnswer((_) async => false);
+      when(() => mockUrlLauncherPlatform.launchUrl(any(), any()))
+          .thenAnswer((_) async => false);
 
       final result = await service.launchTransitRoute(
         origin: origin,

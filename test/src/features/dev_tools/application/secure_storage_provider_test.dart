@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
+class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage;
 
 void main() {
   group('SecureStorageItems Provider Tests', () {
@@ -44,9 +44,8 @@ void main() {
           value: any(named: 'value'),
         ),
       ).thenAnswer((_) async => {});
-      when(
-        () => mockStorage.readAll(),
-      ).thenAnswer((_) async => {'key1': 'val1'});
+      when(() => mockStorage.readAll())
+          .thenAnswer((_) async => {'key1': 'val1'});
 
       final container = createContainer();
       container.listen(secureStorageItemsProvider, (previous, next) {});
@@ -60,9 +59,8 @@ void main() {
     });
 
     test('remove deletes value and returns updated map', () async {
-      when(
-        () => mockStorage.delete(key: any(named: 'key')),
-      ).thenAnswer((_) async => {});
+      when(() => mockStorage.delete(key: any(named: 'key')))
+          .thenAnswer((_) async => {});
       when(() => mockStorage.readAll()).thenAnswer((_) async => {});
 
       final container = createContainer();

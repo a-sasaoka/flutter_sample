@@ -15,12 +15,12 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockApiClient extends Mock implements ApiClient {}
+class MockApiClient extends Mock implements ApiClient;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 class _StubHttpClientAdapter implements HttpClientAdapter {
-  _StubHttpClientAdapter(this._onFetch);
+  new(this._onFetch);
 
   final Future<ResponseBody> Function(RequestOptions options) _onFetch;
 
@@ -95,48 +95,42 @@ void main() {
         check(result).equals(testProfile);
       });
 
-      test(
-        'GET /users/me レスポンスデータが null (not Map) の際、AppException.dataParse をスローすること',
-        () async {
-          when(() => mockApi.get<Map<String, dynamic>>('/users/me')).thenAnswer(
-            (_) async => Response(
-              requestOptions: RequestOptions(path: '/users/me'),
-              statusCode: 200,
-            ),
-          );
+      test('GET /users/me レスポンスデータが null (not Map) の際、AppException.dataParse をスローすること', () async {
+        when(() => mockApi.get<Map<String, dynamic>>('/users/me')).thenAnswer(
+          (_) async => Response(
+            requestOptions: RequestOptions(path: '/users/me'),
+            statusCode: 200,
+          ),
+        );
 
-          await check(repository.fetchProfile()).throws<DataParseException>();
-          verify(
-            () => mockTalker.handle(
-              const AppException.dataParse(),
-              any<StackTrace>(),
-              any<String>(that: contains('Failed to parse profile data')),
-            ),
-          ).called(1);
-        },
-      );
+        await check(repository.fetchProfile()).throws<DataParseException>();
+        verify(
+          () => mockTalker.handle(
+            const AppException.dataParse(),
+            any<StackTrace>(),
+            any<String>(that: contains('Failed to parse profile data')),
+          ),
+        ).called(1);
+      });
 
-      test(
-        'GET /users/me レスポンスデータが Map だが不正な型を含む際、AppException.dataParse をスローし実際の例外をログすること',
-        () async {
-          when(() => mockApi.get<Map<String, dynamic>>('/users/me')).thenAnswer(
-            (_) async => Response(
-              requestOptions: RequestOptions(path: '/users/me'),
-              data: {'name': 12345}, // name が String ではなく int
-              statusCode: 200,
-            ),
-          );
+      test('GET /users/me レスポンスデータが Map だが不正な型を含む際、AppException.dataParse をスローし実際の例外をログすること', () async {
+        when(() => mockApi.get<Map<String, dynamic>>('/users/me')).thenAnswer(
+          (_) async => Response(
+            requestOptions: RequestOptions(path: '/users/me'),
+            data: {'name': 12345}, // name が String ではなく int
+            statusCode: 200,
+          ),
+        );
 
-          await check(repository.fetchProfile()).throws<DataParseException>();
-          verify(
-            () => mockTalker.handle(
-              any<Object>(),
-              any<StackTrace>(),
-              any<String>(that: contains('Failed to parse UserProfile')),
-            ),
-          ).called(1);
-        },
-      );
+        await check(repository.fetchProfile()).throws<DataParseException>();
+        verify(
+          () => mockTalker.handle(
+            any<Object>(),
+            any<StackTrace>(),
+            any<String>(that: contains('Failed to parse UserProfile')),
+          ),
+        ).called(1);
+      });
     });
 
     group('updateProfile', () {
@@ -174,9 +168,8 @@ void main() {
             ),
           );
 
-          await check(
-            repository.updateProfile(testProfile),
-          ).throws<DataParseException>();
+          await check(repository.updateProfile(testProfile))
+              .throws<DataParseException>();
           verify(
             () => mockTalker.handle(
               const AppException.dataParse(),
@@ -205,9 +198,8 @@ void main() {
       });
 
       test('DELETE /users/me が失敗した際、例外がそのまま再スローされること', () async {
-        when(
-          () => mockApi.delete<void>('/users/me'),
-        ).thenThrow(const AppException.server(statusCode: 500));
+        when(() => mockApi.delete<void>('/users/me'))
+            .thenThrow(const AppException.server(statusCode: 500));
 
         await check(repository.deleteMyAccountData()).throws<ServerException>();
       });
@@ -238,9 +230,8 @@ void main() {
             talker: mockTalker,
           );
 
-          await check(
-            wiredRepo.deleteMyAccountData(),
-          ).throws<ReauthRequiresRecentLoginException>();
+          await check(wiredRepo.deleteMyAccountData())
+              .throws<ReauthRequiresRecentLoginException>();
           verify(() => mockTalker.warning(any<dynamic>())).called(1);
         },
       );

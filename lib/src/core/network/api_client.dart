@@ -64,7 +64,7 @@ abstract interface class ApiClient {
 /// [ApiClient] の Dio による実装
 class DioApiClient implements ApiClient {
   /// コンストラクタ
-  DioApiClient(this._dio);
+  new(this._dio);
 
   final Dio _dio;
 

@@ -1,13 +1,13 @@
 import 'package:checks/checks.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_sample/src/features/chart/presentation/controllers/sales_chart_state.dart';
 import 'package:flutter_sample/src/features/chart/presentation/widgets/animated_sales_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockTitleMeta extends Mock implements TitleMeta {}
+class MockTitleMeta extends Mock implements TitleMeta;
 
 void main() {
   const sampleState7Days = SalesChartState(

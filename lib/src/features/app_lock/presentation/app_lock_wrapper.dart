@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/utils/app_lifecycle_provider.dart';
 import 'package:flutter_sample/src/features/app_lock/application/app_lock_service.dart';
@@ -6,11 +5,12 @@ import 'package:flutter_sample/src/features/app_lock/domain/app_lock_state.dart'
 import 'package:flutter_sample/src/features/app_lock/presentation/passcode_lock_screen.dart';
 import 'package:flutter_sample/src/features/app_lock/presentation/passcode_setup_screen.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 🔐 アプリ全体を包み込み、最前面にロックオーバーレイを描画＆ライフサイクル監視を行うラッパー
 class AppLockWrapper extends HookConsumerWidget {
   /// コンストラクタ
-  const AppLockWrapper({required this.child, super.key});
+  const new({required this.child, super.key});
 
   /// ラップする子ウィジェット
   final Widget child;

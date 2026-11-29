@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'location_state.dart';
@@ -9,6 +9,7 @@ part of 'location_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$LocationState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationState);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationState);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'LocationState()';
+    return 'LocationState()';
 }
 
 
@@ -215,7 +216,7 @@ class LocationStateInitial implements LocationState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationStateInitial);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationStateInitial);
 }
 
 
@@ -224,7 +225,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'LocationState.initial()';
+    return 'LocationState.initial()';
 }
 
 
@@ -247,7 +248,7 @@ class LocationStateLoading implements LocationState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationStateLoading);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationStateLoading);
 }
 
 
@@ -256,7 +257,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'LocationState.loading()';
+    return 'LocationState.loading()';
 }
 
 
@@ -284,16 +285,18 @@ $LocationStateSuccessCopyWith<LocationStateSuccess> get copyWith => _$LocationSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationStateSuccess&&(identical(other.position, position) || other.position == position));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationStateSuccess&&(identical(other.position, position) || other.position == position));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,position);
+int get hashCode {
+    return Object.hash(runtimeType,position);
+}
 
 @override
 String toString() {
-  return 'LocationState.success(position: $position)';
+    return 'LocationState.success(position: $position)';
 }
 
 
@@ -345,7 +348,7 @@ class LocationStatePermissionDenied implements LocationState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationStatePermissionDenied);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationStatePermissionDenied);
 }
 
 
@@ -354,7 +357,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'LocationState.permissionDenied()';
+    return 'LocationState.permissionDenied()';
 }
 
 
@@ -377,7 +380,7 @@ class LocationStatePermissionDeniedForever implements LocationState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationStatePermissionDeniedForever);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationStatePermissionDeniedForever);
 }
 
 
@@ -386,7 +389,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'LocationState.permissionDeniedForever()';
+    return 'LocationState.permissionDeniedForever()';
 }
 
 
@@ -409,7 +412,7 @@ class LocationStateServiceDisabled implements LocationState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationStateServiceDisabled);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationStateServiceDisabled);
 }
 
 
@@ -418,7 +421,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'LocationState.serviceDisabled()';
+    return 'LocationState.serviceDisabled()';
 }
 
 
@@ -446,16 +449,18 @@ $LocationStateErrorCopyWith<LocationStateError> get copyWith => _$LocationStateE
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationStateError&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationStateError&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
 
 @override
 String toString() {
-  return 'LocationState.error(message: $message)';
+    return 'LocationState.error(message: $message)';
 }
 
 

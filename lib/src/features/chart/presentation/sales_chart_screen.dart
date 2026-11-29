@@ -1,15 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/features/chart/presentation/controllers/sales_chart_controller.dart';
 import 'package:flutter_sample/src/features/chart/presentation/controllers/sales_chart_state.dart';
 import 'package:flutter_sample/src/features/chart/presentation/widgets/animated_sales_chart.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 📈 売上推移チャート画面
 class SalesChartScreen extends ConsumerWidget {
   /// コンストラクタ
-  const SalesChartScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -97,11 +97,7 @@ class SalesChartScreen extends ConsumerWidget {
 
 /// 📊 売上サマリー情報を表示するカード
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
-    required this.title,
-    required this.value,
-    required this.icon,
-  });
+  const new({required this.title, required this.value, required this.icon});
 
   final String title;
   final String value;

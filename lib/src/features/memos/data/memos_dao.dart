@@ -20,7 +20,7 @@ typedef _ValidatedRemoteMemo = ({
 @DriftAccessor(tables: [Memos])
 class MemosDao extends DatabaseAccessor<AppDatabase> with _$MemosDaoMixin {
   /// コンストラクタ
-  MemosDao(super.attachedDatabase);
+  new(super.attachedDatabase);
 
   var _mutationSeq = 0;
   final Map<(String, String), int> _memoMutationSeqs = {};

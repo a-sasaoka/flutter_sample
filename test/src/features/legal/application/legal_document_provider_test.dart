@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockAssetBundle extends Mock implements AssetBundle {}
+class MockAssetBundle extends Mock implements AssetBundle;
 
 void main() {
   group('assetBundleProvider', () {
@@ -89,9 +89,8 @@ void main() {
 
     test('AssetBundleの読み込みに失敗した場合、AsyncErrorとなること', () async {
       final exception = Exception('Asset not found');
-      when(
-        () => mockAssetBundle.loadString(any()),
-      ).thenAnswer((_) => Future.error(exception));
+      when(() => mockAssetBundle.loadString(any()))
+          .thenAnswer((_) => Future.error(exception));
 
       final container = ProviderContainer(
         overrides: [assetBundleProvider.overrideWithValue(mockAssetBundle)],

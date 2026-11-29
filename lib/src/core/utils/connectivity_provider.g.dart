@@ -123,7 +123,7 @@ final class IsOnlineProvider extends $FunctionalProvider<bool, bool, bool>
         argument: null,
         retry: null,
         name: r'isOnlineProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -150,4 +150,4 @@ final class IsOnlineProvider extends $FunctionalProvider<bool, bool, bool>
   }
 }
 
-String _$isOnlineHash() => r'f8f34c58d41e52e46642fd81db1ddd3361281e20';
+String _$isOnlineHash() => r'a4c7d70b6cf71ca6ea09ca1c22f58514fc7181f9';

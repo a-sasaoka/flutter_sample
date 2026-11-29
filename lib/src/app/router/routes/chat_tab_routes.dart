@@ -3,7 +3,7 @@ part of '../app_router.dart';
 /// 🤖 AIチャット画面ルート
 class ChatRoute extends GoRouteData with $ChatRoute {
   /// コンストラクタ
-  const ChatRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -14,7 +14,7 @@ class ChatRoute extends GoRouteData with $ChatRoute {
 /// 🤖 チャットタブのブランチデータ
 class ChatBranch extends StatefulShellBranchData {
   /// コンストラクタ
-  const ChatBranch();
+  const new();
 }
 
 /// 🤖 チャットタブのシェルブランチ定義

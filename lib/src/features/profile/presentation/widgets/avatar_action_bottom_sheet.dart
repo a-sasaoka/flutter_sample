@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// アバター変更メニューの選択肢
 enum AvatarActionType {
@@ -16,7 +16,7 @@ enum AvatarActionType {
 /// アイコン写真の変更・削除を選択するボトムシートウィジェット
 class AvatarActionBottomSheet extends StatelessWidget {
   /// コンストラクタ
-  const AvatarActionBottomSheet({required this.hasAvatar, super.key});
+  const new({required this.hasAvatar, super.key});
 
   /// 現在写真が設定されているかどうか
   final bool hasAvatar;
@@ -47,9 +47,8 @@ class AvatarActionBottomSheet extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Text(
               l10n.profileAvatarSelectTitle,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
           const Divider(),

@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/gen/assets.gen.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/widgets/app_lottie_widget.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// NotFoundScreen ウィジェット
 class NotFoundScreen extends StatelessWidget {
   /// コンストラクタ
-  const NotFoundScreen({super.key, this.unknownPath, this.animate});
+  const new({super.key, this.unknownPath, this.animate});
 
   /// 不明なパス（URL）
   final String? unknownPath;
@@ -36,9 +36,8 @@ class NotFoundScreen extends StatelessWidget {
               const SizedBox(height: 24),
               Text(
                 l10n.notFoundTitle,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
@@ -55,16 +54,15 @@ class NotFoundScreen extends StatelessWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.surfaceContainerHighest,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     'path: $unknownPath',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(fontFamily: 'monospace'),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(fontFamily: 'monospace'),
                   ),
                 ),
               ],

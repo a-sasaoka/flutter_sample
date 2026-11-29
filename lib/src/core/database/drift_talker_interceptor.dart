@@ -6,7 +6,7 @@ import 'package:talker_flutter/talker_flutter.dart';
 /// クエリの実行時間の計測と、エラー発生時の詳細なログ出力を担当します。
 class DriftTalkerInterceptor extends QueryInterceptor {
   /// コンストラクタ
-  DriftTalkerInterceptor(this._talker);
+  new(this._talker);
 
   final Talker _talker;
 

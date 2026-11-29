@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/analytics/analytics_event.dart';
 import 'package:flutter_sample/src/core/analytics/analytics_service.dart';
@@ -10,11 +9,12 @@ import 'package:flutter_sample/src/features/auth/application/auth_state_notifier
 import 'package:flutter_sample/src/features/auth/presentation/account_deletion_notice_effect.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// ログイン画面
 class LoginScreen extends HookConsumerWidget {
   /// コンストラクタ
-  const LoginScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,16 +88,14 @@ class LoginScreen extends HookConsumerWidget {
                 Icon(
                   Icons.login_outlined,
                   size: 80,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.primary.withValues(alpha: 0.5),
+                  color: Theme.of(context).colorScheme.primary
+                      .withValues(alpha: 0.5),
                 ),
                 const SizedBox(height: 32),
                 Text(
                   l10n.loginTitle,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),

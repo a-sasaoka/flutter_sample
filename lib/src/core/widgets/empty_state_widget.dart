@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/gen/assets.gen.dart';
 import 'package:flutter_sample/src/core/widgets/app_lottie_widget.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 📭 データが0件の時やエラー時に表示する汎用空状態 Widget
 class EmptyStateWidget extends StatelessWidget {
   /// コンストラクタ
-  const EmptyStateWidget({
+  const new({
     required this.title,
     super.key,
     this.lottie,

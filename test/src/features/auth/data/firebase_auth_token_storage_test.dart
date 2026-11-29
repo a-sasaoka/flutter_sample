@@ -4,9 +4,9 @@ import 'package:flutter_sample/src/features/auth/data/firebase_auth_token_storag
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockFirebaseAuth extends Mock implements FirebaseAuth {}
+class MockFirebaseAuth extends Mock implements FirebaseAuth;
 
-class MockUser extends Mock implements User {}
+class MockUser extends Mock implements User;
 
 void main() {
   late MockFirebaseAuth mockFirebaseAuth;
@@ -22,9 +22,8 @@ void main() {
   group('FirebaseAuthTokenStorage', () {
     test('getAccessToken: ユーザーがログイン状態の時、最新のIDトークンを返すこと', () async {
       when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
-      when(
-        () => mockUser.getIdToken(),
-      ).thenAnswer((_) async => 'dummy_id_token');
+      when(() => mockUser.getIdToken())
+          .thenAnswer((_) async => 'dummy_id_token');
 
       final token = await tokenStorage.getAccessToken();
 

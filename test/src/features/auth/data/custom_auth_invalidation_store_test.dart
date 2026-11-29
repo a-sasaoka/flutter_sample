@@ -10,7 +10,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 class _TestQueryExecutorUser implements QueryExecutorUser {
-  const _TestQueryExecutorUser();
+  const new();
 
   @override
   int get schemaVersion => 1;
@@ -94,9 +94,8 @@ void main() {
           const [],
         );
 
-        check(
-          (journalRows.single.values.single! as String).toLowerCase(),
-        ).equals('delete');
+        check((journalRows.single.values.single! as String).toLowerCase())
+            .equals('delete');
         check(syncRows.single.values.single).equals(3); // EXTRA
         check(fullFsyncRows.single.values.single).equals(1); // ON
         check(busyTimeoutRows.single.values.single).equals(5000);
@@ -481,15 +480,12 @@ void main() {
 
         final entries = await store.getInvalidationEntries();
         check(entries).length.equals(3);
-        check(
-          entries[0],
-        ).equals((targetUserId: 'user-a', targetEmail: 'a1@example.com'));
-        check(
-          entries[1],
-        ).equals((targetUserId: 'user-a', targetEmail: 'a2@example.com'));
-        check(
-          entries[2],
-        ).equals((targetUserId: 'user-b', targetEmail: 'b@example.com'));
+        check(entries[0])
+            .equals((targetUserId: 'user-a', targetEmail: 'a1@example.com'));
+        check(entries[1])
+            .equals((targetUserId: 'user-a', targetEmail: 'a2@example.com'));
+        check(entries[2])
+            .equals((targetUserId: 'user-b', targetEmail: 'b@example.com'));
 
         // entryIdA1 のみ解除しても A の 2 件目 (entryIdA2) と B の行は保持されること
         await store.clearInvalidatedIfMatches(
@@ -499,12 +495,10 @@ void main() {
         );
         final afterClearA1 = await store.getInvalidationEntries();
         check(afterClearA1).length.equals(2);
-        check(
-          afterClearA1[0],
-        ).equals((targetUserId: 'user-a', targetEmail: 'a2@example.com'));
-        check(
-          afterClearA1[1],
-        ).equals((targetUserId: 'user-b', targetEmail: 'b@example.com'));
+        check(afterClearA1[0])
+            .equals((targetUserId: 'user-a', targetEmail: 'a2@example.com'));
+        check(afterClearA1[1])
+            .equals((targetUserId: 'user-b', targetEmail: 'b@example.com'));
         check(
           afterClearA1.any((entry) => entry.targetEmail == 'a1@example.com'),
         ).equals(false);
@@ -517,9 +511,8 @@ void main() {
         final afterClearA = await store.getInvalidationEntries();
         check(afterClearA).length.equals(1);
         check(afterClearA.single.targetUserId).equals('user-b');
-        check(
-          (await store.getInvalidationState()).targetUserId,
-        ).equals('user-b');
+        check((await store.getInvalidationState()).targetUserId)
+            .equals('user-b');
       },
     );
 
@@ -548,9 +541,8 @@ void main() {
         targetEmail: 'a@example.com',
       );
 
-      check(
-        await store.getInvalidationEntries(),
-      ).deepEquals([(targetUserId: 'user-b', targetEmail: 'b@example.com')]);
+      check(await store.getInvalidationEntries())
+          .deepEquals([(targetUserId: 'user-b', targetEmail: 'b@example.com')]);
     });
 
     test('識別子列ありの旧 1 行テーブルが残っていた場合も新テーブルへ自動移行すること', () async {

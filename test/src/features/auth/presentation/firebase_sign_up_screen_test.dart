@@ -1,20 +1,20 @@
 // ignore_for_file: prefer_const_constructors, document_ignores
 import 'package:checks/checks.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_sample/src/features/auth/data/firebase_auth_repository.dart';
 import 'package:flutter_sample/src/features/auth/presentation/firebase_sign_up_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+
 import '../../../core/widgets/widgets_test_helper.dart';
 
 // --- モッククラスの定義 ---
 
-class MockFirebaseAuthRepository extends Mock
-    implements FirebaseAuthRepository {}
+class MockFirebaseAuthRepository extends Mock implements FirebaseAuthRepository;
 
 void main() {
   late MockFirebaseAuthRepository mockAuthRepo;
@@ -32,9 +32,8 @@ void main() {
     when(() => mockL10n.login).thenReturn('ログインへ戻る');
     when(() => mockL10n.emailVerificationTitle).thenReturn('メール認証');
     when(() => mockL10n.errorUnknown).thenReturn('予期しないエラーが発生しました');
-    when(
-      () => mockL10n.errorEmailAlreadyInUse,
-    ).thenReturn('このメールアドレスは既に登録されています');
+    when(() => mockL10n.errorEmailAlreadyInUse)
+        .thenReturn('このメールアドレスは既に登録されています');
     when(() => mockL10n.close).thenReturn('閉じる');
     when(() => mockL10n.termsOfServiceTitle).thenReturn('利用規約');
     when(() => mockL10n.privacyPolicyTitle).thenReturn('プライバシーポリシー');
@@ -107,9 +106,8 @@ void main() {
     });
 
     testWidgets('入力値が Repository に渡され、成功時に確認メールを送信すること', (tester) async {
-      when(
-        () => mockAuthRepo.signUp('test@example.com', 'password123'),
-      ).thenAnswer((_) async {});
+      when(() => mockAuthRepo.signUp('test@example.com', 'password123'))
+          .thenAnswer((_) async {});
       when(() => mockAuthRepo.sendEmailVerification()).thenAnswer((_) async {});
 
       await tester.pumpWidget(createTestWidget());
@@ -124,9 +122,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // 正しい引数で処理が呼ばれたか検証
-      verify(
-        () => mockAuthRepo.signUp('test@example.com', 'password123'),
-      ).called(1);
+      verify(() => mockAuthRepo.signUp('test@example.com', 'password123'))
+          .called(1);
       verify(() => mockAuthRepo.sendEmailVerification()).called(1);
     });
 
@@ -163,9 +160,8 @@ void main() {
       tester,
     ) async {
       // メールアドレス使用済みのエラーを投げる
-      when(
-        () => mockAuthRepo.signUp(any(), any()),
-      ).thenThrow(FirebaseAuthException(code: 'email-already-in-use'));
+      when(() => mockAuthRepo.signUp(any(), any()))
+          .thenThrow(FirebaseAuthException(code: 'email-already-in-use'));
 
       await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();

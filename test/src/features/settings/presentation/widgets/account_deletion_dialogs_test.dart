@@ -1,17 +1,19 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/features/settings/presentation/widgets/account_deletion_dialogs.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockAppLocalizations extends Mock implements AppLocalizations {}
+class MockAppLocalizations extends Mock implements AppLocalizations;
 
 class _MockLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {
-  const _MockLocalizationsDelegate(this.mock);
+  const new(this.mock);
 
   final MockAppLocalizations mock;
 
@@ -32,24 +34,20 @@ void main() {
   setUp(() {
     mockL10n = MockAppLocalizations();
     when(() => mockL10n.accountDeletionStep1Title).thenReturn('アカウント削除の確認');
-    when(
-      () => mockL10n.accountDeletionStep1Description,
-    ).thenReturn('削除すると復元できません。');
+    when(() => mockL10n.accountDeletionStep1Description)
+        .thenReturn('削除すると復元できません。');
     when(() => mockL10n.accountDeletionItemAccount).thenReturn('・アカウント情報');
     when(() => mockL10n.accountDeletionItemProfile).thenReturn('・プロフィール画像');
     when(() => mockL10n.accountDeletionItemMemos).thenReturn('・すべてのメモ');
     when(() => mockL10n.accountDeletionItemHistory).thenReturn('・QRスキャン履歴');
     when(() => mockL10n.accountDeletionStep1Continue).thenReturn('退会手続きへ進む');
     when(() => mockL10n.accountDeletionStep2Title).thenReturn('最終確認');
-    when(
-      () => mockL10n.accountDeletionStep2Description,
-    ).thenReturn('本当によろしいですか？');
-    when(
-      () => mockL10n.accountDeletionStep2Confirm,
-    ).thenReturn('アカウントを完全に削除する');
-    when(
-      () => mockL10n.accountDeletionProcessing,
-    ).thenReturn('アカウントとデータを削除しています...');
+    when(() => mockL10n.accountDeletionStep2Description)
+        .thenReturn('本当によろしいですか？');
+    when(() => mockL10n.accountDeletionStep2Confirm)
+        .thenReturn('アカウントを完全に削除する');
+    when(() => mockL10n.accountDeletionProcessing)
+        .thenReturn('アカウントとデータを削除しています...');
     when(() => mockL10n.cancel).thenReturn('キャンセル');
   });
 

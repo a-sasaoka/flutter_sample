@@ -1,24 +1,25 @@
 import 'package:checks/checks.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
+import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
 import 'package:flutter_sample/src/features/chart/application/chart_notifier.dart';
 import 'package:flutter_sample/src/features/chart/domain/chart_type.dart';
 import 'package:flutter_sample/src/features/chart/presentation/chart_display_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockTitleMeta extends Mock implements TitleMeta {}
+class MockTitleMeta extends Mock implements TitleMeta;
 
 void main() {
   Widget createWidgetUnderTest(ProviderContainer container) {
     return UncontrolledProviderScope(
       container: container,
       child: const MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: Locale('ja'),
         home: ChartDisplayScreen(),
@@ -95,9 +96,8 @@ void main() {
       check(find.byType(PieChart)).findsOne();
       final pieChart = tester.widget<PieChart>(find.byType(PieChart));
       // 0番目と6番目の色が同じであることを確認 (moduloの検証)
-      check(
-        pieChart.data.sections[0].color,
-      ).equals(pieChart.data.sections[6].color);
+      check(pieChart.data.sections[0].color)
+          .equals(pieChart.data.sections[6].color);
     });
 
     testWidgets('データが空の場合にメッセージが表示されること', (tester) async {

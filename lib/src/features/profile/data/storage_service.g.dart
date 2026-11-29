@@ -26,7 +26,7 @@ final class FirebaseStorageProvider
         argument: null,
         retry: null,
         name: r'firebaseStorageProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -53,7 +53,7 @@ final class FirebaseStorageProvider
   }
 }
 
-String _$firebaseStorageHash() => r'47903c48019f7dfa1ba82fa0a905885442d69f6b';
+String _$firebaseStorageHash() => r'4d34fbbd82ac849c74805e19a05079afa5e20cad';
 
 /// StorageService を提供するプロバイダー
 
@@ -72,7 +72,7 @@ final class StorageServiceProvider
         argument: null,
         retry: null,
         name: r'storageServiceProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -99,4 +99,4 @@ final class StorageServiceProvider
   }
 }
 
-String _$storageServiceHash() => r'da648ecc83c203aee031128c6f75c93b205f54e6';
+String _$storageServiceHash() => r'0ef31fcaa2a84525b4859ba674c8f21a732fb297';

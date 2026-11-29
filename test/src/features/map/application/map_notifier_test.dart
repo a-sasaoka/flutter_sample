@@ -10,9 +10,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockLocationRepository extends Mock implements LocationRepository {}
+class MockLocationRepository extends Mock implements LocationRepository;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 class TestUserIdNotifier extends Notifier<String?> {
   @override
@@ -74,9 +74,8 @@ void main() {
 
     test('GPS無効時は serviceDisabled に状態遷移すること', () async {
       when(() => mockTalker.warning(any<dynamic>())).thenReturn(null);
-      when(
-        () => mockRepository.isLocationServiceEnabled(),
-      ).thenAnswer((_) async => false);
+      when(() => mockRepository.isLocationServiceEnabled())
+          .thenAnswer((_) async => false);
 
       final notifier = container.read(mapProvider.notifier);
       await notifier.fetchCurrentLocation();
@@ -87,15 +86,12 @@ void main() {
 
     test('権限拒否時は permissionDenied に状態遷移すること', () async {
       when(() => mockTalker.warning(any<dynamic>())).thenReturn(null);
-      when(
-        () => mockRepository.isLocationServiceEnabled(),
-      ).thenAnswer((_) async => true);
-      when(
-        () => mockRepository.checkPermission(),
-      ).thenAnswer((_) async => LocationPermission.denied);
-      when(
-        () => mockRepository.requestPermission(),
-      ).thenAnswer((_) async => LocationPermission.denied);
+      when(() => mockRepository.isLocationServiceEnabled())
+          .thenAnswer((_) async => true);
+      when(() => mockRepository.checkPermission())
+          .thenAnswer((_) async => LocationPermission.denied);
+      when(() => mockRepository.requestPermission())
+          .thenAnswer((_) async => LocationPermission.denied);
 
       final notifier = container.read(mapProvider.notifier);
       await notifier.fetchCurrentLocation();
@@ -106,12 +102,10 @@ void main() {
 
     test('権限永久拒否時は permissionDeniedForever に状態遷移すること', () async {
       when(() => mockTalker.warning(any<dynamic>())).thenReturn(null);
-      when(
-        () => mockRepository.isLocationServiceEnabled(),
-      ).thenAnswer((_) async => true);
-      when(
-        () => mockRepository.checkPermission(),
-      ).thenAnswer((_) async => LocationPermission.deniedForever);
+      when(() => mockRepository.isLocationServiceEnabled())
+          .thenAnswer((_) async => true);
+      when(() => mockRepository.checkPermission())
+          .thenAnswer((_) async => LocationPermission.deniedForever);
 
       final notifier = container.read(mapProvider.notifier);
       await notifier.fetchCurrentLocation();
@@ -135,15 +129,12 @@ void main() {
       );
 
       when(() => mockTalker.info(any<dynamic>())).thenReturn(null);
-      when(
-        () => mockRepository.isLocationServiceEnabled(),
-      ).thenAnswer((_) async => true);
-      when(
-        () => mockRepository.checkPermission(),
-      ).thenAnswer((_) async => LocationPermission.whileInUse);
-      when(
-        () => mockRepository.getCurrentPosition(),
-      ).thenAnswer((_) async => mockPosition);
+      when(() => mockRepository.isLocationServiceEnabled())
+          .thenAnswer((_) async => true);
+      when(() => mockRepository.checkPermission())
+          .thenAnswer((_) async => LocationPermission.whileInUse);
+      when(() => mockRepository.getCurrentPosition())
+          .thenAnswer((_) async => mockPosition);
 
       final notifier = container.read(mapProvider.notifier);
       await notifier.fetchCurrentLocation();
@@ -155,12 +146,10 @@ void main() {
     });
 
     test('例外発生時は error 状態に遷移すること', () async {
-      when(
-        () => mockTalker.handle(any<Object>(), any<StackTrace>()),
-      ).thenReturn(null);
-      when(
-        () => mockRepository.isLocationServiceEnabled(),
-      ).thenThrow(Exception('GPS Error'));
+      when(() => mockTalker.handle(any<Object>(), any<StackTrace>()))
+          .thenReturn(null);
+      when(() => mockRepository.isLocationServiceEnabled())
+          .thenThrow(Exception('GPS Error'));
 
       final notifier = container.read(mapProvider.notifier);
       await notifier.fetchCurrentLocation();
@@ -170,9 +159,8 @@ void main() {
     });
 
     test('openAppSettings がリポジトリの openAppSettings を呼び出すこと', () async {
-      when(
-        () => mockRepository.openAppSettings(),
-      ).thenAnswer((_) async => true);
+      when(() => mockRepository.openAppSettings())
+          .thenAnswer((_) async => true);
 
       final notifier = container.read(mapProvider.notifier);
       await notifier.openAppSettings();
@@ -181,9 +169,8 @@ void main() {
     });
 
     test('openLocationSettings がリポジトリの openLocationSettings を呼び出すこと', () async {
-      when(
-        () => mockRepository.openLocationSettings(),
-      ).thenAnswer((_) async => true);
+      when(() => mockRepository.openLocationSettings())
+          .thenAnswer((_) async => true);
 
       final notifier = container.read(mapProvider.notifier);
       await notifier.openLocationSettings();
@@ -192,9 +179,8 @@ void main() {
     });
 
     test('reset が状態を初期状態へ戻すこと', () async {
-      when(
-        () => mockRepository.isLocationServiceEnabled(),
-      ).thenAnswer((_) async => false);
+      when(() => mockRepository.isLocationServiceEnabled())
+          .thenAnswer((_) async => false);
       when(() => mockTalker.warning(any<dynamic>())).thenReturn(null);
 
       final notifier = container.read(mapProvider.notifier);
@@ -206,9 +192,8 @@ void main() {
     });
 
     test('ユーザーID変更時（アカウント切り替え）に状態が自動リセットされること', () async {
-      when(
-        () => mockRepository.isLocationServiceEnabled(),
-      ).thenAnswer((_) async => false);
+      when(() => mockRepository.isLocationServiceEnabled())
+          .thenAnswer((_) async => false);
       when(() => mockTalker.warning(any<dynamic>())).thenReturn(null);
 
       final notifier = container.read(mapProvider.notifier);
@@ -223,9 +208,8 @@ void main() {
     });
 
     test('サインアウト時（isAuthenticatedがfalseへ遷移）に状態が自動リセットされること', () async {
-      when(
-        () => mockRepository.isLocationServiceEnabled(),
-      ).thenAnswer((_) async => false);
+      when(() => mockRepository.isLocationServiceEnabled())
+          .thenAnswer((_) async => false);
       when(() => mockTalker.warning(any<dynamic>())).thenReturn(null);
 
       final notifier = container.read(mapProvider.notifier);

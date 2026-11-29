@@ -44,7 +44,7 @@ abstract class _$TextScaleNotifier extends $AsyncNotifier<AppTextScale> {
   FutureOr<AppTextScale> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<AppTextScale>, AppTextScale>;
     final element =
         ref.element
@@ -54,6 +54,6 @@ abstract class _$TextScaleNotifier extends $AsyncNotifier<AppTextScale> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

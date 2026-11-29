@@ -1,9 +1,12 @@
 // ignore_for_file: document_ignores, directives_ordering, lines_longer_than_80_chars
 import 'dart:async';
+
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -19,10 +22,9 @@ import 'package:flutter_sample/src/features/dev_tools/application/secure_storage
 
 import '../../../core/widgets/widgets_test_helper.dart';
 
-class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
+class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage;
 
-class MockSharedPreferencesAsync extends Mock
-    implements SharedPreferencesAsync {}
+class MockSharedPreferencesAsync extends Mock implements SharedPreferencesAsync;
 
 class ErrorSharedPreferencesItems extends SharedPreferencesItems {
   @override
@@ -91,18 +93,16 @@ void main() {
     };
     setupMockSharedPreferences();
 
-    when(
-      () => mockSecureStorage.readAll(),
-    ).thenAnswer((_) async => {'sec_key_1': 'sec_val_1'});
+    when(() => mockSecureStorage.readAll())
+        .thenAnswer((_) async => {'sec_key_1': 'sec_val_1'});
     when(
       () => mockSecureStorage.write(
         key: any(named: 'key'),
         value: any(named: 'value'),
       ),
     ).thenAnswer((_) async => {});
-    when(
-      () => mockSecureStorage.delete(key: any(named: 'key')),
-    ).thenAnswer((_) async => {});
+    when(() => mockSecureStorage.delete(key: any(named: 'key')))
+        .thenAnswer((_) async => {});
     when(() => mockSecureStorage.deleteAll()).thenAnswer((_) async => {});
 
     // l10n Mock configuration
@@ -110,9 +110,8 @@ void main() {
     when(() => mockL10n.devStorageClearAll).thenReturn('Clear All');
     when(() => mockL10n.devStoragePrefsTab).thenReturn('SharedPreferences');
     when(() => mockL10n.devStorageSecureTab).thenReturn('SecureStorage');
-    when(
-      () => mockL10n.devStorageError(any()),
-    ).thenAnswer((inv) => 'Error: ${inv.positionalArguments[0]}');
+    when(() => mockL10n.devStorageError(any()))
+        .thenAnswer((inv) => 'Error: ${inv.positionalArguments[0]}');
     when(() => mockL10n.devStorageNoPrefsData).thenReturn('No Prefs Data');
     when(() => mockL10n.devStorageNoSecureData).thenReturn('No Secure Data');
     when(() => mockL10n.devStorageConfirmClear).thenReturn('Confirm Clear');
@@ -125,9 +124,8 @@ void main() {
     when(() => mockL10n.devStorageValue).thenReturn('Value');
     when(() => mockL10n.devStorageType).thenReturn('Type');
     when(() => mockL10n.notFoundTitle).thenReturn('Page Not Found');
-    when(
-      () => mockL10n.notFoundMessage,
-    ).thenReturn('The page could not be found.');
+    when(() => mockL10n.notFoundMessage)
+        .thenReturn('The page could not be found.');
     when(() => mockL10n.notFoundBackToHome).thenReturn('Back to Home');
   });
 
@@ -364,9 +362,8 @@ void main() {
     check(find.text('updated_sec_val')).findsOne();
 
     // 3. 削除
-    when(
-      () => mockSecureStorage.readAll(),
-    ).thenAnswer((_) async => {'new_sec_key': 'new_sec_val'});
+    when(() => mockSecureStorage.readAll())
+        .thenAnswer((_) async => {'new_sec_key': 'new_sec_val'});
 
     final deleteButtons = find.byIcon(Icons.delete_outline);
     await tester.tap(deleteButtons.first);

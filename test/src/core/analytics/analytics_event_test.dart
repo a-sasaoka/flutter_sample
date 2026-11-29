@@ -10,9 +10,8 @@ void main() {
 
     test('各enumが正しいイベント名(文字列)を保持していること', () {
       check(AnalyticsEvent.appStarted.name).equals('app_started');
-      check(
-        AnalyticsEvent.homeButtonTapped.name,
-      ).equals('home_analytics_button_tapped');
+      check(AnalyticsEvent.homeButtonTapped.name)
+          .equals('home_analytics_button_tapped');
       check(AnalyticsEvent.loginSuccess.name).equals('login_success');
       check(AnalyticsEvent.logout.name).equals('logout');
       check(AnalyticsEvent.accountDeleted.name).equals('account_deleted');

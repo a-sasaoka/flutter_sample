@@ -53,7 +53,7 @@ abstract class _$QrScannerController extends $Notifier<QrScannerState> {
   QrScannerState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<QrScannerState, QrScannerState>;
     final element =
         ref.element
@@ -63,6 +63,6 @@ abstract class _$QrScannerController extends $Notifier<QrScannerState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

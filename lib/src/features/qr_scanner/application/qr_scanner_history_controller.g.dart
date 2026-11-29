@@ -51,7 +51,7 @@ abstract class _$QrScannerHistoryController
   Stream<List<QrScanHistoryModel>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<
@@ -69,6 +69,6 @@ abstract class _$QrScannerHistoryController
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

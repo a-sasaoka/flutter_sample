@@ -1,11 +1,13 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/src/core/widgets/app_lottie_widget.dart';
 import 'package:flutter_sample/src/core/widgets/not_found_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'widgets_test_helper.dart';
@@ -20,9 +22,8 @@ void main() {
       mockL10n = MockAppLocalizations();
 
       when(() => mockL10n.notFoundTitle).thenReturn('Page Not Found');
-      when(
-        () => mockL10n.notFoundMessage,
-      ).thenReturn('The page could not be found.');
+      when(() => mockL10n.notFoundMessage)
+          .thenReturn('The page could not be found.');
       when(() => mockL10n.notFoundBackToHome).thenReturn('Back to Home');
     });
 

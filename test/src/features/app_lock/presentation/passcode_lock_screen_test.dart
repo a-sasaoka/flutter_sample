@@ -1,7 +1,8 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/features/app_lock/application/app_lock_service.dart';
 import 'package:flutter_sample/src/features/app_lock/data/app_lock_repository.dart';
@@ -10,9 +11,10 @@ import 'package:flutter_sample/src/features/app_lock/presentation/passcode_lock_
 import 'package:flutter_sample/src/features/app_lock/presentation/widgets/pin_code_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockAppLockRepository extends Mock implements AppLockRepository {}
+class _MockAppLockRepository extends Mock implements AppLockRepository;
 
 void main() {
   late _MockAppLockRepository mockRepository;
@@ -21,9 +23,8 @@ void main() {
     mockRepository = _MockAppLockRepository();
     when(() => mockRepository.getFailedAttempts()).thenAnswer((_) async => 0);
     when(() => mockRepository.getLockoutUntil()).thenAnswer((_) async => null);
-    when(
-      () => mockRepository.saveFailedAttempts(any()),
-    ).thenAnswer((_) async {});
+    when(() => mockRepository.saveFailedAttempts(any()))
+        .thenAnswer((_) async {});
     when(() => mockRepository.saveLockoutUntil(any())).thenAnswer((_) async {});
     when(() => mockRepository.resetLockout()).thenAnswer((_) async {});
   });
@@ -158,15 +159,13 @@ void main() {
 
       await tester.tap(find.widgetWithText(OutlinedButton, '1'));
       await tester.pump();
-      check(
-        tester.widget<PinCodeField>(find.byType(PinCodeField)).length,
-      ).equals(1);
+      check(tester.widget<PinCodeField>(find.byType(PinCodeField)).length)
+          .equals(1);
 
       await tester.tap(find.byIcon(Icons.backspace_outlined));
       await tester.pump();
-      check(
-        tester.widget<PinCodeField>(find.byType(PinCodeField)).length,
-      ).equals(0);
+      check(tester.widget<PinCodeField>(find.byType(PinCodeField)).length)
+          .equals(0);
     });
 
     testWidgets('指紋アイコンをタップすると手動で生体認証が再試行される', (tester) async {
@@ -188,15 +187,14 @@ void main() {
       await tester.tap(find.byIcon(Icons.fingerprint));
       await tester.pumpAndSettle();
 
-      check(
-        mockService.unlockWithBiometricsCalledCount,
-      ).equals(initialCount + 1);
+      check(mockService.unlockWithBiometricsCalledCount)
+          .equals(initialCount + 1);
     });
   });
 }
 
 class _TestAppLockService extends AppLockService {
-  _TestAppLockService(this._initialState);
+  new(this._initialState);
 
   final AppLockState _initialState;
   int unlockWithBiometricsCalledCount = 0;

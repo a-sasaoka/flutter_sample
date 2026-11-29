@@ -8,7 +8,7 @@ part 'user_model.g.dart';
 @freezed
 sealed class UserModel with _$UserModel {
   /// ユーザーモデルのファクトリコンストラクタ
-  const factory UserModel({
+  const factory({
     required int id,
     required String name,
     required String email,
@@ -19,6 +19,5 @@ sealed class UserModel with _$UserModel {
   }) = _UserModel;
 
   /// JSONからUserModelオブジェクトを生成するファクトリコンストラクタ
-  factory UserModel.fromJson(Map<String, dynamic> json) =>
-      _$UserModelFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$UserModelFromJson(json);
 }

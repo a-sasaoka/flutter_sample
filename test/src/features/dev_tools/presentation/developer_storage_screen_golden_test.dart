@@ -1,6 +1,6 @@
 // ignore_for_file: document_ignores, discarded_futures, directives_ordering, lines_longer_than_80_chars
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -8,15 +8,15 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../golden_test_helper.dart';
+
 import 'package:flutter_sample/src/core/config/flavor_provider.dart';
 import 'package:flutter_sample/src/core/storage/secure_storage_provider.dart';
 import 'package:flutter_sample/src/core/storage/shared_preferences_provider.dart';
 import 'package:flutter_sample/src/features/dev_tools/presentation/developer_storage_screen.dart';
 
-class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
+class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage;
 
-class MockSharedPreferencesAsync extends Mock
-    implements SharedPreferencesAsync {}
+class MockSharedPreferencesAsync extends Mock implements SharedPreferencesAsync;
 
 void main() {
   group('DeveloperStorageScreen Golden Tests', () {
@@ -69,9 +69,8 @@ void main() {
     }) {
       store = Map.from(prefsData);
       setupMockSharedPreferences();
-      when(
-        () => mockSecureStorage.readAll(),
-      ).thenAnswer((_) async => secureData);
+      when(() => mockSecureStorage.readAll())
+          .thenAnswer((_) async => secureData);
 
       return ProviderScope(
         overrides: [

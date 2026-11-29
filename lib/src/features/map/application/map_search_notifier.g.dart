@@ -52,7 +52,7 @@ abstract class _$MapSearchNotifier extends $Notifier<MapSearchState> {
   MapSearchState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<MapSearchState, MapSearchState>;
     final element =
         ref.element
@@ -62,6 +62,6 @@ abstract class _$MapSearchNotifier extends $Notifier<MapSearchState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

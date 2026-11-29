@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/features/dev_tools/application/rebuild_demo_notifier.dart';
 import 'package:flutter_sample/src/features/dev_tools/domain/rebuild_item.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// ⚡️ パフォーマンス・再ビルド最適化検証デモ画面
 ///
@@ -11,7 +11,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 /// の違いを視覚的に体験できる検証用画面です。
 class RebuildDemoScreen extends ConsumerStatefulWidget {
   /// コンストラクタ
-  const RebuildDemoScreen({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<RebuildDemoScreen> createState() => _RebuildDemoScreenState();
@@ -120,11 +120,7 @@ class _RebuildDemoScreenState extends ConsumerState<RebuildDemoScreen> {
 /// ビルド回数を視覚的に表示するバッジWidget
 class RebuildTrackerBadge extends StatelessWidget {
   /// コンストラクタ
-  const RebuildTrackerBadge({
-    required this.label,
-    required this.count,
-    super.key,
-  });
+  const new({required this.label, required this.count, super.key});
 
   /// 対象のラベル名
   final String label;
@@ -170,7 +166,7 @@ class RebuildTrackerBadge extends StatelessWidget {
 // 親が全体を watch し、小粒度分割も const もなく全てインラインで再描画される
 // =============================================================================
 class _BadRebuildView extends ConsumerStatefulWidget {
-  const _BadRebuildView({required this.searchController});
+  const new({required this.searchController});
 
   final TextEditingController searchController;
 
@@ -302,10 +298,7 @@ class _BadRebuildViewState extends ConsumerState<_BadRebuildView> {
 // =============================================================================
 class _GoodRebuildView extends StatelessWidget {
   // 処方箋③：静的な親コンポーネントは const で宣言
-  const _GoodRebuildView({
-    required this.searchController,
-    required this.itemBuildCounts,
-  });
+  const new({required this.searchController, required this.itemBuildCounts});
 
   final TextEditingController searchController;
   final Map<int, int> itemBuildCounts;
@@ -344,7 +337,7 @@ class _GoodRebuildView extends StatelessWidget {
 
 /// 処方箋①：独立した検索バーWidget
 class _GoodSearchBar extends ConsumerStatefulWidget {
-  const _GoodSearchBar({required this.searchController});
+  const new({required this.searchController});
 
   final TextEditingController searchController;
 
@@ -388,7 +381,7 @@ class _GoodSearchBarState extends ConsumerState<_GoodSearchBar> {
 
 /// 処方箋①＆②：select により絞り込み結果リストの変化のみを購読するリストWidget
 class _GoodItemList extends ConsumerWidget {
-  const _GoodItemList({required this.itemBuildCounts});
+  const new({required this.itemBuildCounts});
 
   final Map<int, int> itemBuildCounts;
 
@@ -425,11 +418,7 @@ class _GoodItemList extends ConsumerWidget {
 
 /// 処方箋①：独立したアイテムカードWidget
 class _GoodItemCard extends StatelessWidget {
-  const _GoodItemCard({
-    required this.item,
-    required this.itemBuildCounts,
-    super.key,
-  });
+  const new({required this.item, required this.itemBuildCounts, super.key});
 
   final RebuildItem item;
   final Map<int, int> itemBuildCounts;

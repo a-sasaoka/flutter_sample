@@ -15,7 +15,7 @@ enum ReauthMethod {
 @freezed
 sealed class AccountDeletionPrecheck with _$AccountDeletionPrecheck {
   /// コンストラクタ
-  const factory AccountDeletionPrecheck({
+  const factory({
     /// 破壊的削除を始める前に再認証モーダルを表示すべきか
     required bool requiresReauthentication,
 

@@ -14,7 +14,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockMemoRepository extends Mock implements MemoRepository {}
+class MockMemoRepository extends Mock implements MemoRepository;
 
 class _TestUserIdNotifier extends Notifier<String?> {
   @override
@@ -44,12 +44,10 @@ void main() {
         ],
       );
       // デフォルトの振る舞い
-      when(
-        () => mockMemoRepository.fetchAndMergeRemoteMemos(any()),
-      ).thenAnswer((_) async {});
-      when(
-        () => mockMemoRepository.getLocalMemos(any()),
-      ).thenAnswer((_) async => <MemoModel>[]);
+      when(() => mockMemoRepository.fetchAndMergeRemoteMemos(any()))
+          .thenAnswer((_) async {});
+      when(() => mockMemoRepository.getLocalMemos(any()))
+          .thenAnswer((_) async => <MemoModel>[]);
       when(
         () => mockMemoRepository.watchFilteredMemos(
           any(),
@@ -97,9 +95,8 @@ void main() {
         ),
       ];
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value(mockMemos));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value(mockMemos));
 
       final subscription = container.listen(memoProvider, (_, _) {});
 
@@ -115,12 +112,10 @@ void main() {
       final controller = StreamController<List<MemoModel>>();
       addTearDown(controller.close);
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => controller.stream);
-      when(
-        () => mockMemoRepository.addMemo(any(), any(), any()),
-      ).thenAnswer((_) async {});
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => controller.stream);
+      when(() => mockMemoRepository.addMemo(any(), any(), any()))
+          .thenAnswer((_) async {});
 
       final subscription = container.listen(memoProvider, (_, _) {});
 
@@ -129,9 +124,8 @@ void main() {
       await container.read(memoProvider.future);
       await container.read(memoProvider.notifier).addMemo('タイトル', '内容');
 
-      verify(
-        () => mockMemoRepository.addMemo('タイトル', '内容', 'test_user_id'),
-      ).called(1);
+      verify(() => mockMemoRepository.addMemo('タイトル', '内容', 'test_user_id'))
+          .called(1);
 
       subscription.close();
     });
@@ -140,9 +134,8 @@ void main() {
       final controller = StreamController<List<MemoModel>>();
       addTearDown(controller.close);
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => controller.stream);
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => controller.stream);
       when(
         () => mockMemoRepository.deleteMemo(
           any(),
@@ -185,12 +178,10 @@ void main() {
           );
           addTearDown(onlineContainer.dispose);
 
-          when(
-            () => mockMemoRepository.watchAllMemos(any()),
-          ).thenAnswer((_) => controller.stream);
-          when(
-            () => mockMemoRepository.fetchAndMergeRemoteMemos(any()),
-          ).thenAnswer((_) async {});
+          when(() => mockMemoRepository.watchAllMemos(any()))
+              .thenAnswer((_) => controller.stream);
+          when(() => mockMemoRepository.fetchAndMergeRemoteMemos(any()))
+              .thenAnswer((_) async {});
 
           final subscription = onlineContainer.listen(memoProvider, (_, _) {});
           controller.add([]);
@@ -221,12 +212,10 @@ void main() {
 
         final exception = Exception('Sync error');
 
-        when(
-          () => mockMemoRepository.watchAllMemos(any()),
-        ).thenAnswer((_) => controller.stream);
-        when(
-          () => mockMemoRepository.fetchAndMergeRemoteMemos(any()),
-        ).thenThrow(exception);
+        when(() => mockMemoRepository.watchAllMemos(any()))
+            .thenAnswer((_) => controller.stream);
+        when(() => mockMemoRepository.fetchAndMergeRemoteMemos(any()))
+            .thenThrow(exception);
 
         final subscription = onlineContainer.listen(memoProvider, (_, _) {});
         controller.add([]);
@@ -246,12 +235,10 @@ void main() {
           final controller = StreamController<List<MemoModel>>();
           addTearDown(controller.close);
 
-          when(
-            () => mockMemoRepository.watchAllMemos(any()),
-          ).thenAnswer((_) => controller.stream);
-          when(
-            () => mockMemoRepository.fetchAndMergeRemoteMemos(any()),
-          ).thenAnswer((_) async {});
+          when(() => mockMemoRepository.watchAllMemos(any()))
+              .thenAnswer((_) => controller.stream);
+          when(() => mockMemoRepository.fetchAndMergeRemoteMemos(any()))
+              .thenAnswer((_) async {});
 
           final subscription = container.listen(memoProvider, (_, _) {});
           controller.add([]);
@@ -274,9 +261,8 @@ void main() {
           );
           addTearDown(onlineContainer.dispose);
 
-          when(
-            () => mockMemoRepository.watchAllMemos(any()),
-          ).thenAnswer((_) => Stream.value(<MemoModel>[]));
+          when(() => mockMemoRepository.watchAllMemos(any()))
+              .thenAnswer((_) => Stream.value(<MemoModel>[]));
           when(
             () => mockMemoRepository.watchFilteredMemos(
               any(),
@@ -285,9 +271,8 @@ void main() {
               unsyncedOnly: any(named: 'unsyncedOnly'),
             ),
           ).thenAnswer((_) => Stream.value(<MemoModel>[]));
-          when(
-            () => mockMemoRepository.fetchAndMergeRemoteMemos(any()),
-          ).thenAnswer((_) async {});
+          when(() => mockMemoRepository.fetchAndMergeRemoteMemos(any()))
+              .thenAnswer((_) async {});
 
           final subscription = onlineContainer.listen(memoProvider, (_, _) {});
           await onlineContainer.read(memoProvider.future);
@@ -334,12 +319,10 @@ void main() {
           );
           addTearDown(onlineContainer.dispose);
 
-          when(
-            () => mockMemoRepository.watchAllMemos(any()),
-          ).thenAnswer((_) => controller.stream);
-          when(
-            () => mockMemoRepository.fetchAndMergeRemoteMemos(any()),
-          ).thenAnswer((_) async {});
+          when(() => mockMemoRepository.watchAllMemos(any()))
+              .thenAnswer((_) => controller.stream);
+          when(() => mockMemoRepository.fetchAndMergeRemoteMemos(any()))
+              .thenAnswer((_) async {});
 
           final subscription = onlineContainer.listen(memoProvider, (_, _) {});
           controller.add([]);
@@ -363,12 +346,10 @@ void main() {
           final controller = StreamController<List<MemoModel>>();
           addTearDown(controller.close);
 
-          when(
-            () => mockMemoRepository.watchAllMemos(any()),
-          ).thenAnswer((_) => controller.stream);
-          when(
-            () => mockMemoRepository.fetchAndMergeRemoteMemos(any()),
-          ).thenAnswer((_) async {});
+          when(() => mockMemoRepository.watchAllMemos(any()))
+              .thenAnswer((_) => controller.stream);
+          when(() => mockMemoRepository.fetchAndMergeRemoteMemos(any()))
+              .thenAnswer((_) async {});
 
           final subscription = container.listen(memoProvider, (_, _) {});
           controller.add([]);
@@ -386,9 +367,8 @@ void main() {
     test('repository.watchAllMemos() でエラーが発生した場合、状態にエラーが保持されること', () async {
       final exception = Exception('読み込み失敗');
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.error(exception));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.error(exception));
 
       final subscription = container.listen(memoProvider, (_, _) {});
 
@@ -437,12 +417,10 @@ void main() {
       ];
 
       setUp(() {
-        when(
-          () => mockMemoRepository.watchAllMemos(any()),
-        ).thenAnswer((_) => Stream.value(mockMemos));
-        when(
-          () => mockMemoRepository.getLocalMemos(any()),
-        ).thenAnswer((_) async => mockMemos);
+        when(() => mockMemoRepository.watchAllMemos(any()))
+            .thenAnswer((_) => Stream.value(mockMemos));
+        when(() => mockMemoRepository.getLocalMemos(any()))
+            .thenAnswer((_) async => mockMemos);
         when(
           () => mockMemoRepository.watchFilteredMemos(
             any(),
@@ -544,30 +522,26 @@ void main() {
       });
 
       test('reorderMemos: 正常系でOptimistic UI更新されDB一括保存が呼ばれること', () async {
-        when(
-          () => mockMemoRepository.updateSortOrders(any(), any()),
-        ).thenAnswer((_) async {});
+        when(() => mockMemoRepository.updateSortOrders(any(), any()))
+            .thenAnswer((_) async {});
 
         final memoSub = container.listen(memoProvider, (_, _) {});
         await container.read(memoProvider.future);
 
         // 最初の順序（作成日降順）: 2, 1, 3
-        check(
-          container.read(memoProvider).value!.map((m) => m.id).toList(),
-        ).deepEquals(['2', '1', '3']);
+        check(container.read(memoProvider).value!.map((m) => m.id).toList())
+            .deepEquals(['2', '1', '3']);
 
         // index 0（'2'）を index 2 の位置へ移動
         await container.read(memoProvider.notifier).reorderMemos(0, 2);
 
         // Optimistic UIで即時反映: 1, 3, 2
-        check(
-          container.read(memoProvider).value!.map((m) => m.id).toList(),
-        ).deepEquals(['1', '3', '2']);
+        check(container.read(memoProvider).value!.map((m) => m.id).toList())
+            .deepEquals(['1', '3', '2']);
 
         // ソート順が自動でcustomに切り替わっていること
-        check(
-          container.read(memoFilterProvider).sortOrder,
-        ).equals(MemoSortOrder.custom);
+        check(container.read(memoFilterProvider).sortOrder)
+            .equals(MemoSortOrder.custom);
 
         verify(
           () => mockMemoRepository.updateSortOrders([
@@ -581,9 +555,8 @@ void main() {
       });
 
       test('reorderMemos: DB更新エラー時に元の順序にロールバックされること', () async {
-        when(
-          () => mockMemoRepository.updateSortOrders(any(), any()),
-        ).thenThrow(Exception('DB Error'));
+        when(() => mockMemoRepository.updateSortOrders(any(), any()))
+            .thenThrow(Exception('DB Error'));
 
         final memoSub = container.listen(memoProvider, (_, _) {});
         await container.read(memoProvider.future);
@@ -591,13 +564,11 @@ void main() {
         final initialIds = ['2', '1', '3'];
 
         // 例外がスローされ、stateがロールバックされることを検証
-        await check(
-          container.read(memoProvider.notifier).reorderMemos(0, 1),
-        ).throws<Exception>();
+        await check(container.read(memoProvider.notifier).reorderMemos(0, 1))
+            .throws<Exception>();
 
-        check(
-          container.read(memoProvider).value!.map((m) => m.id).toList(),
-        ).deepEquals(initialIds);
+        check(container.read(memoProvider).value!.map((m) => m.id).toList())
+            .deepEquals(initialIds);
 
         memoSub.close();
       });
@@ -608,17 +579,16 @@ void main() {
           final completer1 = Completer<void>();
           final completer2 = Completer<void>();
 
-          when(
-            () => mockMemoRepository.updateSortOrders(any(), any()),
-          ).thenAnswer((invocation) {
-            final ids = invocation.positionalArguments[0] as List<String>;
-            // 1回目の並び替え（ID '1' が先頭）
-            if (ids.first == '1') {
-              return completer1.future;
-            }
-            // 2回目の並び替え
-            return completer2.future;
-          });
+          when(() => mockMemoRepository.updateSortOrders(any(), any()))
+              .thenAnswer((invocation) {
+                final ids = invocation.positionalArguments[0] as List<String>;
+                // 1回目の並び替え（ID '1' が先頭）
+                if (ids.first == '1') {
+                  return completer1.future;
+                }
+                // 2回目の並び替え
+                return completer2.future;
+              });
 
           final memoSub = container.listen(memoProvider, (_, _) {});
           await container.read(memoProvider.future);
@@ -640,18 +610,16 @@ void main() {
           await check(future1).throws<Exception>();
 
           // 1回目の失敗後、保存確認された順序（initialIds）にロールバックされていること
-          check(
-            container.read(memoProvider).value!.map((m) => m.id).toList(),
-          ).deepEquals(initialIds);
+          check(container.read(memoProvider).value!.map((m) => m.id).toList())
+              .deepEquals(initialIds);
 
           // 続いて2回目の保存もエラーで失敗させる
           completer2.completeError(Exception('Second DB error'));
           await check(future2).throws<Exception>();
 
           // 2回目の失敗後も、引き続き保存確認された順序（initialIds）が維持されていること
-          check(
-            container.read(memoProvider).value!.map((m) => m.id).toList(),
-          ).deepEquals(initialIds);
+          check(container.read(memoProvider).value!.map((m) => m.id).toList())
+              .deepEquals(initialIds);
 
           memoSub.close();
         },
@@ -660,9 +628,8 @@ void main() {
       test('reorderMemos: 保存待機中に検索条件が変更され失敗した場合、現在の検索結果が維持されること', () async {
         final completer = Completer<void>();
 
-        when(
-          () => mockMemoRepository.updateSortOrders(any(), any()),
-        ).thenAnswer((_) => completer.future);
+        when(() => mockMemoRepository.updateSortOrders(any(), any()))
+            .thenAnswer((_) => completer.future);
 
         final memoSub = container.listen(memoProvider, (_, _) {});
         await container.read(memoProvider.future);
@@ -699,18 +666,16 @@ void main() {
         await pumpEventQueue();
 
         // 検索結果として '2' のみが表示されていることを確認
-        check(
-          container.read(memoProvider).value!.map((m) => m.id).toList(),
-        ).deepEquals(['2']);
+        check(container.read(memoProvider).value!.map((m) => m.id).toList())
+            .deepEquals(['2']);
 
         // 保存処理をエラーで失敗させる
         completer.completeError(Exception('DB Error'));
         await check(reorderFuture).throws<Exception>();
 
         // 保存失敗後も、検索前の一覧で上書きされず、検索結果（['2']）が維持されていること
-        check(
-          container.read(memoProvider).value!.map((m) => m.id).toList(),
-        ).deepEquals(['2']);
+        check(container.read(memoProvider).value!.map((m) => m.id).toList())
+            .deepEquals(['2']);
 
         memoSub.close();
       });
@@ -723,22 +688,19 @@ void main() {
           final completer = Completer<void>();
 
           // ストリームController経由で初期一覧を提供
-          when(
-            () => mockMemoRepository.watchAllMemos(any()),
-          ).thenAnswer((_) => streamController.stream);
+          when(() => mockMemoRepository.watchAllMemos(any()))
+              .thenAnswer((_) => streamController.stream);
 
-          when(
-            () => mockMemoRepository.updateSortOrders(any(), any()),
-          ).thenAnswer((_) => completer.future);
+          when(() => mockMemoRepository.updateSortOrders(any(), any()))
+              .thenAnswer((_) => completer.future);
 
           final memoSub = container.listen(memoProvider, (_, _) {});
           streamController.add(mockMemos);
           await container.read(memoProvider.future);
 
           // 初期順序: ['2', '1', '3']
-          check(
-            container.read(memoProvider).value!.map((m) => m.id).toList(),
-          ).deepEquals(['2', '1', '3']);
+          check(container.read(memoProvider).value!.map((m) => m.id).toList())
+              .deepEquals(['2', '1', '3']);
 
           // 並び替えを開始（保存処理は completer.future で待機中）
           final reorderFuture = container
@@ -747,9 +709,8 @@ void main() {
 
           // 保存待機中に、別の操作でメモ '3' が削除されたストリームが流れる
           final remainingMemos = [mockMemos[0], mockMemos[1]]; // '1' と '2' のみ
-          when(
-            () => mockMemoRepository.getLocalMemos(any()),
-          ).thenAnswer((_) async => remainingMemos);
+          when(() => mockMemoRepository.getLocalMemos(any()))
+              .thenAnswer((_) async => remainingMemos);
           streamController.add(remainingMemos);
           await pumpEventQueue();
 
@@ -782,15 +743,12 @@ void main() {
           mockMemos[2].copyWith(sortOrder: 1), // '3'
           mockMemos[0].copyWith(sortOrder: 2), // '1'
         ];
-        when(
-          () => mockMemoRepository.watchAllMemos(any()),
-        ).thenAnswer((_) => streamController.stream);
-        when(
-          () => mockMemoRepository.getLocalMemos(any()),
-        ).thenAnswer((_) async => initialCustomMemos);
-        when(
-          () => mockMemoRepository.updateSortOrders(any(), any()),
-        ).thenAnswer((_) => completer.future);
+        when(() => mockMemoRepository.watchAllMemos(any()))
+            .thenAnswer((_) => streamController.stream);
+        when(() => mockMemoRepository.getLocalMemos(any()))
+            .thenAnswer((_) async => initialCustomMemos);
+        when(() => mockMemoRepository.updateSortOrders(any(), any()))
+            .thenAnswer((_) => completer.future);
 
         container
             .read(memoFilterProvider.notifier)
@@ -802,9 +760,8 @@ void main() {
         await container.read(memoProvider.future);
 
         // 初期順序（custom）: ['2', '3', '1']
-        check(
-          container.read(memoProvider).value!.map((m) => m.id).toList(),
-        ).deepEquals(['2', '3', '1']);
+        check(container.read(memoProvider).value!.map((m) => m.id).toList())
+            .deepEquals(['2', '3', '1']);
 
         // 並び替えを開始（待機中は _activeReorderCount > 0 のため確定リストが更新されない）
         final reorderFuture = container
@@ -826,9 +783,8 @@ void main() {
           mockMemos[2].copyWith(sortOrder: 2),
           mockMemos[0].copyWith(sortOrder: 3),
         ];
-        when(
-          () => mockMemoRepository.getLocalMemos(any()),
-        ).thenAnswer((_) async => dbAfterInsert);
+        when(() => mockMemoRepository.getLocalMemos(any()))
+            .thenAnswer((_) async => dbAfterInsert);
         streamController.add(dbAfterInsert);
         await pumpEventQueue();
 
@@ -837,9 +793,8 @@ void main() {
         await check(reorderFuture).throws<Exception>();
 
         // '4' が 999999 扱いで末尾に移動せず先頭（index 0）に維持され、既存メモも確定順のまま戻ること
-        check(
-          container.read(memoProvider).value!.map((m) => m.id).toList(),
-        ).deepEquals(['4', '2', '3', '1']);
+        check(container.read(memoProvider).value!.map((m) => m.id).toList())
+            .deepEquals(['4', '2', '3', '1']);
       });
 
       test('reorderMemos: '
@@ -854,15 +809,12 @@ void main() {
           mockMemos[0].copyWith(sortOrder: 1), // '1'
           mockMemos[2].copyWith(sortOrder: 2), // '3'
         ];
-        when(
-          () => mockMemoRepository.watchAllMemos(any()),
-        ).thenAnswer((_) => streamController.stream);
-        when(
-          () => mockMemoRepository.getLocalMemos(any()),
-        ).thenAnswer((_) async => initialCustomMemos);
-        when(
-          () => mockMemoRepository.updateSortOrders(any(), any()),
-        ).thenAnswer((_) => completer.future);
+        when(() => mockMemoRepository.watchAllMemos(any()))
+            .thenAnswer((_) => streamController.stream);
+        when(() => mockMemoRepository.getLocalMemos(any()))
+            .thenAnswer((_) async => initialCustomMemos);
+        when(() => mockMemoRepository.updateSortOrders(any(), any()))
+            .thenAnswer((_) => completer.future);
 
         container
             .read(memoFilterProvider.notifier)
@@ -913,9 +865,8 @@ void main() {
 
         // 既存メモ ['2', '1', '3'] のロールバックを保ちつつ、
         // 先頭追加 '4' は先頭、中間復元 '5' は中間に配置されること
-        check(
-          container.read(memoProvider).value!.map((m) => m.id).toList(),
-        ).deepEquals(['4', '2', '5', '1', '3']);
+        check(container.read(memoProvider).value!.map((m) => m.id).toList())
+            .deepEquals(['4', '2', '5', '1', '3']);
       });
 
       test('reorderMemos: '
@@ -925,15 +876,12 @@ void main() {
         final completer = Completer<void>();
         addTearDown(streamController.close);
 
-        when(
-          () => mockMemoRepository.watchAllMemos(any()),
-        ).thenAnswer((_) => streamController.stream);
-        when(
-          () => mockMemoRepository.updateSortOrders(any(), any()),
-        ).thenAnswer((_) => completer.future);
-        when(
-          () => mockMemoRepository.getLocalMemos(any()),
-        ).thenThrow(Exception('DB Read Error'));
+        when(() => mockMemoRepository.watchAllMemos(any()))
+            .thenAnswer((_) => streamController.stream);
+        when(() => mockMemoRepository.updateSortOrders(any(), any()))
+            .thenAnswer((_) => completer.future);
+        when(() => mockMemoRepository.getLocalMemos(any()))
+            .thenThrow(Exception('DB Read Error'));
 
         final memoSub = container.listen(memoProvider, (_, _) {});
         addTearDown(memoSub.close);
@@ -960,9 +908,8 @@ void main() {
         await check(reorderFuture).throws<Exception>();
 
         // getLocalMemos が失敗してもクラッシュせず、現在のstateをもとにロールバックされること
-        check(
-          container.read(memoProvider).value!.map((m) => m.id).toList(),
-        ).deepEquals(['4', '2', '1', '3']);
+        check(container.read(memoProvider).value!.map((m) => m.id).toList())
+            .deepEquals(['4', '2', '1', '3']);
       });
 
       test('reorderMemos: custom以外のソート時は最新順を維持すること', () async {
@@ -970,17 +917,14 @@ void main() {
         final completer = Completer<void>();
         addTearDown(streamController.close);
 
-        when(
-          () => mockMemoRepository.watchAllMemos(any()),
-        ).thenAnswer((_) => streamController.stream);
-        when(
-          () => mockMemoRepository.updateSortOrders(any(), any()),
-        ).thenAnswer((_) => completer.future);
+        when(() => mockMemoRepository.watchAllMemos(any()))
+            .thenAnswer((_) => streamController.stream);
+        when(() => mockMemoRepository.updateSortOrders(any(), any()))
+            .thenAnswer((_) => completer.future);
 
         final updatedMemo = mockMemos[0].copyWith(title: 'Zebra');
-        when(
-          () => mockMemoRepository.getLocalMemos(any()),
-        ).thenAnswer((_) async => [updatedMemo, mockMemos[1], mockMemos[2]]);
+        when(() => mockMemoRepository.getLocalMemos(any()))
+            .thenAnswer((_) async => [updatedMemo, mockMemos[1], mockMemos[2]]);
 
         container
             .read(memoFilterProvider.notifier)
@@ -996,9 +940,8 @@ void main() {
             .reorderMemos(0, 1);
 
         // 楽観的更新中は ['2', '1', '3'] であることを確認
-        check(
-          container.read(memoProvider).value!.map((m) => m.id).toList(),
-        ).deepEquals(['2', '1', '3']);
+        check(container.read(memoProvider).value!.map((m) => m.id).toList())
+            .deepEquals(['2', '1', '3']);
 
         completer.completeError(Exception('Write Error'));
         await check(reorderFuture).throws<Exception>();
@@ -1015,15 +958,12 @@ void main() {
         final completer = Completer<void>();
         addTearDown(streamController.close);
 
-        when(
-          () => mockMemoRepository.watchAllMemos(any()),
-        ).thenAnswer((_) => streamController.stream);
-        when(
-          () => mockMemoRepository.updateSortOrders(any(), any()),
-        ).thenAnswer((_) => completer.future);
-        when(
-          () => mockMemoRepository.getLocalMemos(any()),
-        ).thenThrow(Exception('DB Read Error'));
+        when(() => mockMemoRepository.watchAllMemos(any()))
+            .thenAnswer((_) => streamController.stream);
+        when(() => mockMemoRepository.updateSortOrders(any(), any()))
+            .thenAnswer((_) => completer.future);
+        when(() => mockMemoRepository.getLocalMemos(any()))
+            .thenThrow(Exception('DB Read Error'));
 
         container
             .read(memoFilterProvider.notifier)
@@ -1039,17 +979,15 @@ void main() {
             .reorderMemos(0, 2);
 
         // 楽観的更新中は ['3', '1', '2'] に並んでいることを確認
-        check(
-          container.read(memoProvider).value!.map((m) => m.id).toList(),
-        ).deepEquals(['3', '1', '2']);
+        check(container.read(memoProvider).value!.map((m) => m.id).toList())
+            .deepEquals(['3', '1', '2']);
 
         completer.completeError(Exception('Write Error'));
         await check(reorderFuture).throws<Exception>();
 
         // DB取得失敗時も custom の場合は確定済みの相対順 ['2', '3', '1'] へ復元されること
-        check(
-          container.read(memoProvider).value!.map((m) => m.id).toList(),
-        ).deepEquals(['2', '3', '1']);
+        check(container.read(memoProvider).value!.map((m) => m.id).toList())
+            .deepEquals(['2', '3', '1']);
       });
 
       test(
@@ -1058,12 +996,10 @@ void main() {
           final updateCompleter = Completer<void>();
           final fetchCompleter = Completer<List<MemoModel>>();
 
-          when(
-            () => mockMemoRepository.updateSortOrders(any(), any()),
-          ).thenAnswer((_) => updateCompleter.future);
-          when(
-            () => mockMemoRepository.getLocalMemos(any()),
-          ).thenAnswer((_) => fetchCompleter.future);
+          when(() => mockMemoRepository.updateSortOrders(any(), any()))
+              .thenAnswer((_) => updateCompleter.future);
+          when(() => mockMemoRepository.getLocalMemos(any()))
+              .thenAnswer((_) => fetchCompleter.future);
 
           final memoSub = container.listen(memoProvider, (_, _) {});
           addTearDown(memoSub.close);
@@ -1089,17 +1025,15 @@ void main() {
           container.read(memoFilterProvider.notifier).setQuery('2');
           await pumpEventQueue();
 
-          check(
-            container.read(memoProvider).value!.map((m) => m.id).toList(),
-          ).deepEquals(['2']);
+          check(container.read(memoProvider).value!.map((m) => m.id).toList())
+              .deepEquals(['2']);
 
           fetchCompleter.complete(mockMemos);
           await check(reorderFuture).throws<Exception>();
 
           // 検索結果 ['2'] がロールバックで上書きされないこと
-          check(
-            container.read(memoProvider).value!.map((m) => m.id).toList(),
-          ).deepEquals(['2']);
+          check(container.read(memoProvider).value!.map((m) => m.id).toList())
+              .deepEquals(['2']);
         },
       );
 
@@ -1136,18 +1070,16 @@ void main() {
         () async {
           final streamController =
               StreamController<List<MemoModel>>.broadcast();
-          when(
-            () => mockMemoRepository.watchAllMemos(any()),
-          ).thenAnswer((_) => streamController.stream);
+          when(() => mockMemoRepository.watchAllMemos(any()))
+              .thenAnswer((_) => streamController.stream);
 
           final memoSub = container.listen(memoProvider, (_, _) {});
           streamController.add(mockMemos);
           await container.read(memoProvider.future);
 
           // 初期順序: ['2', '1', '3']
-          check(
-            container.read(memoProvider).value!.map((m) => m.id).toList(),
-          ).deepEquals(['2', '1', '3']);
+          check(container.read(memoProvider).value!.map((m) => m.id).toList())
+              .deepEquals(['2', '1', '3']);
 
           // 範囲外の各種パターン（負数・リスト長以上）を実行しても例外にならず中断すること
           await container.read(memoProvider.notifier).reorderMemos(-1, 0);
@@ -1158,9 +1090,8 @@ void main() {
           // 保存処理は一度も呼ばれないこと
           verifyNever(() => mockMemoRepository.updateSortOrders(any(), any()));
           // 表示中の並び順が維持されていること
-          check(
-            container.read(memoProvider).value!.map((m) => m.id).toList(),
-          ).deepEquals(['2', '1', '3']);
+          check(container.read(memoProvider).value!.map((m) => m.id).toList())
+              .deepEquals(['2', '1', '3']);
 
           // カウンター（_activeReorderCount）が増えていないことを確認するため、
           // 順序が変わった新しい一覧（'3' を最新にした ['3', '2', '1']）をストリームで流す
@@ -1169,29 +1100,24 @@ void main() {
             mockMemos[1],
             mockMemos[2].copyWith(createdAt: DateTime(2026, 5, 20)),
           ];
-          when(
-            () => mockMemoRepository.getLocalMemos(any()),
-          ).thenAnswer((_) async => updatedStreamMemos);
+          when(() => mockMemoRepository.getLocalMemos(any()))
+              .thenAnswer((_) async => updatedStreamMemos);
           streamController.add(updatedStreamMemos);
           await pumpEventQueue();
 
-          check(
-            container.read(memoProvider).value!.map((m) => m.id).toList(),
-          ).deepEquals(['3', '2', '1']);
+          check(container.read(memoProvider).value!.map((m) => m.id).toList())
+              .deepEquals(['3', '2', '1']);
 
           // 正常な並び替えをわざと失敗させ、直前の確定順 ['3', '2', '1'] へ正しくロールバックされること
           // （カウンターが壊れていれば古い ['2', '1', '3'] に戻ってしまう）
-          when(
-            () => mockMemoRepository.updateSortOrders(any(), any()),
-          ).thenThrow(Exception('DB Error'));
+          when(() => mockMemoRepository.updateSortOrders(any(), any()))
+              .thenThrow(Exception('DB Error'));
 
-          await check(
-            container.read(memoProvider.notifier).reorderMemos(0, 1),
-          ).throws<Exception>();
+          await check(container.read(memoProvider.notifier).reorderMemos(0, 1))
+              .throws<Exception>();
 
-          check(
-            container.read(memoProvider).value!.map((m) => m.id).toList(),
-          ).deepEquals(['3', '2', '1']);
+          check(container.read(memoProvider).value!.map((m) => m.id).toList())
+              .deepEquals(['3', '2', '1']);
 
           memoSub.close();
           await streamController.close();
@@ -1245,18 +1171,15 @@ void main() {
             await userBController.close();
           });
 
-          when(
-            () => mockMemoRepository.watchAllMemos('user_a'),
-          ).thenAnswer((_) => userAController.stream);
-          when(
-            () => mockMemoRepository.watchAllMemos('user_b'),
-          ).thenAnswer((_) => userBController.stream);
-          when(
-            () => mockMemoRepository.updateSortOrders(any(), 'user_a'),
-          ).thenAnswer((_) {
-            callCount++;
-            return callCount == 1 ? completerA1.future : completerA2.future;
-          });
+          when(() => mockMemoRepository.watchAllMemos('user_a'))
+              .thenAnswer((_) => userAController.stream);
+          when(() => mockMemoRepository.watchAllMemos('user_b'))
+              .thenAnswer((_) => userBController.stream);
+          when(() => mockMemoRepository.updateSortOrders(any(), 'user_a'))
+              .thenAnswer((_) {
+                callCount++;
+                return callCount == 1 ? completerA1.future : completerA2.future;
+              });
 
           final authContainer = createAuthContainer();
           final memoSub = authContainer.listen(memoProvider, (_, _) {});
@@ -1281,9 +1204,8 @@ void main() {
           //    AsyncLoading のまま（AsyncData に復元されないこと）
           completerA1.completeError(Exception('User A DB Error 1'));
           await reorderFuture1;
-          check(
-            authContainer.read(memoProvider),
-          ).isA<AsyncLoading<List<MemoModel>>>();
+          check(authContainer.read(memoProvider))
+              .isA<AsyncLoading<List<MemoModel>>>();
 
           // user_b のデータが届けば正常に表示されること
           final userBMemos = [
@@ -1319,12 +1241,10 @@ void main() {
               StreamController<List<MemoModel>>.broadcast();
           addTearDown(streamController.close);
 
-          when(
-            () => mockMemoRepository.watchAllMemos('user_a'),
-          ).thenAnswer((_) => streamController.stream);
-          when(
-            () => mockMemoRepository.updateSortOrders(any(), 'user_a'),
-          ).thenAnswer((_) => completer1.future);
+          when(() => mockMemoRepository.watchAllMemos('user_a'))
+              .thenAnswer((_) => streamController.stream);
+          when(() => mockMemoRepository.updateSortOrders(any(), 'user_a'))
+              .thenAnswer((_) => completer1.future);
 
           final authContainer = createAuthContainer();
           final memoSub = authContainer.listen(memoProvider, (_, _) {});
@@ -1351,9 +1271,8 @@ void main() {
           await reorderFuture;
 
           // 旧セッションの完了結果で新セッションのソート順が勝手に custom へ変更されていないこと
-          check(
-            authContainer.read(memoFilterProvider).sortOrder,
-          ).equals(MemoSortOrder.createdAtDesc);
+          check(authContainer.read(memoFilterProvider).sortOrder)
+              .equals(MemoSortOrder.createdAtDesc);
         },
       );
 
@@ -1362,12 +1281,10 @@ void main() {
         () async {
           for (final shouldFail in [false, true]) {
             final completer = Completer<void>();
-            when(
-              () => mockMemoRepository.watchAllMemos(any()),
-            ).thenAnswer((_) => Stream.value(mockMemos));
-            when(
-              () => mockMemoRepository.updateSortOrders(any(), any()),
-            ).thenAnswer((_) => completer.future);
+            when(() => mockMemoRepository.watchAllMemos(any()))
+                .thenAnswer((_) => Stream.value(mockMemos));
+            when(() => mockMemoRepository.updateSortOrders(any(), any()))
+                .thenAnswer((_) => completer.future);
 
             final disposableContainer = ProviderContainer(
               overrides: [
@@ -1413,18 +1330,14 @@ void main() {
             await userBController.close();
           });
 
-          when(
-            () => mockMemoRepository.watchAllMemos('user_a'),
-          ).thenAnswer((_) => userAController.stream);
-          when(
-            () => mockMemoRepository.watchAllMemos('user_b'),
-          ).thenAnswer((_) => userBController.stream);
-          when(
-            () => mockMemoRepository.updateSortOrders(any(), 'user_a'),
-          ).thenAnswer((_) => updateCompleter.future);
-          when(
-            () => mockMemoRepository.getLocalMemos('user_a'),
-          ).thenAnswer((_) => fetchCompleter.future);
+          when(() => mockMemoRepository.watchAllMemos('user_a'))
+              .thenAnswer((_) => userAController.stream);
+          when(() => mockMemoRepository.watchAllMemos('user_b'))
+              .thenAnswer((_) => userBController.stream);
+          when(() => mockMemoRepository.updateSortOrders(any(), 'user_a'))
+              .thenAnswer((_) => updateCompleter.future);
+          when(() => mockMemoRepository.getLocalMemos('user_a'))
+              .thenAnswer((_) => fetchCompleter.future);
 
           final authContainer = createAuthContainer();
           final memoSub = authContainer.listen(memoProvider, (_, _) {});

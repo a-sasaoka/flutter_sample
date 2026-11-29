@@ -1,16 +1,19 @@
 import 'dart:async';
 
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/src/core/widgets/empty_state_widget.dart';
 import 'package:flutter_sample/src/features/user/data/user_repository.dart';
 import 'package:flutter_sample/src/features/user/domain/user_model.dart';
 import 'package:flutter_sample/src/features/user/presentation/user_list_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+
 import '../../../core/widgets/widgets_test_helper.dart';
 
 // --- モック定義 ---
@@ -23,9 +26,8 @@ void main() {
   setUp(() {
     mockL10n = MockAppLocalizations();
     when(() => mockL10n.userListTitle).thenReturn('User List');
-    when(
-      () => mockL10n.userListLastFetched(any()),
-    ).thenReturn('Last fetched: 2026/05/17 10:30');
+    when(() => mockL10n.userListLastFetched(any()))
+        .thenReturn('Last fetched: 2026/05/17 10:30');
     when(() => mockL10n.userListEmpty).thenReturn('No users found.');
     when(() => mockL10n.errorUnknown).thenReturn('Error Occurred');
     when(() => mockL10n.userListFetchError).thenReturn('Pull to refresh');
@@ -86,9 +88,8 @@ void main() {
     });
     testWidgets('【状態系】Loading状態の時にインジケータが表示されること', (tester) async {
       final completer = Completer<(List<UserModel>, DateTime)>();
-      when(
-        () => mockRepository.fetchUsers(),
-      ).thenAnswer((_) => completer.future);
+      when(() => mockRepository.fetchUsers())
+          .thenAnswer((_) => completer.future);
 
       await pumpUserListScreen(tester);
       await tester.pump();
@@ -98,9 +99,8 @@ void main() {
 
     testWidgets('【正常系】Data状態でユーザー一覧が正しく表示され、カードをタップできること', (tester) async {
       final dummyUsers = [createDummyUser(1), createDummyUser(2)];
-      when(
-        () => mockRepository.fetchUsers(),
-      ).thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      when(() => mockRepository.fetchUsers())
+          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
@@ -119,9 +119,8 @@ void main() {
     testWidgets('【UIテスト】大量リストのスクロールと画面外のカードタップ検証', (tester) async {
       // 1. ダミーデータを100件用意
       final dummyUsers = List.generate(100, createDummyUser);
-      when(
-        () => mockRepository.fetchUsers(),
-      ).thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      when(() => mockRepository.fetchUsers())
+          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
 
       // 2. 画面を描画
       await pumpUserListScreen(tester);
@@ -154,9 +153,8 @@ void main() {
     });
 
     testWidgets('【正常系】データが空の場合、専用の表示がされること', (tester) async {
-      when(
-        () => mockRepository.fetchUsers(),
-      ).thenAnswer((_) async => (<UserModel>[], dummyTimestamp));
+      when(() => mockRepository.fetchUsers())
+          .thenAnswer((_) async => (<UserModel>[], dummyTimestamp));
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
@@ -168,12 +166,10 @@ void main() {
     testWidgets('【正常系】引っ張って更新（Pull-to-Refresh）でデータが再取得されること', (tester) async {
       final dummyUsers = [createDummyUser(1)];
 
-      when(
-        () => mockRepository.fetchUsers(),
-      ).thenAnswer((_) async => (dummyUsers, dummyTimestamp));
-      when(
-        () => mockRepository.fetchUsers(forceRefresh: true),
-      ).thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      when(() => mockRepository.fetchUsers())
+          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      when(() => mockRepository.fetchUsers(forceRefresh: true))
+          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
@@ -193,13 +189,11 @@ void main() {
       tester,
     ) async {
       final exception = Exception('API Error');
-      when(
-        () => mockRepository.fetchUsers(),
-      ).thenAnswer((_) async => throw exception);
+      when(() => mockRepository.fetchUsers())
+          .thenAnswer((_) async => throw exception);
 
-      when(
-        () => mockRepository.fetchUsers(forceRefresh: true),
-      ).thenAnswer((_) async => (<UserModel>[], dummyTimestamp));
+      when(() => mockRepository.fetchUsers(forceRefresh: true))
+          .thenAnswer((_) async => (<UserModel>[], dummyTimestamp));
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
@@ -208,9 +202,8 @@ void main() {
       check(find.text('Pull to refresh')).findsOne();
 
       // リトライ実行前に SnackBar を消去して干渉を防ぐ
-      ScaffoldMessenger.of(
-        tester.element(find.byType(UserListScreen)),
-      ).removeCurrentSnackBar();
+      ScaffoldMessenger.of(tester.element(find.byType(UserListScreen)))
+          .removeCurrentSnackBar();
       await tester.pump();
 
       await tester.tap(find.widgetWithText(FilledButton, 'Retry'));
@@ -231,18 +224,16 @@ void main() {
 
     testWidgets('【正常系】データ保持時にエラーが発生した場合でも、以前のリストが表示され続けること', (tester) async {
       final dummyUsers = [createDummyUser(1)];
-      when(
-        () => mockRepository.fetchUsers(),
-      ).thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      when(() => mockRepository.fetchUsers())
+          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
 
       check(find.text('Test User 1')).findsOne();
 
-      when(
-        () => mockRepository.fetchUsers(forceRefresh: true),
-      ).thenAnswer((_) async => throw Exception('Network Error'));
+      when(() => mockRepository.fetchUsers(forceRefresh: true))
+          .thenAnswer((_) async => throw Exception('Network Error'));
 
       await tester.drag(find.byType(ListView), const Offset(0, 500));
       await tester.pump();
@@ -264,9 +255,8 @@ void main() {
         createDummyUser(1), // Test User 1 (test1@example.com)
         createDummyUser(2), // Test User 2 (test2@example.com)
       ];
-      when(
-        () => mockRepository.fetchUsers(),
-      ).thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      when(() => mockRepository.fetchUsers())
+          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
@@ -297,9 +287,8 @@ void main() {
 
     testWidgets('【検索機能】検索結果が0件のときクリアボタンが表示され、タップでクリアされること', (tester) async {
       final dummyUsers = [createDummyUser(1)];
-      when(
-        () => mockRepository.fetchUsers(),
-      ).thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      when(() => mockRepository.fetchUsers())
+          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
@@ -340,9 +329,8 @@ void main() {
 
     testWidgets('【UIテスト】画面外タップでキーボードのフォーカスが外れること', (tester) async {
       final dummyUsers = [createDummyUser(1)];
-      when(
-        () => mockRepository.fetchUsers(),
-      ).thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      when(() => mockRepository.fetchUsers())
+          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();

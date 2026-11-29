@@ -44,7 +44,7 @@ abstract class _$MemoNotifier extends $StreamNotifier<List<MemoModel>> {
   Stream<List<MemoModel>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<List<MemoModel>>, List<MemoModel>>;
     final element =
         ref.element
@@ -54,6 +54,6 @@ abstract class _$MemoNotifier extends $StreamNotifier<List<MemoModel>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

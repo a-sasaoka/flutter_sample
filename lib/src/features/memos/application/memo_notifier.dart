@@ -86,21 +86,33 @@ class MemoNotifier extends _$MemoNotifier {
     final sortedMemos = [...memos];
 
     final comparator = switch (sortOrder) {
-      MemoSortOrder.createdAtDesc =>
-        (MemoModel a, MemoModel b) => b.createdAt.compareTo(a.createdAt),
-      MemoSortOrder.createdAtAsc =>
-        (MemoModel a, MemoModel b) => a.createdAt.compareTo(b.createdAt),
-      MemoSortOrder.updatedAtDesc =>
-        (MemoModel a, MemoModel b) => b.updatedAt.compareTo(a.updatedAt),
-      MemoSortOrder.updatedAtAsc =>
-        (MemoModel a, MemoModel b) => a.updatedAt.compareTo(b.updatedAt),
+      MemoSortOrder.createdAtDesc => (
+        MemoModel a,
+        MemoModel b,
+      ) => b.createdAt.compareTo(a.createdAt),
+      MemoSortOrder.createdAtAsc => (
+        MemoModel a,
+        MemoModel b,
+      ) => a.createdAt.compareTo(b.createdAt),
+      MemoSortOrder.updatedAtDesc => (
+        MemoModel a,
+        MemoModel b,
+      ) => b.updatedAt.compareTo(a.updatedAt),
+      MemoSortOrder.updatedAtAsc => (
+        MemoModel a,
+        MemoModel b,
+      ) => a.updatedAt.compareTo(b.updatedAt),
       MemoSortOrder.titleAsc => (MemoModel a, MemoModel b) => a.title.compareTo(
         b.title,
       ),
-      MemoSortOrder.titleDesc =>
-        (MemoModel a, MemoModel b) => b.title.compareTo(a.title),
-      MemoSortOrder.custom =>
-        (MemoModel a, MemoModel b) => a.sortOrder.compareTo(b.sortOrder),
+      MemoSortOrder.titleDesc => (
+        MemoModel a,
+        MemoModel b,
+      ) => b.title.compareTo(a.title),
+      MemoSortOrder.custom => (
+        MemoModel a,
+        MemoModel b,
+      ) => a.sortOrder.compareTo(b.sortOrder),
     };
     sortedMemos.sort(comparator);
     return sortedMemos;

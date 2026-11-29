@@ -13,7 +13,7 @@ part 'image_cache_service.g.dart';
 /// 画像キャッシュ管理サービス
 class ImageCacheService {
   /// コンストラクタ
-  const ImageCacheService({required this.talker, required this.cacheManager});
+  const new({required this.talker, required this.cacheManager});
 
   /// ロガー
   final Talker talker;

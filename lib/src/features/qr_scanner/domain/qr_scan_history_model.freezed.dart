@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'qr_scan_history_model.dart';
@@ -9,6 +9,7 @@ part of 'qr_scan_history_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $QrScanHistoryModelCopyWith<QrScanHistoryModel> get copyWith => _$QrScanHistoryM
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QrScanHistoryModel&&(identical(other.id, id) || other.id == id)&&(identical(other.rawValue, rawValue) || other.rawValue == rawValue)&&(identical(other.scannedAt, scannedAt) || other.scannedAt == scannedAt));
+  final _this = this as QrScanHistoryModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QrScanHistoryModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.rawValue, _this.rawValue) || other.rawValue == _this.rawValue)&&(identical(other.scannedAt, _this.scannedAt) || other.scannedAt == _this.scannedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,rawValue,scannedAt);
+int get hashCode {
+  final _this = this as QrScanHistoryModel;
+  return Object.hash(runtimeType,_this.id,_this.rawValue,_this.scannedAt);
+}
 
 @override
 String toString() {
-  return 'QrScanHistoryModel(id: $id, rawValue: $rawValue, scannedAt: $scannedAt)';
+  final _this = this as QrScanHistoryModel;
+  return 'QrScanHistoryModel(id: ${_this.id}, rawValue: ${_this.rawValue}, scannedAt: ${_this.scannedAt})';
 }
 
 
@@ -63,7 +69,7 @@ class _$QrScanHistoryModelCopyWithImpl<$Res>
 /// Create a copy of QrScanHistoryModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? rawValue = null,Object? scannedAt = null,}) {
-  return _then(_self.copyWith(
+  return _then(QrScanHistoryModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,rawValue: null == rawValue ? _self.rawValue : rawValue // ignore: cast_nullable_to_non_nullable
 as String,scannedAt: null == scannedAt ? _self.scannedAt : scannedAt // ignore: cast_nullable_to_non_nullable
@@ -219,16 +225,18 @@ _$QrScanHistoryModelCopyWith<_QrScanHistoryModel> get copyWith => __$QrScanHisto
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QrScanHistoryModel&&(identical(other.id, id) || other.id == id)&&(identical(other.rawValue, rawValue) || other.rawValue == rawValue)&&(identical(other.scannedAt, scannedAt) || other.scannedAt == scannedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _QrScanHistoryModel&&(identical(other.id, id) || other.id == id)&&(identical(other.rawValue, rawValue) || other.rawValue == rawValue)&&(identical(other.scannedAt, scannedAt) || other.scannedAt == scannedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,rawValue,scannedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,rawValue,scannedAt);
+}
 
 @override
 String toString() {
-  return 'QrScanHistoryModel(id: $id, rawValue: $rawValue, scannedAt: $scannedAt)';
+    return 'QrScanHistoryModel(id: $id, rawValue: $rawValue, scannedAt: $scannedAt)';
 }
 
 

@@ -23,7 +23,7 @@ class AppLifecycle extends _$AppLifecycle {
 }
 
 class _AppLifecycleObserver extends WidgetsBindingObserver {
-  _AppLifecycleObserver(this.onStateChanged);
+  new(this.onStateChanged);
   final ValueChanged<AppLifecycleState> onStateChanged;
 
   @override

@@ -1,7 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_hooks/flutter_hooks.dart' hide useTabController;
 import 'package:flutter_sample/src/core/config/flavor_provider.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/widgets/not_found_screen.dart';
@@ -9,11 +8,13 @@ import 'package:flutter_sample/src/features/dev_tools/application/secure_storage
 import 'package:flutter_sample/src/features/dev_tools/application/shared_preferences_provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_hooks/material_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 開発者向けストレージ確認・編集画面
 class DeveloperStorageScreen extends HookConsumerWidget {
   /// コンストラクタ
-  const DeveloperStorageScreen({this.initialTabIndex = 0, super.key});
+  const new({this.initialTabIndex = 0, super.key});
 
   /// 初期表示するタブのインデックス
   final int initialTabIndex;
@@ -129,19 +130,17 @@ class DeveloperStorageScreen extends HookConsumerWidget {
 
   /// 新規追加ダイアログを表示
   void _showAddDialog(BuildContext context, WidgetRef ref, int tabIndex) {
-    unawaited(
-      showDialog<void>(
-        context: context,
-        builder: (context) =>
-            tabIndex == 0 ? const _AddPrefsDialog() : const _AddSecureDialog(),
-      ),
+    showDialog<void>(
+      context: context,
+      builder: (context) =>
+          tabIndex == 0 ? const _AddPrefsDialog() : const _AddSecureDialog(),
     );
   }
 }
 
 /// SharedPreferencesの一覧と操作を行うウィジェット
 class _SharedPreferencesTab extends ConsumerWidget {
-  const _SharedPreferencesTab({required this.data});
+  const new({required this.data});
 
   final Map<String, Object?> data;
 
@@ -197,12 +196,10 @@ class _SharedPreferencesTab extends ConsumerWidget {
             ],
           ),
           onTap: () {
-            unawaited(
-              showDialog<void>(
-                context: context,
-                builder: (context) =>
-                    _EditPrefsDialog(storageKey: key, currentValue: value),
-              ),
+            showDialog<void>(
+              context: context,
+              builder: (context) =>
+                  _EditPrefsDialog(storageKey: key, currentValue: value),
             );
           },
         );
@@ -213,7 +210,7 @@ class _SharedPreferencesTab extends ConsumerWidget {
 
 /// SecureStorageの一覧と操作を行うウィジェット
 class _SecureStorageTab extends ConsumerWidget {
-  const _SecureStorageTab({required this.data});
+  const new({required this.data});
 
   final Map<String, String> data;
 
@@ -247,14 +244,10 @@ class _SecureStorageTab extends ConsumerWidget {
             },
           ),
           onTap: () {
-            unawaited(
-              showDialog<void>(
-                context: context,
-                builder: (context) => _EditSecureDialog(
-                  storageKey: key,
-                  currentValue: value ?? '',
-                ),
-              ),
+            showDialog<void>(
+              context: context,
+              builder: (context) =>
+                  _EditSecureDialog(storageKey: key, currentValue: value ?? ''),
             );
           },
         );
@@ -269,13 +262,13 @@ enum _StorageType {
   doubleType('double'),
   boolType('bool');
 
-  const _StorageType(this.label);
+  new(this.label);
   final String label;
 }
 
 /// SharedPreferencesの新規追加ダイアログ
 class _AddPrefsDialog extends HookConsumerWidget {
-  const _AddPrefsDialog();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -371,10 +364,7 @@ class _AddPrefsDialog extends HookConsumerWidget {
 
 /// SharedPreferencesの編集ダイアログ
 class _EditPrefsDialog extends HookConsumerWidget {
-  const _EditPrefsDialog({
-    required this.storageKey,
-    required this.currentValue,
-  });
+  const new({required this.storageKey, required this.currentValue});
 
   final String storageKey;
   final Object? currentValue;
@@ -454,7 +444,7 @@ class _EditPrefsDialog extends HookConsumerWidget {
 
 /// SecureStorageの新規追加ダイアログ
 class _AddSecureDialog extends HookConsumerWidget {
-  const _AddSecureDialog();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -507,10 +497,7 @@ class _AddSecureDialog extends HookConsumerWidget {
 
 /// SecureStorageの編集ダイアログ
 class _EditSecureDialog extends HookConsumerWidget {
-  const _EditSecureDialog({
-    required this.storageKey,
-    required this.currentValue,
-  });
+  const new({required this.storageKey, required this.currentValue});
 
   final String storageKey;
   final String currentValue;

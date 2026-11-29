@@ -86,7 +86,7 @@ abstract class _$AccountDeletionNoticeNotifier
   AccountDeletionNoticeStatus build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<AccountDeletionNoticeStatus, AccountDeletionNoticeStatus>;
@@ -101,6 +101,6 @@ abstract class _$AccountDeletionNoticeNotifier
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

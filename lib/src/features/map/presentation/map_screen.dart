@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/ui/snackbar_extension.dart';
@@ -21,11 +20,12 @@ import 'package:flutter_sample/src/features/map/presentation/widgets/spot_detail
 import 'package:flutter_sample/src/features/map/presentation/widgets/transit_guide_bottom_sheet.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 🗺️ ネイティブ地図描画・現在地移動・住所ランドマーク検索・ルート案内を行う MapScreen
 class MapScreen extends HookConsumerWidget {
   /// コンストラクタ
-  const MapScreen({super.key});
+  const new({super.key});
 
   /// デフォルトの初期表示位置 (東京駅周辺)
   static const CameraPosition _initialCameraPosition = CameraPosition(
@@ -95,34 +95,33 @@ class MapScreen extends HookConsumerWidget {
           ),
         );
       }
-      unawaited(
-        showModalBottomSheet<void>(
-          context: context,
-          builder: (modalContext) {
-            return SpotDetailBottomSheet(
-              spot: spot,
-              onStartRoutePressed: () {
-                final currentLocation = switch (ref.read(mapProvider)) {
-                  LocationStateSuccess(:final position) => LatLng(
-                    position.latitude,
-                    position.longitude,
-                  ),
-                  _ => _initialCameraPosition.target,
-                };
 
-                unawaited(
-                  ref
-                      .read(mapRouteProvider.notifier)
-                      .searchRoute(
-                        origin: currentLocation,
-                        destination: latLng,
-                        destinationName: spot.name,
-                      ),
-                );
-              },
-            );
-          },
-        ),
+      showModalBottomSheet<void>(
+        context: context,
+        builder: (modalContext) {
+          return SpotDetailBottomSheet(
+            spot: spot,
+            onStartRoutePressed: () {
+              final currentLocation = switch (ref.read(mapProvider)) {
+                LocationStateSuccess(:final position) => LatLng(
+                  position.latitude,
+                  position.longitude,
+                ),
+                _ => _initialCameraPosition.target,
+              };
+
+              unawaited(
+                ref
+                    .read(mapRouteProvider.notifier)
+                    .searchRoute(
+                      origin: currentLocation,
+                      destination: latLng,
+                      destinationName: spot.name,
+                    ),
+              );
+            },
+          );
+        },
       );
     }
 
@@ -249,113 +248,110 @@ class MapScreen extends HookConsumerWidget {
               showSpotDetail(spot);
             } else {
               // 複数候補がある場合は候補選択ボトムシートを表示
-              unawaited(
-                showModalBottomSheet<void>(
-                  context: context,
-                  builder: (modalContext) {
-                    return SafeArea(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Text(
-                              l10n.mapSearchSelectCandidateTitle,
-                              style: Theme.of(
-                                modalContext,
-                              ).textTheme.titleMedium,
-                            ),
+
+              showModalBottomSheet<void>(
+                context: context,
+                builder: (modalContext) {
+                  return SafeArea(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text(
+                            l10n.mapSearchSelectCandidateTitle,
+                            style: Theme.of(modalContext).textTheme.titleMedium,
                           ),
-                          const Divider(height: 1),
-                          Flexible(
-                            child: ListView.builder(
-                              shrinkWrap: true,
-                              itemCount: locations.length,
-                              itemBuilder: (context, index) {
-                                final candidate = locations[index];
-                                final spot = candidate.toMapSpot();
-                                return ListTile(
-                                  key: Key('mapCandidateTile_$index'),
-                                  leading: Icon(
-                                    spot.category.icon,
-                                    color: spot.category.color,
-                                  ),
-                                  title: Text(candidate.name),
-                                  subtitle: candidate.address != null
-                                      ? Text(candidate.address!)
-                                      : null,
-                                  trailing: candidate.rating != null
-                                      ? Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(
-                                              Icons.star,
-                                              size: 16,
-                                              color: Colors.amber,
+                        ),
+                        const Divider(height: 1),
+                        Flexible(
+                          child: ListView.builder(
+                            shrinkWrap: true,
+                            itemCount: locations.length,
+                            itemBuilder: (context, index) {
+                              final candidate = locations[index];
+                              final spot = candidate.toMapSpot();
+                              return ListTile(
+                                key: Key('mapCandidateTile_$index'),
+                                leading: Icon(
+                                  spot.category.icon,
+                                  color: spot.category.color,
+                                ),
+                                title: Text(candidate.name),
+                                subtitle: candidate.address != null
+                                    ? Text(candidate.address!)
+                                    : null,
+                                trailing: candidate.rating != null
+                                    ? Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(
+                                            Icons.star,
+                                            size: 16,
+                                            color: Colors.amber,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            candidate.rating!.toStringAsFixed(
+                                              1,
                                             ),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              candidate.rating!.toStringAsFixed(
-                                                1,
-                                              ),
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.bodySmall,
-                                            ),
-                                          ],
-                                        )
-                                      : null,
-                                  onTap: () {
-                                    Navigator.of(modalContext).pop();
-                                    final latLng = LatLng(
-                                      candidate.latitude,
-                                      candidate.longitude,
-                                    );
-                                    final markerIcon =
-                                        BitmapDescriptor.defaultMarkerWithHue(
-                                          spot.category.markerHue,
-                                        );
-                                    markersState.value = {
-                                      Marker(
-                                        markerId: MarkerId(
-                                          'search_result_$index',
-                                        ),
-                                        position: latLng,
-                                        icon: markerIcon,
-                                        infoWindow: InfoWindow(
-                                          title: candidate.name,
-                                          snippet: candidate.address,
-                                        ),
-                                        onTap: () => showSpotDetail(spot),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall,
+                                          ),
+                                        ],
+                                      )
+                                    : null,
+                                onTap: () {
+                                  Navigator.of(modalContext).pop();
+                                  final latLng = LatLng(
+                                    candidate.latitude,
+                                    candidate.longitude,
+                                  );
+                                  final markerIcon =
+                                      BitmapDescriptor.defaultMarkerWithHue(
+                                        spot.category.markerHue,
+                                      );
+                                  markersState.value = {
+                                    Marker(
+                                      markerId: MarkerId(
+                                        'search_result_$index',
                                       ),
-                                    };
-                                    final controller = mapControllerState.value;
-                                    if (controller != null) {
-                                      unawaited(
-                                        controller.animateCamera(
-                                          CameraUpdate.newCameraPosition(
-                                            CameraPosition(
-                                              target: latLng,
-                                              zoom: 16,
-                                            ),
+                                      position: latLng,
+                                      icon: markerIcon,
+                                      infoWindow: InfoWindow(
+                                        title: candidate.name,
+                                        snippet: candidate.address,
+                                      ),
+                                      onTap: () => showSpotDetail(spot),
+                                    ),
+                                  };
+                                  final controller = mapControllerState.value;
+                                  if (controller != null) {
+                                    unawaited(
+                                      controller.animateCamera(
+                                        CameraUpdate.newCameraPosition(
+                                          CameraPosition(
+                                            target: latLng,
+                                            zoom: 16,
                                           ),
                                         ),
-                                      );
-                                    } else {
-                                      pendingLatLngState.value = latLng;
-                                    }
-                                    showSpotDetail(spot);
-                                  },
-                                );
-                              },
-                            ),
+                                      ),
+                                    );
+                                  } else {
+                                    pendingLatLngState.value = latLng;
+                                  }
+                                  showSpotDetail(spot);
+                                },
+                              );
+                            },
                           ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               );
             }
           case MapSearchStateEmpty(:final query):
@@ -516,40 +512,39 @@ class MapScreen extends HookConsumerWidget {
                               if (mode != routeState.route.travelMode) {
                                 if (mode == TravelMode.transit) {
                                   final currentRoute = routeState.route;
-                                  unawaited(
-                                    showModalBottomSheet<void>(
-                                      context: context,
-                                      isScrollControlled: true,
-                                      showDragHandle: true,
-                                      builder: (modalContext) {
-                                        return TransitGuideBottomSheet(
-                                          destinationName:
-                                              currentRoute.destinationName,
-                                          onOpenGoogleMapsPressed: () async {
-                                            Navigator.of(modalContext).pop();
-                                            final launcher = ref.read(
-                                              transitLauncherServiceProvider,
-                                            );
-                                            final success = await launcher
-                                                .launchTransitRoute(
-                                                  origin: currentRoute.origin,
-                                                  destination:
-                                                      currentRoute.destination,
-                                                  destinationName: currentRoute
-                                                      .destinationName,
-                                                );
-                                            if (!success && context.mounted) {
-                                              context.showErrorSnackBar(
-                                                l10n.mapTransitGuideError,
+
+                                  showModalBottomSheet<void>(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    showDragHandle: true,
+                                    builder: (modalContext) {
+                                      return TransitGuideBottomSheet(
+                                        destinationName:
+                                            currentRoute.destinationName,
+                                        onOpenGoogleMapsPressed: () async {
+                                          Navigator.of(modalContext).pop();
+                                          final launcher = ref.read(
+                                            transitLauncherServiceProvider,
+                                          );
+                                          final success = await launcher
+                                              .launchTransitRoute(
+                                                origin: currentRoute.origin,
+                                                destination:
+                                                    currentRoute.destination,
+                                                destinationName: currentRoute
+                                                    .destinationName,
                                               );
-                                            }
-                                          },
-                                          onCancelPressed: () {
-                                            Navigator.of(modalContext).pop();
-                                          },
-                                        );
-                                      },
-                                    ),
+                                          if (!success && context.mounted) {
+                                            context.showErrorSnackBar(
+                                              l10n.mapTransitGuideError,
+                                            );
+                                          }
+                                        },
+                                        onCancelPressed: () {
+                                          Navigator.of(modalContext).pop();
+                                        },
+                                      );
+                                    },
                                   );
                                   return;
                                 }

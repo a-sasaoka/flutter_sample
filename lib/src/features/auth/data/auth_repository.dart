@@ -34,14 +34,13 @@ AuthRepository authRepository(Ref ref) {
 /// 認証リポジトリの実装クラス
 class AuthRepository {
   /// コンストラクタ
-  AuthRepository({
+  new({
     required this.api,
     required this.tokenStorage,
     required this.talker,
-    required CustomAuthInvalidationStore invalidationStore,
+    required this._invalidationStore,
     AuthSessionLock? sessionLock,
-  }) : _invalidationStore = invalidationStore,
-       _sessionLock = sessionLock ?? AuthSessionLock();
+  }) : _sessionLock = sessionLock ?? AuthSessionLock();
 
   /// APIクライアント
   final ApiClient api;

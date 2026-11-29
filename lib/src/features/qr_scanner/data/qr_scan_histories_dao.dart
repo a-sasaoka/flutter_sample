@@ -11,7 +11,7 @@ part 'qr_scan_histories_dao.g.dart';
 class QrScanHistoriesDao extends DatabaseAccessor<AppDatabase>
     with _$QrScanHistoriesDaoMixin {
   /// コンストラクタ
-  QrScanHistoriesDao(super.attachedDatabase);
+  new(super.attachedDatabase);
 
   /// すべての履歴をスキャン日時の降順（最新順）でリアルタイム監視する
   Stream<List<QrScanHistory>> watchAllHistories() =>
@@ -53,7 +53,7 @@ class QrScanHistoriesDao extends DatabaseAccessor<AppDatabase>
 }
 
 /// [QrScanHistoriesDao] を提供するプロバイダー
-@riverpod
+@Riverpod(keepAlive: true)
 QrScanHistoriesDao qrScanHistoriesDao(Ref ref) {
   final db = ref.watch(appDatabaseProvider);
   return db.qrScanHistoriesDao;

@@ -15,7 +15,7 @@ enum AppTextScale {
   /// 大（1.15倍）
   large(1.15);
 
-  const AppTextScale(this.scale);
+  new(this.scale);
 
   /// テキストの拡大縮小倍率
   final double scale;

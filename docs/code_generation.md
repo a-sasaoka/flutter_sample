@@ -75,7 +75,7 @@ fvm dart run build_runner build --define "envied_generator:envied=path=.env.dev"
 fvm dart run build_runner build
 
 # 既存の競合ファイルを上書きして確実に再生成する場合
-fvm dart run build_runner build --delete-conflicting-outputs
+fvm dart run build_runner build
 ```
 
 ---

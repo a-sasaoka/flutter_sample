@@ -1,6 +1,7 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/src/core/config/app_theme.dart';
 import 'package:flutter_sample/src/core/config/env_config.dart';
 import 'package:flutter_sample/src/core/config/feature_flags.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_sample/src/features/home/presentation/home_screen.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -52,15 +54,12 @@ void main() {
       when(() => mockL10n.devImageCacheTitle).thenReturn('画像キャッシュデモ');
       when(() => mockL10n.mapTitle).thenReturn('地図');
       when(() => mockL10n.homeQrScannerTitle).thenReturn('QRコードリーダー');
-      when(
-        () => mockL10n.notificationBannerTitle,
-      ).thenReturn('通知をオンにして最新情報を受け取ろう');
-      when(
-        () => mockL10n.notificationBannerBody,
-      ).thenReturn('メッセージの返信や重要なお知らせをリアルタイムでお届けします。');
-      when(
-        () => mockL10n.notificationBannerEnableButton,
-      ).thenReturn('通知をオンにする');
+      when(() => mockL10n.notificationBannerTitle)
+          .thenReturn('通知をオンにして最新情報を受け取ろう');
+      when(() => mockL10n.notificationBannerBody)
+          .thenReturn('メッセージの返信や重要なお知らせをリアルタイムでお届けします。');
+      when(() => mockL10n.notificationBannerEnableButton)
+          .thenReturn('通知をオンにする');
       when(() => mockL10n.notificationBannerSettingsButton).thenReturn('設定を開く');
       when(() => mockL10n.notificationBannerDismiss).thenReturn('閉じる');
       when(() => mockL10n.devRebuildTitle).thenReturn('再ビルド最適化検証');

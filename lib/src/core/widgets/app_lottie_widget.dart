@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/gen/assets.gen.dart';
 import 'package:lottie/lottie.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 🎨 Lottie アニメーションを安全に表示するための共通 Widget
 class AppLottieWidget extends StatelessWidget {
   /// [LottieGenImage]（flutter_gen 生成クラス）からアニメーションを作成するコンストラクタ
-  const AppLottieWidget.asset({
+  const new asset({
     required LottieGenImage lottie,
     super.key,
     this.controller,
@@ -20,7 +20,7 @@ class AppLottieWidget extends StatelessWidget {
        _networkUrl = null;
 
   /// ネットワークURLからアニメーションを作成するコンストラクタ
-  const AppLottieWidget.network({
+  const new network({
     required String url,
     super.key,
     this.controller,
@@ -105,7 +105,7 @@ class AppLottieWidget extends StatelessWidget {
 }
 
 class _FallbackIcon extends StatelessWidget {
-  const _FallbackIcon({this.width, this.height});
+  const new({this.width, this.height});
 
   final double? width;
   final double? height;

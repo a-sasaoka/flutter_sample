@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/app/router/app_router.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/features/chart/application/chart_notifier.dart';
 import 'package:flutter_sample/src/features/chart/domain/chart_type.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// グラフの項目と数値を入力する画面
 class ChartInputScreen extends HookConsumerWidget {
   /// コンストラクタ
-  const ChartInputScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -148,7 +148,7 @@ class ChartInputScreen extends HookConsumerWidget {
 
 /// 個別の項目入力用ウィジェット（再描画最適化のため分割）
 class _ChartItemInput extends ConsumerWidget {
-  const _ChartItemInput({required this.id, super.key});
+  const new({required this.id, super.key});
 
   final String id;
 
@@ -212,9 +212,8 @@ class _ChartItemInput extends ConsumerWidget {
             IconButton(
               icon: Icon(
                 Icons.remove_circle_outline,
-                color: Theme.of(
-                  context,
-                ).colorScheme.error.withValues(alpha: 0.7),
+                color: Theme.of(context).colorScheme.error
+                    .withValues(alpha: 0.7),
               ),
               onPressed: () => ref.read(chartProvider.notifier).removeItem(id),
             ),

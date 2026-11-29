@@ -46,13 +46,11 @@ Interceptor tokenInterceptor(Ref ref) {
 
 /// トークン制御の実装クラス
 class _TokenInterceptor extends Interceptor {
-  _TokenInterceptor({
-    required TokenStorage storage,
-    required Dio baseDio,
-    required TokenRefreshCallback refreshCallback,
-  }) : _storage = storage,
-       _baseDio = baseDio,
-       _refreshCallback = refreshCallback;
+  new({
+    required this._storage,
+    required this._baseDio,
+    required this._refreshCallback,
+  });
 
   final TokenStorage _storage;
   final Dio _baseDio;

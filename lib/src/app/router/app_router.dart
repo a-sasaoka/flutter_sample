@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/app/router/auth_guard.dart';
 import 'package:flutter_sample/src/app/router/firebase_auth_guard.dart';
 import 'package:flutter_sample/src/app/router/main_shell_screen.dart';
@@ -47,20 +46,21 @@ import 'package:flutter_sample/src/features/splash/presentation/splash_state_pro
 import 'package:flutter_sample/src/features/user/presentation/user_list_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app_router.g.dart';
 part 'routes/auth_routes.dart';
-part 'routes/chat_tab_routes.dart';
 part 'routes/chart_tab_routes.dart';
+part 'routes/chat_tab_routes.dart';
+part 'routes/dev_tools_routes.dart';
 part 'routes/home_tab_routes.dart';
 part 'routes/legal_routes.dart';
 part 'routes/memos_tab_routes.dart';
-part 'routes/shell_routes.dart';
 part 'routes/onboarding_routes.dart';
+part 'routes/shell_routes.dart';
 part 'routes/splash_routes.dart';
 part 'routes/user_tab_routes.dart';
-part 'routes/dev_tools_routes.dart';
 
 /// 🌐 GoRouterのインスタンスをRiverpodで提供
 @Riverpod(keepAlive: true)
@@ -77,6 +77,8 @@ GoRouter router(Ref ref) {
       (_, _) => routerListenable.value = !routerListenable.value,
     )
     // オンボーディング完了状態が更新されたときも、画面遷移を再評価する
+    // onboardingProvider は完了状態変化の監視目的のみで購読しており意図的な設計のため抑止
+    // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
     ..listen(
       onboardingProvider,
       (_, _) => routerListenable.value = !routerListenable.value,

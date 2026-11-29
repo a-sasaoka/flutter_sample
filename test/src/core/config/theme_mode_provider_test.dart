@@ -1,15 +1,14 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/config/theme_mode_provider.dart';
 import 'package:flutter_sample/src/core/storage/shared_preferences_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // SharedPreferencesAsyncのモック
-class MockSharedPreferencesAsync extends Mock
-    implements SharedPreferencesAsync {}
+class MockSharedPreferencesAsync extends Mock implements SharedPreferencesAsync;
 
 void main() {
   late MockSharedPreferencesAsync mockPrefs;
@@ -30,9 +29,8 @@ void main() {
   group('ThemeModeNotifier テスト', () {
     test('初期化時(build): 保存されたテーマがない場合は ThemeMode.system を返すこと', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString('theme_mode'),
-      ).thenAnswer((_) async => null);
+      when(() => mockPrefs.getString('theme_mode'))
+          .thenAnswer((_) async => null);
 
       final container = createContainer();
 
@@ -48,9 +46,8 @@ void main() {
       '初期化時(build): "dark" が保存されている場合は ThemeMode.dark を返すこと（拡張メソッドのテスト兼ねる）',
       () async {
         // Arrange
-        when(
-          () => mockPrefs.getString('theme_mode'),
-        ).thenAnswer((_) async => 'dark');
+        when(() => mockPrefs.getString('theme_mode'))
+            .thenAnswer((_) async => 'dark');
 
         final container = createContainer();
 
@@ -64,9 +61,8 @@ void main() {
 
     test('初期化時(build): 無効な文字列が保存されていた場合は ThemeMode.system を返すこと', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString('theme_mode'),
-      ).thenAnswer((_) async => 'invalid_theme');
+      when(() => mockPrefs.getString('theme_mode'))
+          .thenAnswer((_) async => 'invalid_theme');
 
       final container = createContainer();
 
@@ -79,12 +75,10 @@ void main() {
 
     test('set(): 任意のテーマを渡すと状態が更新され、ストレージに保存されること（拡張メソッドのテスト兼ねる）', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString('theme_mode'),
-      ).thenAnswer((_) async => null);
-      when(
-        () => mockPrefs.setString('theme_mode', 'light'),
-      ).thenAnswer((_) async {});
+      when(() => mockPrefs.getString('theme_mode'))
+          .thenAnswer((_) async => null);
+      when(() => mockPrefs.setString('theme_mode', 'light'))
+          .thenAnswer((_) async {});
 
       final container = createContainer();
       await container.read(themeModeProvider.future); // 初期化完了を待つ
@@ -102,12 +96,10 @@ void main() {
 
     test('toggleLightDark(): 現在が system の場合は dark に切り替わること', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString('theme_mode'),
-      ).thenAnswer((_) async => null); // systemスタート
-      when(
-        () => mockPrefs.setString('theme_mode', 'dark'),
-      ).thenAnswer((_) async {});
+      when(() => mockPrefs.getString('theme_mode'))
+          .thenAnswer((_) async => null); // systemスタート
+      when(() => mockPrefs.setString('theme_mode', 'dark'))
+          .thenAnswer((_) async {});
 
       final container = createContainer();
       await container.read(themeModeProvider.future);
@@ -123,12 +115,10 @@ void main() {
 
     test('toggleLightDark(): 現在が dark の場合は light に切り替わること', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString('theme_mode'),
-      ).thenAnswer((_) async => 'dark'); // darkスタート
-      when(
-        () => mockPrefs.setString('theme_mode', 'light'),
-      ).thenAnswer((_) async {});
+      when(() => mockPrefs.getString('theme_mode'))
+          .thenAnswer((_) async => 'dark'); // darkスタート
+      when(() => mockPrefs.setString('theme_mode', 'light'))
+          .thenAnswer((_) async {});
 
       final container = createContainer();
       await container.read(themeModeProvider.future);

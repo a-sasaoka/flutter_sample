@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/app/router/app_router.dart';
 import 'package:flutter_sample/src/core/ui/error_handler.dart';
@@ -6,11 +5,12 @@ import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/features/auth/data/firebase_auth_repository.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Firebase版のサインアップ画面
 class FirebaseSignUpScreen extends HookConsumerWidget {
   /// コンストラクタ
-  const FirebaseSignUpScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,9 +36,8 @@ class FirebaseSignUpScreen extends HookConsumerWidget {
               Icon(
                 Icons.person_add_outlined,
                 size: 80,
-                color: Theme.of(
-                  context,
-                ).colorScheme.primary.withValues(alpha: 0.5),
+                color: Theme.of(context).colorScheme.primary
+                    .withValues(alpha: 0.5),
               ),
               const SizedBox(height: 32),
               TextField(

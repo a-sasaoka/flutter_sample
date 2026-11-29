@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 /// Firebase Analytics の screen_class をカスタマイズして送信するカスタム Observer
 class TypedRouteAnalyticsObserver extends NavigatorObserver {
   /// コンストラクタ
-  TypedRouteAnalyticsObserver({required this.analytics, required this.talker});
+  new({required this.analytics, required this.talker});
 
   /// Firebase Analytics インスタンス
   final FirebaseAnalytics analytics;

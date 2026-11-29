@@ -12,10 +12,7 @@ part 'firebase_performance_dio_interceptor.g.dart';
 /// Dio 通信のレイテンシやデータ転送量を自動計測するインターセプター
 class FirebasePerformanceDioInterceptor extends Interceptor {
   /// コンストラクタ
-  const FirebasePerformanceDioInterceptor({
-    required this.performance,
-    required this.talker,
-  });
+  const new({required this.performance, required this.talker});
 
   /// Firebase Performance インスタンス（null の場合は計測を安全にスキップ）
   final FirebasePerformance? performance;

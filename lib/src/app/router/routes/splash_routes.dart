@@ -4,7 +4,7 @@ part of '../app_router.dart';
 @TypedGoRoute<SplashRoute>(path: '/splash')
 class SplashRoute extends GoRouteData with $SplashRoute {
   /// コンストラクタ
-  const SplashRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/app/router/app_router.dart';
 import 'package:flutter_sample/src/core/ui/error_handler.dart';
@@ -6,11 +5,12 @@ import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/features/auth/data/firebase_auth_repository.dart';
 import 'package:flutter_sample/src/features/auth/presentation/account_deletion_notice_effect.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Firebase版ログイン画面
 class FirebaseLoginScreen extends HookConsumerWidget {
   /// コンストラクタ
-  const FirebaseLoginScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,9 +40,8 @@ class FirebaseLoginScreen extends HookConsumerWidget {
               Icon(
                 Icons.lock_outline,
                 size: 80,
-                color: Theme.of(
-                  context,
-                ).colorScheme.primary.withValues(alpha: 0.5),
+                color: Theme.of(context).colorScheme.primary
+                    .withValues(alpha: 0.5),
               ),
               const SizedBox(height: 32),
               TextField(

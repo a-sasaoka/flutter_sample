@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/ui/error_handler.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
@@ -6,11 +5,12 @@ import 'package:flutter_sample/src/core/ui/snackbar_extension.dart';
 import 'package:flutter_sample/src/features/auth/data/firebase_auth_repository.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// パスワードのリセットメールを送信する画面
 class FirebaseResetPasswordScreen extends HookConsumerWidget {
   /// コンストラクタ
-  const FirebaseResetPasswordScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,16 +36,14 @@ class FirebaseResetPasswordScreen extends HookConsumerWidget {
               Icon(
                 Icons.mail_lock_outlined,
                 size: 80,
-                color: Theme.of(
-                  context,
-                ).colorScheme.primary.withValues(alpha: 0.5),
+                color: Theme.of(context).colorScheme.primary
+                    .withValues(alpha: 0.5),
               ),
               const SizedBox(height: 32),
               Text(
                 l10n.resetPassword,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),

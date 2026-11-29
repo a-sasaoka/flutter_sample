@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/features/ui_effects/presentation/controllers/submit_animation_controller.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lottie/lottie.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 送信状態と連動してアニメーションが切り替わるインタラクティブなLottieボタン
 class InteractiveLottieButton extends HookConsumerWidget {
   /// コンストラクタ
-  const InteractiveLottieButton({
+  const new({
     required this.assetPath,
     required this.onComplete,
     this.buttonText,

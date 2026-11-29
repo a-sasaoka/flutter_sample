@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'notification_payload.dart';
@@ -9,6 +9,7 @@ part of 'notification_payload.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -16,7 +17,6 @@ T _$identity<T>(T value) => value;
 mixin _$NotificationPayload {
 
 /// 遷移先の画面パス（例: `/chat`, `/memos/detail?id=123`）
-// ignore: invalid_annotation_target
 @JsonKey(readValue: _readPath) String? get path;/// 通知のタイトル
  String? get title;/// 通知の本文
  String? get body;/// その他のカスタムデータ
@@ -33,16 +33,21 @@ $NotificationPayloadCopyWith<NotificationPayload> get copyWith => _$Notification
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationPayload&&(identical(other.path, path) || other.path == path)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&const DeepCollectionEquality().equals(other.data, data));
+  final _this = this as NotificationPayload;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationPayload&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.body, _this.body) || other.body == _this.body)&&const DeepCollectionEquality().equals(other.data, _this.data));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,path,title,body,const DeepCollectionEquality().hash(data));
+int get hashCode {
+  final _this = this as NotificationPayload;
+  return Object.hash(runtimeType,_this.path,_this.title,_this.body,const DeepCollectionEquality().hash(_this.data));
+}
 
 @override
 String toString() {
-  return 'NotificationPayload(path: $path, title: $title, body: $body, data: $data)';
+  final _this = this as NotificationPayload;
+  return 'NotificationPayload(path: ${_this.path}, title: ${_this.title}, body: ${_this.body}, data: ${_this.data})';
 }
 
 
@@ -71,7 +76,7 @@ class _$NotificationPayloadCopyWithImpl<$Res>
 /// Create a copy of NotificationPayload
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? path = freezed,Object? title = freezed,Object? body = freezed,Object? data = null,}) {
-  return _then(_self.copyWith(
+  return _then(NotificationPayload(
 path: freezed == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
 as String?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,body: freezed == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
@@ -211,11 +216,10 @@ return $default(_that.path,_that.title,_that.body,_that.data);case _:
 @JsonSerializable()
 
 class _NotificationPayload extends NotificationPayload {
-  const _NotificationPayload({@JsonKey(readValue: _readPath) this.path, this.title, this.body, final  Map<String, dynamic> data = const {}}): _data = data,super._();
+  const _NotificationPayload({@JsonKey(readValue: _readPath) this.path, this.title, this.body,  Map<String, dynamic> data = const {}}): _data = data,super._();
   factory _NotificationPayload.fromJson(Map<String, dynamic> json) => _$NotificationPayloadFromJson(json);
 
 /// 遷移先の画面パス（例: `/chat`, `/memos/detail?id=123`）
-// ignore: invalid_annotation_target
 @override@JsonKey(readValue: _readPath) final  String? path;
 /// 通知のタイトル
 @override final  String? title;
@@ -244,16 +248,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationPayload&&(identical(other.path, path) || other.path == path)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&const DeepCollectionEquality().equals(other._data, _data));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationPayload&&(identical(other.path, path) || other.path == path)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&const DeepCollectionEquality().equals(other.data, _data));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,path,title,body,const DeepCollectionEquality().hash(_data));
+int get hashCode {
+    return Object.hash(runtimeType,path,title,body,const DeepCollectionEquality().hash(_data));
+}
 
 @override
 String toString() {
-  return 'NotificationPayload(path: $path, title: $title, body: $body, data: $data)';
+    return 'NotificationPayload(path: $path, title: $title, body: $body, data: $data)';
 }
 
 

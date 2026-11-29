@@ -16,8 +16,7 @@ TokenStorage tokenStorage(Ref ref) {
 /// トークンストレージクラス
 class TokenStorage {
   /// コンストラクタ
-  const TokenStorage({required FlutterSecureStorage secureStorage})
-    : _secureStorage = secureStorage;
+  const new({required this._secureStorage});
 
   final FlutterSecureStorage _secureStorage;
 

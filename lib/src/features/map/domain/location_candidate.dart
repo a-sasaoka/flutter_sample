@@ -7,7 +7,7 @@ part 'location_candidate.freezed.dart';
 @freezed
 sealed class LocationCandidate with _$LocationCandidate {
   /// コンストラクタ
-  const factory LocationCandidate({
+  const factory({
     required double latitude,
     required double longitude,
     required String name,

@@ -16,7 +16,7 @@ class AppDatabase extends _$AppDatabase {
   /// コンストラクタ
   ///
   /// データベースの接続（[QueryExecutor]）を外部から注入します。
-  AppDatabase(super.e);
+  new(super.e);
 
   @override
   int get schemaVersion => 6;

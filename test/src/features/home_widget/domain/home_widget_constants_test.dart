@@ -47,9 +47,8 @@ void main() {
           packageName: 'jp.example.sample.other',
           flavorName: 'local',
         );
-        check(
-          qualifiedName,
-        ).equals('jp.example.sample.other.MemoWidgetProvider');
+        check(qualifiedName)
+            .equals('jp.example.sample.other.MemoWidgetProvider');
       });
     });
 
@@ -59,12 +58,10 @@ void main() {
       check(HomeWidgetConstants.keyMemoCount).equals('widget_memo_count');
       check(HomeWidgetConstants.keyLatestMemoId).equals('widget_memo_id');
       check(HomeWidgetConstants.keyLatestMemoTitle).equals('widget_memo_title');
-      check(
-        HomeWidgetConstants.keyLatestMemoContent,
-      ).equals('widget_memo_content');
-      check(
-        HomeWidgetConstants.keyLatestMemoUpdatedAt,
-      ).equals('widget_memo_updated_at');
+      check(HomeWidgetConstants.keyLatestMemoContent)
+          .equals('widget_memo_content');
+      check(HomeWidgetConstants.keyLatestMemoUpdatedAt)
+          .equals('widget_memo_updated_at');
       check(HomeWidgetConstants.deepLinkScheme).equals('flsamplelocal');
       check(HomeWidgetConstants.deepLinkHost).equals('memos');
       check(HomeWidgetConstants.deepLinkPathCreate).equals('/memos/create');

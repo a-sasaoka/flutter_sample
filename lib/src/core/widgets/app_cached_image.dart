@@ -1,9 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_sample/src/core/storage/image_cache_service.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// 画像の表示形状を表す列挙型
@@ -27,7 +27,7 @@ enum AppImageShape {
 /// - 予期せぬ例外発生時の Talker への記録（CustomTalkerObserver経由でCrashlyticsに送信）
 class AppCachedImage extends ConsumerWidget {
   /// 通常（四角形）コンストラクタ
-  const AppCachedImage({
+  const new({
     required this.imageUrl,
     super.key,
     this.width,
@@ -42,7 +42,7 @@ class AppCachedImage extends ConsumerWidget {
        size = null;
 
   /// 角丸（Rounded）コンストラクタ
-  const AppCachedImage.rounded({
+  const new rounded({
     required this.imageUrl,
     required BorderRadius this.borderRadius,
     super.key,
@@ -57,7 +57,7 @@ class AppCachedImage extends ConsumerWidget {
        size = null;
 
   /// 円形アバター（Circle）コンストラクタ
-  const AppCachedImage.circle({
+  const new circle({
     required this.imageUrl,
     required double this.size,
     super.key,
@@ -189,11 +189,7 @@ class AppCachedImage extends ConsumerWidget {
 
 /// 読み込み中のシマープレースホルダー
 class _ShimmerPlaceholder extends StatelessWidget {
-  const _ShimmerPlaceholder({
-    this.width,
-    this.height,
-    this.shape = AppImageShape.rectangle,
-  });
+  const new({this.width, this.height, this.shape = AppImageShape.rectangle});
 
   final double? width;
   final double? height;
@@ -222,11 +218,7 @@ class _ShimmerPlaceholder extends StatelessWidget {
 
 /// デフォルトのフォールバック（人物アイコン）
 class _DefaultFallback extends StatelessWidget {
-  const _DefaultFallback({
-    this.width,
-    this.height,
-    this.shape = AppImageShape.rectangle,
-  });
+  const new({this.width, this.height, this.shape = AppImageShape.rectangle});
 
   final double? width;
   final double? height;

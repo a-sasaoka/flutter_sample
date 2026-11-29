@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/config/env_config.dart';
 import 'package:flutter_sample/src/core/storage/image_cache_service.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
@@ -6,6 +5,7 @@ import 'package:flutter_sample/src/core/ui/snackbar_extension.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/core/widgets/app_cached_image.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 🖼️ 画像キャッシュ（CachedNetworkImage）のデモ・検証画面
 ///
@@ -13,7 +13,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 /// 読み込み失敗時のフォールバック、キャッシュ一括クリアの動作を確認できます。
 class ImageCacheDemoScreen extends ConsumerWidget {
   /// コンストラクタ
-  const ImageCacheDemoScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -150,7 +150,7 @@ class ImageCacheDemoScreen extends ConsumerWidget {
 
 /// 各デモセクション用の共通カードウィジェット
 class _DemoCard extends StatelessWidget {
-  const _DemoCard({required this.title, required this.child});
+  const new({required this.title, required this.child});
 
   final String title;
   final Widget child;

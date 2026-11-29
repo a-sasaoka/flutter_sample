@@ -9,17 +9,17 @@ part of 'app_router.dart';
 List<RouteBase> get $appRoutes => [
   $loginRoute,
   $emailVerificationRoute,
-  $termsRoute,
-  $privacyPolicyRoute,
-  $appShellRouteData,
-  $onboardingRoute,
-  $splashRoute,
   $developerStorageRoute,
   $developerLottieRoute,
   $pushNotificationDemoRoute,
   $imageCacheDemoRoute,
   $rebuildDemoRoute,
   $shareDemoRoute,
+  $termsRoute,
+  $privacyPolicyRoute,
+  $onboardingRoute,
+  $appShellRouteData,
+  $splashRoute,
 ];
 
 RouteBase get $loginRoute => GoRouteData.$route(
@@ -108,6 +108,168 @@ mixin $EmailVerificationRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+RouteBase get $developerStorageRoute => GoRouteData.$route(
+  path: '/dev-tools/storage',
+  hasOverriddenOnExit: false,
+  factory: $DeveloperStorageRoute._fromState,
+);
+
+mixin $DeveloperStorageRoute on GoRouteData {
+  static DeveloperStorageRoute _fromState(GoRouterState state) =>
+      const DeveloperStorageRoute();
+
+  @override
+  String get location => GoRouteData.$location('/dev-tools/storage');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $developerLottieRoute => GoRouteData.$route(
+  path: '/dev-tools/lottie',
+  hasOverriddenOnExit: false,
+  factory: $DeveloperLottieRoute._fromState,
+);
+
+mixin $DeveloperLottieRoute on GoRouteData {
+  static DeveloperLottieRoute _fromState(GoRouterState state) =>
+      const DeveloperLottieRoute();
+
+  @override
+  String get location => GoRouteData.$location('/dev-tools/lottie');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $pushNotificationDemoRoute => GoRouteData.$route(
+  path: '/dev-tools/notification',
+  hasOverriddenOnExit: false,
+  factory: $PushNotificationDemoRoute._fromState,
+);
+
+mixin $PushNotificationDemoRoute on GoRouteData {
+  static PushNotificationDemoRoute _fromState(GoRouterState state) =>
+      const PushNotificationDemoRoute();
+
+  @override
+  String get location => GoRouteData.$location('/dev-tools/notification');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $imageCacheDemoRoute => GoRouteData.$route(
+  path: '/dev-tools/image-cache',
+  hasOverriddenOnExit: false,
+  factory: $ImageCacheDemoRoute._fromState,
+);
+
+mixin $ImageCacheDemoRoute on GoRouteData {
+  static ImageCacheDemoRoute _fromState(GoRouterState state) =>
+      const ImageCacheDemoRoute();
+
+  @override
+  String get location => GoRouteData.$location('/dev-tools/image-cache');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $rebuildDemoRoute => GoRouteData.$route(
+  path: '/dev-tools/rebuild',
+  hasOverriddenOnExit: false,
+  factory: $RebuildDemoRoute._fromState,
+);
+
+mixin $RebuildDemoRoute on GoRouteData {
+  static RebuildDemoRoute _fromState(GoRouterState state) =>
+      const RebuildDemoRoute();
+
+  @override
+  String get location => GoRouteData.$location('/dev-tools/rebuild');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $shareDemoRoute => GoRouteData.$route(
+  path: '/dev-tools/share',
+  hasOverriddenOnExit: false,
+  factory: $ShareDemoRoute._fromState,
+);
+
+mixin $ShareDemoRoute on GoRouteData {
+  static ShareDemoRoute _fromState(GoRouterState state) =>
+      const ShareDemoRoute();
+
+  @override
+  String get location => GoRouteData.$location('/dev-tools/share');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 RouteBase get $termsRoute => GoRouteData.$route(
   path: '/terms',
   hasOverriddenOnExit: false,
@@ -146,6 +308,33 @@ mixin $PrivacyPolicyRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/privacy');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $onboardingRoute => GoRouteData.$route(
+  path: '/onboarding',
+  hasOverriddenOnExit: false,
+  factory: $OnboardingRoute._fromState,
+);
+
+mixin $OnboardingRoute on GoRouteData {
+  static OnboardingRoute _fromState(GoRouterState state) =>
+      const OnboardingRoute();
+
+  @override
+  String get location => GoRouteData.$location('/onboarding');
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -532,33 +721,6 @@ mixin $UserListRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-RouteBase get $onboardingRoute => GoRouteData.$route(
-  path: '/onboarding',
-  hasOverriddenOnExit: false,
-  factory: $OnboardingRoute._fromState,
-);
-
-mixin $OnboardingRoute on GoRouteData {
-  static OnboardingRoute _fromState(GoRouterState state) =>
-      const OnboardingRoute();
-
-  @override
-  String get location => GoRouteData.$location('/onboarding');
-
-  @override
-  void go(BuildContext context) => context.go(location);
-
-  @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
-
-  @override
-  void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
-
-  @override
-  void replace(BuildContext context) => context.replace(location);
-}
-
 RouteBase get $splashRoute => GoRouteData.$route(
   path: '/splash',
   hasOverriddenOnExit: false,
@@ -570,168 +732,6 @@ mixin $SplashRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/splash');
-
-  @override
-  void go(BuildContext context) => context.go(location);
-
-  @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
-
-  @override
-  void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
-
-  @override
-  void replace(BuildContext context) => context.replace(location);
-}
-
-RouteBase get $developerStorageRoute => GoRouteData.$route(
-  path: '/dev-tools/storage',
-  hasOverriddenOnExit: false,
-  factory: $DeveloperStorageRoute._fromState,
-);
-
-mixin $DeveloperStorageRoute on GoRouteData {
-  static DeveloperStorageRoute _fromState(GoRouterState state) =>
-      const DeveloperStorageRoute();
-
-  @override
-  String get location => GoRouteData.$location('/dev-tools/storage');
-
-  @override
-  void go(BuildContext context) => context.go(location);
-
-  @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
-
-  @override
-  void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
-
-  @override
-  void replace(BuildContext context) => context.replace(location);
-}
-
-RouteBase get $developerLottieRoute => GoRouteData.$route(
-  path: '/dev-tools/lottie',
-  hasOverriddenOnExit: false,
-  factory: $DeveloperLottieRoute._fromState,
-);
-
-mixin $DeveloperLottieRoute on GoRouteData {
-  static DeveloperLottieRoute _fromState(GoRouterState state) =>
-      const DeveloperLottieRoute();
-
-  @override
-  String get location => GoRouteData.$location('/dev-tools/lottie');
-
-  @override
-  void go(BuildContext context) => context.go(location);
-
-  @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
-
-  @override
-  void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
-
-  @override
-  void replace(BuildContext context) => context.replace(location);
-}
-
-RouteBase get $pushNotificationDemoRoute => GoRouteData.$route(
-  path: '/dev-tools/notification',
-  hasOverriddenOnExit: false,
-  factory: $PushNotificationDemoRoute._fromState,
-);
-
-mixin $PushNotificationDemoRoute on GoRouteData {
-  static PushNotificationDemoRoute _fromState(GoRouterState state) =>
-      const PushNotificationDemoRoute();
-
-  @override
-  String get location => GoRouteData.$location('/dev-tools/notification');
-
-  @override
-  void go(BuildContext context) => context.go(location);
-
-  @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
-
-  @override
-  void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
-
-  @override
-  void replace(BuildContext context) => context.replace(location);
-}
-
-RouteBase get $imageCacheDemoRoute => GoRouteData.$route(
-  path: '/dev-tools/image-cache',
-  hasOverriddenOnExit: false,
-  factory: $ImageCacheDemoRoute._fromState,
-);
-
-mixin $ImageCacheDemoRoute on GoRouteData {
-  static ImageCacheDemoRoute _fromState(GoRouterState state) =>
-      const ImageCacheDemoRoute();
-
-  @override
-  String get location => GoRouteData.$location('/dev-tools/image-cache');
-
-  @override
-  void go(BuildContext context) => context.go(location);
-
-  @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
-
-  @override
-  void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
-
-  @override
-  void replace(BuildContext context) => context.replace(location);
-}
-
-RouteBase get $rebuildDemoRoute => GoRouteData.$route(
-  path: '/dev-tools/rebuild',
-  hasOverriddenOnExit: false,
-  factory: $RebuildDemoRoute._fromState,
-);
-
-mixin $RebuildDemoRoute on GoRouteData {
-  static RebuildDemoRoute _fromState(GoRouterState state) =>
-      const RebuildDemoRoute();
-
-  @override
-  String get location => GoRouteData.$location('/dev-tools/rebuild');
-
-  @override
-  void go(BuildContext context) => context.go(location);
-
-  @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
-
-  @override
-  void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
-
-  @override
-  void replace(BuildContext context) => context.replace(location);
-}
-
-RouteBase get $shareDemoRoute => GoRouteData.$route(
-  path: '/dev-tools/share',
-  hasOverriddenOnExit: false,
-  factory: $ShareDemoRoute._fromState,
-);
-
-mixin $ShareDemoRoute on GoRouteData {
-  static ShareDemoRoute _fromState(GoRouterState state) =>
-      const ShareDemoRoute();
-
-  @override
-  String get location => GoRouteData.$location('/dev-tools/share');
 
   @override
   void go(BuildContext context) => context.go(location);

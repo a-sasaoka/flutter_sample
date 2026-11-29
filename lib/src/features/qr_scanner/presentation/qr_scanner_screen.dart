@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:app_settings/app_settings.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/app/router/app_router.dart';
 import 'package:flutter_sample/src/core/services/lock_suppression_handler.dart';
@@ -13,12 +12,13 @@ import 'package:flutter_sample/src/features/qr_scanner/domain/qr_scanner_state.d
 import 'package:flutter_sample/src/features/qr_scanner/presentation/widgets/qr_scan_result_sheet.dart';
 import 'package:flutter_sample/src/features/qr_scanner/presentation/widgets/qr_scanner_overlay.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// QRコードスキャナー画面
 class QrScannerScreen extends HookConsumerWidget {
   /// コンストラクタ
-  const QrScannerScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -182,7 +182,7 @@ class QrScannerScreen extends HookConsumerWidget {
 }
 
 class _ScannerControlBar extends StatelessWidget {
-  const _ScannerControlBar({
+  const new({
     required this.isTorchOn,
     required this.onToggleTorch,
     required this.onSwitchCamera,
@@ -217,7 +217,7 @@ class _ScannerControlBar extends StatelessWidget {
 }
 
 class _CameraErrorView extends StatelessWidget {
-  const _CameraErrorView({
+  const new({
     required this.error,
     required this.onOpenSettings,
     required this.onPickImage,
@@ -248,9 +248,8 @@ class _CameraErrorView extends StatelessWidget {
               isUnsupported
                   ? l10n.qrScannerUnsupportedTitle
                   : l10n.qrScannerPermissionDeniedTitle,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),

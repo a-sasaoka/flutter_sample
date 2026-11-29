@@ -2,9 +2,10 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/exceptions/app_exception.dart';
 import 'package:flutter_sample/src/core/services/image_picker_service.dart';
@@ -14,16 +15,17 @@ import 'package:flutter_sample/src/features/profile/domain/user_profile.dart';
 import 'package:flutter_sample/src/features/profile/presentation/profile_edit_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockImagePickerService extends Mock implements ImagePickerService {}
+class MockImagePickerService extends Mock implements ImagePickerService;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 class FakeProfileNotifier extends Profile {
-  FakeProfileNotifier(this._state, {this.onUpdate, this.onUpdateWithAvatar});
+  new(this._state, {this.onUpdate, this.onUpdateWithAvatar});
 
   final AsyncValue<UserProfile> _state;
   final Future<void> Function(UserProfile)? onUpdate;
@@ -79,7 +81,7 @@ class FakeProfileNotifier extends Profile {
 }
 
 class FakeRetryProfileNotifier extends Profile {
-  FakeRetryProfileNotifier(this.testProfile, this.shouldFailEvaluator);
+  new(this.testProfile, this.shouldFailEvaluator);
   final UserProfile testProfile;
   final bool Function() shouldFailEvaluator;
 

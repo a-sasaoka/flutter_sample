@@ -2,7 +2,6 @@
 
 import 'package:checks/checks.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/utils/app_lifecycle_provider.dart';
@@ -12,18 +11,18 @@ import 'package:flutter_sample/src/features/auth/presentation/firebase_email_ver
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockFirebaseAuthRepository extends Mock
-    implements FirebaseAuthRepository {}
+class MockFirebaseAuthRepository extends Mock implements FirebaseAuthRepository;
 
-class MockUser extends Mock implements User {}
+class MockUser extends Mock implements User;
 
-class MockAppLocalizations extends Mock implements AppLocalizations {}
+class MockAppLocalizations extends Mock implements AppLocalizations;
 
 class MockLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {
-  const MockLocalizationsDelegate(this.mock);
+  const new(this.mock);
   final MockAppLocalizations mock;
   @override
   bool isSupported(Locale locale) => true;
@@ -35,7 +34,7 @@ class MockLocalizationsDelegate
 }
 
 class FakeFirebaseAuthStateNotifier extends FirebaseAuthStateNotifier {
-  FakeFirebaseAuthStateNotifier(this.initialState);
+  new(this.initialState);
   final User? initialState;
 
   @override
@@ -66,9 +65,8 @@ void main() {
     mockL10n = MockAppLocalizations();
 
     when(() => mockL10n.emailVerificationTitle).thenReturn('メール認証');
-    when(
-      () => mockL10n.emailVerificationDescription,
-    ).thenReturn('確認メールを送信しました。');
+    when(() => mockL10n.emailVerificationDescription)
+        .thenReturn('確認メールを送信しました。');
     when(() => mockL10n.resendVerificationMail).thenReturn('再送信する');
     when(() => mockL10n.emailVerificationWaiting).thenReturn('認証待ちです...');
     when(() => mockL10n.checkVerificationStatus).thenReturn('認証を完了したか確認する');
@@ -76,9 +74,8 @@ void main() {
     when(() => mockL10n.close).thenReturn('閉じる');
     when(() => mockL10n.login).thenReturn('ログイン');
     when(() => mockL10n.logout).thenReturn('ログアウトして戻る');
-    when(
-      () => mockL10n.resendVerificationMailSuccess,
-    ).thenReturn('確認メールを再送信しました'); // 👈 成功メッセージ用
+    when(() => mockL10n.resendVerificationMailSuccess)
+        .thenReturn('確認メールを再送信しました'); // 👈 成功メッセージ用
 
     when(() => mockAuthRepo.sendEmailVerification()).thenAnswer((_) async {});
     when(() => mockAuthRepo.reloadCurrentUser()).thenAnswer((_) async {});
@@ -193,9 +190,8 @@ void main() {
       when(() => mockUser.emailVerified).thenReturn(false);
 
       // 例外を投げるように設定
-      when(
-        () => mockAuthRepo.sendEmailVerification(),
-      ).thenThrow(Exception('Error'));
+      when(() => mockAuthRepo.sendEmailVerification())
+          .thenThrow(Exception('Error'));
 
       final container = ProviderContainer(
         overrides: [
@@ -283,9 +279,8 @@ void main() {
       when(() => mockUser.emailVerified).thenReturn(false);
 
       // リロード処理で例外を投げるように設定
-      when(
-        () => mockAuthRepo.reloadCurrentUser(),
-      ).thenThrow(Exception('Reload Error'));
+      when(() => mockAuthRepo.reloadCurrentUser())
+          .thenThrow(Exception('Reload Error'));
 
       final container = ProviderContainer(
         overrides: [

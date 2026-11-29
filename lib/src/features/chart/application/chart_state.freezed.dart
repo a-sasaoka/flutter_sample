@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'chart_state.dart';
@@ -9,6 +9,7 @@ part of 'chart_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -28,16 +29,21 @@ $ChartStateCopyWith<ChartState> get copyWith => _$ChartStateCopyWithImpl<ChartSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChartState&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.chartType, chartType) || other.chartType == chartType)&&(identical(other.itemCounter, itemCounter) || other.itemCounter == itemCounter));
+  final _this = this as ChartState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChartState&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.chartType, _this.chartType) || other.chartType == _this.chartType)&&(identical(other.itemCounter, _this.itemCounter) || other.itemCounter == _this.itemCounter));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(items),chartType,itemCounter);
+int get hashCode {
+  final _this = this as ChartState;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.chartType,_this.itemCounter);
+}
 
 @override
 String toString() {
-  return 'ChartState(items: $items, chartType: $chartType, itemCounter: $itemCounter)';
+  final _this = this as ChartState;
+  return 'ChartState(items: ${_this.items}, chartType: ${_this.chartType}, itemCounter: ${_this.itemCounter})';
 }
 
 
@@ -66,7 +72,7 @@ class _$ChartStateCopyWithImpl<$Res>
 /// Create a copy of ChartState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? chartType = null,Object? itemCounter = null,}) {
-  return _then(_self.copyWith(
+  return _then(ChartState(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<ChartItem>,chartType: null == chartType ? _self.chartType : chartType // ignore: cast_nullable_to_non_nullable
 as ChartType,itemCounter: null == itemCounter ? _self.itemCounter : itemCounter // ignore: cast_nullable_to_non_nullable
@@ -205,7 +211,7 @@ return $default(_that.items,_that.chartType,_that.itemCounter);case _:
 
 
 class _ChartState implements ChartState {
-  const _ChartState({final  List<ChartItem> items = const [ChartItem(id: 'item1', label: 'Item1', value: 10), ChartItem(id: 'item2', label: 'Item2', value: 20)], this.chartType = ChartType.line, this.itemCounter = 2}): _items = items;
+  const _ChartState({ List<ChartItem> items = const [ChartItem(id: 'item1', label: 'Item1', value: 10), ChartItem(id: 'item2', label: 'Item2', value: 20)], this.chartType = ChartType.line, this.itemCounter = 2}): _items = items;
   
 
 /// 入力されたデータ項目のリスト
@@ -232,16 +238,18 @@ _$ChartStateCopyWith<_ChartState> get copyWith => __$ChartStateCopyWithImpl<_Cha
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChartState&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.chartType, chartType) || other.chartType == chartType)&&(identical(other.itemCounter, itemCounter) || other.itemCounter == itemCounter));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChartState&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.chartType, chartType) || other.chartType == chartType)&&(identical(other.itemCounter, itemCounter) || other.itemCounter == itemCounter));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),chartType,itemCounter);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),chartType,itemCounter);
+}
 
 @override
 String toString() {
-  return 'ChartState(items: $items, chartType: $chartType, itemCounter: $itemCounter)';
+    return 'ChartState(items: $items, chartType: $chartType, itemCounter: $itemCounter)';
 }
 
 

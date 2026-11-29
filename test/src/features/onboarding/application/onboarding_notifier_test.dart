@@ -4,6 +4,7 @@ import 'package:flutter_sample/src/features/onboarding/application/onboarding_no
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
+
 import '../onboarding_test_helper.dart';
 
 void main() {
@@ -61,9 +62,8 @@ void main() {
 
     test('complete(): setBool で例外が発生した場合、状態が AsyncError になること', () async {
       mockPrefs = setupMockPrefs();
-      when(
-        () => mockPrefs.setBool('onboarding_completed', true),
-      ).thenThrow(Exception('Storage error'));
+      when(() => mockPrefs.setBool('onboarding_completed', true))
+          .thenThrow(Exception('Storage error'));
 
       final container = createContainer();
       final notifier = container.read(onboardingProvider.notifier);

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'qr_image_pick_result.dart';
@@ -9,6 +9,7 @@ part of 'qr_image_pick_result.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$QrImagePickResult {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QrImagePickResult);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QrImagePickResult);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'QrImagePickResult()';
+    return 'QrImagePickResult()';
 }
 
 
@@ -196,16 +197,18 @@ $QrImagePickSuccessCopyWith<QrImagePickSuccess> get copyWith => _$QrImagePickSuc
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QrImagePickSuccess&&(identical(other.rawValue, rawValue) || other.rawValue == rawValue));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QrImagePickSuccess&&(identical(other.rawValue, rawValue) || other.rawValue == rawValue));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,rawValue);
+int get hashCode {
+    return Object.hash(runtimeType,rawValue);
+}
 
 @override
 String toString() {
-  return 'QrImagePickResult.success(rawValue: $rawValue)';
+    return 'QrImagePickResult.success(rawValue: $rawValue)';
 }
 
 
@@ -257,7 +260,7 @@ class QrImagePickCanceled implements QrImagePickResult {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QrImagePickCanceled);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QrImagePickCanceled);
 }
 
 
@@ -266,7 +269,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'QrImagePickResult.canceled()';
+    return 'QrImagePickResult.canceled()';
 }
 
 
@@ -289,7 +292,7 @@ class QrImagePickNotFound implements QrImagePickResult {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QrImagePickNotFound);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QrImagePickNotFound);
 }
 
 
@@ -298,7 +301,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'QrImagePickResult.notFound()';
+    return 'QrImagePickResult.notFound()';
 }
 
 

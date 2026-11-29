@@ -34,9 +34,8 @@ void main() {
       const item = ChartItem(id: 'test-id', label: 'Item 1', value: 10.5);
       final json = item.toJson();
 
-      check(
-        json,
-      ).deepEquals({'id': 'test-id', 'label': 'Item 1', 'value': 10.5});
+      check(json)
+          .deepEquals({'id': 'test-id', 'label': 'Item 1', 'value': 10.5});
     });
   });
 }

@@ -9,7 +9,7 @@ part 'env_config.g.dart';
 @freezed
 sealed class EnvConfigState with _$EnvConfigState {
   /// コンストラクタ
-  const factory EnvConfigState({
+  const factory({
     /// API ベース URL
     required String baseUrl,
 
@@ -38,7 +38,7 @@ sealed class EnvConfigState with _$EnvConfigState {
     String? wikipediaUserAgent,
   }) = _EnvConfigState;
 
-  const EnvConfigState._();
+  const new _();
 
   /// 設定内容をデバッグ用の文字列として整形して返します。
   String getDebugReport(PackageInfo packageInfo) =>

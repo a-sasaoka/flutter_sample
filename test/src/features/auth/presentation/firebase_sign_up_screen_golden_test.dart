@@ -1,11 +1,13 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/src/core/config/app_theme.dart';
 import 'package:flutter_sample/src/features/auth/data/firebase_auth_repository.dart';
 import 'package:flutter_sample/src/features/auth/presentation/firebase_sign_up_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../core/widgets/widgets_test_helper.dart';
@@ -28,9 +30,8 @@ void main() {
       when(() => mockL10n.login).thenReturn('ログインへ戻る');
       when(() => mockL10n.emailVerificationTitle).thenReturn('メール認証');
       when(() => mockL10n.errorUnknown).thenReturn('予期しないエラーが発生しました');
-      when(
-        () => mockL10n.errorEmailAlreadyInUse,
-      ).thenReturn('このメールアドレスは既に登録されています');
+      when(() => mockL10n.errorEmailAlreadyInUse)
+          .thenReturn('このメールアドレスは既に登録されています');
       when(() => mockL10n.close).thenReturn('閉じる');
       when(() => mockL10n.termsOfServiceTitle).thenReturn('利用規約');
       when(() => mockL10n.privacyPolicyTitle).thenReturn('プライバシーポリシー');

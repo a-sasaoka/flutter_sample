@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flex_color_scheme/flex_color_scheme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/app/router/app_router.dart';
 import 'package:flutter_sample/src/core/config/locale_provider.dart';
 import 'package:flutter_sample/src/core/config/text_scale_provider.dart';
@@ -15,11 +14,12 @@ import 'package:flutter_sample/src/features/auth/domain/account_deletion_prechec
 import 'package:flutter_sample/src/features/settings/presentation/widgets/account_deletion_dialogs.dart';
 import 'package:flutter_sample/src/features/settings/presentation/widgets/reauthenticate_dialog.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 設定画面ウィジェット
 class SettingsScreen extends ConsumerWidget {
   /// コンストラクタ
-  const SettingsScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -110,7 +110,7 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title});
+  const new({required this.title});
   final String title;
 
   @override
@@ -130,7 +130,7 @@ class _SectionHeader extends StatelessWidget {
 
 /// テーマ設定カード
 class _ThemeCard extends ConsumerWidget {
-  const _ThemeCard();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -188,7 +188,7 @@ class _ThemeCard extends ConsumerWidget {
 
 /// テーマカラー設定カード
 class _ThemeColorCard extends ConsumerWidget {
-  const _ThemeColorCard();
+  const new();
 
   static const List<(FlexScheme, Color)> _supportedSchemes = [
     (FlexScheme.indigoM3, Colors.indigo),
@@ -243,7 +243,7 @@ class _ThemeColorCard extends ConsumerWidget {
 
 /// 文字サイズ設定カード
 class _TextScaleCard extends ConsumerWidget {
-  const _TextScaleCard();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -296,7 +296,7 @@ class _TextScaleCard extends ConsumerWidget {
 
 /// 言語（ロケール）設定カード
 class _LocaleCard extends ConsumerWidget {
-  const _LocaleCard();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -343,7 +343,7 @@ class _LocaleCard extends ConsumerWidget {
 
 /// ログアウトボタン
 class _LogoutButton extends ConsumerWidget {
-  const _LogoutButton();
+  const new();
 
   Future<void> _handleLogout(BuildContext context, WidgetRef ref) async {
     try {
@@ -374,7 +374,7 @@ class _LogoutButton extends ConsumerWidget {
 
 /// アカウント削除（退会）ボタン
 class _DeleteAccountButton extends ConsumerStatefulWidget {
-  const _DeleteAccountButton();
+  const new();
 
   @override
   ConsumerState<_DeleteAccountButton> createState() =>

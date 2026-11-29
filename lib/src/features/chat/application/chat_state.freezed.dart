@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'chat_state.dart';
@@ -9,6 +9,7 @@ part of 'chat_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $ChatStateCopyWith<ChatState> get copyWith => _$ChatStateCopyWithImpl<ChatState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatState&&const DeepCollectionEquality().equals(other.messages, messages)&&(identical(other.isGenerating, isGenerating) || other.isGenerating == isGenerating));
+  final _this = this as ChatState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatState&&const DeepCollectionEquality().equals(other.messages, _this.messages)&&(identical(other.isGenerating, _this.isGenerating) || other.isGenerating == _this.isGenerating));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(messages),isGenerating);
+int get hashCode {
+  final _this = this as ChatState;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.messages),_this.isGenerating);
+}
 
 @override
 String toString() {
-  return 'ChatState(messages: $messages, isGenerating: $isGenerating)';
+  final _this = this as ChatState;
+  return 'ChatState(messages: ${_this.messages}, isGenerating: ${_this.isGenerating})';
 }
 
 
@@ -63,7 +69,7 @@ class _$ChatStateCopyWithImpl<$Res>
 /// Create a copy of ChatState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? messages = null,Object? isGenerating = null,}) {
-  return _then(_self.copyWith(
+  return _then(ChatState(
 messages: null == messages ? _self.messages : messages // ignore: cast_nullable_to_non_nullable
 as List<ChatMessage>,isGenerating: null == isGenerating ? _self.isGenerating : isGenerating // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -201,7 +207,7 @@ return $default(_that.messages,_that.isGenerating);case _:
 
 
 class _ChatState implements ChatState {
-  const _ChatState({final  List<ChatMessage> messages = const [], this.isGenerating = false}): _messages = messages;
+  const _ChatState({ List<ChatMessage> messages = const [], this.isGenerating = false}): _messages = messages;
   
 
  final  List<ChatMessage> _messages;
@@ -223,16 +229,18 @@ _$ChatStateCopyWith<_ChatState> get copyWith => __$ChatStateCopyWithImpl<_ChatSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChatState&&const DeepCollectionEquality().equals(other._messages, _messages)&&(identical(other.isGenerating, isGenerating) || other.isGenerating == isGenerating));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChatState&&const DeepCollectionEquality().equals(other.messages, _messages)&&(identical(other.isGenerating, isGenerating) || other.isGenerating == isGenerating));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_messages),isGenerating);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_messages),isGenerating);
+}
 
 @override
 String toString() {
-  return 'ChatState(messages: $messages, isGenerating: $isGenerating)';
+    return 'ChatState(messages: $messages, isGenerating: $isGenerating)';
 }
 
 

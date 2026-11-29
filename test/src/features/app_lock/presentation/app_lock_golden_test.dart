@@ -1,6 +1,7 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/config/app_theme.dart';
 import 'package:flutter_sample/src/features/app_lock/application/app_lock_service.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_sample/src/features/app_lock/presentation/passcode_lock_
 import 'package:flutter_sample/src/features/app_lock/presentation/passcode_setup_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('AppLock Golden Tests', () {
@@ -125,7 +127,7 @@ void main() {
 }
 
 class _TestAppLockService extends AppLockService {
-  _TestAppLockService(this._initialState);
+  new(this._initialState);
 
   final AppLockState _initialState;
 

@@ -8,7 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uuid/uuid.dart';
 
-class MockUuid extends Mock implements Uuid {}
+class MockUuid extends Mock implements Uuid;
 
 class TestUserIdNotifier extends Notifier<String?> {
   @override
@@ -96,9 +96,8 @@ void main() {
       // 追加 -> Item2 があるので、次は Item3 になるべき（Item2とは重複しない）
       container.read(chartProvider.notifier).addItem();
       check(container.read(chartProvider).items.length).equals(2);
-      check(
-        container.read(chartProvider).items.any((i) => i.label == 'Item3'),
-      ).equals(true);
+      check(container.read(chartProvider).items.any((i) => i.label == 'Item3'))
+          .equals(true);
     });
 
     test('項目を削除できること', () {
@@ -107,9 +106,8 @@ void main() {
 
       container.read(chartProvider.notifier).removeItem(firstId);
       check(container.read(chartProvider).items.length).equals(1);
-      check(
-        container.read(chartProvider).items.any((i) => i.id == firstId),
-      ).equals(false);
+      check(container.read(chartProvider).items.any((i) => i.id == firstId))
+          .equals(false);
     });
 
     test('reset: 全ての項目が削除されカウンターがリセットされること', () {

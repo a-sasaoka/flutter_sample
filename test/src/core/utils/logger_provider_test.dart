@@ -6,7 +6,7 @@ import 'package:legacy_checks/legacy_checks.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 // recordError の呼び出しを検証するための Callable クラスとそのモック
 abstract class RecordErrorCallable {
@@ -17,12 +17,12 @@ abstract class RecordErrorCallable {
   });
 }
 
-class MockRecordErrorCallable extends Mock implements RecordErrorCallable {}
+class MockRecordErrorCallable extends Mock implements RecordErrorCallable;
 
 // TalkerObserver に渡されるエラー情報のモック
-class MockTalkerError extends Mock implements TalkerError {}
+class MockTalkerError extends Mock implements TalkerError;
 
-class MockTalkerException extends Mock implements TalkerException {}
+class MockTalkerException extends Mock implements TalkerException;
 
 void main() {
   group('loggerProvider テスト', () {
@@ -82,9 +82,8 @@ void main() {
 
       observer.onError(mockTalkerError);
 
-      verify(
-        () => mockRecordError.call(error, stackTrace, fatal: false),
-      ).called(1);
+      verify(() => mockRecordError.call(error, stackTrace, fatal: false))
+          .called(1);
     });
 
     test('enableCrashlytics = false の場合、onError で recordError が呼ばれないこと', () {
@@ -126,9 +125,8 @@ void main() {
 
       observer.onException(mockTalkerException);
 
-      verify(
-        () => mockRecordError.call(exception, stackTrace, fatal: false),
-      ).called(1);
+      verify(() => mockRecordError.call(exception, stackTrace, fatal: false))
+          .called(1);
     });
 
     test(

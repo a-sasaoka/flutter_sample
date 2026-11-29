@@ -3,7 +3,7 @@ part of '../app_router.dart';
 /// 👥 ユーザー一覧画面ルート
 class UserListRoute extends GoRouteData with $UserListRoute {
   /// コンストラクタ
-  const UserListRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -14,7 +14,7 @@ class UserListRoute extends GoRouteData with $UserListRoute {
 /// 👥 ユーザー一覧タブのブランチデータ
 class UserBranch extends StatefulShellBranchData {
   /// コンストラクタ
-  const UserBranch();
+  const new();
 }
 
 /// 👥 ユーザー一覧タブのシェルブランチ定義

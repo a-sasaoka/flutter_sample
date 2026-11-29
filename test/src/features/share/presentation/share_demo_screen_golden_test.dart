@@ -1,5 +1,4 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/app_lock/application/app_lock_service.dart';
 import 'package:flutter_sample/src/features/app_lock/domain/app_lock_state.dart';
@@ -7,12 +6,13 @@ import 'package:flutter_sample/src/features/share/application/share_service.dart
 import 'package:flutter_sample/src/features/share/presentation/share_demo_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 import '../../../../golden_test_helper.dart';
 
-class MockShareService extends Mock implements ShareService {}
+class MockShareService extends Mock implements ShareService;
 
 class FakeAppLockService extends AppLockService {
   @override

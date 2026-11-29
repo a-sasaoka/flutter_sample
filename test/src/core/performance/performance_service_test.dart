@@ -8,11 +8,11 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockFirebasePerformance extends Mock implements FirebasePerformance {}
+class MockFirebasePerformance extends Mock implements FirebasePerformance;
 
-class MockTrace extends Mock implements Trace {}
+class MockTrace extends Mock implements Trace;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

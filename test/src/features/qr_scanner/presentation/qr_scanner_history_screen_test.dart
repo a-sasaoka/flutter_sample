@@ -1,9 +1,10 @@
 import 'dart:async';
 
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/services/url_launcher_service.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
@@ -13,12 +14,13 @@ import 'package:flutter_sample/src/features/qr_scanner/domain/qr_scan_history_mo
 import 'package:flutter_sample/src/features/qr_scanner/presentation/qr_scanner_history_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockQrScanHistoriesDao extends Mock implements QrScanHistoriesDao {}
+class MockQrScanHistoriesDao extends Mock implements QrScanHistoriesDao;
 
-class MockUrlLauncherService extends Mock implements UrlLauncherService {}
+class MockUrlLauncherService extends Mock implements UrlLauncherService;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -57,9 +59,8 @@ void main() {
     });
 
     testWidgets('履歴が空の場合、空案内メッセージが表示されること', (tester) async {
-      when(
-        () => mockDao.watchAllHistories(),
-      ).thenAnswer((_) => Stream.value([]));
+      when(() => mockDao.watchAllHistories())
+          .thenAnswer((_) => Stream.value([]));
 
       final container = ProviderContainer(
         overrides: [
@@ -84,9 +85,8 @@ void main() {
         scannedAt: now,
       );
 
-      when(
-        () => mockUrlService.isWebUrl('https://flutter.dev'),
-      ).thenReturn(true);
+      when(() => mockUrlService.isWebUrl('https://flutter.dev'))
+          .thenReturn(true);
 
       final fakeController = _FakeHistoryController([item]);
       final container = ProviderContainer(
@@ -250,10 +250,8 @@ void main() {
 }
 
 class _FakeHistoryController extends QrScannerHistoryController {
-  _FakeHistoryController(
-    List<QrScanHistoryModel> initialList, {
-    this.throwOnDelete = false,
-  }) : _currentList = List.of(initialList);
+  new(List<QrScanHistoryModel> initialList, {this.throwOnDelete = false})
+    : _currentList = List.of(initialList);
 
   final List<QrScanHistoryModel> _currentList;
   final bool throwOnDelete;

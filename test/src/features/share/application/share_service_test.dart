@@ -16,11 +16,11 @@ import 'package:url_launcher_platform_interface/url_launcher_platform_interface.
 
 class MockSharePlatform extends Mock
     with MockPlatformInterfaceMixin
-    implements SharePlatform {}
+    implements SharePlatform;
 
 class MockUrlLauncherPlatform extends Mock
     with MockPlatformInterfaceMixin
-    implements UrlLauncherPlatform {}
+    implements UrlLauncherPlatform;
 
 void main() {
   late SharePlatform originalSharePlatform;
@@ -81,9 +81,8 @@ void main() {
         'com.apple.UIKit.activity.PostToTwitter',
         ShareResultStatus.success,
       );
-      when(
-        () => mockSharePlatform.share(any()),
-      ).thenAnswer((_) async => expectedResult);
+      when(() => mockSharePlatform.share(any()))
+          .thenAnswer((_) async => expectedResult);
 
       final result = await service.shareText(
         text: 'テストメッセージ',
@@ -99,9 +98,8 @@ void main() {
               as ShareParams;
       check(captured.text).equals('テストメッセージ');
       check(captured.subject).equals('件名テスト');
-      check(
-        captured.sharePositionOrigin,
-      ).equals(const Rect.fromLTWH(10, 20, 30, 40));
+      check(captured.sharePositionOrigin)
+          .equals(const Rect.fromLTWH(10, 20, 30, 40));
 
       check(suppressionCallCount).equals(1);
       check(lastIsSuccessResult).equals(true);
@@ -109,9 +107,8 @@ void main() {
 
     test('ユーザーが共有をキャンセルした場合、ShareResult.dismissed を返すこと', () async {
       const expectedResult = ShareResult('', ShareResultStatus.dismissed);
-      when(
-        () => mockSharePlatform.share(any()),
-      ).thenAnswer((_) async => expectedResult);
+      when(() => mockSharePlatform.share(any()))
+          .thenAnswer((_) async => expectedResult);
 
       final result = await service.shareText(text: 'キャンセルテスト');
 
@@ -122,9 +119,8 @@ void main() {
 
     test('共有が利用不可の場合、ShareResult.unavailable を返すこと', () async {
       const expectedResult = ShareResult('', ShareResultStatus.unavailable);
-      when(
-        () => mockSharePlatform.share(any()),
-      ).thenAnswer((_) async => expectedResult);
+      when(() => mockSharePlatform.share(any()))
+          .thenAnswer((_) async => expectedResult);
 
       final result = await service.shareText(text: '利用不可テスト');
 
@@ -134,9 +130,8 @@ void main() {
     });
 
     test('プラットフォーム例外が発生した場合、ShareResult.unavailable を返すこと', () async {
-      when(
-        () => mockSharePlatform.share(any()),
-      ).thenThrow(Exception('Platform share failed'));
+      when(() => mockSharePlatform.share(any()))
+          .thenThrow(Exception('Platform share failed'));
 
       final result = await service.shareText(text: '例外テスト');
 
@@ -148,18 +143,16 @@ void main() {
       'sharePositionOrigin が未指定（null）の場合、ShareConfig のデフォルト座標が補完されること',
       () async {
         const expectedResult = ShareResult('', ShareResultStatus.success);
-        when(
-          () => mockSharePlatform.share(any()),
-        ).thenAnswer((_) async => expectedResult);
+        when(() => mockSharePlatform.share(any()))
+            .thenAnswer((_) async => expectedResult);
 
         await service.shareText(text: 'デフォルト座標テスト');
 
         final captured =
             verify(() => mockSharePlatform.share(captureAny())).captured.single
                 as ShareParams;
-        check(
-          captured.sharePositionOrigin,
-        ).equals(ShareConfig.defaultSharePositionOrigin);
+        check(captured.sharePositionOrigin)
+            .equals(ShareConfig.defaultSharePositionOrigin);
       },
     );
   });
@@ -167,9 +160,8 @@ void main() {
   group('ShareService - shareXFiles', () {
     test('画像ファイルを共有し、結果を正しく返すこと', () async {
       const expectedResult = ShareResult('success', ShareResultStatus.success);
-      when(
-        () => mockSharePlatform.share(any()),
-      ).thenAnswer((_) async => expectedResult);
+      when(() => mockSharePlatform.share(any()))
+          .thenAnswer((_) async => expectedResult);
 
       final testFile = XFile.fromData(
         Uint8List.fromList([1, 2, 3]),
@@ -191,9 +183,8 @@ void main() {
       check(captured.files).isNotNull();
       check(captured.files!.length).equals(1);
       check(captured.text).equals('画像付きメッセージ');
-      check(
-        captured.sharePositionOrigin,
-      ).equals(const Rect.fromLTWH(50, 50, 100, 100));
+      check(captured.sharePositionOrigin)
+          .equals(const Rect.fromLTWH(50, 50, 100, 100));
 
       check(suppressionCallCount).equals(1);
     });
@@ -202,9 +193,8 @@ void main() {
       'shareXFiles で sharePositionOrigin が null の場合、デフォルト座標が使われること',
       () async {
         const expectedResult = ShareResult('', ShareResultStatus.dismissed);
-        when(
-          () => mockSharePlatform.share(any()),
-        ).thenAnswer((_) async => expectedResult);
+        when(() => mockSharePlatform.share(any()))
+            .thenAnswer((_) async => expectedResult);
 
         final testFile = XFile.fromData(
           Uint8List.fromList([1, 2]),
@@ -215,18 +205,16 @@ void main() {
         final captured =
             verify(() => mockSharePlatform.share(captureAny())).captured.single
                 as ShareParams;
-        check(
-          captured.sharePositionOrigin,
-        ).equals(ShareConfig.defaultSharePositionOrigin);
+        check(captured.sharePositionOrigin)
+            .equals(ShareConfig.defaultSharePositionOrigin);
       },
     );
   });
 
   group('ShareService - shareToX', () {
     test('X (Twitter) 投稿画面を正しく開けること', () async {
-      when(
-        () => mockUrlLauncherPlatform.launchUrl(any(), any()),
-      ).thenAnswer((_) async => true);
+      when(() => mockUrlLauncherPlatform.launchUrl(any(), any()))
+          .thenAnswer((_) async => true);
 
       final launched = await service.shareToX(
         text: 'こんにちは世界',
@@ -254,9 +242,8 @@ void main() {
     });
 
     test('X (Twitter) 起動に失敗した場合に false を返すこと', () async {
-      when(
-        () => mockUrlLauncherPlatform.launchUrl(any(), any()),
-      ).thenAnswer((_) async => false);
+      when(() => mockUrlLauncherPlatform.launchUrl(any(), any()))
+          .thenAnswer((_) async => false);
 
       final launched = await service.shareToX(text: '失敗テスト');
 
@@ -265,9 +252,8 @@ void main() {
     });
 
     test('X (Twitter) 起動時に例外が発生した場合に false を返すこと', () async {
-      when(
-        () => mockUrlLauncherPlatform.launchUrl(any(), any()),
-      ).thenThrow(Exception('Launch failed'));
+      when(() => mockUrlLauncherPlatform.launchUrl(any(), any()))
+          .thenThrow(Exception('Launch failed'));
 
       final launched = await service.shareToX(text: '例外テスト');
 
@@ -278,9 +264,8 @@ void main() {
 
   group('ShareService - shareToLine', () {
     test('LINE メッセージ送信画面を正しく開けること', () async {
-      when(
-        () => mockUrlLauncherPlatform.launchUrl(any(), any()),
-      ).thenAnswer((_) async => true);
+      when(() => mockUrlLauncherPlatform.launchUrl(any(), any()))
+          .thenAnswer((_) async => true);
 
       final launched = await service.shareToLine(text: 'LINEメッセージ');
 
@@ -297,9 +282,8 @@ void main() {
     });
 
     test('LINE 起動に失敗した場合に false を返すこと', () async {
-      when(
-        () => mockUrlLauncherPlatform.launchUrl(any(), any()),
-      ).thenAnswer((_) async => false);
+      when(() => mockUrlLauncherPlatform.launchUrl(any(), any()))
+          .thenAnswer((_) async => false);
 
       final launched = await service.shareToLine(text: 'LINE失敗テスト');
 
@@ -308,9 +292,8 @@ void main() {
     });
 
     test('LINE 起動時に例外が発生した場合に false を返すこと', () async {
-      when(
-        () => mockUrlLauncherPlatform.launchUrl(any(), any()),
-      ).thenThrow(Exception('Launch failed'));
+      when(() => mockUrlLauncherPlatform.launchUrl(any(), any()))
+          .thenThrow(Exception('Launch failed'));
 
       final launched = await service.shareToLine(text: 'LINE例外テスト');
 

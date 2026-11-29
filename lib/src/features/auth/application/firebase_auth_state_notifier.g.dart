@@ -54,7 +54,7 @@ abstract class _$FirebaseAuthStateNotifier
   AsyncValue<User?> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<User?>, AsyncValue<User?>>;
     final element =
         ref.element
@@ -64,6 +64,6 @@ abstract class _$FirebaseAuthStateNotifier
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

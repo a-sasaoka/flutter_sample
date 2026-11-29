@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// AIチャットの返答待ちのときに表示する骨組み（Shimmer）部品
 class ChatBubbleShimmer extends StatelessWidget {
   /// コンストラクタ
-  const ChatBubbleShimmer({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

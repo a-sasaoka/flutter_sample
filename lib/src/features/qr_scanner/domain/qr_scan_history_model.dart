@@ -7,7 +7,7 @@ part 'qr_scan_history_model.freezed.dart';
 @freezed
 sealed class QrScanHistoryModel with _$QrScanHistoryModel {
   /// コンストラクタ
-  const factory QrScanHistoryModel({
+  const factory({
     required int id,
     required String rawValue,
     required DateTime scannedAt,

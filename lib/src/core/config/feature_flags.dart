@@ -6,7 +6,7 @@ part 'feature_flags.freezed.dart';
 @freezed
 sealed class FeatureFlags with _$FeatureFlags {
   /// factoryコンストラクタ
-  const factory FeatureFlags({
+  const factory({
     /// QRコードスキャナー機能の利用可否
     @Default(true) bool isQrScannerEnabled,
 

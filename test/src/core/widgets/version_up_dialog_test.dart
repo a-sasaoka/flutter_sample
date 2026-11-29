@@ -1,10 +1,12 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/src/core/widgets/version_up_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'widgets_test_helper.dart';
@@ -17,12 +19,10 @@ void main() {
       mockL10n = MockAppLocalizations();
 
       when(() => mockL10n.versionUpTitle).thenReturn('Version Update');
-      when(
-        () => mockL10n.versionUpMessageOptional,
-      ).thenReturn('A new version is available.');
-      when(
-        () => mockL10n.versionUpMessageMandatory,
-      ).thenReturn('A new version is required.');
+      when(() => mockL10n.versionUpMessageOptional)
+          .thenReturn('A new version is available.');
+      when(() => mockL10n.versionUpMessageMandatory)
+          .thenReturn('A new version is required.');
       when(() => mockL10n.versionUpCancel).thenReturn('Later');
       when(() => mockL10n.versionUpUpdate).thenReturn('Update');
     });
@@ -79,12 +79,10 @@ void main() {
 
       check(find.byType(AlertDialog)).findsOne();
       check(find.text(mockL10n.versionUpMessageOptional)).findsOne();
-      check(
-        find.widgetWithText(TextButton, mockL10n.versionUpCancel),
-      ).findsOne();
-      check(
-        find.widgetWithText(TextButton, mockL10n.versionUpUpdate),
-      ).findsOne();
+      check(find.widgetWithText(TextButton, mockL10n.versionUpCancel))
+          .findsOne();
+      check(find.widgetWithText(TextButton, mockL10n.versionUpUpdate))
+          .findsOne();
 
       // アップデートボタン
       await tester.tap(
@@ -126,9 +124,8 @@ void main() {
 
       check(find.byType(AlertDialog)).findsOne();
       check(find.text(mockL10n.versionUpMessageMandatory)).findsOne();
-      check(
-        find.widgetWithText(TextButton, mockL10n.versionUpCancel),
-      ).findsNothing();
+      check(find.widgetWithText(TextButton, mockL10n.versionUpCancel))
+          .findsNothing();
 
       // ダイアログ外タップで閉じないこと
       await tester.tapAt(Offset.zero);

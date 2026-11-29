@@ -9,7 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockDio extends Mock implements Dio {}
+class MockDio extends Mock implements Dio;
 
 void main() {
   group('PlacesRepository Tests (Google Places API)', () {
@@ -305,9 +305,8 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-      check(
-        container.read(placesRepositoryProvider),
-      ).isA<PlacesRepositoryImpl>();
+      check(container.read(placesRepositoryProvider))
+          .isA<PlacesRepositoryImpl>();
     });
   });
 }

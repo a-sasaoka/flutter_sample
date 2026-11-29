@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 🔐 パスコード入力用のテンキーウィジェット
 class NumericKeyboard extends StatelessWidget {
   /// コンストラクタ
-  const NumericKeyboard({
+  const new({
     required this.onNumberPressed,
     required this.onBackspacePressed,
     this.onBiometricPressed,

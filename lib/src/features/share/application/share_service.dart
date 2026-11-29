@@ -1,9 +1,9 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/services/lock_suppression_handler.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/share/domain/share_config.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:talker_flutter/talker_flutter.dart';
@@ -14,11 +14,11 @@ part 'share_service.g.dart';
 /// 共有機能（OS標準シェアシート・特定SNS直接共有）を提供するサービスクラス
 class ShareService {
   /// コンストラクタ
-  ShareService({
+  new({
     required this.lockSuppressionRunner,
     required this.logger,
-    required SharePlus sharePlus,
-  }) : _sharePlus = sharePlus;
+    required this._sharePlus,
+  });
 
   /// アプリロック誤作動防止用の実行ハンドラー
   final LockSuppressionRunner lockSuppressionRunner;

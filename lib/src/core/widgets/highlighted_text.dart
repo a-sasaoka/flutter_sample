@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 🔍 検索キーワードと一致する文字列をハイライト表示する Widget
 class HighlightedText extends StatelessWidget {
   /// コンストラクタ
-  const HighlightedText({
+  const new({
     required this.text,
     required this.highlight,
     super.key,

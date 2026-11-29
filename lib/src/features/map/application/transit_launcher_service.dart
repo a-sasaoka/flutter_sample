@@ -11,11 +11,7 @@ part 'transit_launcher_service.g.dart';
 /// 公共交通機関（TRANSIT）ルートのGoogleマップ連携を担当するサービスクラス
 class TransitLauncherService {
   /// コンストラクタ
-  const TransitLauncherService({
-    required LockSuppressionRunner lockSuppressionRunner,
-    required Talker logger,
-  }) : _lockSuppressionRunner = lockSuppressionRunner,
-       _logger = logger;
+  const new({required this._lockSuppressionRunner, required this._logger});
 
   final LockSuppressionRunner _lockSuppressionRunner;
   final Talker _logger;

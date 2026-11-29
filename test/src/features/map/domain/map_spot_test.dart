@@ -1,10 +1,12 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/features/map/domain/map_spot.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('MapSpot & SpotCategory Unit Tests', () {
@@ -61,9 +63,8 @@ void main() {
       check(SpotCategory.cafe.markerHue).equals(BitmapDescriptor.hueOrange);
       check(SpotCategory.park.markerHue).equals(BitmapDescriptor.hueGreen);
       check(SpotCategory.restaurant.markerHue).equals(BitmapDescriptor.hueRose);
-      check(
-        SpotCategory.sightseeing.markerHue,
-      ).equals(BitmapDescriptor.hueViolet);
+      check(SpotCategory.sightseeing.markerHue)
+          .equals(BitmapDescriptor.hueViolet);
       check(SpotCategory.shopping.markerHue).equals(BitmapDescriptor.hueAzure);
       check(SpotCategory.other.markerHue).equals(BitmapDescriptor.hueRed);
     });

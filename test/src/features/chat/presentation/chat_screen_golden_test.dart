@@ -1,8 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/src/core/config/app_theme.dart';
 import 'package:flutter_sample/src/core/utils/connectivity_provider.dart';
 import 'package:flutter_sample/src/features/chat/application/chat_notifier.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_sample/src/features/chat/domain/chat_message.dart';
 import 'package:flutter_sample/src/features/chat/presentation/chat_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../core/widgets/widgets_test_helper.dart';
@@ -41,15 +43,12 @@ void main() {
       when(() => mockL10n.chatCamera).thenReturn('写真を撮る');
       when(() => mockL10n.chatGallery).thenReturn('アルバムから選ぶ');
       when(() => mockL10n.chatRemoveImage).thenReturn('写真を削除');
-      when(
-        () => mockL10n.chatDefaultPromptWithImage,
-      ).thenReturn('この画像について詳しく説明してください');
-      when(
-        () => mockL10n.chatActionMemoCreated(any()),
-      ).thenAnswer((inv) => 'メモ「${inv.positionalArguments.first}」を作成しました');
-      when(
-        () => mockL10n.chatActionSearchWebExecuted(any()),
-      ).thenAnswer((inv) => '「${inv.positionalArguments.first}」を検索しました');
+      when(() => mockL10n.chatDefaultPromptWithImage)
+          .thenReturn('この画像について詳しく説明してください');
+      when(() => mockL10n.chatActionMemoCreated(any()))
+          .thenAnswer((inv) => 'メモ「${inv.positionalArguments.first}」を作成しました');
+      when(() => mockL10n.chatActionSearchWebExecuted(any()))
+          .thenAnswer((inv) => '「${inv.positionalArguments.first}」を検索しました');
       when(() => mockL10n.chatActionSearchWebFailed).thenReturn('Web検索に失敗しました');
     });
 

@@ -120,17 +120,15 @@ void main() {
         isSuccess: false,
       );
 
-      check(
-        container.read(submitAnimationControllerProvider),
-      ).equals(SubmitStatus.error);
+      check(container.read(submitAnimationControllerProvider))
+          .equals(SubmitStatus.error);
 
       // Act
       notifier.reset();
 
       // Assert
-      check(
-        container.read(submitAnimationControllerProvider),
-      ).equals(SubmitStatus.idle);
+      check(container.read(submitAnimationControllerProvider))
+          .equals(SubmitStatus.idle);
     });
 
     test('task 実行中に Exception が発生した場合、loading -> error に遷移すること', () async {
@@ -179,9 +177,8 @@ void main() {
         duration: const Duration(milliseconds: 30),
         isSuccess: false,
       );
-      check(
-        container.read(submitAnimationControllerProvider),
-      ).equals(SubmitStatus.error);
+      check(container.read(submitAnimationControllerProvider))
+          .equals(SubmitStatus.error);
 
       // 2回目：エラー状態から再試行して成功
       await notifier.submit(duration: const Duration(milliseconds: 30));
@@ -277,9 +274,8 @@ void main() {
         SubmitStatus.loading,
         SubmitStatus.idle,
       ]);
-      check(
-        container.read(submitAnimationControllerProvider),
-      ).equals(SubmitStatus.idle);
+      check(container.read(submitAnimationControllerProvider))
+          .equals(SubmitStatus.idle);
     });
 
     test('非同期処理待機中に reset() が呼ばれ、その後に例外が発生しても error に上書きされないこと', () async {
@@ -318,9 +314,8 @@ void main() {
         SubmitStatus.loading,
         SubmitStatus.idle,
       ]);
-      check(
-        container.read(submitAnimationControllerProvider),
-      ).equals(SubmitStatus.idle);
+      check(container.read(submitAnimationControllerProvider))
+          .equals(SubmitStatus.idle);
     });
 
     test(

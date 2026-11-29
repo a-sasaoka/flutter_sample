@@ -9,7 +9,7 @@ import 'package:url_launcher_platform_interface/url_launcher_platform_interface.
 
 class MockUrlLauncherPlatform extends Mock
     with MockPlatformInterfaceMixin
-    implements UrlLauncherPlatform {}
+    implements UrlLauncherPlatform;
 
 void main() {
   late UrlLauncherPlatform originalPlatform;
@@ -71,16 +71,14 @@ void main() {
       final mockPlatform = MockUrlLauncherPlatform();
       UrlLauncherPlatform.instance = mockPlatform;
 
-      when(
-        () => mockPlatform.launchUrl(any(), any()),
-      ).thenAnswer((_) async => true);
+      when(() => mockPlatform.launchUrl(any(), any()))
+          .thenAnswer((_) async => true);
 
       final result = await service.openUrl('https://example.com');
       check(result).equals(true);
       check(runnerCalled).equals(true);
-      verify(
-        () => mockPlatform.launchUrl('https://example.com', any()),
-      ).called(1);
+      verify(() => mockPlatform.launchUrl('https://example.com', any()))
+          .called(1);
     });
 
     test('urlLauncherServiceProvider からインスタンスが取得できること', () {

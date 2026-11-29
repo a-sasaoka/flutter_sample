@@ -3,7 +3,7 @@ part of '../app_router.dart';
 /// 📝 メモ一覧画面ルート
 class MemosRoute extends GoRouteData with $MemosRoute {
   /// コンストラクタ
-  const MemosRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -20,7 +20,7 @@ class MemosRoute extends GoRouteData with $MemosRoute {
 /// 📝 メモタブのブランチデータ
 class MemosBranch extends StatefulShellBranchData {
   /// コンストラクタ
-  const MemosBranch();
+  const new();
 }
 
 /// 📝 メモタブのシェルブランチ定義

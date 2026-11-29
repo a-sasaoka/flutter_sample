@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:checks/checks.dart';
+import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/config/locale_provider.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
@@ -13,7 +15,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 void main() {
   test('pushNotificationServiceProvider が PushNotificationService インスタンスを提供し、 '
@@ -65,9 +67,63 @@ void main() {
     check(service.channelDescription).isNotEmpty();
     check(service.defaultTitle).isNotEmpty();
   });
+
+  test('localeProvider の非同期ロード完了後に初回インスタンスの onNotificationTap を呼んでも '
+      'UnmountedRefException が起きず文言のみ更新されること', () async {
+    final mockTalker = MockTalker();
+    final localeCompleter = Completer<Locale?>();
+    final fakeLocaleNotifier = _PendingLocaleNotifier(localeCompleter.future);
+    final container = ProviderContainer(
+      overrides: [
+        loggerProvider.overrideWithValue(mockTalker),
+        localeProvider.overrideWith(() => fakeLocaleNotifier),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    // 起動直後（localeProvider が loading 中）に初回インスタンスと notificationProvider を取得
+    container.listen(notificationProvider, (_, _) {});
+    final initialService = container.read(pushNotificationServiceProvider);
+
+    // 非同期ロード完了でロケールが確定（英語 -> 日本語へ変化）
+    localeCompleter.complete(const Locale('ja'));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    // インスタンス自体は再生成されず同一であり、文言のみ日本語へ更新されること
+    final currentService = container.read(pushNotificationServiceProvider);
+    check(identical(currentService, initialService)).isTrue();
+    final jaL10n = lookupAppLocalizations(const Locale('ja'));
+    check(initialService.channelName)
+        .equals(jaL10n.notificationChannelHighImportanceName);
+    check(initialService.channelDescription)
+        .equals(jaL10n.notificationChannelHighImportanceDescription);
+    check(initialService.defaultTitle).equals(jaL10n.notificationDefaultTitle);
+
+    // 初回インスタンスが保持していた onNotificationTap が例外なく動作すること
+    const payload = NotificationPayload(
+      path: '/memos',
+      title: 'Tapped',
+      body: 'After locale loaded',
+    );
+    initialService.onNotificationTap?.call(payload);
+
+    final state = container.read(notificationProvider);
+    check(state).isA<NotificationStateData>();
+    final dataState = state as NotificationStateData;
+    check(dataState.latestPayload).equals(payload);
+  });
 }
 
 class _FakeLocaleNotifier extends LocaleNotifier {
   @override
   Future<Locale?> build() async => const Locale('fr', 'FR');
+}
+
+class _PendingLocaleNotifier extends LocaleNotifier {
+  new(this._future);
+
+  final Future<Locale?> _future;
+
+  @override
+  Future<Locale?> build() => _future;
 }

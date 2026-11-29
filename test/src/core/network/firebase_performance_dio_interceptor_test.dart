@@ -11,20 +11,20 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockFirebasePerformance extends Mock implements FirebasePerformance {}
+class MockFirebasePerformance extends Mock implements FirebasePerformance;
 
-class MockHttpMetric extends Mock implements HttpMetric {}
+class MockHttpMetric extends Mock implements HttpMetric;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 class MockRequestInterceptorHandler extends Mock
-    implements RequestInterceptorHandler {}
+    implements RequestInterceptorHandler;
 
 class MockResponseInterceptorHandler extends Mock
-    implements ResponseInterceptorHandler {}
+    implements ResponseInterceptorHandler;
 
 class MockErrorInterceptorHandler extends Mock
-    implements ErrorInterceptorHandler {}
+    implements ErrorInterceptorHandler;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -47,9 +47,8 @@ void main() {
     mockMetric = MockHttpMetric();
     mockTalker = MockTalker();
 
-    when(
-      () => mockPerformance.newHttpMetric(any(), any()),
-    ).thenReturn(mockMetric);
+    when(() => mockPerformance.newHttpMetric(any(), any()))
+        .thenReturn(mockMetric);
     when(() => mockMetric.start()).thenAnswer((_) async {});
     when(() => mockMetric.stop()).thenAnswer((_) async {});
     when(() => mockTalker.debug(any<dynamic>())).thenReturn(null);
@@ -238,9 +237,8 @@ void main() {
       'onRequest: 例外発生時に talker.handle が呼ばれ、リクエストは handler.next で継続されること',
       () async {
         final exception = Exception('Metric creation failed');
-        when(
-          () => mockPerformance.newHttpMetric(any(), any()),
-        ).thenThrow(exception);
+        when(() => mockPerformance.newHttpMetric(any(), any()))
+            .thenThrow(exception);
 
         final options = RequestOptions(
           path: 'https://api.example.com/users',
@@ -277,9 +275,8 @@ void main() {
       await interceptor.onResponse(response, handler);
 
       verify(() => mockMetric.httpResponseCode = 200).called(1);
-      verify(
-        () => mockMetric.responseContentType = 'application/json',
-      ).called(1);
+      verify(() => mockMetric.responseContentType = 'application/json')
+          .called(1);
       verify(() => mockMetric.responsePayloadSize = 15).called(1);
       verify(() => mockMetric.stop()).called(1);
       verify(() => handler.next(response)).called(1);
@@ -451,9 +448,8 @@ void main() {
     test(
       'onResponse: レスポンス情報設定時に例外が発生しても finally で metric.stop() が呼ばれること',
       () async {
-        when(
-          () => mockMetric.httpResponseCode = any(),
-        ).thenThrow(Exception('Response setter failure'));
+        when(() => mockMetric.httpResponseCode = any())
+            .thenThrow(Exception('Response setter failure'));
 
         final options = RequestOptions(path: 'https://api.example.com/users')
           ..extra['_firebase_performance_metric'] = mockMetric;
@@ -501,9 +497,8 @@ void main() {
 
         final expectedBytes = utf8.encode(jsonEncode(errorData)).length;
         verify(() => mockMetric.httpResponseCode = 404).called(1);
-        verify(
-          () => mockMetric.responseContentType = 'application/json',
-        ).called(1);
+        verify(() => mockMetric.responseContentType = 'application/json')
+            .called(1);
         verify(() => mockMetric.responsePayloadSize = expectedBytes).called(1);
         verify(() => mockMetric.stop()).called(1);
         verify(() => handler.next(err)).called(1);
@@ -513,9 +508,8 @@ void main() {
     test(
       'onError: レスポンス情報設定時に例外が発生しても finally で metric.stop() が呼ばれること',
       () async {
-        when(
-          () => mockMetric.httpResponseCode = any(),
-        ).thenThrow(Exception('Error setter failure'));
+        when(() => mockMetric.httpResponseCode = any())
+            .thenThrow(Exception('Error setter failure'));
 
         final options = RequestOptions(path: 'https://api.example.com/error')
           ..extra['_firebase_performance_metric'] = mockMetric;

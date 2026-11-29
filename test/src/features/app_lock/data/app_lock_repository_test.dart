@@ -8,9 +8,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
+class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage;
 
-class MockLocalAuthentication extends Mock implements LocalAuthentication {}
+class MockLocalAuthentication extends Mock implements LocalAuthentication;
 
 void main() {
   late MockFlutterSecureStorage mockSecureStorage;
@@ -28,9 +28,8 @@ void main() {
 
   group('AppLockRepository Tests', () {
     test('hasPasscode: パスコードが保存されている場合は true を返す', () async {
-      when(
-        () => mockSecureStorage.read(key: 'app_lock_passcode'),
-      ).thenAnswer((_) async => '1234');
+      when(() => mockSecureStorage.read(key: 'app_lock_passcode'))
+          .thenAnswer((_) async => '1234');
 
       final result = await repository.hasPasscode();
 
@@ -39,9 +38,8 @@ void main() {
     });
 
     test('hasPasscode: パスコードが保存されていない場合は false を返す', () async {
-      when(
-        () => mockSecureStorage.read(key: 'app_lock_passcode'),
-      ).thenAnswer((_) async => null);
+      when(() => mockSecureStorage.read(key: 'app_lock_passcode'))
+          .thenAnswer((_) async => null);
 
       final result = await repository.hasPasscode();
 
@@ -61,9 +59,8 @@ void main() {
     });
 
     test('verifyPasscode: 正しいパスコードの照合に成功する', () async {
-      when(
-        () => mockSecureStorage.read(key: 'app_lock_passcode'),
-      ).thenAnswer((_) async => '1234');
+      when(() => mockSecureStorage.read(key: 'app_lock_passcode'))
+          .thenAnswer((_) async => '1234');
 
       final isValid = await repository.verifyPasscode('1234');
 
@@ -71,9 +68,8 @@ void main() {
     });
 
     test('verifyPasscode: 誤ったパスコードの場合は false を返す', () async {
-      when(
-        () => mockSecureStorage.read(key: 'app_lock_passcode'),
-      ).thenAnswer((_) async => '1234');
+      when(() => mockSecureStorage.read(key: 'app_lock_passcode'))
+          .thenAnswer((_) async => '1234');
 
       final isValid = await repository.verifyPasscode('9999');
 
@@ -81,9 +77,8 @@ void main() {
     });
 
     test('isBiometricEnabled: 生体認証が有効な場合は true を返す', () async {
-      when(
-        () => mockSecureStorage.read(key: 'app_lock_biometric_enabled'),
-      ).thenAnswer((_) async => 'true');
+      when(() => mockSecureStorage.read(key: 'app_lock_biometric_enabled'))
+          .thenAnswer((_) async => 'true');
 
       final result = await repository.isBiometricEnabled();
 
@@ -91,9 +86,8 @@ void main() {
     });
 
     test('isBiometricEnabled: 生体認証が無効な場合は false を返す', () async {
-      when(
-        () => mockSecureStorage.read(key: 'app_lock_biometric_enabled'),
-      ).thenAnswer((_) async => 'false');
+      when(() => mockSecureStorage.read(key: 'app_lock_biometric_enabled'))
+          .thenAnswer((_) async => 'false');
 
       final result = await repository.isBiometricEnabled();
 
@@ -119,12 +113,10 @@ void main() {
     });
 
     test('canCheckBiometrics: 端末が対応し、登録済み生体認証が存在する場合は true を返す', () async {
-      when(
-        () => mockLocalAuth.isDeviceSupported(),
-      ).thenAnswer((_) async => true);
-      when(
-        () => mockLocalAuth.getAvailableBiometrics(),
-      ).thenAnswer((_) async => [BiometricType.face]);
+      when(() => mockLocalAuth.isDeviceSupported())
+          .thenAnswer((_) async => true);
+      when(() => mockLocalAuth.getAvailableBiometrics())
+          .thenAnswer((_) async => [BiometricType.face]);
 
       final result = await repository.canCheckBiometrics();
 
@@ -132,12 +124,10 @@ void main() {
     });
 
     test('canCheckBiometrics: 生体認証が未登録の場合は false を返す', () async {
-      when(
-        () => mockLocalAuth.isDeviceSupported(),
-      ).thenAnswer((_) async => true);
-      when(
-        () => mockLocalAuth.getAvailableBiometrics(),
-      ).thenAnswer((_) async => []);
+      when(() => mockLocalAuth.isDeviceSupported())
+          .thenAnswer((_) async => true);
+      when(() => mockLocalAuth.getAvailableBiometrics())
+          .thenAnswer((_) async => []);
 
       final result = await repository.canCheckBiometrics();
 
@@ -145,9 +135,8 @@ void main() {
     });
 
     test('canCheckBiometrics: 例外発生時は false を返す', () async {
-      when(
-        () => mockLocalAuth.isDeviceSupported(),
-      ).thenThrow(Exception('Native error'));
+      when(() => mockLocalAuth.isDeviceSupported())
+          .thenThrow(Exception('Native error'));
 
       final result = await repository.canCheckBiometrics();
 
@@ -187,39 +176,32 @@ void main() {
     });
 
     test('clearAll: ロック設定をすべて削除する', () async {
-      when(
-        () => mockSecureStorage.delete(key: any(named: 'key')),
-      ).thenAnswer((_) async {});
+      when(() => mockSecureStorage.delete(key: any(named: 'key')))
+          .thenAnswer((_) async {});
 
       await repository.clearAll();
 
-      verify(
-        () => mockSecureStorage.delete(key: 'app_lock_passcode'),
-      ).called(1);
-      verify(
-        () => mockSecureStorage.delete(key: 'app_lock_biometric_enabled'),
-      ).called(1);
-      verify(
-        () => mockSecureStorage.delete(key: 'app_lock_failed_attempts'),
-      ).called(1);
-      verify(
-        () => mockSecureStorage.delete(key: 'app_lock_lockout_until'),
-      ).called(1);
+      verify(() => mockSecureStorage.delete(key: 'app_lock_passcode'))
+          .called(1);
+      verify(() => mockSecureStorage.delete(key: 'app_lock_biometric_enabled'))
+          .called(1);
+      verify(() => mockSecureStorage.delete(key: 'app_lock_failed_attempts'))
+          .called(1);
+      verify(() => mockSecureStorage.delete(key: 'app_lock_lockout_until'))
+          .called(1);
     });
 
     test('getFailedAttempts: 未保存の場合は 0 を返す', () async {
-      when(
-        () => mockSecureStorage.read(key: 'app_lock_failed_attempts'),
-      ).thenAnswer((_) async => null);
+      when(() => mockSecureStorage.read(key: 'app_lock_failed_attempts'))
+          .thenAnswer((_) async => null);
 
       final attempts = await repository.getFailedAttempts();
       check(attempts).equals(0);
     });
 
     test('getFailedAttempts: 保存された失敗回数を返す', () async {
-      when(
-        () => mockSecureStorage.read(key: 'app_lock_failed_attempts'),
-      ).thenAnswer((_) async => '3');
+      when(() => mockSecureStorage.read(key: 'app_lock_failed_attempts'))
+          .thenAnswer((_) async => '3');
 
       final attempts = await repository.getFailedAttempts();
       check(attempts).equals(3);
@@ -245,9 +227,8 @@ void main() {
 
     test('getLockoutUntil / saveLockoutUntil: ロックアウト日時を読み書き・削除する', () async {
       final now = DateTime(2026, 8, 1, 12);
-      when(
-        () => mockSecureStorage.read(key: 'app_lock_lockout_until'),
-      ).thenAnswer((_) async => now.toIso8601String());
+      when(() => mockSecureStorage.read(key: 'app_lock_lockout_until'))
+          .thenAnswer((_) async => now.toIso8601String());
 
       final result = await repository.getLockoutUntil();
       check(result).equals(now);
@@ -267,32 +248,26 @@ void main() {
         ),
       ).called(1);
 
-      when(
-        () => mockSecureStorage.delete(key: 'app_lock_lockout_until'),
-      ).thenAnswer((_) async {});
+      when(() => mockSecureStorage.delete(key: 'app_lock_lockout_until'))
+          .thenAnswer((_) async {});
 
       await repository.saveLockoutUntil(null);
-      verify(
-        () => mockSecureStorage.delete(key: 'app_lock_lockout_until'),
-      ).called(1);
+      verify(() => mockSecureStorage.delete(key: 'app_lock_lockout_until'))
+          .called(1);
     });
 
     test('resetLockout: 失敗カウントおよびロックアウト日時を削除する', () async {
-      when(
-        () => mockSecureStorage.delete(key: 'app_lock_failed_attempts'),
-      ).thenAnswer((_) async {});
-      when(
-        () => mockSecureStorage.delete(key: 'app_lock_lockout_until'),
-      ).thenAnswer((_) async {});
+      when(() => mockSecureStorage.delete(key: 'app_lock_failed_attempts'))
+          .thenAnswer((_) async {});
+      when(() => mockSecureStorage.delete(key: 'app_lock_lockout_until'))
+          .thenAnswer((_) async {});
 
       await repository.resetLockout();
 
-      verify(
-        () => mockSecureStorage.delete(key: 'app_lock_failed_attempts'),
-      ).called(1);
-      verify(
-        () => mockSecureStorage.delete(key: 'app_lock_lockout_until'),
-      ).called(1);
+      verify(() => mockSecureStorage.delete(key: 'app_lock_failed_attempts'))
+          .called(1);
+      verify(() => mockSecureStorage.delete(key: 'app_lock_lockout_until'))
+          .called(1);
     });
 
     test('appLockRepositoryProvider: 正常に AppLockRepository インスタンスを生成する', () {

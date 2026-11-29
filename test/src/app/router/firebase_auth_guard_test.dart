@@ -15,12 +15,12 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockGoRouterState extends Mock implements GoRouterState {}
+class MockGoRouterState extends Mock implements GoRouterState;
 
-class MockUser extends Mock implements User {}
+class MockUser extends Mock implements User;
 
 class _FakeNotificationNotifierWithPayload extends NotificationNotifier {
-  _FakeNotificationNotifierWithPayload(this.initialPayload);
+  new(this.initialPayload);
   final NotificationPayload initialPayload;
   bool _consumed = false;
 
@@ -40,7 +40,7 @@ class _FakeNotificationNotifierWithPayload extends NotificationNotifier {
 }
 
 class _FakeNotificationNotifierWithState extends NotificationNotifier {
-  _FakeNotificationNotifierWithState(this.initialState);
+  new(this.initialState);
   final NotificationState initialState;
   bool _consumed = false;
 
@@ -67,7 +67,7 @@ class _FakeNotificationNotifierWithState extends NotificationNotifier {
 
 // --- SplashStateのフェイク定義 ---
 class FakeSplashState extends SplashState {
-  FakeSplashState({required this.initialValue});
+  new({required this.initialValue});
   final bool initialValue;
 
   @override
@@ -75,11 +75,7 @@ class FakeSplashState extends SplashState {
 }
 
 class _FakeOnboardingNotifier extends OnboardingNotifier {
-  _FakeOnboardingNotifier({
-    required this.completed,
-    this.isLoading = false,
-    this.hasError = false,
-  });
+  new({required this.completed, this.isLoading = false, this.hasError = false});
   final bool completed;
   final bool isLoading;
   final bool hasError;

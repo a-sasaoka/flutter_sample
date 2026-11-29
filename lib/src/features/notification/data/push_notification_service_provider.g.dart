@@ -115,4 +115,4 @@ final class PushNotificationServiceProvider
 }
 
 String _$pushNotificationServiceHash() =>
-    r'bf93fbac9d9ee7de2743f7d6e940970cb424ac2f';
+    r'e1bd2fea7e7328c75f91040f0aee0ac5ce77a4ae';

@@ -1,9 +1,10 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
+import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/ui/snackbar_extension.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   final theme = ThemeData(useMaterial3: true);
@@ -11,7 +12,7 @@ void main() {
   Widget buildTestApp(void Function(BuildContext) onPressed) {
     return MaterialApp(
       theme: theme,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: Builder(
@@ -49,9 +50,8 @@ void main() {
 
     // Verify background color
     final snackBar = tester.widget<SnackBar>(find.byType(SnackBar));
-    check(
-      snackBar.backgroundColor,
-    ).equals(theme.colorScheme.secondaryContainer);
+    check(snackBar.backgroundColor)
+        .equals(theme.colorScheme.secondaryContainer);
 
     // Tap 'Close' action to dismiss
     await tester.tap(find.text('Close'));
@@ -114,7 +114,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: theme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Builder(

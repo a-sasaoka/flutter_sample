@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockGoRouterState extends Mock implements GoRouterState {}
+class MockGoRouterState extends Mock implements GoRouterState;
 
 void main() {
   late AuthGuardHelper helper;
@@ -41,9 +41,9 @@ void main() {
       // Assert
       // '/login?from=%2F' のような形式になるはず
       check(result).isNotNull().contains(const LoginRoute().location);
-      check(
-        result,
-      ).isNotNull().contains('from=${Uri.encodeComponent(destination)}');
+      check(result)
+          .isNotNull()
+          .contains('from=${Uri.encodeComponent(destination)}');
     });
 
     test('未ログインでもゲスト専用画面（サインアップ）に行こうとした場合、リダイレクトしないこと', () {

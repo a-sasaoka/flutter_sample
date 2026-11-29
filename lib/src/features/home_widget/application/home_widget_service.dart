@@ -17,17 +17,13 @@ part 'home_widget_service.g.dart';
 /// ホーム画面ウィジェットとの連携（データ保存・同期・更新リクエスト）を担当するサービス
 class HomeWidgetService {
   /// コンストラクタ
-  HomeWidgetService({
-    required HomeWidgetDataSource dataSource,
-    required Talker logger,
-    required AppLocalizations Function() l10nProvider,
-    required String appGroupId,
-    String? qualifiedAndroidName,
-  }) : _dataSource = dataSource,
-       _logger = logger,
-       _l10nProvider = l10nProvider,
-       _appGroupId = appGroupId,
-       _qualifiedAndroidName = qualifiedAndroidName;
+  new({
+    required this._dataSource,
+    required this._logger,
+    required this._l10nProvider,
+    required this._appGroupId,
+    this._qualifiedAndroidName,
+  });
 
   final HomeWidgetDataSource _dataSource;
   final Talker _logger;
@@ -162,7 +158,7 @@ class HomeWidgetService {
 }
 
 /// [HomeWidgetService] を提供するプロバイダー
-@riverpod
+@Riverpod(keepAlive: true)
 HomeWidgetService homeWidgetService(Ref ref) {
   final dataSource = ref.watch(homeWidgetDataSourceProvider);
   final logger = ref.watch(loggerProvider);

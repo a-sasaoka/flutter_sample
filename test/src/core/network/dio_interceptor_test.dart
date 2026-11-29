@@ -9,23 +9,23 @@ import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 // モッククラス
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 class MockErrorInterceptorHandler extends Mock
-    implements ErrorInterceptorHandler {}
+    implements ErrorInterceptorHandler;
 
 class MockRequestInterceptorHandler extends Mock
-    implements RequestInterceptorHandler {}
+    implements RequestInterceptorHandler;
 
 class MockResponseInterceptorHandler extends Mock
-    implements ResponseInterceptorHandler {}
+    implements ResponseInterceptorHandler;
 
 // Fakeクラスを定義
-class FakeDioException extends Fake implements DioException {}
+class FakeDioException extends Fake implements DioException;
 
-class FakeRequestOptions extends Fake implements RequestOptions {}
+class FakeRequestOptions extends Fake implements RequestOptions;
 
-class FakeResponse extends Fake implements Response<dynamic> {}
+class FakeResponse extends Fake implements Response<dynamic>;
 
 void main() {
   // setUpAll でフォールバック値を登録
@@ -143,9 +143,9 @@ void main() {
       check(captured.type).equals(DioExceptionType.badResponse);
       check(captured.response).equals(response);
       check(captured.response?.statusCode).equals(403);
-      check(captured.response?.data).isA<Map<String, dynamic>>().deepEquals(
-        const {'code': 'requires-recent-login'},
-      );
+      check(captured.response?.data)
+          .isA<Map<String, dynamic>>()
+          .deepEquals(const {'code': 'requires-recent-login'});
     });
 
     test('onError: badResponse(500) が ServerException に変換されること', () {

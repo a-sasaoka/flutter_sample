@@ -53,7 +53,7 @@ abstract class _$FeatureFlagsNotifier extends $Notifier<FeatureFlags> {
   FeatureFlags build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<FeatureFlags, FeatureFlags>;
     final element =
         ref.element
@@ -63,6 +63,6 @@ abstract class _$FeatureFlagsNotifier extends $Notifier<FeatureFlags> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

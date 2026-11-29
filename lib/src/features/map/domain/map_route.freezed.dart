@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'map_route.dart';
@@ -9,6 +9,7 @@ part of 'map_route.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -34,16 +35,21 @@ $MapRouteCopyWith<MapRoute> get copyWith => _$MapRouteCopyWithImpl<MapRoute>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapRoute&&(identical(other.id, id) || other.id == id)&&(identical(other.origin, origin) || other.origin == origin)&&(identical(other.destination, destination) || other.destination == destination)&&const DeepCollectionEquality().equals(other.points, points)&&(identical(other.distanceMeters, distanceMeters) || other.distanceMeters == distanceMeters)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds)&&(identical(other.destinationName, destinationName) || other.destinationName == destinationName)&&(identical(other.travelMode, travelMode) || other.travelMode == travelMode)&&const DeepCollectionEquality().equals(other.warnings, warnings));
+  final _this = this as MapRoute;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapRoute&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.origin, _this.origin) || other.origin == _this.origin)&&(identical(other.destination, _this.destination) || other.destination == _this.destination)&&const DeepCollectionEquality().equals(other.points, _this.points)&&(identical(other.distanceMeters, _this.distanceMeters) || other.distanceMeters == _this.distanceMeters)&&(identical(other.durationSeconds, _this.durationSeconds) || other.durationSeconds == _this.durationSeconds)&&(identical(other.destinationName, _this.destinationName) || other.destinationName == _this.destinationName)&&(identical(other.travelMode, _this.travelMode) || other.travelMode == _this.travelMode)&&const DeepCollectionEquality().equals(other.warnings, _this.warnings));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,origin,destination,const DeepCollectionEquality().hash(points),distanceMeters,durationSeconds,destinationName,travelMode,const DeepCollectionEquality().hash(warnings));
+int get hashCode {
+  final _this = this as MapRoute;
+  return Object.hash(runtimeType,_this.id,_this.origin,_this.destination,const DeepCollectionEquality().hash(_this.points),_this.distanceMeters,_this.durationSeconds,_this.destinationName,_this.travelMode,const DeepCollectionEquality().hash(_this.warnings));
+}
 
 @override
 String toString() {
-  return 'MapRoute(id: $id, origin: $origin, destination: $destination, points: $points, distanceMeters: $distanceMeters, durationSeconds: $durationSeconds, destinationName: $destinationName, travelMode: $travelMode, warnings: $warnings)';
+  final _this = this as MapRoute;
+  return 'MapRoute(id: ${_this.id}, origin: ${_this.origin}, destination: ${_this.destination}, points: ${_this.points}, distanceMeters: ${_this.distanceMeters}, durationSeconds: ${_this.durationSeconds}, destinationName: ${_this.destinationName}, travelMode: ${_this.travelMode}, warnings: ${_this.warnings})';
 }
 
 
@@ -72,7 +78,7 @@ class _$MapRouteCopyWithImpl<$Res>
 /// Create a copy of MapRoute
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? origin = null,Object? destination = null,Object? points = null,Object? distanceMeters = null,Object? durationSeconds = null,Object? destinationName = freezed,Object? travelMode = null,Object? warnings = null,}) {
-  return _then(_self.copyWith(
+  return _then(MapRoute(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,origin: null == origin ? _self.origin : origin // ignore: cast_nullable_to_non_nullable
 as LatLng,destination: null == destination ? _self.destination : destination // ignore: cast_nullable_to_non_nullable
@@ -217,7 +223,7 @@ return $default(_that.id,_that.origin,_that.destination,_that.points,_that.dista
 
 
 class _MapRoute extends MapRoute {
-  const _MapRoute({required this.id, required this.origin, required this.destination, required final  List<LatLng> points, required this.distanceMeters, required this.durationSeconds, this.destinationName, this.travelMode = TravelMode.driving, final  List<String> warnings = const <String>[]}): _points = points,_warnings = warnings,super._();
+  const _MapRoute({required this.id, required this.origin, required this.destination, required  List<LatLng> points, required this.distanceMeters, required this.durationSeconds, this.destinationName, this.travelMode = TravelMode.driving,  List<String> warnings = const <String>[]}): _points = points,_warnings = warnings,super._();
   
 
 /// ルートの固有ID
@@ -263,16 +269,18 @@ _$MapRouteCopyWith<_MapRoute> get copyWith => __$MapRouteCopyWithImpl<_MapRoute>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapRoute&&(identical(other.id, id) || other.id == id)&&(identical(other.origin, origin) || other.origin == origin)&&(identical(other.destination, destination) || other.destination == destination)&&const DeepCollectionEquality().equals(other._points, _points)&&(identical(other.distanceMeters, distanceMeters) || other.distanceMeters == distanceMeters)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds)&&(identical(other.destinationName, destinationName) || other.destinationName == destinationName)&&(identical(other.travelMode, travelMode) || other.travelMode == travelMode)&&const DeepCollectionEquality().equals(other._warnings, _warnings));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapRoute&&(identical(other.id, id) || other.id == id)&&(identical(other.origin, origin) || other.origin == origin)&&(identical(other.destination, destination) || other.destination == destination)&&const DeepCollectionEquality().equals(other.points, _points)&&(identical(other.distanceMeters, distanceMeters) || other.distanceMeters == distanceMeters)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds)&&(identical(other.destinationName, destinationName) || other.destinationName == destinationName)&&(identical(other.travelMode, travelMode) || other.travelMode == travelMode)&&const DeepCollectionEquality().equals(other.warnings, _warnings));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,origin,destination,const DeepCollectionEquality().hash(_points),distanceMeters,durationSeconds,destinationName,travelMode,const DeepCollectionEquality().hash(_warnings));
+int get hashCode {
+    return Object.hash(runtimeType,id,origin,destination,const DeepCollectionEquality().hash(_points),distanceMeters,durationSeconds,destinationName,travelMode,const DeepCollectionEquality().hash(_warnings));
+}
 
 @override
 String toString() {
-  return 'MapRoute(id: $id, origin: $origin, destination: $destination, points: $points, distanceMeters: $distanceMeters, durationSeconds: $durationSeconds, destinationName: $destinationName, travelMode: $travelMode, warnings: $warnings)';
+    return 'MapRoute(id: $id, origin: $origin, destination: $destination, points: $points, distanceMeters: $distanceMeters, durationSeconds: $durationSeconds, destinationName: $destinationName, travelMode: $travelMode, warnings: $warnings)';
 }
 
 

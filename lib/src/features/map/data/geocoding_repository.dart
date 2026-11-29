@@ -8,12 +8,7 @@ part 'geocoding_repository.g.dart';
 /// 🗺️ Geocoding (住所・キーワードからの座標変換・住所取得) を安全に行う Repository
 class GeocodingRepository {
   /// コンストラクタ（テスト時に Geocoding インスタンスやテスト用ハンドラを注入可能）
-  GeocodingRepository({
-    Geocoding? geocoding,
-    Future<List<LocationCandidate>> Function(String address, {Locale? locale})?
-    candidatesHandler,
-  }) : _geocoding = geocoding,
-       _candidatesHandler = candidatesHandler;
+  new({this._geocoding, this._candidatesHandler});
 
   final Geocoding? _geocoding;
   final Future<List<LocationCandidate>> Function(

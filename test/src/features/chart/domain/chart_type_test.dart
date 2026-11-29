@@ -4,7 +4,7 @@ import 'package:flutter_sample/src/features/chart/domain/chart_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockAppLocalizations extends Mock implements AppLocalizations {}
+class MockAppLocalizations extends Mock implements AppLocalizations;
 
 void main() {
   group('ChartType', () {

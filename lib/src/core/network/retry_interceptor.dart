@@ -23,15 +23,13 @@ Interceptor retryInterceptor(Ref ref) {
 /// 通信瞬断・一時障害時の自動リトライおよびべき等性（Idempotency-Key）を制御するインターセプター
 class RetryInterceptor extends Interceptor {
   /// コンストラクタ
-  RetryInterceptor({
-    required Uuid uuid,
-    required Talker talker,
-    required Dio retryDio,
+  new({
+    required this._uuid,
+    required this._talker,
+    required this._retryDio,
     this.maxRetries = 3,
     this.initialDelay = const Duration(seconds: 1),
-  }) : _uuid = uuid,
-       _talker = talker,
-       _retryDio = retryDio;
+  });
 
   final Uuid _uuid;
   final Talker _talker;

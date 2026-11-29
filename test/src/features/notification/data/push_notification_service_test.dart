@@ -11,17 +11,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockFirebaseMessaging extends Mock implements FirebaseMessaging {}
+class MockFirebaseMessaging extends Mock implements FirebaseMessaging;
 
 class MockAndroidFlutterLocalNotificationsPlugin extends Mock
-    implements AndroidFlutterLocalNotificationsPlugin {}
+    implements AndroidFlutterLocalNotificationsPlugin;
 
 class MockIOSFlutterLocalNotificationsPlugin extends Mock
-    implements IOSFlutterLocalNotificationsPlugin {}
+    implements IOSFlutterLocalNotificationsPlugin;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
-class MockNotificationSettings extends Mock implements NotificationSettings {}
+class MockNotificationSettings extends Mock implements NotificationSettings;
 
 class FakeFlutterLocalNotificationsPlugin extends Fake
     implements FlutterLocalNotificationsPlugin {
@@ -108,7 +108,7 @@ class FakeFlutterLocalNotificationsPlugin extends Fake
 }
 
 class FakeAndroidNotificationChannel extends Fake
-    implements AndroidNotificationChannel {}
+    implements AndroidNotificationChannel;
 
 void main() {
   late MockFirebaseMessaging mockMessaging;
@@ -161,9 +161,8 @@ void main() {
       ..androidImplementation = mockAndroidPlugin
       ..iosImplementation = mockIOSPlugin;
 
-    when(
-      () => mockAndroidPlugin.createNotificationChannel(any()),
-    ).thenAnswer((_) async {});
+    when(() => mockAndroidPlugin.createNotificationChannel(any()))
+        .thenAnswer((_) async {});
 
     when(
       () => mockIOSPlugin.requestPermissions(
@@ -173,13 +172,11 @@ void main() {
       ),
     ).thenAnswer((_) async => true);
 
-    when(
-      () => mockAndroidPlugin.requestNotificationsPermission(),
-    ).thenAnswer((_) async => true);
+    when(() => mockAndroidPlugin.requestNotificationsPermission())
+        .thenAnswer((_) async => true);
 
-    when(
-      () => mockMessaging.requestPermission(),
-    ).thenAnswer((_) async => dummySettings);
+    when(() => mockMessaging.requestPermission())
+        .thenAnswer((_) async => dummySettings);
 
     when(
       () => mockMessaging.setForegroundNotificationPresentationOptions(
@@ -190,9 +187,13 @@ void main() {
     ).thenAnswer((_) async {});
     when(() => mockMessaging.getInitialMessage()).thenAnswer((_) async => null);
     when(
+      // NOTE: 従来の FCM トークン方式を維持するため一時的に非推奨警告を抑止
+      // ignore: deprecated_member_use
       () => mockMessaging.getToken(),
     ).thenAnswer((_) async => 'sample_fcm_token');
     when(
+      // NOTE: 従来の FCM トークン方式を維持するため一時的に非推奨警告を抑止
+      // ignore: deprecated_member_use
       () => mockMessaging.onTokenRefresh,
     ).thenAnswer((_) => const Stream.empty());
 
@@ -210,13 +211,11 @@ void main() {
     test('初期化時にAndroidチャンネル登録とプラグイン初期化が実行されること', () async {
       await service.initialize();
 
-      verify(
-        () => mockAndroidPlugin.createNotificationChannel(any()),
-      ).called(1);
+      verify(() => mockAndroidPlugin.createNotificationChannel(any()))
+          .called(1);
 
-      verify(
-        () => mockMessaging.setForegroundNotificationPresentationOptions(),
-      ).called(1);
+      verify(() => mockMessaging.setForegroundNotificationPresentationOptions())
+          .called(1);
 
       check(fakeLocalNotifications.initializeCalled).isTrue();
     });
@@ -253,9 +252,8 @@ void main() {
         ),
       );
 
-      when(
-        () => mockMessaging.getInitialMessage(),
-      ).thenAnswer((_) async => message);
+      when(() => mockMessaging.getInitialMessage())
+          .thenAnswer((_) async => message);
 
       final payload = await service.getInitialNotification();
 
@@ -305,9 +303,8 @@ void main() {
     });
 
     test('getInitialNotification で例外発生時に安全に null を返すこと', () async {
-      when(
-        () => mockMessaging.getInitialMessage(),
-      ).thenThrow(Exception('Firebase error'));
+      when(() => mockMessaging.getInitialMessage())
+          .thenThrow(Exception('Firebase error'));
       fakeLocalNotifications.throwOnGetLaunchDetails = true;
 
       final payload = await service.getInitialNotification();
@@ -387,12 +384,10 @@ void main() {
 
     test('requestPermission でAndroidおよびiOSプラグインの権限要求が実行されステータスを返すこと', () async {
       final mockSettings = MockNotificationSettings();
-      when(
-        () => mockSettings.authorizationStatus,
-      ).thenReturn(AuthorizationStatus.authorized);
-      when(
-        () => mockMessaging.requestPermission(),
-      ).thenAnswer((_) async => mockSettings);
+      when(() => mockSettings.authorizationStatus)
+          .thenReturn(AuthorizationStatus.authorized);
+      when(() => mockMessaging.requestPermission())
+          .thenAnswer((_) async => mockSettings);
 
       final result = await service.requestPermission();
       check(result).isNotNull();
@@ -405,9 +400,8 @@ void main() {
           sound: true,
         ),
       ).called(1);
-      verify(
-        () => mockAndroidPlugin.requestNotificationsPermission(),
-      ).called(1);
+      verify(() => mockAndroidPlugin.requestNotificationsPermission())
+          .called(1);
     });
 
     test(
@@ -424,9 +418,8 @@ void main() {
 
         final result = await serviceWithoutMessaging.requestPermission();
         check(result).isNotNull();
-        check(
-          result?.authorizationStatus,
-        ).equals(AuthorizationStatus.authorized);
+        check(result?.authorizationStatus)
+            .equals(AuthorizationStatus.authorized);
       },
     );
 
@@ -438,9 +431,8 @@ void main() {
           sound: any(named: 'sound'),
         ),
       ).thenAnswer((_) async => false);
-      when(
-        () => mockAndroidPlugin.requestNotificationsPermission(),
-      ).thenAnswer((_) async => false);
+      when(() => mockAndroidPlugin.requestNotificationsPermission())
+          .thenAnswer((_) async => false);
 
       final serviceWithoutMessaging = PushNotificationService(
         localNotifications: fakeLocalNotifications,
@@ -464,9 +456,8 @@ void main() {
           sound: any(named: 'sound'),
         ),
       ).thenAnswer((_) async => null);
-      when(
-        () => mockAndroidPlugin.requestNotificationsPermission(),
-      ).thenAnswer((_) async => null);
+      when(() => mockAndroidPlugin.requestNotificationsPermission())
+          .thenAnswer((_) async => null);
 
       final serviceWithoutMessaging = PushNotificationService(
         localNotifications: fakeLocalNotifications,
@@ -523,21 +514,18 @@ void main() {
         sound: AppleNotificationSetting.enabled,
         providesAppNotificationSettings: AppleNotificationSetting.notSupported,
       );
-      when(
-        () => mockMessaging.getNotificationSettings(),
-      ).thenAnswer((_) async => dummySettings);
+      when(() => mockMessaging.getNotificationSettings())
+          .thenAnswer((_) async => dummySettings);
 
       final settings = await service.getNotificationSettings();
       check(settings).isNotNull();
-      check(
-        settings?.authorizationStatus,
-      ).equals(AuthorizationStatus.authorized);
+      check(settings?.authorizationStatus)
+          .equals(AuthorizationStatus.authorized);
     });
 
     test('getNotificationSettings で例外発生時に null を返しエラーログをhandleすること', () async {
-      when(
-        () => mockMessaging.getNotificationSettings(),
-      ).thenThrow(Exception('Settings error'));
+      when(() => mockMessaging.getNotificationSettings())
+          .thenThrow(Exception('Settings error'));
 
       final settings = await service.getNotificationSettings();
       check(settings).isNull();
@@ -563,6 +551,8 @@ void main() {
 
     test('getToken が正常に FCM トークンを返すこと', () async {
       when(
+        // 従来の FCM トークン方式を維持するため一時的に非推奨警告を抑止
+        // ignore: deprecated_member_use
         () => mockMessaging.getToken(),
       ).thenAnswer((_) async => 'sample_fcm_token');
 
@@ -571,6 +561,8 @@ void main() {
     });
 
     test('getToken で例外発生時に null を返しエラーログをhandleすること', () async {
+      // 従来の FCM トークン方式を維持するため一時的に非推奨警告を抑止
+      // ignore: deprecated_member_use
       when(() => mockMessaging.getToken()).thenThrow(Exception('FCM error'));
 
       final token = await service.getToken();
@@ -598,6 +590,8 @@ void main() {
     test('onTokenRefresh ストリームが購読できること', () async {
       final controller = StreamController<String>();
       when(
+        // 従来の FCM トークン方式を維持するため一時的に非推奨警告を抑止
+        // ignore: deprecated_member_use
         () => mockMessaging.onTokenRefresh,
       ).thenAnswer((_) => controller.stream);
 
@@ -638,12 +632,11 @@ void main() {
       check(fakeLocalNotifications.showCallCount).equals(1);
       check(fakeLocalNotifications.lastShowId).equals(0);
       check(fakeLocalNotifications.lastShowTitle).equals('Chat Message');
-      check(
-        fakeLocalNotifications.lastShowBody,
-      ).equals('You got a new message');
-      check(
-        fakeLocalNotifications.lastShowPayload,
-      ).isNotNull().contains('"/chat"');
+      check(fakeLocalNotifications.lastShowBody)
+          .equals('You got a new message');
+      check(fakeLocalNotifications.lastShowPayload)
+          .isNotNull()
+          .contains('"/chat"');
     });
 
     test(
@@ -807,24 +800,34 @@ void main() {
         );
 
         await noMessagingService.deleteToken();
+        // 従来の FCM トークン方式を維持するため一時的に非推奨警告を抑止
+        // ignore: deprecated_member_use
         verifyNever(() => mockMessaging.deleteToken());
       });
 
       test('正常系: messaging.deleteToken が呼ばれログが出力されること', () async {
+        // 従来の FCM トークン方式を維持するため一時的に非推奨警告を抑止
+        // ignore: deprecated_member_use
         when(() => mockMessaging.deleteToken()).thenAnswer((_) async {});
 
         await service.deleteToken();
 
+        // 従来の FCM トークン方式を維持するため一時的に非推奨警告を抑止
+        // ignore: deprecated_member_use
         verify(() => mockMessaging.deleteToken()).called(1);
         verify(() => mockTalker.info('🔔 FCM トークンを破棄しました')).called(1);
       });
 
       test('異常系: 例外発生時に talker.handle が呼ばれクラッシュしないこと', () async {
         final exception = Exception('Delete token failed');
+        // 従来の FCM トークン方式を維持するため一時的に非推奨警告を抑止
+        // ignore: deprecated_member_use
         when(() => mockMessaging.deleteToken()).thenThrow(exception);
 
         await service.deleteToken();
 
+        // 従来の FCM トークン方式を維持するため一時的に非推奨警告を抑止
+        // ignore: deprecated_member_use
         verify(() => mockMessaging.deleteToken()).called(1);
         verify(
           () => mockTalker.handle(

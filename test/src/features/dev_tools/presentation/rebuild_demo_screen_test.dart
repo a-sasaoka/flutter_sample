@@ -1,10 +1,11 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
+import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/features/dev_tools/domain/rebuild_item.dart';
 import 'package:flutter_sample/src/features/dev_tools/presentation/rebuild_demo_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +17,7 @@ void main() {
     return UncontrolledProviderScope(
       container: container ?? ProviderContainer(),
       child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: locale,
         home: const RebuildDemoScreen(),
@@ -48,7 +49,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('ja'),
           home: Builder(
@@ -63,7 +64,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en'),
           home: Builder(
@@ -113,9 +114,9 @@ void main() {
       check(find.text('画面全体エリア').evaluate()).length.equals(1);
 
       // 検索バーが存在すること
-      check(
-        find.byKey(const Key('rebuild_search_text_field')).evaluate(),
-      ).length.equals(1);
+      check(find.byKey(const Key('rebuild_search_text_field')).evaluate())
+          .length
+          .equals(1);
 
       // 初期アイテム（Containerなど）が表示されること
       check(find.text('Container').evaluate()).length.equals(1);
@@ -339,7 +340,7 @@ void main() {
     testWidgets('RebuildTrackerBadgeが回数に応じて異なる色とテキストを適用すること', (tester) async {
       Widget buildBadge(int count) {
         return MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('ja'),
           home: Scaffold(

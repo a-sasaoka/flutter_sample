@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockSpotRepository extends Mock implements SpotRepository {}
+class MockSpotRepository extends Mock implements SpotRepository;
 
 void main() {
   late MockSpotRepository mockRepository;
@@ -35,9 +35,8 @@ void main() {
         ),
       ];
 
-      when(
-        () => mockRepository.getSpots(),
-      ).thenAnswer((_) async => sampleSpots);
+      when(() => mockRepository.getSpots())
+          .thenAnswer((_) async => sampleSpots);
 
       final container = createContainer()..listen(spotProvider, (_, _) {});
 
@@ -67,17 +66,15 @@ void main() {
         ),
       ];
 
-      when(
-        () => mockRepository.getSpots(),
-      ).thenAnswer((_) async => initialSpots);
+      when(() => mockRepository.getSpots())
+          .thenAnswer((_) async => initialSpots);
 
       final container = createContainer()..listen(spotProvider, (_, _) {});
       final initialState = await container.read(spotProvider.future);
       check(initialState.first.name).equals('東京タワー');
 
-      when(
-        () => mockRepository.getSpots(),
-      ).thenAnswer((_) async => refreshedSpots);
+      when(() => mockRepository.getSpots())
+          .thenAnswer((_) async => refreshedSpots);
 
       final notifier = container.read(spotProvider.notifier);
       await notifier.fetchSpots();

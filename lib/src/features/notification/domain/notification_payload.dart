@@ -17,9 +17,8 @@ Object? _readPath(Map<dynamic, dynamic> json, String key) {
 @freezed
 sealed class NotificationPayload with _$NotificationPayload {
   /// コンストラクタ
-  const factory NotificationPayload({
+  const factory({
     /// 遷移先の画面パス（例: `/chat`, `/memos/detail?id=123`）
-    // ignore: invalid_annotation_target
     @JsonKey(readValue: _readPath) String? path,
 
     /// 通知のタイトル
@@ -32,18 +31,14 @@ sealed class NotificationPayload with _$NotificationPayload {
     @Default({}) Map<String, dynamic> data,
   }) = _NotificationPayload;
 
-  const NotificationPayload._();
+  const new _();
 
   /// JSON（Map）から [NotificationPayload] を自動パース生成
-  factory NotificationPayload.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$NotificationPayloadFromJson(json);
 
   /// Firebase RemoteMessage.data などの Map から生成するファクトリ
-  factory NotificationPayload.fromMap(
-    Map<String, dynamic> map, {
-    String? title,
-    String? body,
-  }) {
+  factory fromMap(Map<String, dynamic> map, {String? title, String? body}) {
     final payload = NotificationPayload.fromJson(map);
     return payload.copyWith(
       title: title ?? payload.title,

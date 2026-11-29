@@ -370,25 +370,25 @@ class AppLockService extends _$AppLockService {
 
 /// 🔐 パスコード認証の結果を表す sealed クラス
 sealed class UnlockResult {
-  const UnlockResult();
+  const new();
 }
 
 /// 認証成功
 final class UnlockResultSuccess extends UnlockResult {
   /// コンストラクタ
-  const UnlockResultSuccess();
+  const new();
 }
 
 /// パスコード不一致
 final class UnlockResultInvalidPasscode extends UnlockResult {
   /// コンストラクタ
-  const UnlockResultInvalidPasscode();
+  const new();
 }
 
 /// 一時ロックアウト状態
 final class UnlockResultLockedOut extends UnlockResult {
   /// コンストラクタ
-  const UnlockResultLockedOut(this.lockedOutUntil);
+  const new(this.lockedOutUntil);
 
   /// ロックアウト終了予定日時
   final DateTime lockedOutUntil;

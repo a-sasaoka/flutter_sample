@@ -32,9 +32,8 @@ void main() {
         final content = mainManifest.readAsStringSync();
 
         // Assert: 本番用 AndroidManifest.xml に cleartext 許可が含まれていないことを検証
-        check(
-          content.contains('android:usesCleartextTraffic="true"'),
-        ).isFalse();
+        check(content.contains('android:usesCleartextTraffic="true"'))
+            .isFalse();
       },
     );
   });

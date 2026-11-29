@@ -44,7 +44,7 @@ abstract class _$AppLockService extends $AsyncNotifier<AppLockState> {
   FutureOr<AppLockState> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<AppLockState>, AppLockState>;
     final element =
         ref.element
@@ -54,6 +54,6 @@ abstract class _$AppLockService extends $AsyncNotifier<AppLockState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

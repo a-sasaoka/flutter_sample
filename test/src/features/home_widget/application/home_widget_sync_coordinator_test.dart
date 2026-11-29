@@ -11,9 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockHomeWidgetService extends Mock implements HomeWidgetService {}
+class MockHomeWidgetService extends Mock implements HomeWidgetService;
 
-class MockMemoRepository extends Mock implements MemoRepository {}
+class MockMemoRepository extends Mock implements MemoRepository;
 
 class TestUserIdNotifier extends Notifier<String?> {
   @override
@@ -47,18 +47,15 @@ void main() {
       mockMemoRepository = MockMemoRepository();
 
       when(() => mockService.initialize()).thenAnswer((_) async {});
-      when(
-        () => mockService.updateMemoWidget(memos: any(named: 'memos')),
-      ).thenAnswer((_) async {});
-      when(
-        () => mockMemoRepository.fetchAndMergeRemoteMemos(any()),
-      ).thenAnswer((_) async {});
+      when(() => mockService.updateMemoWidget(memos: any(named: 'memos')))
+          .thenAnswer((_) async {});
+      when(() => mockMemoRepository.fetchAndMergeRemoteMemos(any()))
+          .thenAnswer((_) async {});
     });
 
     test('初期化時に service.initialize() が呼び出されること', () async {
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => const Stream.empty());
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => const Stream.empty());
 
       final container = ProviderContainer(
         overrides: [
@@ -81,9 +78,8 @@ void main() {
         final controller = StreamController<List<MemoModel>>.broadcast();
         addTearDown(controller.close);
 
-        when(
-          () => mockMemoRepository.watchAllMemos(any()),
-        ).thenAnswer((_) => controller.stream);
+        when(() => mockMemoRepository.watchAllMemos(any()))
+            .thenAnswer((_) => controller.stream);
 
         final container = ProviderContainer(
           overrides: [
@@ -127,9 +123,8 @@ void main() {
       final controller = StreamController<List<MemoModel>>.broadcast();
       addTearDown(controller.close);
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => controller.stream);
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => controller.stream);
 
       final container = ProviderContainer(
         overrides: [
@@ -168,9 +163,8 @@ void main() {
     test(
       'currentUserIdProvider の変化（アカウント切り替え）時に clearWidgetData が呼ばれること',
       () async {
-        when(
-          () => mockMemoRepository.watchAllMemos(any()),
-        ).thenAnswer((_) => const Stream.empty());
+        when(() => mockMemoRepository.watchAllMemos(any()))
+            .thenAnswer((_) => const Stream.empty());
         when(() => mockService.clearWidgetData()).thenAnswer((_) async {});
 
         final container = ProviderContainer(
@@ -203,9 +197,8 @@ void main() {
     test(
       'isAuthenticatedProvider の変化（ログアウト）時に clearWidgetData が呼ばれること',
       () async {
-        when(
-          () => mockMemoRepository.watchAllMemos(any()),
-        ).thenAnswer((_) => const Stream.empty());
+        when(() => mockMemoRepository.watchAllMemos(any()))
+            .thenAnswer((_) => const Stream.empty());
         when(() => mockService.clearWidgetData()).thenAnswer((_) async {});
 
         final container = ProviderContainer(
@@ -238,9 +231,8 @@ void main() {
 
     test('currentUserIdProvider と isAuthenticatedProvider が同時に変化した際にも '
         'clearWidgetData が1回だけ呼ばれること', () async {
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => const Stream.empty());
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => const Stream.empty());
       when(() => mockService.clearWidgetData()).thenAnswer((_) async {});
 
       final container = ProviderContainer(
@@ -278,12 +270,10 @@ void main() {
       final completer = Completer<void>();
       addTearDown(controller.close);
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => controller.stream);
-      when(
-        () => mockService.updateMemoWidget(memos: any(named: 'memos')),
-      ).thenAnswer((_) => completer.future);
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => controller.stream);
+      when(() => mockService.updateMemoWidget(memos: any(named: 'memos')))
+          .thenAnswer((_) => completer.future);
       when(() => mockService.clearWidgetData()).thenAnswer((_) async {});
 
       final container = ProviderContainer(
@@ -342,12 +332,10 @@ void main() {
       final firstMemoCompleter = Completer<void>();
       addTearDown(controller.close);
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => controller.stream);
-      when(
-        () => mockService.updateMemoWidget(memos: any(named: 'memos')),
-      ).thenAnswer((_) => firstMemoCompleter.future);
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => controller.stream);
+      when(() => mockService.updateMemoWidget(memos: any(named: 'memos')))
+          .thenAnswer((_) => firstMemoCompleter.future);
       when(() => mockService.clearWidgetData()).thenAnswer((_) async {});
 
       final container = ProviderContainer(
@@ -417,9 +405,8 @@ void main() {
     });
 
     test('直列化キュー内のタスクがエラーをスローしてもチェーンが破断せず後続のタスクが正常に実行されること', () async {
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => const Stream.empty());
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => const Stream.empty());
       var callCount = 0;
       when(() => mockService.clearWidgetData()).thenAnswer((_) async {
         callCount++;
@@ -464,13 +451,11 @@ void main() {
         final controller = StreamController<List<MemoModel>>.broadcast();
         addTearDown(controller.close);
 
-        when(
-          () => mockMemoRepository.watchAllMemos(any()),
-        ).thenAnswer((_) => controller.stream);
+        when(() => mockMemoRepository.watchAllMemos(any()))
+            .thenAnswer((_) => controller.stream);
         when(() => mockService.clearWidgetData()).thenAnswer((_) async {});
-        when(
-          () => mockService.updateMemoWidget(memos: any(named: 'memos')),
-        ).thenAnswer((_) async {});
+        when(() => mockService.updateMemoWidget(memos: any(named: 'memos')))
+            .thenAnswer((_) async {});
 
         final container = ProviderContainer(
           overrides: [
@@ -507,9 +492,8 @@ void main() {
         // ユーザー1のメモは正常に同期される
         controller.add(initialMemos);
         await pumpEventQueue();
-        verify(
-          () => mockService.updateMemoWidget(memos: initialMemos),
-        ).called(1);
+        verify(() => mockService.updateMemoWidget(memos: initialMemos))
+            .called(1);
 
         // 2. ユーザー2へアカウントを切り替え
         container.read(testUserIdProvider.notifier).userId = 'user-2';
@@ -569,12 +553,10 @@ void main() {
     test(
       'resumeSyncForCurrentUser に verifiedMemos を渡した場合は直ちにその確認済みメモが同期されること',
       () async {
-        when(
-          () => mockMemoRepository.watchAllMemos(any()),
-        ).thenAnswer((_) => const Stream.empty());
-        when(
-          () => mockService.updateMemoWidget(memos: any(named: 'memos')),
-        ).thenAnswer((_) async {});
+        when(() => mockMemoRepository.watchAllMemos(any()))
+            .thenAnswer((_) => const Stream.empty());
+        when(() => mockService.updateMemoWidget(memos: any(named: 'memos')))
+            .thenAnswer((_) async {});
 
         final container = ProviderContainer(
           overrides: [
@@ -604,9 +586,8 @@ void main() {
 
         await pumpEventQueue();
 
-        verify(
-          () => mockService.updateMemoWidget(memos: verifiedMemos),
-        ).called(1);
+        verify(() => mockService.updateMemoWidget(memos: verifiedMemos))
+            .called(1);
       },
     );
 
@@ -614,9 +595,8 @@ void main() {
       final controller = StreamController<List<MemoModel>>.broadcast();
       addTearDown(controller.close);
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => controller.stream);
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => controller.stream);
 
       final container = ProviderContainer(
         overrides: [
@@ -631,9 +611,8 @@ void main() {
 
       container
         ..listen(memoProvider, (_, _) {})
-        ..read(
-          homeWidgetSyncCoordinatorProvider.notifier,
-        ).resumeSyncForCurrentUser();
+        ..read(homeWidgetSyncCoordinatorProvider.notifier)
+            .resumeSyncForCurrentUser();
 
       await pumpEventQueue();
 
@@ -661,13 +640,11 @@ void main() {
         final controller = StreamController<List<MemoModel>>.broadcast();
         addTearDown(controller.close);
 
-        when(
-          () => mockMemoRepository.watchAllMemos(any()),
-        ).thenAnswer((_) => controller.stream);
+        when(() => mockMemoRepository.watchAllMemos(any()))
+            .thenAnswer((_) => controller.stream);
         when(() => mockService.clearWidgetData()).thenAnswer((_) async {});
-        when(
-          () => mockService.updateMemoWidget(memos: any(named: 'memos')),
-        ).thenAnswer((_) async {});
+        when(() => mockService.updateMemoWidget(memos: any(named: 'memos')))
+            .thenAnswer((_) async {});
 
         final newMemos = [
           MemoModel(

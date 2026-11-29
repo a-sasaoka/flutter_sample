@@ -2,15 +2,15 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_sample/gen/assets.gen.dart';
 import 'package:flutter_sample/src/core/widgets/app_lottie_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lottie/lottie.dart';
+import 'package:material_ui/material_ui.dart';
 
 class _FakeHttpClient extends Fake implements HttpClient {
-  _FakeHttpClient(this._responseBytes);
+  new(this._responseBytes);
 
   final List<int> _responseBytes;
 
@@ -30,7 +30,7 @@ class _FakeHttpClient extends Fake implements HttpClient {
 }
 
 class _FakeHttpClientRequest extends Fake implements HttpClientRequest {
-  _FakeHttpClientRequest(this._responseBytes);
+  new(this._responseBytes);
 
   final List<int> _responseBytes;
 
@@ -82,7 +82,7 @@ class _FakeHttpHeaders extends Fake implements HttpHeaders {
 
 class _FakeHttpClientResponse extends StreamView<List<int>>
     implements HttpClientResponse {
-  _FakeHttpClientResponse(List<int> responseBytes)
+  new(List<int> responseBytes)
     : _responseBytes = responseBytes,
       super(Stream<List<int>>.value(responseBytes));
 
@@ -134,7 +134,7 @@ class _FakeHttpClientResponse extends StreamView<List<int>>
 }
 
 class _TestHttpOverrides extends HttpOverrides {
-  _TestHttpOverrides(this._responseBytes);
+  new(this._responseBytes);
 
   final List<int> _responseBytes;
 
@@ -171,9 +171,8 @@ void main() {
       'AppLottieWidget.network でネットワーク Lottie が正しく読み込まれ onLoaded が呼ばれること',
       (tester) async {
         var onLoadedCalled = false;
-        final jsonBytes = File(
-          'assets/animations/empty_box.json',
-        ).readAsBytesSync();
+        final jsonBytes = File('assets/animations/empty_box.json')
+            .readAsBytesSync();
 
         final previousOverrides = HttpOverrides.current;
         HttpOverrides.global = _TestHttpOverrides(jsonBytes);

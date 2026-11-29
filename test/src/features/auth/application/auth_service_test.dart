@@ -30,29 +30,28 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockFirebaseAuthRepository extends Mock
-    implements FirebaseAuthRepository {}
+class MockFirebaseAuthRepository extends Mock implements FirebaseAuthRepository;
 
-class MockAuthRepository extends Mock implements AuthRepository {}
+class MockAuthRepository extends Mock implements AuthRepository;
 
-class MockProfileRepository extends Mock implements ProfileRepository {}
+class MockProfileRepository extends Mock implements ProfileRepository;
 
-class MockStorageService extends Mock implements StorageService {}
+class MockStorageService extends Mock implements StorageService;
 
-class MockMemoRepository extends Mock implements MemoRepository {}
+class MockMemoRepository extends Mock implements MemoRepository;
 
-class MockQrScanHistoriesDao extends Mock implements QrScanHistoriesDao {}
+class MockQrScanHistoriesDao extends Mock implements QrScanHistoriesDao;
 
-class MockCacheManager extends Mock implements CacheManager {}
+class MockCacheManager extends Mock implements CacheManager;
 
-class MockAnalyticsService extends Mock implements AnalyticsService {}
+class MockAnalyticsService extends Mock implements AnalyticsService;
 
-class MockUser extends Mock implements User {}
+class MockUser extends Mock implements User;
 
-class MockTokenStorage extends Mock implements TokenStorage {}
+class MockTokenStorage extends Mock implements TokenStorage;
 
 class _SpyTalker extends Talker {
-  _SpyTalker() : super(settings: TalkerSettings(enabled: false));
+  new() : super(settings: TalkerSettings(enabled: false));
 
   final List<Object> handleExceptions = [];
 
@@ -64,7 +63,7 @@ class _SpyTalker extends Talker {
 }
 
 class FakeAuthStateNotifier extends AuthStateNotifier {
-  FakeAuthStateNotifier({this.initial = true});
+  new({this.initial = true});
 
   final bool initial;
   bool isLogoutCalled = false;
@@ -97,7 +96,7 @@ class FakeAuthStateNotifier extends AuthStateNotifier {
 }
 
 class FakeFirebaseAuthStateNotifier extends FirebaseAuthStateNotifier {
-  FakeFirebaseAuthStateNotifier(this.initialUser);
+  new(this.initialUser);
 
   final User? initialUser;
 
@@ -258,9 +257,8 @@ void main() {
     test(
       'ログイン中（authState が true）の場合、tokenStorage から取得した userId を返すこと',
       () async {
-        when(
-          () => mockTokenStorage.getUserId(),
-        ).thenAnswer((_) async => 'custom_user_123');
+        when(() => mockTokenStorage.getUserId())
+            .thenAnswer((_) async => 'custom_user_123');
 
         final container = createContainer(useFirebaseAuth: false);
 
@@ -294,9 +292,8 @@ void main() {
     test(
       'useFirebaseAuth: false かつ 独自認証ログイン済みの場合、customUserId を返すこと',
       () async {
-        when(
-          () => mockTokenStorage.getUserId(),
-        ).thenAnswer((_) async => 'custom_user_789');
+        when(() => mockTokenStorage.getUserId())
+            .thenAnswer((_) async => 'custom_user_789');
 
         final container = createContainer(useFirebaseAuth: false);
 
@@ -399,9 +396,8 @@ void main() {
   group('AuthService (checkReauthRequirement / reauthenticate)', () {
     test('checkReauthRequirement: Firebase版で鮮度・プロバイダ・メールを返すこと', () async {
       when(() => mockAuthRepo.needsRecentLogin(fixedNow)).thenReturn(true);
-      when(
-        () => mockAuthRepo.getAvailableReauthMethods(),
-      ).thenReturn({ReauthMethod.password, ReauthMethod.google});
+      when(() => mockAuthRepo.getAvailableReauthMethods())
+          .thenReturn({ReauthMethod.password, ReauthMethod.google});
       when(() => mockAuthRepo.currentUserEmail).thenReturn('fb@example.com');
 
       final container = createContainer(useFirebaseAuth: true);
@@ -419,9 +415,8 @@ void main() {
     });
 
     test('checkReauthRequirement: カスタム認証版で常にパスワード再認証を要求すること', () async {
-      when(
-        () => mockCustomAuthRepo.getCurrentEmail(),
-      ).thenAnswer((_) async => 'custom@example.com');
+      when(() => mockCustomAuthRepo.getCurrentEmail())
+          .thenAnswer((_) async => 'custom@example.com');
 
       final container = createContainer(useFirebaseAuth: false);
       final result = await container
@@ -449,18 +444,16 @@ void main() {
           password: any(named: 'password'),
         ),
       ).thenAnswer((_) async {});
-      when(
-        () => mockCustomAuthRepo.getCurrentEmail(),
-      ).thenAnswer((_) async => 'token@example.com');
+      when(() => mockCustomAuthRepo.getCurrentEmail())
+          .thenAnswer((_) async => 'token@example.com');
 
       // Firebase
       final fbContainer = createContainer(useFirebaseAuth: true);
       await fbContainer
           .read(authServiceProvider)
           .reauthenticateWithPassword(password: 'secret');
-      verify(
-        () => mockAuthRepo.reauthenticateWithPassword(password: 'secret'),
-      ).called(1);
+      verify(() => mockAuthRepo.reauthenticateWithPassword(password: 'secret'))
+          .called(1);
 
       // カスタム認証（明示メールをtrimして使用）
       final customContainer = createContainer(useFirebaseAuth: false);
@@ -489,9 +482,8 @@ void main() {
       ).called(1);
 
       // カスタム認証（メール未取得時は ReauthMissingEmailException）
-      when(
-        () => mockCustomAuthRepo.getCurrentEmail(),
-      ).thenAnswer((_) async => null);
+      when(() => mockCustomAuthRepo.getCurrentEmail())
+          .thenAnswer((_) async => null);
       await check(
         customContainer
             .read(authServiceProvider)
@@ -502,9 +494,8 @@ void main() {
     test('reauthenticateWithGoogle: '
         'Firebase版はロック抑止付きで実行し、カスタム版は認可エラーになること', () async {
       var lockSuppressionCalls = 0;
-      when(
-        () => mockAuthRepo.reauthenticateWithGoogle(),
-      ).thenAnswer((_) async {});
+      when(() => mockAuthRepo.reauthenticateWithGoogle())
+          .thenAnswer((_) async {});
 
       final fbContainer = createContainer(
         useFirebaseAuth: true,
@@ -531,35 +522,31 @@ void main() {
 
   group('AuthService.deleteAccount', () {
     void stubHappyLocalCleanups({List<String>? callOrder}) {
-      when(() => mockMemoRepo.deleteAllMemosByUser(any())).thenAnswer((
-        _,
-      ) async {
-        callOrder?.add('local_memos');
-        return 3;
-      });
+      when(() => mockMemoRepo.deleteAllMemosByUser(any()))
+          .thenAnswer((_) async {
+            callOrder?.add('local_memos');
+            return 3;
+          });
       when(() => mockQrDao.deleteAllHistories()).thenAnswer((_) async {
         callOrder?.add('local_qr');
         return 2;
       });
-      when(() => mockCacheManager.clear(UserRepository.cacheKey)).thenAnswer((
-        _,
-      ) async {
-        callOrder?.add('local_cache');
-      });
+      when(() => mockCacheManager.clear(UserRepository.cacheKey))
+          .thenAnswer((_) async {
+            callOrder?.add('local_cache');
+          });
     }
 
     test('未ログイン時（Firebase / カスタム）は UnauthenticatedException を投げること', () async {
       when(() => mockAuthRepo.currentUserId).thenReturn(null);
       final fbContainer = createContainer(useFirebaseAuth: true);
-      await check(
-        fbContainer.read(authServiceProvider).deleteAccount(),
-      ).throws<UnauthenticatedException>();
+      await check(fbContainer.read(authServiceProvider).deleteAccount())
+          .throws<UnauthenticatedException>();
 
       when(() => mockTokenStorage.getUserId()).thenAnswer((_) async => '');
       final customContainer = createContainer(useFirebaseAuth: false);
-      await check(
-        customContainer.read(authServiceProvider).deleteAccount(),
-      ).throws<UnauthenticatedException>();
+      await check(customContainer.read(authServiceProvider).deleteAccount())
+          .throws<UnauthenticatedException>();
     });
 
     test('Firebase版正常系: Storage ➔ サーバーDB ➔ Analytics ➔ Auth削除 ➔ '
@@ -578,11 +565,10 @@ void main() {
           avatarUrl: duplicateUrl,
         );
       });
-      when(
-        () => mockStorageService.deleteAvatarByUrl(avatarUrl: duplicateUrl),
-      ).thenAnswer((_) async {
-        callOrder.add('storage');
-      });
+      when(() => mockStorageService.deleteAvatarByUrl(avatarUrl: duplicateUrl))
+          .thenAnswer((_) async {
+            callOrder.add('storage');
+          });
       when(() => mockProfileRepo.deleteMyAccountData()).thenAnswer((_) async {
         callOrder.add('server_db');
       });
@@ -616,12 +602,10 @@ void main() {
         'local_cache',
         'analytics',
       ]);
-      check(
-        noticeDuringAuthDelete,
-      ).equals(AccountDeletionNoticeStatus.reserved);
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.completed);
+      check(noticeDuringAuthDelete)
+          .equals(AccountDeletionNoticeStatus.reserved);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.completed);
     });
 
     test(
@@ -635,16 +619,14 @@ void main() {
             error: const AppException.badRequest(statusCode: 404),
           ),
         );
-        when(
-          () => mockProfileRepo.deleteMyAccountData(),
-        ).thenAnswer((_) async {});
+        when(() => mockProfileRepo.deleteMyAccountData())
+            .thenAnswer((_) async {});
         when(() => mockAuthRepo.deleteAccount()).thenAnswer((_) async {});
         stubHappyLocalCleanups();
 
         final container = createContainer(useFirebaseAuth: true);
-        await check(
-          container.read(authServiceProvider).deleteAccount(),
-        ).completes();
+        await check(container.read(authServiceProvider).deleteAccount())
+            .completes();
 
         verifyNever(
           () => mockStorageService.deleteAvatarByUrl(
@@ -652,9 +634,8 @@ void main() {
           ),
         );
         verify(() => mockAuthRepo.deleteAccount()).called(1);
-        check(
-          container.read(accountDeletionNoticeProvider),
-        ).equals(AccountDeletionNoticeStatus.completed);
+        check(container.read(accountDeletionNoticeProvider))
+            .equals(AccountDeletionNoticeStatus.completed);
       },
     );
 
@@ -668,9 +649,8 @@ void main() {
         );
 
         final container = createContainer(useFirebaseAuth: true);
-        await check(
-          container.read(authServiceProvider).deleteAccount(),
-        ).throws<DioException>();
+        await check(container.read(authServiceProvider).deleteAccount())
+            .throws<DioException>();
 
         verifyNever(() => mockProfileRepo.deleteMyAccountData());
         verifyNever(() => mockAuthRepo.deleteAccount());
@@ -681,9 +661,8 @@ void main() {
       'Firebase版: ① Storage削除失敗時は ② サーバーDB・③ Auth・④ ローカルへ進まず中断すること',
       () async {
         when(() => mockAuthRepo.currentUserId).thenReturn('uid-st-fail');
-        when(
-          () => mockAuthRepo.currentUserPhotoUrl,
-        ).thenReturn('https://firebasestorage.googleapis.com/a.jpg');
+        when(() => mockAuthRepo.currentUserPhotoUrl)
+            .thenReturn('https://firebasestorage.googleapis.com/a.jpg');
         when(() => mockProfileRepo.fetchProfile()).thenAnswer(
           (_) async => const UserProfile(name: '太郎', email: 'a@example.com'),
         );
@@ -694,39 +673,33 @@ void main() {
         ).thenThrow(const AppException.server(message: 'Storage error'));
 
         final container = createContainer(useFirebaseAuth: true);
-        await check(
-          container.read(authServiceProvider).deleteAccount(),
-        ).throws<ServerException>();
+        await check(container.read(authServiceProvider).deleteAccount())
+            .throws<ServerException>();
 
         verifyNever(() => mockProfileRepo.deleteMyAccountData());
         verifyNever(() => mockAuthRepo.deleteAccount());
         verifyNever(() => mockMemoRepo.deleteAllMemosByUser(any()));
-        check(
-          container.read(accountDeletionNoticeProvider),
-        ).equals(AccountDeletionNoticeStatus.none);
+        check(container.read(accountDeletionNoticeProvider))
+            .equals(AccountDeletionNoticeStatus.none);
       },
     );
 
     test('② サーバーDB削除失敗時は ③ Auth・④ ローカルへ進まず中断すること', () async {
       when(() => mockAuthRepo.currentUserId).thenReturn('uid-db-fail');
       when(() => mockAuthRepo.currentUserPhotoUrl).thenReturn(null);
-      when(
-        () => mockProfileRepo.fetchProfile(),
-      ).thenThrow(const AppException.badRequest(statusCode: 404));
-      when(
-        () => mockProfileRepo.deleteMyAccountData(),
-      ).thenThrow(const AppException.server(statusCode: 500));
+      when(() => mockProfileRepo.fetchProfile())
+          .thenThrow(const AppException.badRequest(statusCode: 404));
+      when(() => mockProfileRepo.deleteMyAccountData())
+          .thenThrow(const AppException.server(statusCode: 500));
 
       final container = createContainer(useFirebaseAuth: true);
-      await check(
-        container.read(authServiceProvider).deleteAccount(),
-      ).throws<ServerException>();
+      await check(container.read(authServiceProvider).deleteAccount())
+          .throws<ServerException>();
 
       verifyNever(() => mockAuthRepo.deleteAccount());
       verifyNever(() => mockMemoRepo.deleteAllMemosByUser(any()));
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.none);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.none);
     });
 
     test('Analytics記録が失敗しても退会フローは継続し完了すること', () async {
@@ -735,9 +708,8 @@ void main() {
       when(() => mockProfileRepo.fetchProfile()).thenAnswer(
         (_) async => const UserProfile(name: '太郎', email: 'a@example.com'),
       );
-      when(
-        () => mockProfileRepo.deleteMyAccountData(),
-      ).thenAnswer((_) async {});
+      when(() => mockProfileRepo.deleteMyAccountData())
+          .thenAnswer((_) async {});
       when(
         () =>
             mockAnalyticsService.logEvent(event: AnalyticsEvent.accountDeleted),
@@ -746,17 +718,14 @@ void main() {
       stubHappyLocalCleanups();
 
       final container = createContainer(useFirebaseAuth: true);
-      await check(
-        container.read(authServiceProvider).deleteAccount(),
-      ).completes();
+      await check(container.read(authServiceProvider).deleteAccount())
+          .completes();
 
       verify(() => mockAuthRepo.deleteAccount()).called(1);
-      verify(
-        () => mockMemoRepo.deleteAllMemosByUser('uid-analytics'),
-      ).called(1);
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.completed);
+      verify(() => mockMemoRepo.deleteAllMemosByUser('uid-analytics'))
+          .called(1);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.completed);
     });
 
     test('③ Firebase Auth削除で ReauthRequiresRecentLoginException が起きた場合、 '
@@ -766,9 +735,8 @@ void main() {
       when(() => mockProfileRepo.fetchProfile()).thenAnswer(
         (_) async => const UserProfile(name: '太郎', email: 'a@example.com'),
       );
-      when(
-        () => mockProfileRepo.deleteMyAccountData(),
-      ).thenAnswer((_) async {});
+      when(() => mockProfileRepo.deleteMyAccountData())
+          .thenAnswer((_) async {});
       late ProviderContainer container;
       AccountDeletionNoticeStatus? noticeDuringAuthDelete;
       when(() => mockAuthRepo.deleteAccount()).thenAnswer((_) async {
@@ -777,9 +745,8 @@ void main() {
       });
 
       container = createContainer(useFirebaseAuth: true);
-      await check(
-        container.read(authServiceProvider).deleteAccount(),
-      ).throws<ReauthRequiresRecentLoginException>();
+      await check(container.read(authServiceProvider).deleteAccount())
+          .throws<ReauthRequiresRecentLoginException>();
 
       verifyNever(() => mockMemoRepo.deleteAllMemosByUser(any()));
       verifyNever(() => mockQrDao.deleteAllHistories());
@@ -790,12 +757,10 @@ void main() {
           parameters: any(named: 'parameters'),
         ),
       );
-      check(
-        noticeDuringAuthDelete,
-      ).equals(AccountDeletionNoticeStatus.reserved);
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.none);
+      check(noticeDuringAuthDelete)
+          .equals(AccountDeletionNoticeStatus.reserved);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.none);
     });
 
     test('③ Auth削除で予期せぬ例外が起きた場合、通知フラグをクリアし、④ ローカル削除を実行せず再スローすること', () async {
@@ -804,22 +769,18 @@ void main() {
       when(() => mockProfileRepo.fetchProfile()).thenAnswer(
         (_) async => const UserProfile(name: '太郎', email: 'a@example.com'),
       );
-      when(
-        () => mockProfileRepo.deleteMyAccountData(),
-      ).thenAnswer((_) async {});
-      when(
-        () => mockAuthRepo.deleteAccount(),
-      ).thenThrow(Exception('Unexpected auth failure'));
+      when(() => mockProfileRepo.deleteMyAccountData())
+          .thenAnswer((_) async {});
+      when(() => mockAuthRepo.deleteAccount())
+          .thenThrow(Exception('Unexpected auth failure'));
 
       final container = createContainer(useFirebaseAuth: true);
-      await check(
-        container.read(authServiceProvider).deleteAccount(),
-      ).throws<Exception>();
+      await check(container.read(authServiceProvider).deleteAccount())
+          .throws<Exception>();
 
       verifyNever(() => mockMemoRepo.deleteAllMemosByUser(any()));
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.none);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.none);
     });
 
     test('④ ローカルクリーンアップの一部が失敗しても、残りのクリーンアップを実行して完了すること', () async {
@@ -828,29 +789,23 @@ void main() {
       when(() => mockProfileRepo.fetchProfile()).thenAnswer(
         (_) async => const UserProfile(name: '太郎', email: 'a@example.com'),
       );
-      when(
-        () => mockProfileRepo.deleteMyAccountData(),
-      ).thenAnswer((_) async {});
+      when(() => mockProfileRepo.deleteMyAccountData())
+          .thenAnswer((_) async {});
       when(() => mockAuthRepo.deleteAccount()).thenAnswer((_) async {});
-      when(
-        () => mockMemoRepo.deleteAllMemosByUser('uid-local-err'),
-      ).thenThrow(Exception('Drift failure'));
-      when(
-        () => mockQrDao.deleteAllHistories(),
-      ).thenThrow(Exception('QR delete failure'));
-      when(
-        () => mockCacheManager.clear(UserRepository.cacheKey),
-      ).thenAnswer((_) async {});
+      when(() => mockMemoRepo.deleteAllMemosByUser('uid-local-err'))
+          .thenThrow(Exception('Drift failure'));
+      when(() => mockQrDao.deleteAllHistories())
+          .thenThrow(Exception('QR delete failure'));
+      when(() => mockCacheManager.clear(UserRepository.cacheKey))
+          .thenAnswer((_) async {});
 
       final container = createContainer(useFirebaseAuth: true);
-      await check(
-        container.read(authServiceProvider).deleteAccount(),
-      ).completes();
+      await check(container.read(authServiceProvider).deleteAccount())
+          .completes();
 
       verify(() => mockCacheManager.clear(UserRepository.cacheKey)).called(1);
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.completed);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.completed);
     });
 
     test(
@@ -867,9 +822,8 @@ void main() {
             );
           };
 
-        when(
-          () => mockTokenStorage.getUserId(),
-        ).thenAnswer((_) async => 'custom-uid-1');
+        when(() => mockTokenStorage.getUserId())
+            .thenAnswer((_) async => 'custom-uid-1');
         when(() => mockProfileRepo.deleteMyAccountData()).thenAnswer((_) async {
           callOrder.add('server_db');
         });
@@ -904,12 +858,10 @@ void main() {
           'local_cache',
           'analytics',
         ]);
-        check(
-          noticeDuringAuthDelete,
-        ).equals(AccountDeletionNoticeStatus.reserved);
-        check(
-          container.read(accountDeletionNoticeProvider),
-        ).equals(AccountDeletionNoticeStatus.completed);
+        check(noticeDuringAuthDelete)
+            .equals(AccountDeletionNoticeStatus.reserved);
+        check(container.read(accountDeletionNoticeProvider))
+            .equals(AccountDeletionNoticeStatus.completed);
       },
     );
 
@@ -918,12 +870,10 @@ void main() {
       final fakeAuthNotifier = FakeAuthStateNotifier()
         ..deleteAccountResult = false;
 
-      when(
-        () => mockTokenStorage.getUserId(),
-      ).thenAnswer((_) async => 'custom-uid-1');
-      when(
-        () => mockProfileRepo.deleteMyAccountData(),
-      ).thenAnswer((_) async {});
+      when(() => mockTokenStorage.getUserId())
+          .thenAnswer((_) async => 'custom-uid-1');
+      when(() => mockProfileRepo.deleteMyAccountData())
+          .thenAnswer((_) async {});
       stubHappyLocalCleanups();
 
       final container = createContainer(
@@ -934,9 +884,8 @@ void main() {
 
       check(fakeAuthNotifier.isDeleteAccountCalled).isTrue();
       check(container.read(authStateProvider).value).equals(true);
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.none);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.none);
       verify(() => mockMemoRepo.deleteAllMemosByUser('custom-uid-1')).called(1);
       verify(
         () =>
@@ -998,28 +947,23 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      await check(
-        container.read(authServiceProvider).deleteAccount(),
-      ).throws<ReauthRequiresRecentLoginException>();
+      await check(container.read(authServiceProvider).deleteAccount())
+          .throws<ReauthRequiresRecentLoginException>();
 
       check(spyTalker.handleExceptions).isEmpty();
       verifyNever(() => mockAuthRepo.deleteAccount());
       verifyNever(() => mockMemoRepo.deleteAllMemosByUser(any()));
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.none);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.none);
 
       // 再試行時は 2 回目の deleteMyAccountData が成功し、退会が完了すること
-      await check(
-        container.read(authServiceProvider).deleteAccount(),
-      ).completes();
+      await check(container.read(authServiceProvider).deleteAccount())
+          .completes();
       verify(() => mockAuthRepo.deleteAccount()).called(1);
-      verify(
-        () => mockMemoRepo.deleteAllMemosByUser('uid-server-reauth'),
-      ).called(1);
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.completed);
+      verify(() => mockMemoRepo.deleteAllMemosByUser('uid-server-reauth'))
+          .called(1);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.completed);
     });
   });
 }

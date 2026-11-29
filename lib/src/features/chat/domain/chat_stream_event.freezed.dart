@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'chat_stream_event.dart';
@@ -9,6 +9,7 @@ part of 'chat_stream_event.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$ChatStreamEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatStreamEvent);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatStreamEvent);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ChatStreamEvent()';
+    return 'ChatStreamEvent()';
 }
 
 
@@ -190,16 +191,18 @@ $ChatStreamEventTextCopyWith<ChatStreamEventText> get copyWith => _$ChatStreamEv
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatStreamEventText&&(identical(other.text, text) || other.text == text));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatStreamEventText&&(identical(other.text, text) || other.text == text));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,text);
+int get hashCode {
+    return Object.hash(runtimeType,text);
+}
 
 @override
 String toString() {
-  return 'ChatStreamEvent.text(text: $text)';
+    return 'ChatStreamEvent.text(text: $text)';
 }
 
 
@@ -241,7 +244,7 @@ as String,
 
 
 class ChatStreamEventFunctionCall implements ChatStreamEvent {
-  const ChatStreamEventFunctionCall({required this.name, required final  Map<String, Object?> args, this.id}): _args = args;
+  const ChatStreamEventFunctionCall({required this.name, required  Map<String, Object?> args, this.id}): _args = args;
   
 
  final  String name;
@@ -264,16 +267,18 @@ $ChatStreamEventFunctionCallCopyWith<ChatStreamEventFunctionCall> get copyWith =
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatStreamEventFunctionCall&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other._args, _args)&&(identical(other.id, id) || other.id == id));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatStreamEventFunctionCall&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.args, _args)&&(identical(other.id, id) || other.id == id));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,name,const DeepCollectionEquality().hash(_args),id);
+int get hashCode {
+    return Object.hash(runtimeType,name,const DeepCollectionEquality().hash(_args),id);
+}
 
 @override
 String toString() {
-  return 'ChatStreamEvent.functionCall(name: $name, args: $args, id: $id)';
+    return 'ChatStreamEvent.functionCall(name: $name, args: $args, id: $id)';
 }
 
 

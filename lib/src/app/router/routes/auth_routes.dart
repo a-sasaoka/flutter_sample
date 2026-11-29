@@ -7,7 +7,7 @@ part of '../app_router.dart';
 )
 class LoginRoute extends GoRouteData with $LoginRoute {
   /// コンストラクタ
-  const LoginRoute({this.from});
+  const new({this.from});
 
   /// ログイン後に遷移する元のパス
   final String? from;
@@ -30,7 +30,7 @@ class LoginRoute extends GoRouteData with $LoginRoute {
 /// 🧾 サインアップ画面ルート
 class SignUpRoute extends GoRouteData with $SignUpRoute {
   /// コンストラクタ
-  const SignUpRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -42,7 +42,7 @@ class SignUpRoute extends GoRouteData with $SignUpRoute {
 @TypedGoRoute<EmailVerificationRoute>(path: '/email-verification')
 class EmailVerificationRoute extends GoRouteData with $EmailVerificationRoute {
   /// コンストラクタ
-  const EmailVerificationRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {

@@ -9,7 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 
 // Firebase の User オブジェクトのモック
-class MockUser extends Mock implements User {}
+class MockUser extends Mock implements User;
 
 void main() {
   group('FirebaseAuthStateNotifier', () {

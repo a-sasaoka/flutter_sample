@@ -17,12 +17,12 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockApiClient extends Mock implements ApiClient {}
+class MockApiClient extends Mock implements ApiClient;
 
-class MockTokenStorage extends Mock implements TokenStorage {}
+class MockTokenStorage extends Mock implements TokenStorage;
 
 class _RecordingHttpClientAdapter implements HttpClientAdapter {
-  _RecordingHttpClientAdapter(this._onFetch);
+  new(this._onFetch);
 
   final Future<ResponseBody> Function(RequestOptions options) _onFetch;
 
@@ -185,12 +185,11 @@ void main() {
         'isDeleted': false,
       };
 
-      when(
-        () => mockApiClient.put<dynamic>('/memos/memo1', data: memoData),
-      ).thenAnswer(
-        (_) async =>
-            Response(requestOptions: RequestOptions(path: '/memos/memo1')),
-      );
+      when(() => mockApiClient.put<dynamic>('/memos/memo1', data: memoData))
+          .thenAnswer(
+            (_) async =>
+                Response(requestOptions: RequestOptions(path: '/memos/memo1')),
+          );
 
       final result = await service.uploadMemo(
         id: 'memo1',
@@ -202,9 +201,8 @@ void main() {
       );
 
       check(result).isNull();
-      verify(
-        () => mockApiClient.put<dynamic>('/memos/memo1', data: memoData),
-      ).called(1);
+      verify(() => mockApiClient.put<dynamic>('/memos/memo1', data: memoData))
+          .called(1);
       verifyNever(
         () => mockApiClient.post<dynamic>(any(), data: any(named: 'data')),
       );
@@ -223,21 +221,20 @@ void main() {
         'isDeleted': false,
       };
 
-      when(
-        () => mockApiClient.put<dynamic>('/memos/memo1', data: memoData),
-      ).thenAnswer(
-        (_) async => Response<dynamic>(
-          data: {
-            'id': 'memo1',
-            'title': 'タイトル',
-            'content': 'コンテンツ',
-            'createdAt': serverCreatedAt.toIso8601String(),
-            'updatedAt': serverUpdatedAt.toIso8601String(),
-            'isDeleted': false,
-          },
-          requestOptions: RequestOptions(path: '/memos/memo1'),
-        ),
-      );
+      when(() => mockApiClient.put<dynamic>('/memos/memo1', data: memoData))
+          .thenAnswer(
+            (_) async => Response<dynamic>(
+              data: {
+                'id': 'memo1',
+                'title': 'タイトル',
+                'content': 'コンテンツ',
+                'createdAt': serverCreatedAt.toIso8601String(),
+                'updatedAt': serverUpdatedAt.toIso8601String(),
+                'isDeleted': false,
+              },
+              requestOptions: RequestOptions(path: '/memos/memo1'),
+            ),
+          );
 
       final result = await service.uploadMemo(
         id: 'memo1',
@@ -264,14 +261,13 @@ void main() {
         'isDeleted': false,
       };
 
-      when(
-        () => mockApiClient.put<dynamic>('/memos/memo1', data: memoData),
-      ).thenAnswer(
-        (_) async => Response<dynamic>(
-          data: {'ok': true},
-          requestOptions: RequestOptions(path: '/memos/memo1'),
-        ),
-      );
+      when(() => mockApiClient.put<dynamic>('/memos/memo1', data: memoData))
+          .thenAnswer(
+            (_) async => Response<dynamic>(
+              data: {'ok': true},
+              requestOptions: RequestOptions(path: '/memos/memo1'),
+            ),
+          );
       check(
         await service.uploadMemo(
           id: 'memo1',
@@ -283,14 +279,13 @@ void main() {
         ),
       ).isNull();
 
-      when(
-        () => mockApiClient.put<dynamic>('/memos/memo1', data: memoData),
-      ).thenAnswer(
-        (_) async => Response<dynamic>(
-          data: 'OK',
-          requestOptions: RequestOptions(path: '/memos/memo1'),
-        ),
-      );
+      when(() => mockApiClient.put<dynamic>('/memos/memo1', data: memoData))
+          .thenAnswer(
+            (_) async => Response<dynamic>(
+              data: 'OK',
+              requestOptions: RequestOptions(path: '/memos/memo1'),
+            ),
+          );
       check(
         await service.uploadMemo(
           id: 'memo1',
@@ -316,33 +311,31 @@ void main() {
       };
 
       // PUTの段階で404エラーをスローさせる
-      when(
-        () => mockApiClient.put<dynamic>('/memos/memo1', data: memoData),
-      ).thenThrow(
-        DioException(
-          requestOptions: RequestOptions(path: '/memos/memo1'),
-          response: Response(
-            statusCode: 404,
-            requestOptions: RequestOptions(path: '/memos/memo1'),
-          ),
-        ),
-      );
+      when(() => mockApiClient.put<dynamic>('/memos/memo1', data: memoData))
+          .thenThrow(
+            DioException(
+              requestOptions: RequestOptions(path: '/memos/memo1'),
+              response: Response(
+                statusCode: 404,
+                requestOptions: RequestOptions(path: '/memos/memo1'),
+              ),
+            ),
+          );
 
-      when(
-        () => mockApiClient.post<dynamic>('/memos', data: memoData),
-      ).thenAnswer(
-        (_) async => Response<dynamic>(
-          data: {
-            'id': 'memo1',
-            'title': 'タイトル',
-            'content': 'コンテンツ',
-            'createdAt': serverTime.toIso8601String(),
-            'updatedAt': serverTime.toIso8601String(),
-            'isDeleted': false,
-          },
-          requestOptions: RequestOptions(path: '/memos'),
-        ),
-      );
+      when(() => mockApiClient.post<dynamic>('/memos', data: memoData))
+          .thenAnswer(
+            (_) async => Response<dynamic>(
+              data: {
+                'id': 'memo1',
+                'title': 'タイトル',
+                'content': 'コンテンツ',
+                'createdAt': serverTime.toIso8601String(),
+                'updatedAt': serverTime.toIso8601String(),
+                'isDeleted': false,
+              },
+              requestOptions: RequestOptions(path: '/memos'),
+            ),
+          );
 
       final result = await service.uploadMemo(
         id: 'memo1',
@@ -355,12 +348,10 @@ void main() {
 
       check(result?.createdAt).equals(serverTime);
       check(result?.updatedAt).equals(serverTime);
-      verify(
-        () => mockApiClient.put<dynamic>('/memos/memo1', data: memoData),
-      ).called(1);
-      verify(
-        () => mockApiClient.post<dynamic>('/memos', data: memoData),
-      ).called(1);
+      verify(() => mockApiClient.put<dynamic>('/memos/memo1', data: memoData))
+          .called(1);
+      verify(() => mockApiClient.post<dynamic>('/memos', data: memoData))
+          .called(1);
     });
 
     test('uploadMemo: PUTが404エラー（responseがnullでe.errorがAppExceptionの場合） '
@@ -377,20 +368,19 @@ void main() {
 
       // responseがnullで、errorにAppException.badRequest(statusCode: 404)が
       // 入った状態をシミュレートします
-      when(
-        () => mockApiClient.put<dynamic>('/memos/memo1', data: memoData),
-      ).thenThrow(
-        DioException(
-          requestOptions: RequestOptions(path: '/memos/memo1'),
-          error: const AppException.badRequest(statusCode: 404),
-        ),
-      );
+      when(() => mockApiClient.put<dynamic>('/memos/memo1', data: memoData))
+          .thenThrow(
+            DioException(
+              requestOptions: RequestOptions(path: '/memos/memo1'),
+              error: const AppException.badRequest(statusCode: 404),
+            ),
+          );
 
-      when(
-        () => mockApiClient.post<dynamic>('/memos', data: memoData),
-      ).thenAnswer(
-        (_) async => Response(requestOptions: RequestOptions(path: '/memos')),
-      );
+      when(() => mockApiClient.post<dynamic>('/memos', data: memoData))
+          .thenAnswer(
+            (_) async =>
+                Response(requestOptions: RequestOptions(path: '/memos')),
+          );
 
       await service.uploadMemo(
         id: 'memo1',
@@ -401,12 +391,10 @@ void main() {
         isDeleted: false,
       );
 
-      verify(
-        () => mockApiClient.put<dynamic>('/memos/memo1', data: memoData),
-      ).called(1);
-      verify(
-        () => mockApiClient.post<dynamic>(any(), data: any(named: 'data')),
-      ).called(1);
+      verify(() => mockApiClient.put<dynamic>('/memos/memo1', data: memoData))
+          .called(1);
+      verify(() => mockApiClient.post<dynamic>(any(), data: any(named: 'data')))
+          .called(1);
     });
 
     test('uploadMemo: PUTが404以外のエラーの場合、例外がそのままスローされること', () async {
@@ -420,17 +408,16 @@ void main() {
         'isDeleted': false,
       };
 
-      when(
-        () => mockApiClient.put<dynamic>('/memos/memo1', data: memoData),
-      ).thenThrow(
-        DioException(
-          requestOptions: RequestOptions(path: '/memos/memo1'),
-          response: Response(
-            statusCode: 500,
-            requestOptions: RequestOptions(path: '/memos/memo1'),
-          ),
-        ),
-      );
+      when(() => mockApiClient.put<dynamic>('/memos/memo1', data: memoData))
+          .thenThrow(
+            DioException(
+              requestOptions: RequestOptions(path: '/memos/memo1'),
+              response: Response(
+                statusCode: 500,
+                requestOptions: RequestOptions(path: '/memos/memo1'),
+              ),
+            ),
+          );
 
       await check(
         service.uploadMemo(
@@ -443,9 +430,8 @@ void main() {
         ),
       ).throws<DioException>();
 
-      verify(
-        () => mockApiClient.put<dynamic>('/memos/memo1', data: memoData),
-      ).called(1);
+      verify(() => mockApiClient.put<dynamic>('/memos/memo1', data: memoData))
+          .called(1);
       verifyNever(
         () => mockApiClient.post<dynamic>(any(), data: any(named: 'data')),
       );
@@ -598,12 +584,10 @@ void main() {
     test('PUTが404を返した後に別ユーザーへ切り替わっても、後続POSTは元のユーザーの固定トークンで送信されること', () async {
       var currentUserId = 'user-a';
       var currentToken = 'token-a';
-      when(
-        () => mockStorage.getUserId(),
-      ).thenAnswer((_) async => currentUserId);
-      when(
-        () => mockStorage.getAccessToken(),
-      ).thenAnswer((_) async => currentToken);
+      when(() => mockStorage.getUserId())
+          .thenAnswer((_) async => currentUserId);
+      when(() => mockStorage.getAccessToken())
+          .thenAnswer((_) async => currentToken);
 
       final sentLog = <(String, String, String?)>[];
       final (wiredService, container) = createWiredService(
@@ -641,9 +625,8 @@ void main() {
 
     test('認証情報取得前に別ユーザーへ切り替わっていた場合、HTTP送信を行わず拒否すること', () async {
       when(() => mockStorage.getUserId()).thenAnswer((_) async => 'user-b');
-      when(
-        () => mockStorage.getAccessToken(),
-      ).thenAnswer((_) async => 'token-b');
+      when(() => mockStorage.getAccessToken())
+          .thenAnswer((_) async => 'token-b');
 
       final sentLog = <(String, String, String?)>[];
       final (wiredService, container) = createWiredService(
@@ -675,12 +658,10 @@ void main() {
         var currentUserId = 'user-a';
         var currentToken = 'expired-token-a';
         var refreshCalls = 0;
-        when(
-          () => mockStorage.getUserId(),
-        ).thenAnswer((_) async => currentUserId);
-        when(
-          () => mockStorage.getAccessToken(),
-        ).thenAnswer((_) async => currentToken);
+        when(() => mockStorage.getUserId())
+            .thenAnswer((_) async => currentUserId);
+        when(() => mockStorage.getAccessToken())
+            .thenAnswer((_) async => currentToken);
 
         // 1. 401応答中に別ユーザーへ切り替わるケース → リフレッシュも再試行もされない
         final blockedLog = <(String, String, String?)>[];
@@ -711,9 +692,8 @@ void main() {
           ),
         ).throws<DioException>();
 
-        check(
-          blockedLog,
-        ).deepEquals([('PUT', '/memos/memo1', 'Bearer expired-token-a')]);
+        check(blockedLog)
+            .deepEquals([('PUT', '/memos/memo1', 'Bearer expired-token-a')]);
         check(refreshCalls).equals(0);
 
         // 2. 同一ユーザーで401→リフレッシュ成功→PUTリトライ404→別ユーザー切替→POSTが新トークンAを使うケース
@@ -769,12 +749,10 @@ void main() {
         var currentUserId = 'user-b';
         var currentToken = 'token-b';
         var refreshCalls = 0;
-        when(
-          () => mockStorage.getUserId(),
-        ).thenAnswer((_) async => currentUserId);
-        when(
-          () => mockStorage.getAccessToken(),
-        ).thenAnswer((_) async => currentToken);
+        when(() => mockStorage.getUserId())
+            .thenAnswer((_) async => currentUserId);
+        when(() => mockStorage.getAccessToken())
+            .thenAnswer((_) async => currentToken);
 
         // 1. リクエスト前に別ユーザーへ切り替わっていた場合 → GET未送信で拒否
         final blockedLog = <(String, String, String?)>[];
@@ -790,9 +768,8 @@ void main() {
         );
         addTearDown(blockedContainer.dispose);
 
-        await check(
-          blockedService.fetchMemos(expectedUserId: 'user-a'),
-        ).throws<DioException>();
+        await check(blockedService.fetchMemos(expectedUserId: 'user-a'))
+            .throws<DioException>();
         check(blockedLog).isEmpty();
         verifyNever(() => mockStorage.getAccessToken());
 
@@ -814,12 +791,10 @@ void main() {
         );
         addTearDown(unauthorizedContainer.dispose);
 
-        await check(
-          unauthorizedService.fetchMemos(expectedUserId: 'user-a'),
-        ).throws<DioException>();
-        check(
-          unauthorizedLog,
-        ).deepEquals([('GET', '/memos', 'Bearer expired-token-a')]);
+        await check(unauthorizedService.fetchMemos(expectedUserId: 'user-a'))
+            .throws<DioException>();
+        check(unauthorizedLog)
+            .deepEquals([('GET', '/memos', 'Bearer expired-token-a')]);
         check(refreshCalls).equals(0);
 
         // 3. 同一ユーザーのままなら一致するトークンで正常取得できること

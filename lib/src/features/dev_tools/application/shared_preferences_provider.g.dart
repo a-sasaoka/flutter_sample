@@ -47,7 +47,7 @@ abstract class _$SharedPreferencesItems
   FutureOr<Map<String, Object?>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<AsyncValue<Map<String, Object?>>, Map<String, Object?>>;
@@ -62,6 +62,6 @@ abstract class _$SharedPreferencesItems
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

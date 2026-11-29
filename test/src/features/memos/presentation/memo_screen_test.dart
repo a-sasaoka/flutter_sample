@@ -2,12 +2,13 @@
 import 'dart:async';
 
 import 'package:checks/checks.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/app/database/app_database.dart';
 import 'package:flutter_sample/src/core/database/database_provider.dart';
@@ -27,22 +28,23 @@ import 'package:flutter_sample/src/features/memos/presentation/memo_screen.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class _MockMemoRemoteService extends Mock implements MemoRemoteService {}
+class _MockMemoRemoteService extends Mock implements MemoRemoteService;
 
 // --- モッククラスの定義 ---
 
-class MockMemoRepository extends Mock implements MemoRepository {}
+class MockMemoRepository extends Mock implements MemoRepository;
 
-class MockAppLocalizations extends Mock implements AppLocalizations {}
+class MockAppLocalizations extends Mock implements AppLocalizations;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 class MockLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {
-  const MockLocalizationsDelegate(this.mock);
+  const new(this.mock);
   final MockAppLocalizations mock;
 
   @override
@@ -101,19 +103,16 @@ void main() {
     when(() => mockL10n.retry).thenReturn('再試行');
 
     // デフォルトのスタブ設定
-    when(
-      () => mockMemoRepository.fetchAndMergeRemoteMemos(any()),
-    ).thenAnswer((_) async {});
+    when(() => mockMemoRepository.fetchAndMergeRemoteMemos(any()))
+        .thenAnswer((_) async {});
     when(
       () =>
           mockTalker.handle(any<Object>(), any<StackTrace?>(), any<String?>()),
     ).thenAnswer((_) {});
-    when(
-      () => mockMemoRepository.watchAllMemos(any()),
-    ).thenAnswer((_) => Stream.value([]));
-    when(
-      () => mockMemoRepository.getLocalMemos(any()),
-    ).thenAnswer((_) async => []);
+    when(() => mockMemoRepository.watchAllMemos(any()))
+        .thenAnswer((_) => Stream.value([]));
+    when(() => mockMemoRepository.getLocalMemos(any()))
+        .thenAnswer((_) async => []);
     when(
       () => mockMemoRepository.watchFilteredMemos(
         any(),
@@ -237,9 +236,8 @@ void main() {
   group('MemoScreen', () {
     testWidgets('ローディング状態が正しく表示されること', (tester) async {
       final completer = Completer<List<MemoModel>>();
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => completer.future.asStream());
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => completer.future.asStream());
 
       await setupWidget(tester);
 
@@ -247,9 +245,8 @@ void main() {
     });
 
     testWidgets('エラー状態が正しく表示されること', (tester) async {
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.error(Exception('Test Error')));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.error(Exception('Test Error')));
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -258,9 +255,8 @@ void main() {
     });
 
     testWidgets('データが空の場合、空の状態が表示されること', (tester) async {
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value([]));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([]));
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -282,9 +278,8 @@ void main() {
           isSynced: true,
         ),
       ];
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value(memoList));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value(memoList));
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -296,12 +291,10 @@ void main() {
     });
 
     testWidgets('FABを押すとボトムシートが開き、メモを追加できること', (tester) async {
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value([]));
-      when(
-        () => mockMemoRepository.addMemo(any(), any(), any()),
-      ).thenAnswer((_) async {});
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([]));
+      when(() => mockMemoRepository.addMemo(any(), any(), any()))
+          .thenAnswer((_) async {});
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -320,9 +313,8 @@ void main() {
       await tester.tap(find.byIcon(Icons.save));
       await tester.pumpAndSettle();
 
-      verify(
-        () => mockMemoRepository.addMemo('新タイトル', '新内容', 'test_user_id'),
-      ).called(1);
+      verify(() => mockMemoRepository.addMemo('新タイトル', '新内容', 'test_user_id'))
+          .called(1);
       // ボトムシートが閉じていることを確認（検索バーだけが残っている）
       check(find.byType(TextField)).findsOne();
     });
@@ -343,9 +335,8 @@ void main() {
       final streamController = StreamController<List<MemoModel>>();
       addTearDown(streamController.close);
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => streamController.stream);
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => streamController.stream);
 
       // 削除処理が呼ばれた際、対象メモが除外された一覧（空リスト）を流す
       when(
@@ -429,9 +420,8 @@ void main() {
       final streamController = StreamController<List<MemoModel>>();
       addTearDown(streamController.close);
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => streamController.stream);
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => streamController.stream);
       when(
         () => mockMemoRepository.deleteMemo(
           any(),
@@ -511,9 +501,8 @@ void main() {
       final streamController = StreamController<List<MemoModel>>();
       addTearDown(streamController.close);
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => streamController.stream);
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => streamController.stream);
       when(
         () => mockMemoRepository.deleteMemo(
           any(),
@@ -564,9 +553,8 @@ void main() {
           waitForRemoteSync: false,
         ),
       ).called(1);
-      verify(
-        () => mockTalker.handle(any(), any(), 'メモの復元中にエラーが発生しました'),
-      ).called(1);
+      verify(() => mockTalker.handle(any(), any(), 'メモの復元中にエラーが発生しました'))
+          .called(1);
 
       // エラーメッセージと再試行アクション付きのSnackBarが表示されること
       check(find.byType(SnackBar)).findsOne();
@@ -604,9 +592,8 @@ void main() {
       );
       final restoreCompleter = Completer<void>();
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value([memo]));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([memo]));
       when(
         () => mockMemoRepository.deleteMemo(
           any(),
@@ -645,9 +632,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Non-fatalエラーは記録されるが、別画面上に再試行SnackBarは表示されないこと
-      verify(
-        () => mockTalker.handle(any(), any(), 'メモの復元中にエラーが発生しました'),
-      ).called(1);
+      verify(() => mockTalker.handle(any(), any(), 'メモの復元中にエラーが発生しました'))
+          .called(1);
       check(find.byType(SnackBar)).findsNothing();
       check(find.text('エラーが発生しました')).findsNothing();
       check(find.text('再試行')).findsNothing();
@@ -663,9 +649,8 @@ void main() {
         createdAt: now,
         updatedAt: now,
       );
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value([memo]));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([memo]));
       when(
         () => mockMemoRepository.deleteMemo(
           any(),
@@ -707,9 +692,8 @@ void main() {
       final streamController = StreamController<List<MemoModel>>();
       addTearDown(streamController.close);
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => streamController.stream);
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => streamController.stream);
 
       final deleteCompleter = Completer<void>();
       when(
@@ -791,9 +775,8 @@ void main() {
         createdAt: now,
         updatedAt: now,
       );
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value([memo]));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([memo]));
 
       final deleteCompleter = Completer<void>();
       when(
@@ -875,9 +858,8 @@ void main() {
         createdAt: now,
         updatedAt: now,
       );
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value([memo]));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([memo]));
 
       final deleteCompleter = Completer<void>();
       when(
@@ -938,9 +920,8 @@ void main() {
       final streamController = StreamController<List<MemoModel>>.broadcast();
       addTearDown(streamController.close);
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => streamController.stream);
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => streamController.stream);
       when(
         () => mockMemoRepository.deleteMemo(
           any(),
@@ -1139,9 +1120,8 @@ void main() {
       final streamController = StreamController<List<MemoModel>>.broadcast();
       addTearDown(streamController.close);
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => streamController.stream);
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => streamController.stream);
       when(
         () => mockMemoRepository.deleteMemo(
           any(),
@@ -1194,9 +1174,8 @@ void main() {
       final streamController = StreamController<List<MemoModel>>.broadcast();
       addTearDown(streamController.close);
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => streamController.stream);
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => streamController.stream);
       when(
         () => mockMemoRepository.deleteMemo(
           any(),
@@ -1386,9 +1365,8 @@ void main() {
     });
 
     testWidgets('同期ボタンを押すと同期処理が呼ばれること', (tester) async {
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value([]));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([]));
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -1397,28 +1375,25 @@ void main() {
       await tester.pumpAndSettle();
 
       // build時に1回、同期ボタンタップ時に1回で合計2回
-      verify(
-        () => mockMemoRepository.fetchAndMergeRemoteMemos('test_user_id'),
-      ).called(2);
+      verify(() => mockMemoRepository.fetchAndMergeRemoteMemos('test_user_id'))
+          .called(2);
     });
 
     testWidgets('同期ボタンを押してエラーが発生した場合、エラー通知が表示されること', (tester) async {
       var callCount = 0;
       final syncException = Exception('同期エラー');
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value([]));
-      when(() => mockMemoRepository.fetchAndMergeRemoteMemos(any())).thenAnswer(
-        (_) async {
-          if (callCount++ == 0) {
-            // build時の自動同期は成功
-            return;
-          } else {
-            // ボタンタップ時はエラー
-            throw syncException;
-          }
-        },
-      );
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([]));
+      when(() => mockMemoRepository.fetchAndMergeRemoteMemos(any()))
+          .thenAnswer((_) async {
+            if (callCount++ == 0) {
+              // build時の自動同期は成功
+              return;
+            } else {
+              // ボタンタップ時はエラー
+              throw syncException;
+            }
+          });
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -1438,9 +1413,8 @@ void main() {
     });
 
     testWidgets('引っ張って更新（Pull to Refresh）が動作すること', (tester) async {
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value([]));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([]));
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -1453,9 +1427,8 @@ void main() {
 
       // リロードのために fetchAndMergeRemoteMemos が再度呼ばれることを確認
       // (初回 build 時に 1 回、onRefresh 時に 1 回で合計 2 回)
-      verify(
-        () => mockMemoRepository.fetchAndMergeRemoteMemos('test_user_id'),
-      ).called(2);
+      verify(() => mockMemoRepository.fetchAndMergeRemoteMemos('test_user_id'))
+          .called(2);
     });
 
     testWidgets('検索キーワードを入力した際、部分一致するメモだけが表示されること（インクリメンタルサーチ）', (
@@ -1480,9 +1453,8 @@ void main() {
           updatedAt: now,
         ),
       ];
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value(memoList));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value(memoList));
       when(
         () => mockMemoRepository.watchFilteredMemos(
           any(),
@@ -1553,9 +1525,8 @@ void main() {
           updatedAt: t1,
         ),
       ];
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value(memoList));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value(memoList));
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -1580,9 +1551,8 @@ void main() {
     });
 
     testWidgets('画面外タップでキーボードが閉じること(一覧画面および追加ボトムシート)', (tester) async {
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value([]));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([]));
       await setupWidget(tester);
       await tester.pumpAndSettle();
 
@@ -1619,9 +1589,8 @@ void main() {
     });
 
     testWidgets('外部から検索クエリが変更された場合に入力欄の文字が同期して更新されること', (tester) async {
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value([]));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([]));
 
       // Riverpodのコンテナに直接アクセスして状態を操作できるようにするため、
       // setupWidget ではなくここで個別にProviderScopeを準備します。
@@ -1656,9 +1625,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // 入力欄の文字が「外部変更キーワード」に自動で切り替わっていることを確認
-      check(
-        tester.widget<TextField>(searchField).controller?.text,
-      ).equals('外部変更キーワード');
+      check(tester.widget<TextField>(searchField).controller?.text)
+          .equals('外部変更キーワード');
 
       container.dispose();
     });
@@ -1765,9 +1733,8 @@ void main() {
         ),
       ];
 
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value(memoList));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value(memoList));
       when(
         () => mockMemoRepository.watchFilteredMemos(
           any(),
@@ -2131,12 +2098,10 @@ void main() {
           sortOrder: 1,
         ),
       ];
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value(memoList));
-      when(
-        () => mockMemoRepository.updateSortOrders(any(), any()),
-      ).thenAnswer((_) async {});
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value(memoList));
+      when(() => mockMemoRepository.updateSortOrders(any(), any()))
+          .thenAnswer((_) async {});
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -2212,15 +2177,12 @@ void main() {
           sortOrder: 1,
         ),
       ];
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value(memoList));
-      when(
-        () => mockMemoRepository.getLocalMemos(any()),
-      ).thenAnswer((_) async => memoList);
-      when(
-        () => mockMemoRepository.updateSortOrders(any(), any()),
-      ).thenThrow(Exception('並び替え保存失敗'));
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value(memoList));
+      when(() => mockMemoRepository.getLocalMemos(any()))
+          .thenAnswer((_) async => memoList);
+      when(() => mockMemoRepository.updateSortOrders(any(), any()))
+          .thenThrow(Exception('並び替え保存失敗'));
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -2259,15 +2221,12 @@ void main() {
         ),
       ];
       final reorderCompleter = Completer<void>();
-      when(
-        () => mockMemoRepository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value(memoList));
-      when(
-        () => mockMemoRepository.getLocalMemos(any()),
-      ).thenAnswer((_) async => memoList);
-      when(
-        () => mockMemoRepository.updateSortOrders(any(), any()),
-      ).thenAnswer((_) => reorderCompleter.future);
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value(memoList));
+      when(() => mockMemoRepository.getLocalMemos(any()))
+          .thenAnswer((_) async => memoList);
+      when(() => mockMemoRepository.updateSortOrders(any(), any()))
+          .thenAnswer((_) => reorderCompleter.future);
 
       await setupShellWidget(tester);
       await tester.pumpAndSettle();

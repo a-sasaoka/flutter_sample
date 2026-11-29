@@ -10,7 +10,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockDio extends Mock implements Dio {}
+class MockDio extends Mock implements Dio;
 
 void main() {
   group('RouteRepository Tests (Google Routes API)', () {
@@ -421,9 +421,8 @@ void main() {
           travelMode: TravelMode.walking,
         );
         check(walkingRoute.travelMode).equals(TravelMode.walking);
-        check(
-          walkingRoute.durationSeconds,
-        ).isGreaterThan(drivingRoute.durationSeconds);
+        check(walkingRoute.durationSeconds)
+            .isGreaterThan(drivingRoute.durationSeconds);
 
         final bikingRoute = await mockRepo.calculateRoute(
           origin: origin,

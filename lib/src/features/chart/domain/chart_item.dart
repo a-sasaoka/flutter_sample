@@ -6,7 +6,7 @@ part 'chart_item.g.dart';
 /// グラフの1項目（ラベルと数値）を保持するデータモデル
 @freezed
 sealed class ChartItem with _$ChartItem {
-  const factory ChartItem({
+  const factory({
     /// 項目のID（一意のキーとして使用）
     required String id,
 
@@ -17,6 +17,5 @@ sealed class ChartItem with _$ChartItem {
     @Default(0.0) double value,
   }) = _ChartItem;
 
-  factory ChartItem.fromJson(Map<String, dynamic> json) =>
-      _$ChartItemFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$ChartItemFromJson(json);
 }

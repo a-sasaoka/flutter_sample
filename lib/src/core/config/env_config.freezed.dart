@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'env_config.dart';
@@ -9,6 +9,7 @@ part of 'env_config.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -34,16 +35,21 @@ $EnvConfigStateCopyWith<EnvConfigState> get copyWith => _$EnvConfigStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EnvConfigState&&(identical(other.baseUrl, baseUrl) || other.baseUrl == baseUrl)&&(identical(other.aiModel, aiModel) || other.aiModel == aiModel)&&(identical(other.connectTimeout, connectTimeout) || other.connectTimeout == connectTimeout)&&(identical(other.receiveTimeout, receiveTimeout) || other.receiveTimeout == receiveTimeout)&&(identical(other.sendTimeout, sendTimeout) || other.sendTimeout == sendTimeout)&&(identical(other.useFirebaseAuth, useFirebaseAuth) || other.useFirebaseAuth == useFirebaseAuth)&&(identical(other.useAgentPlatform, useAgentPlatform) || other.useAgentPlatform == useAgentPlatform)&&(identical(other.imageBaseUrl, imageBaseUrl) || other.imageBaseUrl == imageBaseUrl)&&(identical(other.wikipediaUserAgent, wikipediaUserAgent) || other.wikipediaUserAgent == wikipediaUserAgent));
+  final _this = this as EnvConfigState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EnvConfigState&&(identical(other.baseUrl, _this.baseUrl) || other.baseUrl == _this.baseUrl)&&(identical(other.aiModel, _this.aiModel) || other.aiModel == _this.aiModel)&&(identical(other.connectTimeout, _this.connectTimeout) || other.connectTimeout == _this.connectTimeout)&&(identical(other.receiveTimeout, _this.receiveTimeout) || other.receiveTimeout == _this.receiveTimeout)&&(identical(other.sendTimeout, _this.sendTimeout) || other.sendTimeout == _this.sendTimeout)&&(identical(other.useFirebaseAuth, _this.useFirebaseAuth) || other.useFirebaseAuth == _this.useFirebaseAuth)&&(identical(other.useAgentPlatform, _this.useAgentPlatform) || other.useAgentPlatform == _this.useAgentPlatform)&&(identical(other.imageBaseUrl, _this.imageBaseUrl) || other.imageBaseUrl == _this.imageBaseUrl)&&(identical(other.wikipediaUserAgent, _this.wikipediaUserAgent) || other.wikipediaUserAgent == _this.wikipediaUserAgent));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,baseUrl,aiModel,connectTimeout,receiveTimeout,sendTimeout,useFirebaseAuth,useAgentPlatform,imageBaseUrl,wikipediaUserAgent);
+int get hashCode {
+  final _this = this as EnvConfigState;
+  return Object.hash(runtimeType,_this.baseUrl,_this.aiModel,_this.connectTimeout,_this.receiveTimeout,_this.sendTimeout,_this.useFirebaseAuth,_this.useAgentPlatform,_this.imageBaseUrl,_this.wikipediaUserAgent);
+}
 
 @override
 String toString() {
-  return 'EnvConfigState(baseUrl: $baseUrl, aiModel: $aiModel, connectTimeout: $connectTimeout, receiveTimeout: $receiveTimeout, sendTimeout: $sendTimeout, useFirebaseAuth: $useFirebaseAuth, useAgentPlatform: $useAgentPlatform, imageBaseUrl: $imageBaseUrl, wikipediaUserAgent: $wikipediaUserAgent)';
+  final _this = this as EnvConfigState;
+  return 'EnvConfigState(baseUrl: ${_this.baseUrl}, aiModel: ${_this.aiModel}, connectTimeout: ${_this.connectTimeout}, receiveTimeout: ${_this.receiveTimeout}, sendTimeout: ${_this.sendTimeout}, useFirebaseAuth: ${_this.useFirebaseAuth}, useAgentPlatform: ${_this.useAgentPlatform}, imageBaseUrl: ${_this.imageBaseUrl}, wikipediaUserAgent: ${_this.wikipediaUserAgent})';
 }
 
 
@@ -72,7 +78,7 @@ class _$EnvConfigStateCopyWithImpl<$Res>
 /// Create a copy of EnvConfigState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? baseUrl = null,Object? aiModel = null,Object? connectTimeout = null,Object? receiveTimeout = null,Object? sendTimeout = null,Object? useFirebaseAuth = null,Object? useAgentPlatform = null,Object? imageBaseUrl = null,Object? wikipediaUserAgent = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(EnvConfigState(
 baseUrl: null == baseUrl ? _self.baseUrl : baseUrl // ignore: cast_nullable_to_non_nullable
 as String,aiModel: null == aiModel ? _self.aiModel : aiModel // ignore: cast_nullable_to_non_nullable
 as String,connectTimeout: null == connectTimeout ? _self.connectTimeout : connectTimeout // ignore: cast_nullable_to_non_nullable
@@ -249,16 +255,18 @@ _$EnvConfigStateCopyWith<_EnvConfigState> get copyWith => __$EnvConfigStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _EnvConfigState&&(identical(other.baseUrl, baseUrl) || other.baseUrl == baseUrl)&&(identical(other.aiModel, aiModel) || other.aiModel == aiModel)&&(identical(other.connectTimeout, connectTimeout) || other.connectTimeout == connectTimeout)&&(identical(other.receiveTimeout, receiveTimeout) || other.receiveTimeout == receiveTimeout)&&(identical(other.sendTimeout, sendTimeout) || other.sendTimeout == sendTimeout)&&(identical(other.useFirebaseAuth, useFirebaseAuth) || other.useFirebaseAuth == useFirebaseAuth)&&(identical(other.useAgentPlatform, useAgentPlatform) || other.useAgentPlatform == useAgentPlatform)&&(identical(other.imageBaseUrl, imageBaseUrl) || other.imageBaseUrl == imageBaseUrl)&&(identical(other.wikipediaUserAgent, wikipediaUserAgent) || other.wikipediaUserAgent == wikipediaUserAgent));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EnvConfigState&&(identical(other.baseUrl, baseUrl) || other.baseUrl == baseUrl)&&(identical(other.aiModel, aiModel) || other.aiModel == aiModel)&&(identical(other.connectTimeout, connectTimeout) || other.connectTimeout == connectTimeout)&&(identical(other.receiveTimeout, receiveTimeout) || other.receiveTimeout == receiveTimeout)&&(identical(other.sendTimeout, sendTimeout) || other.sendTimeout == sendTimeout)&&(identical(other.useFirebaseAuth, useFirebaseAuth) || other.useFirebaseAuth == useFirebaseAuth)&&(identical(other.useAgentPlatform, useAgentPlatform) || other.useAgentPlatform == useAgentPlatform)&&(identical(other.imageBaseUrl, imageBaseUrl) || other.imageBaseUrl == imageBaseUrl)&&(identical(other.wikipediaUserAgent, wikipediaUserAgent) || other.wikipediaUserAgent == wikipediaUserAgent));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,baseUrl,aiModel,connectTimeout,receiveTimeout,sendTimeout,useFirebaseAuth,useAgentPlatform,imageBaseUrl,wikipediaUserAgent);
+int get hashCode {
+    return Object.hash(runtimeType,baseUrl,aiModel,connectTimeout,receiveTimeout,sendTimeout,useFirebaseAuth,useAgentPlatform,imageBaseUrl,wikipediaUserAgent);
+}
 
 @override
 String toString() {
-  return 'EnvConfigState(baseUrl: $baseUrl, aiModel: $aiModel, connectTimeout: $connectTimeout, receiveTimeout: $receiveTimeout, sendTimeout: $sendTimeout, useFirebaseAuth: $useFirebaseAuth, useAgentPlatform: $useAgentPlatform, imageBaseUrl: $imageBaseUrl, wikipediaUserAgent: $wikipediaUserAgent)';
+    return 'EnvConfigState(baseUrl: $baseUrl, aiModel: $aiModel, connectTimeout: $connectTimeout, receiveTimeout: $receiveTimeout, sendTimeout: $sendTimeout, useFirebaseAuth: $useFirebaseAuth, useAgentPlatform: $useAgentPlatform, imageBaseUrl: $imageBaseUrl, wikipediaUserAgent: $wikipediaUserAgent)';
 }
 
 

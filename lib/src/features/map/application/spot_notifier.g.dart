@@ -44,7 +44,7 @@ abstract class _$SpotNotifier extends $AsyncNotifier<List<MapSpot>> {
   FutureOr<List<MapSpot>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<List<MapSpot>>, List<MapSpot>>;
     final element =
         ref.element
@@ -54,6 +54,6 @@ abstract class _$SpotNotifier extends $AsyncNotifier<List<MapSpot>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

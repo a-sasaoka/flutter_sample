@@ -6,7 +6,7 @@ import 'package:flutter_sample/src/features/chat/domain/chat_stream_event.dart';
 /// チャットのリポジトリクラス
 class ChatRepository {
   /// コンストラクタ
-  ChatRepository({required ChatApiClient apiClient}) : _apiClient = apiClient;
+  new({required this._apiClient});
 
   final ChatApiClient _apiClient;
 

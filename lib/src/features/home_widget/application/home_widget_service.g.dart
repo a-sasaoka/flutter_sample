@@ -30,7 +30,7 @@ final class HomeWidgetServiceProvider
         argument: null,
         retry: null,
         name: r'homeWidgetServiceProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -58,4 +58,4 @@ final class HomeWidgetServiceProvider
   }
 }
 
-String _$homeWidgetServiceHash() => r'8732f0523751c16dff0d87b6f84b2843ed5d3257';
+String _$homeWidgetServiceHash() => r'dbe80d0e4544e9988e9768b50757b58c88a51d2d';

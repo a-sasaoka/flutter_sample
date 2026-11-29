@@ -966,36 +966,34 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [memos, qrScanHistories];
 }
 
-typedef $$MemosTableCreateCompanionBuilder =
-    MemosCompanion Function({
-      required String id,
-      required String userId,
-      required String title,
-      required String content,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      Value<int?> updatedAtMicros,
-      Value<bool> isDeleted,
-      Value<bool> isSynced,
-      Value<MemoCategory?> category,
-      Value<int> sortOrder,
-      Value<int> rowid,
-    });
-typedef $$MemosTableUpdateCompanionBuilder =
-    MemosCompanion Function({
-      Value<String> id,
-      Value<String> userId,
-      Value<String> title,
-      Value<String> content,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int?> updatedAtMicros,
-      Value<bool> isDeleted,
-      Value<bool> isSynced,
-      Value<MemoCategory?> category,
-      Value<int> sortOrder,
-      Value<int> rowid,
-    });
+typedef $$MemosTableCreateCompanionBuilder = MemosCompanion Function({
+  required String id,
+  required String userId,
+  required String title,
+  required String content,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<int?> updatedAtMicros,
+  Value<bool> isDeleted,
+  Value<bool> isSynced,
+  Value<MemoCategory?> category,
+  Value<int> sortOrder,
+  Value<int> rowid,
+});
+typedef $$MemosTableUpdateCompanionBuilder = MemosCompanion Function({
+  Value<String> id,
+  Value<String> userId,
+  Value<String> title,
+  Value<String> content,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int?> updatedAtMicros,
+  Value<bool> isDeleted,
+  Value<bool> isSynced,
+  Value<MemoCategory?> category,
+  Value<int> sortOrder,
+  Value<int> rowid,
+});
 
 class $$MemosTableFilterComposer extends Composer<_$AppDatabase, $MemosTable> {
   $$MemosTableFilterComposer({
@@ -1255,7 +1253,16 @@ class $$MemosTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$MemosTable, Memo>(table),
+                  BaseReferences<_$AppDatabase, $MemosTable, Memo>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -1410,7 +1417,16 @@ class $$QrScanHistoriesTableTableManager
                 scannedAt: scannedAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$QrScanHistoriesTable, QrScanHistory>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $QrScanHistoriesTable,
+                    QrScanHistory
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

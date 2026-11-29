@@ -8,7 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 
 // FlutterSecureStorage のモック
-class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
+class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage;
 
 void main() {
   late MockFlutterSecureStorage mockStorage;
@@ -38,9 +38,8 @@ void main() {
           value: any(named: 'value'),
         ),
       ).thenAnswer((_) async => {});
-      when(
-        () => mockStorage.delete(key: any(named: 'key')),
-      ).thenAnswer((_) async {});
+      when(() => mockStorage.delete(key: any(named: 'key')))
+          .thenAnswer((_) async {});
       final storage = container.read(tokenStorageProvider);
 
       // Act
@@ -62,19 +61,16 @@ void main() {
           value: testRefreshToken,
         ),
       ).called(1);
-      verify(
-        () => mockStorage.delete(key: SecureStorageKeys.customUserId),
-      ).called(1);
-      verify(
-        () => mockStorage.delete(key: SecureStorageKeys.customUserEmail),
-      ).called(1);
+      verify(() => mockStorage.delete(key: SecureStorageKeys.customUserId))
+          .called(1);
+      verify(() => mockStorage.delete(key: SecureStorageKeys.customUserEmail))
+          .called(1);
     });
 
     test('getAccessToken: 保存されているアクセストークンを取得できること', () async {
       // Arrange
-      when(
-        () => mockStorage.read(key: SecureStorageKeys.accessToken),
-      ).thenAnswer((_) async => testAccessToken);
+      when(() => mockStorage.read(key: SecureStorageKeys.accessToken))
+          .thenAnswer((_) async => testAccessToken);
       final storage = container.read(tokenStorageProvider);
 
       // Act
@@ -82,16 +78,14 @@ void main() {
 
       // Assert
       check(result).equals(testAccessToken);
-      verify(
-        () => mockStorage.read(key: SecureStorageKeys.accessToken),
-      ).called(1);
+      verify(() => mockStorage.read(key: SecureStorageKeys.accessToken))
+          .called(1);
     });
 
     test('getRefreshToken: 保存されているリフレッシュトークンを取得できること', () async {
       // Arrange
-      when(
-        () => mockStorage.read(key: SecureStorageKeys.refreshToken),
-      ).thenAnswer((_) async => testRefreshToken);
+      when(() => mockStorage.read(key: SecureStorageKeys.refreshToken))
+          .thenAnswer((_) async => testRefreshToken);
       final storage = container.read(tokenStorageProvider);
 
       // Act
@@ -99,51 +93,41 @@ void main() {
 
       // Assert
       check(result).equals(testRefreshToken);
-      verify(
-        () => mockStorage.read(key: SecureStorageKeys.refreshToken),
-      ).called(1);
+      verify(() => mockStorage.read(key: SecureStorageKeys.refreshToken))
+          .called(1);
     });
 
     test('clear: 全4キー（トークン・customUserId・customUserEmail）を削除すること', () async {
       // Arrange
-      when(
-        () => mockStorage.delete(key: any(named: 'key')),
-      ).thenAnswer((_) async => {});
+      when(() => mockStorage.delete(key: any(named: 'key')))
+          .thenAnswer((_) async => {});
       final storage = container.read(tokenStorageProvider);
 
       // Act
       await storage.clear();
 
       // Assert
-      verify(
-        () => mockStorage.delete(key: SecureStorageKeys.accessToken),
-      ).called(1);
-      verify(
-        () => mockStorage.delete(key: SecureStorageKeys.refreshToken),
-      ).called(1);
-      verify(
-        () => mockStorage.delete(key: SecureStorageKeys.customUserId),
-      ).called(1);
-      verify(
-        () => mockStorage.delete(key: SecureStorageKeys.customUserEmail),
-      ).called(1);
+      verify(() => mockStorage.delete(key: SecureStorageKeys.accessToken))
+          .called(1);
+      verify(() => mockStorage.delete(key: SecureStorageKeys.refreshToken))
+          .called(1);
+      verify(() => mockStorage.delete(key: SecureStorageKeys.customUserId))
+          .called(1);
+      verify(() => mockStorage.delete(key: SecureStorageKeys.customUserEmail))
+          .called(1);
     });
 
     test('clear: 途中で削除に失敗しても全4キーの削除を試行し、最初のエラーを再スローすること', () async {
       final firstError = Exception('access delete failed');
       final secondError = Exception('refresh delete failed');
-      when(
-        () => mockStorage.delete(key: SecureStorageKeys.accessToken),
-      ).thenThrow(firstError);
-      when(
-        () => mockStorage.delete(key: SecureStorageKeys.refreshToken),
-      ).thenThrow(secondError);
-      when(
-        () => mockStorage.delete(key: SecureStorageKeys.customUserId),
-      ).thenAnswer((_) async => {});
-      when(
-        () => mockStorage.delete(key: SecureStorageKeys.customUserEmail),
-      ).thenAnswer((_) async => {});
+      when(() => mockStorage.delete(key: SecureStorageKeys.accessToken))
+          .thenThrow(firstError);
+      when(() => mockStorage.delete(key: SecureStorageKeys.refreshToken))
+          .thenThrow(secondError);
+      when(() => mockStorage.delete(key: SecureStorageKeys.customUserId))
+          .thenAnswer((_) async => {});
+      when(() => mockStorage.delete(key: SecureStorageKeys.customUserEmail))
+          .thenAnswer((_) async => {});
       final storage = container.read(tokenStorageProvider);
 
       try {
@@ -153,25 +137,20 @@ void main() {
         check(e).equals(firstError);
       }
 
-      verify(
-        () => mockStorage.delete(key: SecureStorageKeys.accessToken),
-      ).called(1);
-      verify(
-        () => mockStorage.delete(key: SecureStorageKeys.refreshToken),
-      ).called(1);
-      verify(
-        () => mockStorage.delete(key: SecureStorageKeys.customUserId),
-      ).called(1);
-      verify(
-        () => mockStorage.delete(key: SecureStorageKeys.customUserEmail),
-      ).called(1);
+      verify(() => mockStorage.delete(key: SecureStorageKeys.accessToken))
+          .called(1);
+      verify(() => mockStorage.delete(key: SecureStorageKeys.refreshToken))
+          .called(1);
+      verify(() => mockStorage.delete(key: SecureStorageKeys.customUserId))
+          .called(1);
+      verify(() => mockStorage.delete(key: SecureStorageKeys.customUserEmail))
+          .called(1);
     });
 
     test('トークンが保存されていない場合、get メソッドが null を返すこと', () async {
       // Arrange
-      when(
-        () => mockStorage.read(key: any(named: 'key')),
-      ).thenAnswer((_) async => null);
+      when(() => mockStorage.read(key: any(named: 'key')))
+          .thenAnswer((_) async => null);
       final storage = container.read(tokenStorageProvider);
 
       // Act
@@ -241,9 +220,8 @@ void main() {
 
     test('getUserId: 保存されている customUserId を取得できること', () async {
       // Arrange
-      when(
-        () => mockStorage.read(key: SecureStorageKeys.customUserId),
-      ).thenAnswer((_) async => 'stored_user_id');
+      when(() => mockStorage.read(key: SecureStorageKeys.customUserId))
+          .thenAnswer((_) async => 'stored_user_id');
       final storage = container.read(tokenStorageProvider);
 
       // Act
@@ -251,9 +229,8 @@ void main() {
 
       // Assert
       check(result).equals('stored_user_id');
-      verify(
-        () => mockStorage.read(key: SecureStorageKeys.customUserId),
-      ).called(1);
+      verify(() => mockStorage.read(key: SecureStorageKeys.customUserId))
+          .called(1);
     });
 
     test('getUserId: customUserIdが未保存でもアクセストークンから復元して保存・返却すること', () async {
@@ -262,15 +239,12 @@ void main() {
           'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.'
           'eyJzdWIiOiJyZWNvdmVyZWRfdXNlciJ9.'
           'dummy_signature';
-      when(
-        () => mockStorage.read(key: SecureStorageKeys.customUserId),
-      ).thenAnswer((_) async => null);
-      when(
-        () => mockStorage.read(key: SecureStorageKeys.customUserEmail),
-      ).thenAnswer((_) async => null);
-      when(
-        () => mockStorage.read(key: SecureStorageKeys.accessToken),
-      ).thenAnswer((_) async => validJwt);
+      when(() => mockStorage.read(key: SecureStorageKeys.customUserId))
+          .thenAnswer((_) async => null);
+      when(() => mockStorage.read(key: SecureStorageKeys.customUserEmail))
+          .thenAnswer((_) async => null);
+      when(() => mockStorage.read(key: SecureStorageKeys.accessToken))
+          .thenAnswer((_) async => validJwt);
       when(
         () => mockStorage.write(
           key: any(named: 'key'),
@@ -294,9 +268,8 @@ void main() {
 
     test('getUserEmail: 保存済みメールアドレスの取得およびJWTからの復元保存ができること', () async {
       // 1. 保存済みの場合
-      when(
-        () => mockStorage.read(key: SecureStorageKeys.customUserEmail),
-      ).thenAnswer((_) async => '  stored@example.com ');
+      when(() => mockStorage.read(key: SecureStorageKeys.customUserEmail))
+          .thenAnswer((_) async => '  stored@example.com ');
       final storage = container.read(tokenStorageProvider);
 
       check(await storage.getUserEmail()).equals('stored@example.com');
@@ -307,12 +280,10 @@ void main() {
           'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.'
           'eyJzdWIiOiJ1c2VyXzEyMyIsImVtYWlsIjoicmVjb3ZlcmVkQGV4YW1wbGUuY29tIn0.'
           'dummy_signature';
-      when(
-        () => mockStorage.read(key: SecureStorageKeys.customUserEmail),
-      ).thenAnswer((_) async => null);
-      when(
-        () => mockStorage.read(key: SecureStorageKeys.accessToken),
-      ).thenAnswer((_) async => jwtWithEmail);
+      when(() => mockStorage.read(key: SecureStorageKeys.customUserEmail))
+          .thenAnswer((_) async => null);
+      when(() => mockStorage.read(key: SecureStorageKeys.accessToken))
+          .thenAnswer((_) async => jwtWithEmail);
       when(
         () => mockStorage.write(
           key: any(named: 'key'),
@@ -345,9 +316,8 @@ void main() {
             value: testRefreshToken,
           ),
         ).thenThrow(writeError);
-        when(
-          () => mockStorage.delete(key: SecureStorageKeys.accessToken),
-        ).thenAnswer((_) async {});
+        when(() => mockStorage.delete(key: SecureStorageKeys.accessToken))
+            .thenAnswer((_) async {});
         final storage = container.read(tokenStorageProvider);
 
         await check(
@@ -357,9 +327,8 @@ void main() {
           ),
         ).throws<Exception>((it) => it.equals(writeError));
 
-        verify(
-          () => mockStorage.delete(key: SecureStorageKeys.accessToken),
-        ).called(1);
+        verify(() => mockStorage.delete(key: SecureStorageKeys.accessToken))
+            .called(1);
         verifyNever(
           () => mockStorage.delete(key: SecureStorageKeys.refreshToken),
         );
@@ -395,12 +364,10 @@ void main() {
             value: 'user_abc123',
           ),
         ).thenThrow(writeError);
-        when(
-          () => mockStorage.delete(key: SecureStorageKeys.accessToken),
-        ).thenThrow(Exception('rollback delete failed'));
-        when(
-          () => mockStorage.delete(key: SecureStorageKeys.refreshToken),
-        ).thenAnswer((_) async {});
+        when(() => mockStorage.delete(key: SecureStorageKeys.accessToken))
+            .thenThrow(Exception('rollback delete failed'));
+        when(() => mockStorage.delete(key: SecureStorageKeys.refreshToken))
+            .thenAnswer((_) async {});
         final storage = container.read(tokenStorageProvider);
 
         await check(
@@ -410,12 +377,10 @@ void main() {
           ),
         ).throws<Exception>((it) => it.equals(writeError));
 
-        verify(
-          () => mockStorage.delete(key: SecureStorageKeys.accessToken),
-        ).called(1);
-        verify(
-          () => mockStorage.delete(key: SecureStorageKeys.refreshToken),
-        ).called(1);
+        verify(() => mockStorage.delete(key: SecureStorageKeys.accessToken))
+            .called(1);
+        verify(() => mockStorage.delete(key: SecureStorageKeys.refreshToken))
+            .called(1);
         verifyNever(
           () => mockStorage.delete(key: SecureStorageKeys.customUserId),
         );
@@ -437,15 +402,12 @@ void main() {
           value: testRefreshToken,
         ),
       ).thenAnswer((_) async {});
-      when(
-        () => mockStorage.delete(key: SecureStorageKeys.customUserId),
-      ).thenThrow(deleteError);
-      when(
-        () => mockStorage.delete(key: SecureStorageKeys.accessToken),
-      ).thenAnswer((_) async {});
-      when(
-        () => mockStorage.delete(key: SecureStorageKeys.refreshToken),
-      ).thenAnswer((_) async {});
+      when(() => mockStorage.delete(key: SecureStorageKeys.customUserId))
+          .thenThrow(deleteError);
+      when(() => mockStorage.delete(key: SecureStorageKeys.accessToken))
+          .thenAnswer((_) async {});
+      when(() => mockStorage.delete(key: SecureStorageKeys.refreshToken))
+          .thenAnswer((_) async {});
       final storage = container.read(tokenStorageProvider);
 
       await check(
@@ -455,12 +417,10 @@ void main() {
         ),
       ).throws<Exception>((it) => it.equals(deleteError));
 
-      verify(
-        () => mockStorage.delete(key: SecureStorageKeys.accessToken),
-      ).called(1);
-      verify(
-        () => mockStorage.delete(key: SecureStorageKeys.refreshToken),
-      ).called(1);
+      verify(() => mockStorage.delete(key: SecureStorageKeys.accessToken))
+          .called(1);
+      verify(() => mockStorage.delete(key: SecureStorageKeys.refreshToken))
+          .called(1);
     });
 
     test('saveTokens(preserveExistingOnFailure: true): 書込失敗時に書込前の既存値を復元して保持し、 '
@@ -473,18 +433,14 @@ void main() {
           'dummy_signature';
       final writeError = Exception('customUserId write failed');
 
-      when(
-        () => mockStorage.read(key: SecureStorageKeys.accessToken),
-      ).thenAnswer((_) async => oldAccess);
-      when(
-        () => mockStorage.read(key: SecureStorageKeys.refreshToken),
-      ).thenAnswer((_) async => oldRefresh);
-      when(
-        () => mockStorage.read(key: SecureStorageKeys.customUserId),
-      ).thenAnswer((_) async => null);
-      when(
-        () => mockStorage.read(key: SecureStorageKeys.customUserEmail),
-      ).thenAnswer((_) async => null);
+      when(() => mockStorage.read(key: SecureStorageKeys.accessToken))
+          .thenAnswer((_) async => oldAccess);
+      when(() => mockStorage.read(key: SecureStorageKeys.refreshToken))
+          .thenAnswer((_) async => oldRefresh);
+      when(() => mockStorage.read(key: SecureStorageKeys.customUserId))
+          .thenAnswer((_) async => null);
+      when(() => mockStorage.read(key: SecureStorageKeys.customUserEmail))
+          .thenAnswer((_) async => null);
 
       when(
         () => mockStorage.write(
@@ -541,9 +497,8 @@ void main() {
       // accessToken のみ削除し、元例外を再スローすること
       const jwtNoSub = 'new_access_without_sub';
       final refreshError = Exception('refresh write failed');
-      when(
-        () => mockStorage.read(key: SecureStorageKeys.accessToken),
-      ).thenAnswer((_) async => null);
+      when(() => mockStorage.read(key: SecureStorageKeys.accessToken))
+          .thenAnswer((_) async => null);
       when(
         () => mockStorage.write(
           key: SecureStorageKeys.accessToken,
@@ -556,9 +511,8 @@ void main() {
           value: oldRefresh,
         ),
       ).thenThrow(refreshError);
-      when(
-        () => mockStorage.delete(key: SecureStorageKeys.accessToken),
-      ).thenAnswer((_) async {});
+      when(() => mockStorage.delete(key: SecureStorageKeys.accessToken))
+          .thenAnswer((_) async {});
 
       await check(
         storage.saveTokens(
@@ -568,9 +522,8 @@ void main() {
         ),
       ).throws<Exception>((it) => it.equals(refreshError));
 
-      verify(
-        () => mockStorage.delete(key: SecureStorageKeys.accessToken),
-      ).called(1);
+      verify(() => mockStorage.delete(key: SecureStorageKeys.accessToken))
+          .called(1);
       verifyNever(
         () => mockStorage.delete(key: SecureStorageKeys.refreshToken),
       );
@@ -590,11 +543,10 @@ void main() {
         when(
           () => mockStorage.read(key: any(named: 'key')),
         ).thenAnswer((inv) async => store[inv.namedArguments[#key] as String]);
-        when(() => mockStorage.delete(key: any(named: 'key'))).thenAnswer((
-          inv,
-        ) async {
-          store.remove(inv.namedArguments[#key] as String);
-        });
+        when(() => mockStorage.delete(key: any(named: 'key')))
+            .thenAnswer((inv) async {
+              store.remove(inv.namedArguments[#key] as String);
+            });
         when(
           () => mockStorage.write(
             key: any(named: 'key'),
@@ -644,9 +596,8 @@ void main() {
     test('DIにより、ProviderContainerなしでも単体テストが可能なこと', () async {
       // Arrange
       final mockStorage = MockFlutterSecureStorage();
-      when(
-        () => mockStorage.read(key: any(named: 'key')),
-      ).thenAnswer((_) async => 'raw_token');
+      when(() => mockStorage.read(key: any(named: 'key')))
+          .thenAnswer((_) async => 'raw_token');
 
       final storage = TokenStorage(secureStorage: mockStorage);
 
@@ -655,9 +606,8 @@ void main() {
 
       // Assert
       check(token).equals('raw_token');
-      verify(
-        () => mockStorage.read(key: SecureStorageKeys.accessToken),
-      ).called(1);
+      verify(() => mockStorage.read(key: SecureStorageKeys.accessToken))
+          .called(1);
     });
   });
 }

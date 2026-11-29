@@ -7,7 +7,7 @@ part 'chart_state.freezed.dart';
 /// グラフ作成画面の状態を管理するモデル
 @freezed
 sealed class ChartState with _$ChartState {
-  const factory ChartState({
+  const factory({
     /// 入力されたデータ項目のリスト
     @Default([
       ChartItem(id: 'item1', label: 'Item1', value: 10),

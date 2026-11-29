@@ -1,6 +1,5 @@
 // ignore_for_file: prefer_const_constructors, document_ignores
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_sample/src/core/analytics/analytics_event.dart';
 import 'package:flutter_sample/src/core/analytics/analytics_service.dart';
@@ -10,13 +9,15 @@ import 'package:flutter_sample/src/features/auth/presentation/login_screen.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+
 import '../../../core/widgets/widgets_test_helper.dart';
 
 // --- モック＆Fakeクラスの定義 ---
 
 class FakeAuthStateNotifier extends AuthStateNotifier {
-  FakeAuthStateNotifier({required this.onLogin, this.loginResult = true});
+  new({required this.onLogin, this.loginResult = true});
   final Future<void> Function(String, String) onLogin;
   final bool loginResult;
 
@@ -42,7 +43,7 @@ class FakeAuthStateNotifier extends AuthStateNotifier {
   }
 }
 
-class MockAnalyticsService extends Mock implements AnalyticsService {}
+class MockAnalyticsService extends Mock implements AnalyticsService;
 
 void main() {
   late MockAnalyticsService mockAnalyticsService;
@@ -89,15 +90,12 @@ void main() {
 
     // バリデーションメッセージのスタブ設定
     when(() => mockL10n.validationEmailRequired).thenReturn('メールアドレスを入力してください');
-    when(
-      () => mockL10n.validationNotOnlyWhitespace,
-    ).thenReturn('空白のみの入力はできません');
-    when(
-      () => mockL10n.validationEmailInvalid,
-    ).thenReturn('正しいメールアドレス形式で入力してください');
-    when(
-      () => mockL10n.validationPasswordRequired,
-    ).thenReturn('パスワードを入力してください');
+    when(() => mockL10n.validationNotOnlyWhitespace)
+        .thenReturn('空白のみの入力はできません');
+    when(() => mockL10n.validationEmailInvalid)
+        .thenReturn('正しいメールアドレス形式で入力してください');
+    when(() => mockL10n.validationPasswordRequired)
+        .thenReturn('パスワードを入力してください');
     when(() => mockL10n.validationPasswordMinLength(any())).thenAnswer(
       (invocation) => 'パスワードは${invocation.positionalArguments[0]}文字以上で入力してください',
     );
@@ -421,9 +419,8 @@ void main() {
 
       check(find.byType(SnackBar)).findsOne();
       check(find.text('アカウントを削除しました')).findsOne();
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.none);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.none);
     });
 
     testWidgets('退会通知が reserved のみの場合、完了SnackBarは表示されず clear されても表示されないこと', (
@@ -462,9 +459,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       check(find.byType(SnackBar)).findsNothing();
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.reserved);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.reserved);
 
       // Auth削除失敗時に clear() されても完了SnackBarは表示されない
       notifier.clear();
@@ -472,9 +468,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       check(find.byType(SnackBar)).findsNothing();
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.none);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.none);
     });
 
     testWidgets(
@@ -521,9 +516,8 @@ void main() {
 
         check(find.byType(SnackBar)).findsOne();
         check(find.text('アカウントを削除しました')).findsOne();
-        check(
-          container.read(accountDeletionNoticeProvider),
-        ).equals(AccountDeletionNoticeStatus.none);
+        check(container.read(accountDeletionNoticeProvider))
+            .equals(AccountDeletionNoticeStatus.none);
       },
     );
   });

@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:checks/checks.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/analytics/analytics_event.dart';
 import 'package:flutter_sample/src/core/analytics/analytics_service.dart';
@@ -23,6 +24,7 @@ import 'package:flutter_sample/src/features/notification/application/notificatio
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:talker_flutter/talker_flutter.dart';
@@ -37,18 +39,18 @@ class MockNotificationNotifier extends NotificationNotifier {
 }
 
 class _SpyNotificationNotifier extends NotificationNotifier {
-  _SpyNotificationNotifier(this.initialState);
+  new(this.initialState);
   final NotificationState initialState;
 
   @override
   NotificationState build() => initialState;
 }
 
-class MockAppLocalizations extends Mock implements AppLocalizations {}
+class MockAppLocalizations extends Mock implements AppLocalizations;
 
 class MockLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {
-  const MockLocalizationsDelegate(this.mock);
+  const new(this.mock);
   final MockAppLocalizations mock;
   @override
   bool isSupported(Locale locale) => true;
@@ -59,17 +61,16 @@ class MockLocalizationsDelegate
       false;
 }
 
-class MockAnalyticsService extends Mock implements AnalyticsService {}
+class MockAnalyticsService extends Mock implements AnalyticsService;
 
-class MockCrashlytics extends Mock implements FirebaseCrashlytics {}
+class MockCrashlytics extends Mock implements FirebaseCrashlytics;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
-class MockTalkerFilter extends Mock implements TalkerFilter {}
+class MockTalkerFilter extends Mock implements TalkerFilter;
 
 class FakeUpdateRequestController extends UpdateRequestController {
-  FakeUpdateRequestController({bool startLoading = false})
-    : _startLoading = startLoading;
+  new({this._startLoading = false});
   final bool _startLoading;
   final _completer = Completer<UpdateRequestType>();
 
@@ -91,8 +92,7 @@ class FakeUpdateRequestController extends UpdateRequestController {
 }
 
 class FakeCancelController extends CancelController {
-  FakeCancelController({required bool initialValue})
-    : _initialValue = initialValue;
+  new({required this._initialValue});
   final bool _initialValue;
   @override
   bool build() => _initialValue;
@@ -148,12 +148,10 @@ void main() {
     when(() => mockL10n.mapTitle).thenReturn('地図');
     when(() => mockL10n.homeQrScannerTitle).thenReturn('QRコードリーダー');
     when(() => mockL10n.homeShareTitle).thenReturn('SNSシェアデモ');
-    when(
-      () => mockL10n.notificationBannerTitle,
-    ).thenReturn('通知をオンにして最新情報を受け取ろう');
-    when(
-      () => mockL10n.notificationBannerBody,
-    ).thenReturn('メッセージの返信や重要なお知らせをリアルタイムでお届けします。');
+    when(() => mockL10n.notificationBannerTitle)
+        .thenReturn('通知をオンにして最新情報を受け取ろう');
+    when(() => mockL10n.notificationBannerBody)
+        .thenReturn('メッセージの返信や重要なお知らせをリアルタイムでお届けします。');
     when(() => mockL10n.notificationBannerEnableButton).thenReturn('通知をオンにする');
     when(() => mockL10n.notificationBannerSettingsButton).thenReturn('設定を開く');
     when(() => mockL10n.notificationBannerDismiss).thenReturn('閉じる');

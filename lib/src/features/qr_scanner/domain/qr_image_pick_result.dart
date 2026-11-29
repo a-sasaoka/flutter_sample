@@ -6,11 +6,11 @@ part 'qr_image_pick_result.freezed.dart';
 @freezed
 sealed class QrImagePickResult with _$QrImagePickResult {
   /// QRコードが正常に検出された場合
-  const factory QrImagePickResult.success(String rawValue) = QrImagePickSuccess;
+  const factory success(String rawValue) = QrImagePickSuccess;
 
   /// ユーザーが画像選択をキャンセルした場合
-  const factory QrImagePickResult.canceled() = QrImagePickCanceled;
+  const factory canceled() = QrImagePickCanceled;
 
   /// 画像からQRコードが検出されなかった場合
-  const factory QrImagePickResult.notFound() = QrImagePickNotFound;
+  const factory notFound() = QrImagePickNotFound;
 }

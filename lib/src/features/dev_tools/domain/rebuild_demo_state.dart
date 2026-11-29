@@ -7,16 +7,16 @@ part 'rebuild_demo_state.freezed.dart';
 @freezed
 sealed class RebuildDemoState with _$RebuildDemoState {
   /// コンストラクタ
-  const factory RebuildDemoState({
+  const factory({
     required bool isOptimized,
     required String searchQuery,
     required List<RebuildItem> items,
   }) = _RebuildDemoState;
 
-  const RebuildDemoState._();
+  const new _();
 
   /// 初期状態
-  factory RebuildDemoState.initial() => const RebuildDemoState(
+  factory initial() => const RebuildDemoState(
     isOptimized: false,
     searchQuery: '',
     items: defaultRebuildItems,

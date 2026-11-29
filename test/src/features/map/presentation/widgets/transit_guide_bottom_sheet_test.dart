@@ -1,12 +1,12 @@
-import 'dart:async';
-
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/features/map/presentation/widgets/transit_guide_bottom_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   Widget buildTestWidget({
@@ -48,9 +48,8 @@ void main() {
       check(find.byIcon(Icons.place_outlined)).findsOne();
       check(find.textContaining('Google Maps APIの仕様により')).findsOne();
       check(find.text('公式Googleマップで最新の乗換案内（運行情報・時刻表・運賃）を開きますか？')).findsOne();
-      check(
-        find.byKey(const Key('transitGuideOpenGoogleMapsButton')),
-      ).findsOne();
+      check(find.byKey(const Key('transitGuideOpenGoogleMapsButton')))
+          .findsOne();
       check(find.byKey(const Key('transitGuideCancelButton'))).findsOne();
     });
 
@@ -126,12 +125,10 @@ void main() {
                 builder: (context) {
                   return ElevatedButton(
                     onPressed: () {
-                      unawaited(
-                        showModalBottomSheet<void>(
-                          context: context,
-                          builder: (_) => TransitGuideBottomSheet(
-                            onOpenGoogleMapsPressed: () {},
-                          ),
+                      showModalBottomSheet<void>(
+                        context: context,
+                        builder: (_) => TransitGuideBottomSheet(
+                          onOpenGoogleMapsPressed: () {},
                         ),
                       );
                     },

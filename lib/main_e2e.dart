@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/main.dart';
 import 'package:flutter_sample/src/core/config/env_config.dart';
 import 'package:flutter_sample/src/core/config/flavor_provider.dart';
@@ -14,6 +13,7 @@ import 'package:flutter_sample/src/features/auth/data/auth_repository.dart';
 import 'package:flutter_sample/src/features/auth/data/token_storage.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 /// E2Eテスト用に一時ファイル上で安全に Key-Value を保存・復元する SecureStorage フェイク
@@ -102,7 +102,7 @@ class FakeSecureStorage extends FlutterSecureStorage {
 /// E2Eテスト用にモック化した認証リポジトリ
 class MockAuthRepository implements AuthRepository {
   /// コンストラクタ
-  MockAuthRepository({required this.tokenStorage});
+  new({required this.tokenStorage});
 
   @override
   ApiClient get api =>

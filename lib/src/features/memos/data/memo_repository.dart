@@ -100,23 +100,16 @@ class MemoSyncQueue {
 /// メモ（Memo）のデータをデータベースに保存したり、取り出したりするためのリポジトリ
 class MemoRepository {
   /// コンストラクタ
-  MemoRepository({
-    required MemosDao dao,
-    required MemoRemoteService remote,
-    required DateTime Function() clock,
-    required Talker talker,
-    required bool isOnline,
-    required Uuid uuid,
-    required MemoSyncQueue syncQueue,
-    required String? Function() currentUserId,
-  }) : _dao = dao,
-       _remote = remote,
-       _clock = clock,
-       _talker = talker,
-       _isOnline = isOnline,
-       _uuid = uuid,
-       _syncQueue = syncQueue,
-       _currentUserId = currentUserId;
+  new({
+    required this._dao,
+    required this._remote,
+    required this._clock,
+    required this._talker,
+    required this._isOnline,
+    required this._uuid,
+    required this._syncQueue,
+    required this._currentUserId,
+  });
 
   final MemosDao _dao;
   final MemoRemoteService _remote;
@@ -618,7 +611,7 @@ String? Function() memoAuthUserIdReader(Ref ref) {
 }
 
 /// アプリ全体で[MemoRepository]を使えるようにするためのプロバイダー
-@riverpod
+@Riverpod(keepAlive: true)
 MemoRepository memoRepository(Ref ref) {
   final db = ref.watch(appDatabaseProvider);
   final remote = ref.watch(memoRemoteServiceProvider);

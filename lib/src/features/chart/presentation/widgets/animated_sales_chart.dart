@@ -1,12 +1,12 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/features/chart/presentation/controllers/sales_chart_state.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 📈 スムーズなアニメーションとカスタムTooltipを備えた売上推移折れ線グラフ
 class AnimatedSalesChart extends StatelessWidget {
   /// コンストラクタ
-  const AnimatedSalesChart({required this.state, super.key});
+  const new({required this.state, super.key});
 
   /// 表示するグラフの状態データ
   final SalesChartState state;

@@ -13,17 +13,17 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockRouteRepository extends Mock implements RouteRepository {}
+class MockRouteRepository extends Mock implements RouteRepository;
 
 class HandleCall {
-  const HandleCall({required this.exception, this.stackTrace});
+  const new({required this.exception, this.stackTrace});
 
   final Object exception;
   final StackTrace? stackTrace;
 }
 
 class SpyTalker extends Talker {
-  SpyTalker() : super(settings: TalkerSettings(enabled: false));
+  new() : super(settings: TalkerSettings(enabled: false));
 
   final List<HandleCall> handleCalls = [];
 

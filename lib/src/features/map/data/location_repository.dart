@@ -6,7 +6,7 @@ part 'location_repository.g.dart';
 /// 🗺️ Geolocator ネイティブAPIを安全にラップする LocationRepository
 class LocationRepository {
   /// コンストラクタ（テスト時にモック GeolocatorPlatform を注入可能）
-  LocationRepository({GeolocatorPlatform? geolocator})
+  new({GeolocatorPlatform? geolocator})
     : _geolocator = geolocator ?? GeolocatorPlatform.instance;
 
   final GeolocatorPlatform _geolocator;

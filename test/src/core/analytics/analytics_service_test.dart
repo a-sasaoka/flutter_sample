@@ -11,10 +11,10 @@ import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 // FirebaseAnalytics のモック
-class MockFirebaseAnalytics extends Mock implements FirebaseAnalytics {}
+class MockFirebaseAnalytics extends Mock implements FirebaseAnalytics;
 
 // Talker のモック
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 class TestUserIdNotifier extends Notifier<String?> {
   @override
@@ -117,16 +117,14 @@ void main() {
 
       // Act & Assert
       // 例外が内部で catch され、メソッドがエラーを外に漏らさず正常終了(completes)することを確認
-      await check(
-        service.logEvent(event: AnalyticsEvent.loginSuccess),
-      ).completes();
+      await check(service.logEvent(event: AnalyticsEvent.loginSuccess))
+          .completes();
     });
 
     test('setUserId が正しいIDで呼び出されること', () async {
       // Arrange
-      when(
-        () => mockAnalytics.setUserId(id: any(named: 'id')),
-      ).thenAnswer((_) async {});
+      when(() => mockAnalytics.setUserId(id: any(named: 'id')))
+          .thenAnswer((_) async {});
       final service = container.read(analyticsServiceProvider);
 
       // Act
@@ -150,16 +148,14 @@ void main() {
       await service.setUserProperty(name: 'plan', value: 'gold');
 
       // Assert
-      verify(
-        () => mockAnalytics.setUserProperty(name: 'plan', value: 'gold'),
-      ).called(1);
+      verify(() => mockAnalytics.setUserProperty(name: 'plan', value: 'gold'))
+          .called(1);
     });
 
     test('setUserId 実行時に例外が発生した場合、警告ログを出力し、クラッシュしないこと', () async {
       // Arrange
-      when(
-        () => mockAnalytics.setUserId(id: any(named: 'id')),
-      ).thenAnswer((_) async => throw Exception('SetUserId Error'));
+      when(() => mockAnalytics.setUserId(id: any(named: 'id')))
+          .thenAnswer((_) async => throw Exception('SetUserId Error'));
       final service = container.read(analyticsServiceProvider);
 
       // Act & Assert
@@ -181,9 +177,8 @@ void main() {
       final service = container.read(analyticsServiceProvider);
 
       // Act & Assert
-      await check(
-        service.setUserProperty(name: 'plan', value: 'gold'),
-      ).completes();
+      await check(service.setUserProperty(name: 'plan', value: 'gold'))
+          .completes();
       verify(
         () => mockTalker.warning(
           any<String>(that: contains('SetUserProperty Error')),
@@ -233,9 +228,8 @@ void main() {
     test(
       'currentUserIdProvider の変化（ログイン）に連動して setUserId が自動呼び出しされること',
       () async {
-        when(
-          () => mockAnalytics.setUserId(id: any(named: 'id')),
-        ).thenAnswer((_) async {});
+        when(() => mockAnalytics.setUserId(id: any(named: 'id')))
+            .thenAnswer((_) async {});
 
         // プロバイダーを監視登録
         container.listen(analyticsServiceProvider, (_, _) {});
@@ -251,9 +245,8 @@ void main() {
     test(
       'currentUserIdProvider の変化（ログアウト）に連動して setUserId(null) が自動呼び出しされること',
       () async {
-        when(
-          () => mockAnalytics.setUserId(id: any(named: 'id')),
-        ).thenAnswer((_) async {});
+        when(() => mockAnalytics.setUserId(id: any(named: 'id')))
+            .thenAnswer((_) async {});
 
         // ログイン状態を設定
         container.read(testUserIdProvider.notifier).userId = 'user_login_123';

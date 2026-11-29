@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/ui/error_handler.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
@@ -11,11 +10,12 @@ import 'package:flutter_sample/src/features/user/application/user_notifier.dart'
 import 'package:flutter_sample/src/features/user/application/user_search_query.dart';
 import 'package:flutter_sample/src/features/user/domain/user_model.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// ユーザー一覧画面
 class UserListScreen extends HookConsumerWidget {
   /// コンストラクタ
-  const UserListScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -180,7 +180,7 @@ class UserListScreen extends HookConsumerWidget {
 }
 
 class _UserSearchBar extends HookConsumerWidget {
-  const _UserSearchBar();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -241,7 +241,7 @@ class _UserSearchBar extends HookConsumerWidget {
 }
 
 class _UserCard extends ConsumerWidget {
-  const _UserCard({required this.user, super.key});
+  const new({required this.user, super.key});
   final UserModel user;
 
   @override
@@ -298,7 +298,7 @@ class _UserCard extends ConsumerWidget {
 }
 
 class _IconText extends StatelessWidget {
-  const _IconText({required this.icon, required this.text, this.highlight});
+  const new({required this.icon, required this.text, this.highlight});
   final IconData icon;
   final String text;
   final String? highlight;
@@ -316,9 +316,8 @@ class _IconText extends StatelessWidget {
               ? HighlightedText(
                   text: text,
                   highlight: highlight!,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colorScheme.onSurfaceVariant),
                   highlightStyle: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(
                         backgroundColor: colorScheme.primaryContainer,
@@ -329,9 +328,8 @@ class _IconText extends StatelessWidget {
                 )
               : Text(
                   text,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colorScheme.onSurfaceVariant),
                   overflow: TextOverflow.ellipsis,
                 ),
         ),

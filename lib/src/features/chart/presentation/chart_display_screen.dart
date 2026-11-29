@@ -1,5 +1,4 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/config/app_theme.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/widgets/empty_state_widget.dart';
@@ -7,11 +6,12 @@ import 'package:flutter_sample/src/features/chart/application/chart_notifier.dar
 import 'package:flutter_sample/src/features/chart/application/chart_state.dart';
 import 'package:flutter_sample/src/features/chart/domain/chart_type.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// グラフを表示する画面
 class ChartDisplayScreen extends ConsumerWidget {
   /// コンストラクタ
-  const ChartDisplayScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -96,7 +96,7 @@ class ChartDisplayScreen extends ConsumerWidget {
 
 /// 表示するグラフの種類を判定して切り替える Widget
 class _ChartSelector extends StatelessWidget {
-  const _ChartSelector({required this.state});
+  const new({required this.state});
 
   final ChartState state;
 
@@ -122,7 +122,7 @@ int _getLabelInterval(int itemCount) {
 
 /// 折れ線グラフを描画する Widget
 class _LineChartView extends StatelessWidget {
-  const _LineChartView({required this.state});
+  const new({required this.state});
 
   final ChartState state;
 
@@ -208,7 +208,7 @@ class _LineChartView extends StatelessWidget {
 
 /// 棒グラフを描画する Widget
 class _BarChartView extends StatelessWidget {
-  const _BarChartView({required this.state});
+  const new({required this.state});
 
   final ChartState state;
 
@@ -291,7 +291,7 @@ class _BarChartView extends StatelessWidget {
 
 /// 円グラフを描画する Widget
 class _PieChartView extends StatelessWidget {
-  const _PieChartView({required this.state});
+  const new({required this.state});
 
   final ChartState state;
 

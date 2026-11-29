@@ -23,10 +23,7 @@ typedef AvatarPickSource = ImagePickSource;
 /// 権限が拒否されたことを表す例外
 class ImagePermissionDeniedException implements Exception {
   /// コンストラクタ
-  const ImagePermissionDeniedException({
-    required this.permission,
-    this.isPermanentlyDenied = false,
-  });
+  const new({required this.permission, this.isPermanentlyDenied = false});
 
   /// 拒否された権限
   final Permission permission;
@@ -65,7 +62,7 @@ ImagePickerService imagePickerService(Ref ref) {
 /// カメラ・写真アルバムからの画像取得、切り抜き、および権限管理を行うサービスクラス
 class ImagePickerService {
   /// コンストラクタ
-  const ImagePickerService({
+  const new({
     required this.picker,
     required this.cropper,
     required this.talker,

@@ -8,9 +8,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockBaseCacheManager extends Mock implements BaseCacheManager {}
+class MockBaseCacheManager extends Mock implements BaseCacheManager;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 class TestUserIdNotifier extends Notifier<String?> {
   @override
@@ -68,9 +68,8 @@ void main() {
       await check(service.clearCache()).completes();
 
       verify(() => mockCacheManager.emptyCache()).called(1);
-      verify(
-        () => mockTalker.debug('🖼️ Image cache cleared successfully.'),
-      ).called(1);
+      verify(() => mockTalker.debug('🖼️ Image cache cleared successfully.'))
+          .called(1);
     });
 
     test('clearCache で例外が発生した場合、talker.handle が呼ばれて例外が再スローされること', () async {

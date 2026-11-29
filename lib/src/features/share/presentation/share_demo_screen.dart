@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/services/lock_suppression_handler.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
@@ -10,12 +9,13 @@ import 'package:flutter_sample/src/features/share/application/share_service.dart
 import 'package:flutter_sample/src/features/share/domain/share_config.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// SNSシェア機能の検証用デモ画面
 class ShareDemoScreen extends HookConsumerWidget {
   /// コンストラクタ
-  const ShareDemoScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,9 +37,8 @@ class ShareDemoScreen extends HookConsumerWidget {
       if (!context.mounted) {
         return;
       }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
 
     void handleShareResult(ShareResult result) {

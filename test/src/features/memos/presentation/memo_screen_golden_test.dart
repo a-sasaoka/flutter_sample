@@ -1,6 +1,7 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/src/core/config/app_theme.dart';
 import 'package:flutter_sample/src/core/utils/connectivity_provider.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
@@ -12,12 +13,13 @@ import 'package:flutter_sample/src/features/memos/domain/memo_model.dart';
 import 'package:flutter_sample/src/features/memos/presentation/memo_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'memo_screen_test.dart';
 
 class _TestMemoFilterNotifier extends MemoFilterNotifier {
-  _TestMemoFilterNotifier(this._initialState);
+  new(this._initialState);
   final MemoFilterState _initialState;
 
   @override
@@ -73,13 +75,11 @@ void main() {
       // シナリオごとに新しく MockMemoRepository をインスタンス化します。
       final repository = MockMemoRepository();
 
-      when(
-        () => repository.fetchAndMergeRemoteMemos(any()),
-      ).thenAnswer((_) async {});
+      when(() => repository.fetchAndMergeRemoteMemos(any()))
+          .thenAnswer((_) async {});
 
-      when(
-        () => repository.watchAllMemos(any()),
-      ).thenAnswer((_) => Stream.value(memos));
+      when(() => repository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value(memos));
 
       when(
         () => repository.watchFilteredMemos(

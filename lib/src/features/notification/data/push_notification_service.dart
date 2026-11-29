@@ -10,31 +10,43 @@ import 'package:talker_flutter/talker_flutter.dart';
 /// 🔔 Push通知およびローカル通知の統合管理サービス
 class PushNotificationService {
   /// コンストラクタ（DI & 多言語化対応・必須引数化）
-  PushNotificationService({
-    required Talker talker,
-    required this.channelName,
-    required this.channelDescription,
-    required this.defaultTitle,
-    required FirebaseMessaging? messaging,
-    required FlutterLocalNotificationsPlugin localNotifications,
+  new({
+    required this._talker,
+    required this._channelName,
+    required this._channelDescription,
+    required this._defaultTitle,
+    required this._messaging,
+    required this._localNotifications,
     this.onNotificationTap,
-  }) : _messaging = messaging,
-       _localNotifications = localNotifications,
-       _talker = talker;
+  });
 
   final FirebaseMessaging? _messaging;
   final FlutterLocalNotificationsPlugin _localNotifications;
   final Talker _talker;
   bool _isLocalNotificationsInitialized = false;
+  String _channelName;
+  String _channelDescription;
+  String _defaultTitle;
 
   /// 通知チャンネル名（多言語対応）
-  final String channelName;
+  String get channelName => _channelName;
 
   /// 通知チャンネル説明（多言語対応）
-  final String channelDescription;
+  String get channelDescription => _channelDescription;
 
   /// デフォルトの通知タイトル（多言語対応）
-  final String defaultTitle;
+  String get defaultTitle => _defaultTitle;
+
+  /// ロケール変更時などに通知の多言語化テキストを更新する
+  void updateLocalization({
+    required String channelName,
+    required String channelDescription,
+    required String defaultTitle,
+  }) {
+    _channelName = channelName;
+    _channelDescription = channelDescription;
+    _defaultTitle = defaultTitle;
+  }
 
   /// 通知タップ時に呼び出されるコールバック
   final void Function(NotificationPayload payload)? onNotificationTap;
@@ -250,6 +262,9 @@ class PushNotificationService {
     final messaging = _messaging;
     if (messaging == null) return null;
     try {
+      // NOTE: firebase_messaging 17系で FID (register) へ移行推奨となったが、
+      // 本アップデートでは通知・サーバー送信方式の仕様変更を行わないため従来の FCM トークンを維持
+      // ignore: deprecated_member_use
       final token = await messaging.getToken();
       _talker.info('🔔 FCM トークン取得成功');
       return token;
@@ -264,6 +279,8 @@ class PushNotificationService {
     final messaging = _messaging;
     if (messaging == null) return;
     try {
+      // NOTE: 従来の FCM トークン方式を維持するため一時的に非推奨警告を抑止
+      // ignore: deprecated_member_use
       await messaging.deleteToken();
       _talker.info('🔔 FCM トークンを破棄しました');
     } on Object catch (e, st) {
@@ -283,6 +300,8 @@ class PushNotificationService {
 
   /// FCM トークン更新ストリーム
   Stream<String> get onTokenRefresh =>
+      // NOTE: 従来の FCM トークン方式を維持するため一時的に非推奨警告を抑止
+      // ignore: deprecated_member_use
       _messaging?.onTokenRefresh ?? const Stream.empty();
 
   int _notificationIdCounter = 0;

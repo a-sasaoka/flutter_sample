@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/app/router/app_router.dart';
 import 'package:flutter_sample/src/core/analytics/analytics_event.dart';
@@ -15,12 +14,13 @@ import 'package:flutter_sample/src/features/home/presentation/widgets/announceme
 import 'package:flutter_sample/src/features/notification/presentation/notification_prompt_banner.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 /// ホーム画面のウィジェット
 class HomeScreen extends HookConsumerWidget {
   /// コンストラクタ
-  const HomeScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -86,7 +86,7 @@ class HomeScreen extends HookConsumerWidget {
 }
 
 class _HomeBody extends ConsumerWidget {
-  const _HomeBody({
+  const new({
     required this.flavor,
     required this.appName,
     required this.bundleId,
@@ -187,10 +187,16 @@ class _HomeBody extends ConsumerWidget {
                   title: l10n.developerLogTitle,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (context) => TalkerScreen(
-                        talker: ref.read(loggerProvider),
-                        appBarTitle: l10n.developerLogTitle,
-                      ),
+                      builder: (context) =>
+                          // talker_flutter が material_ui 未対応のため、
+                          // 公式の暫定ブリッジ経由でテーマ・ローカライズを渡す
+                          // ignore: deprecated_member_use
+                          MaterialUiCompatibilityBridge(
+                            child: TalkerScreen(
+                              talker: ref.read(loggerProvider),
+                              appBarTitle: l10n.developerLogTitle,
+                            ),
+                          ),
                     ),
                   ),
                 ),
@@ -260,7 +266,7 @@ class _HomeBody extends ConsumerWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, this.trailing});
+  const new({required this.title, this.trailing});
   final String title;
   final Widget? trailing;
 
@@ -282,11 +288,7 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _MenuTile extends StatelessWidget {
-  const _MenuTile({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
+  const new({required this.icon, required this.title, required this.onTap});
 
   final IconData icon;
   final String title;
@@ -304,7 +306,7 @@ class _MenuTile extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
+  const new({required this.label, required this.value});
   final String label;
   final String value;
 
@@ -315,16 +317,14 @@ class _InfoRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: Theme.of(context).colorScheme.outline,
-          ),
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.outline),
         ),
         const SizedBox(height: 4),
         Text(
           value,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyLarge?.copyWith(fontFamily: 'monospace'),
+          style: Theme.of(context).textTheme.bodyLarge
+              ?.copyWith(fontFamily: 'monospace'),
         ),
       ],
     );

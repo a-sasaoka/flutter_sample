@@ -16,30 +16,30 @@ import 'package:talker_flutter/talker_flutter.dart';
 
 // --- モックとFakeクラスの定義 ---
 
-class MockFirebaseAuth extends Mock implements FirebaseAuth {}
+class MockFirebaseAuth extends Mock implements FirebaseAuth;
 
-class MockGoogleSignIn extends Mock implements GoogleSignIn {}
+class MockGoogleSignIn extends Mock implements GoogleSignIn;
 
-class MockUser extends Mock implements User {}
+class MockUser extends Mock implements User;
 
-class MockUserCredential extends Mock implements UserCredential {}
+class MockUserCredential extends Mock implements UserCredential;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
-class MockGoogleSignInAccount extends Mock implements GoogleSignInAccount {}
+class MockGoogleSignInAccount extends Mock implements GoogleSignInAccount;
 
 class MockGoogleSignInAuthentication extends Mock
-    implements GoogleSignInAuthentication {}
+    implements GoogleSignInAuthentication;
 
-class MockAuthClient extends Mock implements GoogleSignInAuthorizationClient {}
+class MockAuthClient extends Mock implements GoogleSignInAuthorizationClient;
 
-class MockAuthz extends Mock implements GoogleSignInClientAuthorization {}
+class MockAuthz extends Mock implements GoogleSignInClientAuthorization;
 
-class MockUserMetadata extends Mock implements UserMetadata {}
+class MockUserMetadata extends Mock implements UserMetadata;
 
-class MockUserInfo extends Mock implements UserInfo {}
+class MockUserInfo extends Mock implements UserInfo;
 
-class FakeAuthCredential extends Fake implements AuthCredential {}
+class FakeAuthCredential extends Fake implements AuthCredential;
 
 void main() {
   late MockFirebaseAuth mockFirebaseAuth;
@@ -65,9 +65,8 @@ void main() {
           mockTalker.handle(any<Object>(), any<StackTrace?>(), any<dynamic>()),
     ).thenReturn(null);
 
-    when(
-      () => mockFirebaseAuth.userChanges(),
-    ).thenAnswer((_) => const Stream.empty());
+    when(() => mockFirebaseAuth.userChanges())
+        .thenAnswer((_) => const Stream.empty());
     when(() => mockFirebaseAuth.currentUser).thenReturn(null);
     when(() => mockGoogleSignIn.initialize()).thenAnswer((_) async {});
 
@@ -87,9 +86,8 @@ void main() {
   group('authStateChangesProvider', () {
     test('firebaseAuth.userChanges() を監視し、AsyncValueとして状態を返すこと', () {
       final mockUser = MockUser();
-      when(
-        () => mockFirebaseAuth.userChanges(),
-      ).thenAnswer((_) => Stream.value(mockUser));
+      when(() => mockFirebaseAuth.userChanges())
+          .thenAnswer((_) => Stream.value(mockUser));
 
       final asyncValue = container.read(authStateChangesProvider);
 
@@ -148,24 +146,21 @@ void main() {
       final mockAuthz = MockAuthz();
 
       when(() => mockGoogleSignIn.initialize()).thenAnswer((_) async {});
-      when(
-        () => mockGoogleSignIn.authenticate(),
-      ).thenAnswer((_) async => mockGoogleUser);
+      when(() => mockGoogleSignIn.authenticate())
+          .thenAnswer((_) async => mockGoogleUser);
 
       when(() => mockGoogleUser.authentication).thenReturn(mockGoogleAuth);
       when(() => mockGoogleAuth.idToken).thenReturn('dummy_id_token');
 
       when(() => mockGoogleUser.authorizationClient).thenReturn(mockAuthClient);
 
-      when(
-        () => mockAuthClient.authorizationForScopes(any<List<String>>()),
-      ).thenAnswer((_) async => mockAuthz);
+      when(() => mockAuthClient.authorizationForScopes(any<List<String>>()))
+          .thenAnswer((_) async => mockAuthz);
 
       when(() => mockAuthz.accessToken).thenReturn('dummy_access_token');
 
-      when(
-        () => mockFirebaseAuth.signInWithCredential(any<AuthCredential>()),
-      ).thenAnswer((_) async => MockUserCredential());
+      when(() => mockFirebaseAuth.signInWithCredential(any<AuthCredential>()))
+          .thenAnswer((_) async => MockUserCredential());
 
       final result = await repo.signInWithGoogle();
 
@@ -173,9 +168,8 @@ void main() {
       verify(() => mockGoogleSignIn.initialize()).called(1);
       verify(() => mockGoogleSignIn.authenticate()).called(1);
 
-      verify(
-        () => mockFirebaseAuth.signInWithCredential(any<AuthCredential>()),
-      ).called(1);
+      verify(() => mockFirebaseAuth.signInWithCredential(any<AuthCredential>()))
+          .called(1);
 
       await repo.signInWithGoogle();
       verifyNever(() => mockGoogleSignIn.initialize());
@@ -189,18 +183,16 @@ void main() {
       final mockAuthClient = MockAuthClient();
 
       when(() => mockGoogleSignIn.initialize()).thenAnswer((_) async {});
-      when(
-        () => mockGoogleSignIn.authenticate(),
-      ).thenAnswer((_) async => mockGoogleUser);
+      when(() => mockGoogleSignIn.authenticate())
+          .thenAnswer((_) async => mockGoogleUser);
       when(() => mockGoogleUser.authentication).thenReturn(mockGoogleAuth);
 
       when(() => mockGoogleAuth.idToken).thenReturn(null);
 
       when(() => mockGoogleUser.authorizationClient).thenReturn(mockAuthClient);
 
-      when(
-        () => mockAuthClient.authorizationForScopes(any<List<String>>()),
-      ).thenAnswer((_) async => null);
+      when(() => mockAuthClient.authorizationForScopes(any<List<String>>()))
+          .thenAnswer((_) async => null);
 
       final result = await repo.signInWithGoogle();
 
@@ -224,9 +216,8 @@ void main() {
         final result = await repo.signInWithGoogle();
 
         check(result).equals(false);
-        verify(
-          () => mockTalker.warning('SignInWithGoogle Error: $exception'),
-        ).called(1);
+        verify(() => mockTalker.warning('SignInWithGoogle Error: $exception'))
+            .called(1);
       },
     );
   });
@@ -357,9 +348,8 @@ void main() {
           when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
           when(() => mockUser.displayName).thenReturn('旧表示名');
           when(() => mockUser.email).thenReturn('old@example.com');
-          when(
-            () => mockUser.updateDisplayName('新表示名'),
-          ).thenAnswer((_) async {});
+          when(() => mockUser.updateDisplayName('新表示名'))
+              .thenAnswer((_) async {});
           when(mockUser.reload).thenAnswer((_) async {});
 
           await repo.updateAuthProfile(
@@ -382,9 +372,8 @@ void main() {
           when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
           when(() => mockUser.displayName).thenReturn('旧表示名');
           when(() => mockUser.email).thenReturn('old@example.com');
-          when(
-            () => mockUser.verifyBeforeUpdateEmail('new@example.com'),
-          ).thenAnswer((_) async {});
+          when(() => mockUser.verifyBeforeUpdateEmail('new@example.com'))
+              .thenAnswer((_) async {});
           when(mockUser.reload).thenAnswer((_) async {});
 
           await repo.updateAuthProfile(
@@ -393,9 +382,8 @@ void main() {
           );
 
           verifyNever(() => mockUser.updateDisplayName(any<String?>()));
-          verify(
-            () => mockUser.verifyBeforeUpdateEmail('new@example.com'),
-          ).called(1);
+          verify(() => mockUser.verifyBeforeUpdateEmail('new@example.com'))
+              .called(1);
           verify(mockUser.reload).called(1);
         },
       );
@@ -407,9 +395,8 @@ void main() {
         when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
         when(() => mockUser.displayName).thenReturn('旧表示名');
         when(() => mockUser.email).thenReturn('old@example.com');
-        when(
-          () => mockUser.updateDisplayName('新表示名'),
-        ).thenThrow(Exception('Update error'));
+        when(() => mockUser.updateDisplayName('新表示名'))
+            .thenThrow(Exception('Update error'));
 
         await check(
           repo.updateAuthProfile(displayName: '新表示名', email: 'old@example.com'),
@@ -426,17 +413,15 @@ void main() {
         when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
         when(() => mockUser.displayName).thenReturn('旧表示名');
         when(() => mockUser.email).thenReturn('old@example.com');
-        when(
-          () => mockUser.verifyBeforeUpdateEmail('new@example.com'),
-        ).thenThrow(Exception('Email update error'));
+        when(() => mockUser.verifyBeforeUpdateEmail('new@example.com'))
+            .thenThrow(Exception('Email update error'));
 
         await check(
           repo.updateAuthProfile(displayName: '旧表示名', email: 'new@example.com'),
         ).throws<Object>();
 
-        verify(
-          () => mockUser.verifyBeforeUpdateEmail('new@example.com'),
-        ).called(1);
+        verify(() => mockUser.verifyBeforeUpdateEmail('new@example.com'))
+            .called(1);
         verifyNever(mockUser.reload);
       });
 
@@ -499,31 +484,25 @@ void main() {
         final passwordInfo = MockUserInfo();
         final googleInfo = MockUserInfo();
         final otherInfo = MockUserInfo();
-        when(
-          () => passwordInfo.providerId,
-        ).thenReturn(EmailAuthProvider.PROVIDER_ID);
-        when(
-          () => googleInfo.providerId,
-        ).thenReturn(GoogleAuthProvider.PROVIDER_ID);
+        when(() => passwordInfo.providerId)
+            .thenReturn(EmailAuthProvider.PROVIDER_ID);
+        when(() => googleInfo.providerId)
+            .thenReturn(GoogleAuthProvider.PROVIDER_ID);
         when(() => otherInfo.providerId).thenReturn('apple.com');
 
         when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
         when(() => mockUser.providerData).thenReturn([passwordInfo, otherInfo]);
-        check(
-          repo.getAvailableReauthMethods(),
-        ).deepEquals({ReauthMethod.password});
+        check(repo.getAvailableReauthMethods())
+            .deepEquals({ReauthMethod.password});
 
         when(() => mockUser.providerData).thenReturn([googleInfo]);
-        check(
-          repo.getAvailableReauthMethods(),
-        ).deepEquals({ReauthMethod.google});
+        check(repo.getAvailableReauthMethods())
+            .deepEquals({ReauthMethod.google});
 
-        when(
-          () => mockUser.providerData,
-        ).thenReturn([passwordInfo, googleInfo]);
-        check(
-          repo.getAvailableReauthMethods(),
-        ).deepEquals({ReauthMethod.password, ReauthMethod.google});
+        when(() => mockUser.providerData)
+            .thenReturn([passwordInfo, googleInfo]);
+        check(repo.getAvailableReauthMethods())
+            .deepEquals({ReauthMethod.password, ReauthMethod.google});
       });
 
       test('needsRecentLogin: 経過時間に応じて正しく判定されること', () {
@@ -539,21 +518,18 @@ void main() {
         when(() => mockUser.metadata).thenReturn(mockMetadata);
 
         // 4分前 -> false
-        when(
-          () => mockMetadata.lastSignInTime,
-        ).thenReturn(DateTime.utc(2026, 11, 22, 9, 1));
+        when(() => mockMetadata.lastSignInTime)
+            .thenReturn(DateTime.utc(2026, 11, 22, 9, 1));
         check(repo.needsRecentLogin(now)).isFalse();
 
         // ちょうど5分前 -> false
-        when(
-          () => mockMetadata.lastSignInTime,
-        ).thenReturn(DateTime.utc(2026, 11, 22, 9));
+        when(() => mockMetadata.lastSignInTime)
+            .thenReturn(DateTime.utc(2026, 11, 22, 9));
         check(repo.needsRecentLogin(now)).isFalse();
 
         // 5分1秒前 -> true
-        when(
-          () => mockMetadata.lastSignInTime,
-        ).thenReturn(DateTime.utc(2026, 11, 22, 8, 59, 59));
+        when(() => mockMetadata.lastSignInTime)
+            .thenReturn(DateTime.utc(2026, 11, 22, 8, 59, 59));
         check(repo.needsRecentLogin(now)).isTrue();
       });
 
@@ -561,48 +537,44 @@ void main() {
         final repo = container.read(firebaseAuthRepositoryProvider);
 
         // 未ログイン
-        await check(
-          repo.reauthenticateWithPassword(password: 'pass'),
-        ).throws<UnauthenticatedException>();
+        await check(repo.reauthenticateWithPassword(password: 'pass'))
+            .throws<UnauthenticatedException>();
 
         final mockUser = MockUser();
         when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
 
         // メール未設定
         when(() => mockUser.email).thenReturn('');
-        await check(
-          repo.reauthenticateWithPassword(password: 'pass'),
-        ).throws<ReauthMissingEmailException>();
+        await check(repo.reauthenticateWithPassword(password: 'pass'))
+            .throws<ReauthMissingEmailException>();
 
         // 正常系
         when(() => mockUser.email).thenReturn('test@example.com');
-        when(
-          () => mockUser.reauthenticateWithCredential(any<AuthCredential>()),
-        ).thenAnswer((_) async => MockUserCredential());
-        await check(
-          repo.reauthenticateWithPassword(password: 'password123'),
-        ).completes();
+        when(() => mockUser.reauthenticateWithCredential(any<AuthCredential>()))
+            .thenAnswer((_) async => MockUserCredential());
+        await check(repo.reauthenticateWithPassword(password: 'password123'))
+            .completes();
         verify(
           () => mockUser.reauthenticateWithCredential(any<AuthCredential>()),
         ).called(1);
 
         // 各FirebaseAuthExceptionのマッピング
         final errorAssertions = <String, Future<void> Function()>{
-          FirebaseAuthErrorCodes.wrongPassword: () => check(
-            repo.reauthenticateWithPassword(password: 'password123'),
-          ).throws<ReauthWrongPasswordException>(),
-          FirebaseAuthErrorCodes.invalidCredential: () => check(
-            repo.reauthenticateWithPassword(password: 'password123'),
-          ).throws<ReauthWrongPasswordException>(),
-          FirebaseAuthErrorCodes.userMismatch: () => check(
-            repo.reauthenticateWithPassword(password: 'password123'),
-          ).throws<ReauthUserMismatchException>(),
-          FirebaseAuthErrorCodes.tooManyRequests: () => check(
-            repo.reauthenticateWithPassword(password: 'password123'),
-          ).throws<ReauthTooManyRequestsException>(),
-          FirebaseAuthErrorCodes.requiresRecentLogin: () => check(
-            repo.reauthenticateWithPassword(password: 'password123'),
-          ).throws<ReauthRequiresRecentLoginException>(),
+          FirebaseAuthErrorCodes.wrongPassword: () =>
+              check(repo.reauthenticateWithPassword(password: 'password123'))
+                  .throws<ReauthWrongPasswordException>(),
+          FirebaseAuthErrorCodes.invalidCredential: () =>
+              check(repo.reauthenticateWithPassword(password: 'password123'))
+                  .throws<ReauthWrongPasswordException>(),
+          FirebaseAuthErrorCodes.userMismatch: () =>
+              check(repo.reauthenticateWithPassword(password: 'password123'))
+                  .throws<ReauthUserMismatchException>(),
+          FirebaseAuthErrorCodes.tooManyRequests: () =>
+              check(repo.reauthenticateWithPassword(password: 'password123'))
+                  .throws<ReauthTooManyRequestsException>(),
+          FirebaseAuthErrorCodes.requiresRecentLogin: () =>
+              check(repo.reauthenticateWithPassword(password: 'password123'))
+                  .throws<ReauthRequiresRecentLoginException>(),
         };
 
         for (final entry in errorAssertions.entries) {
@@ -613,12 +585,10 @@ void main() {
         }
 
         // 未マップのFirebaseAuthExceptionはそのまま再スロー
-        when(
-          () => mockUser.reauthenticateWithCredential(any<AuthCredential>()),
-        ).thenThrow(FirebaseAuthException(code: 'network-request-failed'));
-        await check(
-          repo.reauthenticateWithPassword(password: 'password123'),
-        ).throws<FirebaseAuthException>();
+        when(() => mockUser.reauthenticateWithCredential(any<AuthCredential>()))
+            .thenThrow(FirebaseAuthException(code: 'network-request-failed'));
+        await check(repo.reauthenticateWithPassword(password: 'password123'))
+            .throws<FirebaseAuthException>();
       });
 
       test('reauthenticateWithGoogle: '
@@ -626,9 +596,8 @@ void main() {
         final repo = container.read(firebaseAuthRepositoryProvider);
 
         // 未ログイン
-        await check(
-          repo.reauthenticateWithGoogle(),
-        ).throws<UnauthenticatedException>();
+        await check(repo.reauthenticateWithGoogle())
+            .throws<UnauthenticatedException>();
 
         final mockUser = MockUser();
         when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
@@ -638,9 +607,8 @@ void main() {
         when(() => mockGoogleSignIn.authenticate()).thenThrow(
           const GoogleSignInException(code: GoogleSignInExceptionCode.canceled),
         );
-        await check(
-          repo.reauthenticateWithGoogle(),
-        ).throws<ReauthCancelledException>();
+        await check(repo.reauthenticateWithGoogle())
+            .throws<ReauthCancelledException>();
 
         // interrupted
         when(() => mockGoogleSignIn.authenticate()).thenThrow(
@@ -648,9 +616,8 @@ void main() {
             code: GoogleSignInExceptionCode.interrupted,
           ),
         );
-        await check(
-          repo.reauthenticateWithGoogle(),
-        ).throws<ReauthCancelledException>();
+        await check(repo.reauthenticateWithGoogle())
+            .throws<ReauthCancelledException>();
 
         // userMismatch
         when(() => mockGoogleSignIn.authenticate()).thenThrow(
@@ -658,9 +625,8 @@ void main() {
             code: GoogleSignInExceptionCode.userMismatch,
           ),
         );
-        await check(
-          repo.reauthenticateWithGoogle(),
-        ).throws<ReauthUserMismatchException>();
+        await check(repo.reauthenticateWithGoogle())
+            .throws<ReauthUserMismatchException>();
 
         // その他のGoogleSignInExceptionは再スロー
         when(() => mockGoogleSignIn.authenticate()).thenThrow(
@@ -668,44 +634,36 @@ void main() {
             code: GoogleSignInExceptionCode.unknownError,
           ),
         );
-        await check(
-          repo.reauthenticateWithGoogle(),
-        ).throws<GoogleSignInException>();
+        await check(repo.reauthenticateWithGoogle())
+            .throws<GoogleSignInException>();
 
         // 両トークンnull -> キャンセル扱い
         final mockGoogleUser = MockGoogleSignInAccount();
         final mockGoogleAuth = MockGoogleSignInAuthentication();
         final mockAuthClient = MockAuthClient();
         final mockAuthz = MockAuthz();
-        when(
-          () => mockGoogleSignIn.authenticate(),
-        ).thenAnswer((_) async => mockGoogleUser);
+        when(() => mockGoogleSignIn.authenticate())
+            .thenAnswer((_) async => mockGoogleUser);
         when(() => mockGoogleUser.authentication).thenReturn(mockGoogleAuth);
-        when(
-          () => mockGoogleUser.authorizationClient,
-        ).thenReturn(mockAuthClient);
+        when(() => mockGoogleUser.authorizationClient)
+            .thenReturn(mockAuthClient);
         when(() => mockGoogleAuth.idToken).thenReturn(null);
-        when(
-          () => mockAuthClient.authorizationForScopes(any<List<String>>()),
-        ).thenAnswer((_) async => null);
-        await check(
-          repo.reauthenticateWithGoogle(),
-        ).throws<ReauthCancelledException>();
+        when(() => mockAuthClient.authorizationForScopes(any<List<String>>()))
+            .thenAnswer((_) async => null);
+        await check(repo.reauthenticateWithGoogle())
+            .throws<ReauthCancelledException>();
 
         // Firebase側で user-mismatch
         when(() => mockGoogleAuth.idToken).thenReturn('id-token');
-        when(
-          () => mockAuthClient.authorizationForScopes(any<List<String>>()),
-        ).thenAnswer((_) async => mockAuthz);
+        when(() => mockAuthClient.authorizationForScopes(any<List<String>>()))
+            .thenAnswer((_) async => mockAuthz);
         when(() => mockAuthz.accessToken).thenReturn('access-token');
-        when(
-          () => mockUser.reauthenticateWithCredential(any<AuthCredential>()),
-        ).thenThrow(
-          FirebaseAuthException(code: FirebaseAuthErrorCodes.userMismatch),
-        );
-        await check(
-          repo.reauthenticateWithGoogle(),
-        ).throws<ReauthUserMismatchException>();
+        when(() => mockUser.reauthenticateWithCredential(any<AuthCredential>()))
+            .thenThrow(
+              FirebaseAuthException(code: FirebaseAuthErrorCodes.userMismatch),
+            );
+        await check(repo.reauthenticateWithGoogle())
+            .throws<ReauthUserMismatchException>();
 
         // Firebase側で invalid-credential ->
         // ReauthInvalidCredentialException (wrongPasswordではない)
@@ -714,14 +672,12 @@ void main() {
         ).thenThrow(
           FirebaseAuthException(code: FirebaseAuthErrorCodes.invalidCredential),
         );
-        await check(
-          repo.reauthenticateWithGoogle(),
-        ).throws<ReauthInvalidCredentialException>();
+        await check(repo.reauthenticateWithGoogle())
+            .throws<ReauthInvalidCredentialException>();
 
         // 正常系
-        when(
-          () => mockUser.reauthenticateWithCredential(any<AuthCredential>()),
-        ).thenAnswer((_) async => MockUserCredential());
+        when(() => mockUser.reauthenticateWithCredential(any<AuthCredential>()))
+            .thenAnswer((_) async => MockUserCredential());
         await check(repo.reauthenticateWithGoogle()).completes();
         verify(
           () => mockUser.reauthenticateWithCredential(any<AuthCredential>()),
@@ -745,16 +701,14 @@ void main() {
               code: FirebaseAuthErrorCodes.requiresRecentLogin,
             ),
           );
-          await check(
-            repo.deleteAccount(),
-          ).throws<ReauthRequiresRecentLoginException>();
+          await check(repo.deleteAccount())
+              .throws<ReauthRequiresRecentLoginException>();
           verify(mockUser.delete).called(1);
           verifyNever(mockGoogleSignIn.signOut);
 
           // その他のFirebaseAuthException -> そのまま再スロー
-          when(
-            mockUser.delete,
-          ).thenThrow(FirebaseAuthException(code: 'network-request-failed'));
+          when(mockUser.delete)
+              .thenThrow(FirebaseAuthException(code: 'network-request-failed'));
           await check(repo.deleteAccount()).throws<FirebaseAuthException>();
           verify(mockUser.delete).called(1);
           verifyNever(mockGoogleSignIn.signOut);
@@ -764,9 +718,8 @@ void main() {
           final deleteCompleter = Completer<void>();
           final initializeCompleter = Completer<void>();
           when(mockUser.delete).thenAnswer((_) => deleteCompleter.future);
-          when(
-            mockGoogleSignIn.initialize,
-          ).thenAnswer((_) => initializeCompleter.future);
+          when(mockGoogleSignIn.initialize)
+              .thenAnswer((_) => initializeCompleter.future);
           when(mockGoogleSignIn.signOut).thenAnswer((_) async {});
 
           final deleteFuture = repo.deleteAccount();

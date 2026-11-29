@@ -9,7 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 
 // --- モッククラス ---
-class MockUserRepository extends Mock implements UserRepository {}
+class MockUserRepository extends Mock implements UserRepository;
 
 void main() {
   late MockUserRepository mockRepository;
@@ -50,9 +50,8 @@ void main() {
       // Arrange
       final dummyUsers = [createDummyUser(1)];
       final dummyTimestamp = DateTime(2026, 5, 17, 10);
-      when(
-        () => mockRepository.fetchUsers(),
-      ).thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      when(() => mockRepository.fetchUsers())
+          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
 
       final container = createContainer();
       final completer = Completer<void>();
@@ -76,9 +75,8 @@ void main() {
     test('異常系: エラーが発生した場合、エラー状態を保持すること', () async {
       // Arrange
       final exception = Exception('API Error');
-      when(
-        () => mockRepository.fetchUsers(),
-      ).thenAnswer((_) async => throw exception);
+      when(() => mockRepository.fetchUsers())
+          .thenAnswer((_) async => throw exception);
 
       final container = createContainer();
       final completer = Completer<void>();
@@ -106,12 +104,10 @@ void main() {
       final refreshedUsers = [createDummyUser(2), createDummyUser(3)];
       final refreshedTimestamp = DateTime(2026, 5, 17, 11);
 
-      when(
-        () => mockRepository.fetchUsers(),
-      ).thenAnswer((_) async => (initialUsers, initialTimestamp));
-      when(
-        () => mockRepository.fetchUsers(forceRefresh: true),
-      ).thenAnswer((_) async => (refreshedUsers, refreshedTimestamp));
+      when(() => mockRepository.fetchUsers())
+          .thenAnswer((_) async => (initialUsers, initialTimestamp));
+      when(() => mockRepository.fetchUsers(forceRefresh: true))
+          .thenAnswer((_) async => (refreshedUsers, refreshedTimestamp));
 
       final container = createContainer();
       final completer = Completer<void>();

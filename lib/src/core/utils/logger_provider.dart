@@ -19,10 +19,7 @@ Talker logger(Ref ref) {
 ///   （グローバルな Fatal エラーとして手動で Crashlytics に送る場合はこちらを使用します）
 class CustomTalkerObserver extends TalkerObserver {
   /// コンストラクタ
-  CustomTalkerObserver({
-    required this.enableCrashlytics,
-    required this.recordError,
-  });
+  new({required this.enableCrashlytics, required this.recordError});
 
   /// Crashlytics への送信を有効にするかどうか（prod / stg で true）
   final bool enableCrashlytics;

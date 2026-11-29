@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
@@ -10,11 +9,12 @@ import 'package:flutter_sample/src/features/app_lock/application/app_lock_servic
 import 'package:flutter_sample/src/features/app_lock/presentation/widgets/numeric_keyboard.dart';
 import 'package:flutter_sample/src/features/app_lock/presentation/widgets/pin_code_field.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 🔐 アプリ起動時・復帰時に表示されるパスコード入力・生体認証ロック画面
 class PasscodeLockScreen extends HookConsumerWidget {
   /// コンストラクタ
-  const PasscodeLockScreen({required this.isBiometricEnabled, super.key});
+  const new({required this.isBiometricEnabled, super.key});
 
   /// 生体認証が有効かどうか
   final bool isBiometricEnabled;

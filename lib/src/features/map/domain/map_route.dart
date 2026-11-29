@@ -8,7 +8,7 @@ part 'map_route.freezed.dart';
 @freezed
 sealed class MapRoute with _$MapRoute {
   /// MapRoute のファクトリコンストラクタ
-  const factory MapRoute({
+  const factory({
     /// ルートの固有ID
     required String id,
 
@@ -38,7 +38,7 @@ sealed class MapRoute with _$MapRoute {
   }) = _MapRoute;
 
   /// MapRoute のカスタムゲッター用プライベートコンストラクタ
-  const MapRoute._();
+  const new _();
 
   /// キロメートル単位の距離文字列 (例: "3.5")
   String get distanceKm => (distanceMeters / 1000).toStringAsFixed(1);
