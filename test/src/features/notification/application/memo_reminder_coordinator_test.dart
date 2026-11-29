@@ -970,19 +970,32 @@ void main() {
 
       // 1. 一覧更新が連続した場合は旧リビジョンがスキップされ、待機中に次一覧が来たら旧リトライも抑止される
       final firstGetPending = Completer<List<PendingNotificationRequest>>();
+      final scheduleNewCompleter = Completer<void>();
       when(() => mockService.getPendingNotifications())
           .thenAnswer((_) => firstGetPending.future);
+      when(
+        () => mockService.scheduleNotification(
+          id: NotificationIdHelper.memoNotificationId('rev-new'),
+          payload: any(named: 'payload'),
+          scheduledAt: futureTime,
+        ),
+      ).thenAnswer((_) async {
+        if (!scheduleNewCompleter.isCompleted) {
+          scheduleNewCompleter.complete();
+        }
+        return true;
+      });
       controllerA
         ..add([staleMemo])
         ..add([staleMemo]);
       await pumpEventQueue();
       verify(() => mockService.getPendingNotifications()).called(1);
 
-      controllerA.add([newMemo]);
-      firstGetPending.completeError(StateError('stale getPending failed'));
       when(() => mockService.getPendingNotifications())
           .thenAnswer((_) async => const []);
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      controllerA.add([newMemo]);
+      firstGetPending.completeError(StateError('stale getPending failed'));
+      await scheduleNewCompleter.future.timeout(const Duration(seconds: 2));
       await pumpEventQueue();
 
       verifyNever(
@@ -1125,10 +1138,13 @@ void main() {
       final leakId = NotificationIdHelper.memoNotificationId('leak-a');
       final leakScheduleCompleter = Completer<bool>();
       final firstLeakCancelGate = Completer<bool>();
+      final secondCancelStarted = Completer<void>();
+      final secondCancelGate = Completer<bool>();
       final scheduleBCompleter = Completer<void>();
+      final scheduledBPending = <PendingNotificationRequest>[];
       var leakCancelCount = 0;
       when(() => mockService.getPendingNotifications())
-          .thenAnswer((_) async => const []);
+          .thenAnswer((_) async => [...scheduledBPending]);
       when(
         () => mockService.scheduleNotification(
           id: leakId,
@@ -1141,7 +1157,10 @@ void main() {
         if (leakCancelCount == 1) {
           return await firstLeakCancelGate.future;
         }
-        return true;
+        if (!secondCancelStarted.isCompleted) {
+          secondCancelStarted.complete();
+        }
+        return await secondCancelGate.future;
       });
 
       controllerA.add([
@@ -1170,6 +1189,14 @@ void main() {
           scheduledAt: futureTime,
         ),
       ).thenAnswer((_) async {
+        scheduledBPending.add(
+          PendingNotificationRequest(
+            bId,
+            'ユーザーBメモ',
+            '内容',
+            memoPayloadJson('memo-b', futureTime, title: 'ユーザーBメモ', body: '内容'),
+          ),
+        );
         if (!scheduleBCompleter.isCompleted) {
           scheduleBCompleter.complete();
         }
@@ -1182,7 +1209,7 @@ void main() {
 
       // 初回リーク取消が失敗して保留されている間は B の予約が走らず、リトライ成功後に自動再開すること
       firstLeakCancelGate.complete(false);
-      await pumpEventQueue();
+      await secondCancelStarted.future.timeout(const Duration(seconds: 2));
 
       controllerB.add([
         MemoModel(
@@ -1204,6 +1231,7 @@ void main() {
         ),
       );
 
+      secondCancelGate.complete(true);
       await scheduleBCompleter.future.timeout(const Duration(seconds: 2));
       await pumpEventQueue();
 

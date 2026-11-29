@@ -76,25 +76,36 @@ class MemoScreen extends HookConsumerWidget {
       return null;
     }, [isCreateAction, isUnlocked]);
 
+    void clearPendingLockedDeepLink() {
+      pendingLockedDeepLinkRef.value = null;
+      hasPendingLockedDeepLink.value = false;
+    }
+
     // 🔒 ローカル取得中に再ロックされた場合、再解除後に同じユーザー・連番で編集シートを再開する
     useEffect(() {
       final pending = pendingLockedDeepLinkRef.value;
       if (!appUnlocked || pending == null) {
         return null;
       }
-      pendingLockedDeepLinkRef.value = null;
-      hasPendingLockedDeepLink.value = false;
-      if (deepLinkRequestSeqRef.value == pending.requestSeq &&
-          ref.read(currentUserIdProvider) == pending.userId) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (context.mounted &&
-              deepLinkRequestSeqRef.value == pending.requestSeq &&
-              ref.read(currentUserIdProvider) == pending.userId &&
-              ref.read(isAppUnlockedProvider)) {
+      if (deepLinkRequestSeqRef.value != pending.requestSeq ||
+          ref.read(currentUserIdProvider) != pending.userId) {
+        clearPendingLockedDeepLink();
+        return null;
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted &&
+            identical(pendingLockedDeepLinkRef.value, pending)) {
+          if (deepLinkRequestSeqRef.value != pending.requestSeq ||
+              ref.read(currentUserIdProvider) != pending.userId) {
+            clearPendingLockedDeepLink();
+            return;
+          }
+          if (ref.read(isAppUnlockedProvider)) {
+            clearPendingLockedDeepLink();
             unawaited(presentTargetMemo(pending.memo));
           }
-        });
-      }
+        }
+      });
       return null;
     }, [appUnlocked, hasPendingLockedDeepLink.value]);
 
@@ -103,8 +114,7 @@ class MemoScreen extends HookConsumerWidget {
     useEffect(() {
       if (hasMemoIdAction) {
         deepLinkRequestSeqRef.value++;
-        pendingLockedDeepLinkRef.value = null;
-        hasPendingLockedDeepLink.value = false;
+        clearPendingLockedDeepLink();
       }
       return null;
     }, [hasMemoIdAction, targetMemoId]);

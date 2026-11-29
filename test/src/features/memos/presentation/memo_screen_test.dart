@@ -3676,6 +3676,60 @@ void main() {
       await tester.pumpAndSettle();
       check(find.byType(MemoFormBottomSheet)).findsNothing();
 
+      // 解除直後からポストフレーム実行前までに再ロックされた場合も保留を維持し、次の解除で開くこと
+      container.read(_testUserIdProvider.notifier).userId = 'test_user_id';
+      await tester.pumpAndSettle();
+      final lockCompleter3 = Completer<List<MemoModel>>();
+      when(() => mockMemoRepository.getLocalMemos('test_user_id'))
+          .thenAnswer((_) => lockCompleter3.future);
+      router.go('/memos?memoId=lock-target');
+      await tester.pumpAndSettle();
+
+      container.read(unlockProvider.notifier).lock();
+      await tester.pump();
+      lockCompleter3.complete([lockMemo]);
+      await tester.pumpAndSettle();
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        container.read(unlockProvider.notifier).lock();
+      });
+      container.read(unlockProvider.notifier).unlock();
+      await tester.pumpAndSettle();
+      check(find.byType(MemoFormBottomSheet)).findsNothing();
+
+      container.read(unlockProvider.notifier).unlock();
+      await tester.pumpAndSettle();
+      check(find.byType(MemoFormBottomSheet)).findsOne();
+      check(find.text('ロック復帰メモ')).findsOne();
+      Navigator.of(tester.element(find.text('ロック復帰メモ'))).pop();
+      await tester.pumpAndSettle();
+
+      // 解除直後からポストフレーム実行前までに別ユーザーへ切り替わった場合は古い保留のみ破棄されること
+      final lockCompleter4 = Completer<List<MemoModel>>();
+      when(() => mockMemoRepository.getLocalMemos('test_user_id'))
+          .thenAnswer((_) => lockCompleter4.future);
+      router.go('/memos?memoId=lock-target');
+      await tester.pumpAndSettle();
+
+      container.read(unlockProvider.notifier).lock();
+      await tester.pump();
+      lockCompleter4.complete([lockMemo]);
+      await tester.pumpAndSettle();
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        container.read(_testUserIdProvider.notifier).userId = 'other_user';
+      });
+      container.read(unlockProvider.notifier).unlock();
+      await tester.pumpAndSettle();
+      check(find.byType(MemoFormBottomSheet)).findsNothing();
+
+      container.read(_testUserIdProvider.notifier).userId = 'test_user_id';
+      container.read(unlockProvider.notifier).lock();
+      await tester.pump();
+      container.read(unlockProvider.notifier).unlock();
+      await tester.pumpAndSettle();
+      check(find.byType(MemoFormBottomSheet)).findsNothing();
+
       // 2. 取得失敗後に別ユーザーへ切り替えた状態で「再試行」を押しても、旧ユーザーの再取得を実行しないこと
       container.read(_testUserIdProvider.notifier).userId = 'test_user_id';
       await tester.pumpAndSettle();
