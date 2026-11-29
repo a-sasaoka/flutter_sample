@@ -86,11 +86,19 @@ class MemoCalendarView extends HookConsumerWidget {
     final now = ref.watch(clockProvider)();
     final firstDay = DateTime.utc(2020);
     final maxLocalDate = maxScheduleLocalDate(now);
-    final lastDay = DateTime.utc(
+    final baseLastDay = DateTime.utc(
       maxLocalDate.year,
       maxLocalDate.month,
       maxLocalDate.day,
     );
+    final lastDay = memos.fold<DateTime>(baseLastDay, (last, memo) {
+      final reminderAt = memo.reminderAt;
+      if (reminderAt == null) {
+        return last;
+      }
+      final reminderDay = _normalizeUtcDay(reminderAt);
+      return reminderDay.isAfter(last) ? reminderDay : last;
+    });
     final currentDay = _normalizeUtcDay(now);
     final effectiveSelectedDay = _clampDay(
       _normalizeUtcDay(selectedDate ?? now),

@@ -1,5 +1,6 @@
 // ignore_for_file: prefer_const_constructors, document_ignores
 import 'dart:async';
+import 'dart:io';
 
 import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -2624,6 +2625,49 @@ void main() {
       await tester.pumpAndSettle();
       check(dismissedIds).deepEquals(['cal-2']);
 
+      // 2.5 共通上限より先のリマインダー日時が保存済みの場合はカレンダー上限が自動拡張されること
+      final beyondLimitMemo = MemoModel(
+        id: 'cal-beyond',
+        userId: 'test_user_id',
+        title: '上限超過リマインダーメモ',
+        content: '2050年の予定',
+        createdAt: DateTime(2026, 6, 15, 9),
+        updatedAt: DateTime(2026, 6, 15, 9),
+        reminderAt: DateTime(2050, 3, 15, 9),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          key: const ValueKey('calendar-beyond-limit'),
+          overrides: [
+            clockProvider.overrideWithValue(() => DateTime(2026, 6, 15, 10)),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Scaffold(
+              body: MemoCalendarView(
+                memos: [beyondLimitMemo],
+                selectedDate: DateTime(2050, 3, 15),
+                onDateSelected: (_) {},
+                onMemoTap: (_) {},
+                onMemoDismiss: (_) async => true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final extendedCalendar = tester.widget<TableCalendar<MemoModel>>(
+        find.byType(TableCalendar<MemoModel>),
+      );
+      check(extendedCalendar.lastDay).equals(DateTime.utc(2050, 3, 15));
+      check(find.text('上限超過リマインダーメモ')).findsOne();
+
       // 3. eventLoader は UTC 日キーを .toLocal() でズラさず参照し、onDateSelected は端末暦日を返すこと
       final june10Memo = MemoModel(
         id: 'cal-10',
@@ -2665,10 +2709,13 @@ void main() {
       final calendar = tester.widget<TableCalendar<MemoModel>>(
         find.byType(TableCalendar<MemoModel>),
       );
-      // .toLocal() が掛かると JST でも日付が翌日にズレる 20:00Z を渡しても 6月10日のキーで引けること
-      final loadedMemos = calendar.eventLoader?.call(
-        DateTime.utc(2026, 6, 10, 20),
-      );
+      // .toLocal() が掛かると JST では翌日にズレる 20:00Z を渡しても 6月10日のキーで引けること
+      final utcDay = DateTime.utc(2026, 6, 10, 20);
+      final expectedLocalDay = Platform.environment['TZ'] == 'Asia/Tokyo'
+          ? DateTime(2026, 6, 11, 5)
+          : utcDay.toLocal();
+      check(utcDay.toLocal()).equals(expectedLocalDay);
+      final loadedMemos = calendar.eventLoader?.call(utcDay);
       check(loadedMemos)
           .isNotNull()
           .has((memos) => memos.map((memo) => memo.id).toList(), 'メモIDリスト')
@@ -3477,6 +3524,38 @@ void main() {
       check(find.text('通知メモA')).findsNothing();
       check(find.text('通知メモB')).findsOne();
       check(find.byType(MemoFormBottomSheet)).findsOne();
+
+      // 5. 通知Aの取得中に一覧が読み込み状態（AsyncLoading）のまま通知Bへ遷移した場合でもAで開かないこと
+      Navigator.of(tester.element(find.text('通知メモB'))).pop();
+      await tester.pumpAndSettle();
+
+      final completerA2 = Completer<List<MemoModel>>();
+      final loadingMemosController = StreamController<List<MemoModel>>();
+      addTearDown(loadingMemosController.close);
+      when(() => mockMemoRepository.getLocalMemos('test_user_id'))
+          .thenAnswer((_) {
+            return completerA2.future;
+          });
+      router.go('/memos?memoId=deep-a');
+      await tester.pumpAndSettle();
+
+      // 一覧を AsyncLoading へ切り替えた状態で通知Bを受信し、完了した通知Aは無視され、ロード完了後にBが開くこと
+      when(() => mockMemoRepository.watchAllMemos('test_user_id'))
+          .thenAnswer((_) => loadingMemosController.stream);
+      container.invalidate(memoProvider);
+      await tester.pump();
+
+      router.go('/memos?memoId=deep-b');
+      await tester.pump();
+
+      completerA2.complete([memoA]);
+      await tester.pump();
+      check(find.text('通知メモA')).findsNothing();
+      check(find.byType(MemoFormBottomSheet)).findsNothing();
+
+      loadingMemosController.add([memoB]);
+      await tester.pumpAndSettle();
+      check(find.text('通知メモB')).findsOne();
     });
 
     testWidgets(

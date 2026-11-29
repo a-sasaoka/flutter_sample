@@ -62,6 +62,15 @@ class MemoScreen extends HookConsumerWidget {
       return null;
     }, [isCreateAction, isUnlocked]);
 
+    // 🔔 通知タップ等で新しい memoId が指定された時点で、一覧の読み込み状態に関わらず
+    // 先行取得中の古いリクエストを無効化できるよう連番を進める
+    useEffect(() {
+      if (hasMemoIdAction) {
+        deepLinkRequestSeqRef.value++;
+      }
+      return null;
+    }, [hasMemoIdAction, targetMemoId]);
+
     // 🔔 通知タップ等で memoId が指定された場合、アプリロック解除後に対象メモの編集シートを開く
     useEffect(() {
       if (!hasMemoIdAction) {
@@ -74,7 +83,7 @@ class MemoScreen extends HookConsumerWidget {
       if (memosAsyncValue case AsyncData(value: final memos)) {
         handledMemoIdRef.value = targetMemoId;
         final targetId = targetMemoId;
-        final requestSeq = ++deepLinkRequestSeqRef.value;
+        final requestSeq = deepLinkRequestSeqRef.value;
         final logger = ref.read(loggerProvider);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!context.mounted || deepLinkRequestSeqRef.value != requestSeq) {
