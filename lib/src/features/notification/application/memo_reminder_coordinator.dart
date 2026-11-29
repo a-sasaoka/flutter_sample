@@ -8,6 +8,7 @@ import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
 import 'package:flutter_sample/src/features/memos/data/memo_repository.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_model.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
+import 'package:flutter_sample/src/features/notification/data/push_notification_service.dart';
 import 'package:flutter_sample/src/features/notification/data/push_notification_service_provider.dart';
 import 'package:flutter_sample/src/features/notification/data/timezone_initializer.dart';
 import 'package:flutter_sample/src/features/notification/domain/notification_id_helper.dart';
@@ -118,8 +119,10 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
     );
   }
 
-  Future<void> _cancelLeakedNotification(int notificationId) async {
-    final service = ref.read(pushNotificationServiceProvider);
+  Future<void> _cancelLeakedNotification(
+    PushNotificationService service,
+    int notificationId,
+  ) async {
     final cancelled = await service.cancelNotification(notificationId);
     if (cancelled || !ref.mounted) {
       return;
@@ -437,7 +440,7 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
       );
       if (!_canRunForUser(userId, expectedGeneration)) {
         if (scheduled) {
-          await _cancelLeakedNotification(desired.id);
+          await _cancelLeakedNotification(service, desired.id);
         }
         return;
       }
@@ -446,6 +449,14 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
           hasOperationFailure = true;
         } else {
           // 待機中に新リマインダー日時が過去化したため、旧未来予約を確実に解除する
+          // （一覧の版が変わっていれば新しい同期タスクの判断に委ねる）
+          if (!_canRunForUser(
+            userId,
+            expectedGeneration,
+            expectedRevision: expectedRevision,
+          )) {
+            return;
+          }
           final cancelled = await service.cancelNotification(desired.id);
           if (!cancelled) {
             hasOperationFailure = true;

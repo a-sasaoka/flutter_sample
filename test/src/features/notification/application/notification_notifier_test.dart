@@ -788,13 +788,23 @@ void main() {
           await pumpEventQueue();
           clearInteractions(mockService);
 
+          final limitStage1 = Completer<void>();
+          final limitStage2 = Completer<void>();
+          var currentStage = 1;
           when(() => mockService.cancelAllNotifications())
               .thenAnswer((_) async => false);
-          when(() => mockTalker.warning(any<dynamic>())).thenReturn(null);
+          when(() => mockTalker.warning('ローカル通知の一括消去リトライ上限に達しました'))
+              .thenAnswer((_) {
+                if (currentStage == 1 && !limitStage1.isCompleted) {
+                  limitStage1.complete();
+                } else if (currentStage == 2 && !limitStage2.isCompleted) {
+                  limitStage2.complete();
+                }
+              });
 
           container.read(testUserIdProvider.notifier).userId = 'user_fail';
           container.read(currentUserIdProvider);
-          await Future<void>.delayed(const Duration(milliseconds: 80));
+          await limitStage1.future.timeout(const Duration(seconds: 2));
           await pumpEventQueue();
 
           verify(() => mockService.cancelAllNotifications()).called(4);
@@ -802,6 +812,7 @@ void main() {
           verify(() => mockTalker.warning('ローカル通知の一括消去リトライ上限に達しました')).called(1);
 
           // リトライ上限後にサインアウト -> 再ログインしたときは未完了クリーンアップを再開すること
+          currentStage = 2;
           clearInteractions(mockService);
           container.read(testAuthNotifierProvider.notifier).isAuthenticated =
               false;
@@ -809,7 +820,7 @@ void main() {
           container
             ..read(isAuthenticatedProvider)
             ..read(currentUserIdProvider);
-          await Future<void>.delayed(const Duration(milliseconds: 80));
+          await limitStage2.future.timeout(const Duration(seconds: 2));
           await pumpEventQueue();
           verify(() => mockService.cancelAllNotifications()).called(4);
 
@@ -855,12 +866,19 @@ void main() {
         await pumpEventQueue();
         clearInteractions(mockService);
 
+        final customLimitReached = Completer<void>();
+        when(() => mockTalker.warning('ローカル通知の一括消去リトライ上限に達しました'))
+            .thenAnswer((_) {
+              if (!customLimitReached.isCompleted) {
+                customLimitReached.complete();
+              }
+            });
         when(() => mockService.cancelAllNotifications())
             .thenAnswer((_) async => false);
         container.read(testAuthNotifierProvider.notifier).isAuthenticated =
             false;
         container.read(isAuthenticatedProvider);
-        await Future<void>.delayed(const Duration(milliseconds: 80));
+        await customLimitReached.future.timeout(const Duration(seconds: 2));
         await pumpEventQueue();
         verify(() => mockService.cancelAllNotifications()).called(4);
 
@@ -878,6 +896,99 @@ void main() {
         verify(() => mockService.cancelAllNotifications()).called(1);
         check(container.read(notificationCleanupEpochProvider)).equals(1);
         verify(() => mockService.getToken()).called(1);
+      });
+
+      test('初期化中にユーザー切替が起きた場合は旧ユーザーの成功結果・エラー結果で上書きせず、権限再取得が反映されること', () async {
+        const deniedSettings = NotificationSettings(
+          alert: AppleNotificationSetting.disabled,
+          announcement: AppleNotificationSetting.notSupported,
+          authorizationStatus: AuthorizationStatus.denied,
+          badge: AppleNotificationSetting.disabled,
+          carPlay: AppleNotificationSetting.notSupported,
+          criticalAlert: AppleNotificationSetting.notSupported,
+          lockScreen: AppleNotificationSetting.disabled,
+          notificationCenter: AppleNotificationSetting.disabled,
+          showPreviews: AppleShowPreviewSetting.always,
+          timeSensitive: AppleNotificationSetting.notSupported,
+          sound: AppleNotificationSetting.disabled,
+          providesAppNotificationSettings:
+              AppleNotificationSetting.notSupported,
+        );
+        const authorizedSettings = NotificationSettings(
+          alert: AppleNotificationSetting.enabled,
+          announcement: AppleNotificationSetting.notSupported,
+          authorizationStatus: AuthorizationStatus.authorized,
+          badge: AppleNotificationSetting.enabled,
+          carPlay: AppleNotificationSetting.notSupported,
+          criticalAlert: AppleNotificationSetting.notSupported,
+          lockScreen: AppleNotificationSetting.enabled,
+          notificationCenter: AppleNotificationSetting.enabled,
+          showPreviews: AppleShowPreviewSetting.always,
+          timeSensitive: AppleNotificationSetting.notSupported,
+          sound: AppleNotificationSetting.enabled,
+          providesAppNotificationSettings:
+              AppleNotificationSetting.notSupported,
+        );
+
+        final firstTokenCompleter = Completer<String?>();
+        when(() => mockService.getToken())
+            .thenAnswer((_) => firstTokenCompleter.future);
+        final container = createContainer();
+        await pumpEventQueue();
+
+        when(() => mockService.getToken())
+            .thenAnswer((_) async => 'user_b_token');
+        when(() => mockService.getNotificationSettings())
+            .thenAnswer((_) async => deniedSettings);
+        container.read(testUserIdProvider.notifier).userId = 'user_b';
+        container.read(currentUserIdProvider);
+        await pumpEventQueue();
+
+        // 先行していた初期ユーザーの getToken が後から返っても user_b の状態を上書きしないこと
+        firstTokenCompleter.complete('stale_user_a_token');
+        await pumpEventQueue();
+        var state = container.read(notificationProvider);
+        check(state).isA<NotificationStateData>();
+        if (state case final NotificationStateData dataState) {
+          check(dataState.fcmToken).equals('user_b_token');
+          check(dataState.authorizationStatus)
+              .equals(AuthorizationStatus.denied);
+        }
+
+        // refreshPermissionStatus で OS の最新権限（authorized）が反映されること
+        when(() => mockService.getNotificationSettings())
+            .thenAnswer((_) async => authorizedSettings);
+        await container
+            .read(notificationProvider.notifier)
+            .refreshPermissionStatus();
+        state = container.read(notificationProvider);
+        check(state).isA<NotificationStateData>();
+        if (state case final NotificationStateData dataState) {
+          check(dataState.authorizationStatus)
+              .equals(AuthorizationStatus.authorized);
+        }
+
+        // エラーが世代変更後に返った場合も state.error で上書きしないこと
+        final errorTokenCompleter = Completer<String?>();
+        when(() => mockService.getToken())
+            .thenAnswer((_) => errorTokenCompleter.future);
+        container.read(testUserIdProvider.notifier).userId = 'user_c';
+        container.read(currentUserIdProvider);
+        await pumpEventQueue();
+
+        when(() => mockService.getToken())
+            .thenAnswer((_) async => 'user_d_token');
+        container.read(testUserIdProvider.notifier).userId = 'user_d';
+        container.read(currentUserIdProvider);
+        await pumpEventQueue();
+
+        errorTokenCompleter.completeError(StateError('stale init error'));
+        await pumpEventQueue();
+        state = container.read(notificationProvider);
+        check(state).isA<NotificationStateData>();
+        if (state case final NotificationStateData dataState) {
+          check(dataState.fcmToken).equals('user_d_token');
+        }
       });
     });
 

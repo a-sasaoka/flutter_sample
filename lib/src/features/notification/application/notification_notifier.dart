@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
@@ -40,6 +41,7 @@ class NotificationNotifier extends _$NotificationNotifier {
   bool _hasPendingSignOutCleanup = false;
   bool _hasUnfinishedCleanup = false;
   Timer? _cleanupRetryTimer;
+  int _initGeneration = 0;
   Future<void>? _serviceInitFuture;
   StreamSubscription<String>? _tokenRefreshSubscription;
   String? _latestRefreshedToken;
@@ -57,17 +59,20 @@ class NotificationNotifier extends _$NotificationNotifier {
     });
     // テスト環境でのオーバーライドを反映できるよう初期化時に遅延設定を参照する
     ref.read(notificationRetryDelayProvider);
+    _initGeneration = 0;
 
     // 認証状態の変化（ログアウトや別アカウントへの切り替え）を監視し、
     // FCMトークンの破棄、通知バナーの消去、および再ログイン時のトークン再取得を行う
     ref
       ..listen<String?>(currentUserIdProvider, (previous, next) {
         if (previous != next) {
+          _initGeneration++;
           unawaited(_handleUserChanged(previous, next));
         }
       })
       ..listen<bool>(isAuthenticatedProvider, (previous, next) {
         if (previous != next) {
+          _initGeneration++;
           if (!next) {
             unawaited(_handleSignOut());
           } else if (ref.read(currentUserIdProvider) == null) {
@@ -82,8 +87,22 @@ class NotificationNotifier extends _$NotificationNotifier {
     return const NotificationState.loading();
   }
 
+  bool _canApplyAuthResult(
+    int expectedGen,
+    String? expectedUserId,
+    bool expectedAuth,
+  ) {
+    return ref.mounted &&
+        expectedGen == _initGeneration &&
+        ref.read(currentUserIdProvider) == expectedUserId &&
+        ref.read(isAuthenticatedProvider) == expectedAuth;
+  }
+
   Future<void> _init() async {
     final talker = ref.read(loggerProvider);
+    final expectedGen = _initGeneration;
+    final expectedUserId = ref.read(currentUserIdProvider);
+    final expectedAuth = ref.read(isAuthenticatedProvider);
     try {
       final service = ref.read(pushNotificationServiceProvider);
       final timezoneInitializer = ref.read(timezoneInitializerProvider);
@@ -109,7 +128,9 @@ class NotificationNotifier extends _$NotificationNotifier {
       final settings = await service.getNotificationSettings();
       final initialPayload = await service.getInitialNotification();
 
-      if (!ref.mounted) return;
+      if (!_canApplyAuthResult(expectedGen, expectedUserId, expectedAuth)) {
+        return;
+      }
 
       final pending = _pendingPayload;
       _pendingPayload = null;
@@ -125,7 +146,9 @@ class NotificationNotifier extends _$NotificationNotifier {
         lastReceivedPayload: pending ?? initialPayload,
       );
     } on Object catch (e, st) {
-      if (!ref.mounted) return;
+      if (!_canApplyAuthResult(expectedGen, expectedUserId, expectedAuth)) {
+        return;
+      }
       talker.handle(e, st, '通知の初期化処理中にエラーが発生しました');
       state = NotificationState.error(message: e.toString());
     }
@@ -275,16 +298,51 @@ class NotificationNotifier extends _$NotificationNotifier {
     return null;
   }
 
-  /// 通知パーミッションを要求
-  Future<void> requestPermission() async {
-    final service = ref.read(pushNotificationServiceProvider);
-    final settings = await service.requestPermission();
-    if (settings != null) {
+  void _applyPermissionSettings(
+    NotificationSettings? settings,
+    int expectedGen,
+    String? expectedUserId,
+    bool expectedAuth,
+  ) {
+    if (settings != null &&
+        _canApplyAuthResult(expectedGen, expectedUserId, expectedAuth)) {
       if (state case final NotificationStateData dataState) {
         state = dataState.copyWith(
           authorizationStatus: settings.authorizationStatus,
         );
       }
+    }
+  }
+
+  /// 通知パーミッションを要求
+  Future<void> requestPermission() async {
+    final expectedGen = _initGeneration;
+    final expectedUserId = ref.read(currentUserIdProvider);
+    final expectedAuth = ref.read(isAuthenticatedProvider);
+    final service = ref.read(pushNotificationServiceProvider);
+    final settings = await service.requestPermission();
+    _applyPermissionSettings(
+      settings,
+      expectedGen,
+      expectedUserId,
+      expectedAuth,
+    );
+  }
+
+  /// OS 側の現在の通知権限状態を再取得して状態へ反映する
+  Future<void> refreshPermissionStatus() async {
+    final expectedGen = _initGeneration;
+    final expectedUserId = ref.read(currentUserIdProvider);
+    final expectedAuth = ref.read(isAuthenticatedProvider);
+    if (expectedAuth && _pendingCleanupCount == 0) {
+      final service = ref.read(pushNotificationServiceProvider);
+      final settings = await service.getNotificationSettings();
+      _applyPermissionSettings(
+        settings,
+        expectedGen,
+        expectedUserId,
+        expectedAuth,
+      );
     }
   }
 

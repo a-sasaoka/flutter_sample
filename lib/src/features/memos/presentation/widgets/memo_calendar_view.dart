@@ -64,6 +64,38 @@ class MemoCalendarView extends HookConsumerWidget {
     return day;
   }
 
+  static DateTime _resolveLastUtcDay(
+    DateTime reference,
+    List<MemoModel> memos,
+  ) {
+    final maxLocalDate = maxScheduleLocalDate(reference);
+    final baseLastDay = DateTime.utc(
+      maxLocalDate.year,
+      maxLocalDate.month,
+      maxLocalDate.day,
+    );
+    return memos.fold<DateTime>(baseLastDay, (last, memo) {
+      final reminderAt = memo.reminderAt;
+      if (reminderAt == null) {
+        return last;
+      }
+      final reminderDay = _normalizeUtcDay(reminderAt);
+      return reminderDay.isAfter(last) ? reminderDay : last;
+    });
+  }
+
+  /// 表示範囲に合わせて補正したカレンダー選択日（端末のローカル暦日）を返す
+  static DateTime resolveCalendarLocalDate(
+    DateTime selected, {
+    required DateTime now,
+    required List<MemoModel> memos,
+  }) {
+    final firstDay = DateTime.utc(2020);
+    final lastDay = _resolveLastUtcDay(now, memos);
+    final clamped = _clampDay(_normalizeUtcDay(selected), firstDay, lastDay);
+    return DateTime(clamped.year, clamped.month, clamped.day);
+  }
+
   static String? _resolveCalendarLocale(BuildContext context) {
     final locale = Localizations.maybeLocaleOf(context);
     if (locale == null) {
@@ -85,20 +117,7 @@ class MemoCalendarView extends HookConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final now = ref.watch(clockProvider)();
     final firstDay = DateTime.utc(2020);
-    final maxLocalDate = maxScheduleLocalDate(now);
-    final baseLastDay = DateTime.utc(
-      maxLocalDate.year,
-      maxLocalDate.month,
-      maxLocalDate.day,
-    );
-    final lastDay = memos.fold<DateTime>(baseLastDay, (last, memo) {
-      final reminderAt = memo.reminderAt;
-      if (reminderAt == null) {
-        return last;
-      }
-      final reminderDay = _normalizeUtcDay(reminderAt);
-      return reminderDay.isAfter(last) ? reminderDay : last;
-    });
+    final lastDay = _resolveLastUtcDay(now, memos);
     final currentDay = _normalizeUtcDay(now);
     final effectiveSelectedDay = _clampDay(
       _normalizeUtcDay(selectedDate ?? now),

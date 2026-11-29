@@ -6,6 +6,7 @@ import 'package:flutter_sample/src/core/services/app_lock_state_provider.dart';
 import 'package:flutter_sample/src/core/ui/error_handler.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/ui/snackbar_extension.dart';
+import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
 import 'package:flutter_sample/src/core/utils/debouncer.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/core/widgets/empty_state_widget.dart';
@@ -41,14 +42,27 @@ class MemoScreen extends HookConsumerWidget {
     final selectedCalendarDate = useState<DateTime?>(null);
     final handledMemoIdRef = useRef<String?>(null);
     final deepLinkRequestSeqRef = useRef(0);
+    final pendingLockedDeepLinkRef =
+        useRef<({MemoModel? memo, String? userId, int requestSeq})?>(null);
+    final hasPendingLockedDeepLink = useState(false);
 
     // 📱 新規追加アクションが指定されている場合のみ、アプリロック解除を待機して入力シートを開く
     final isCreateAction = action == 'create';
     final targetMemoId = initialMemoId?.trim();
     final hasMemoIdAction = targetMemoId != null && targetMemoId.isNotEmpty;
-    final isUnlocked =
-        (isCreateAction || hasMemoIdAction) && ref.watch(isAppUnlockedProvider);
+    final needsUnlockWatch =
+        isCreateAction || hasMemoIdAction || hasPendingLockedDeepLink.value;
+    final appUnlocked = needsUnlockWatch && ref.watch(isAppUnlockedProvider);
+    final isUnlocked = (isCreateAction || hasMemoIdAction) && appUnlocked;
     final memosAsyncValue = hasMemoIdAction ? ref.watch(memoProvider) : null;
+
+    Future<void> presentTargetMemo(MemoModel? targetMemo) async {
+      if (targetMemo != null) {
+        await showMemoFormBottomSheet(context, memo: targetMemo);
+      } else {
+        context.showErrorSnackBar(l10n.memoNotFound);
+      }
+    }
 
     useEffect(() {
       if (isCreateAction && isUnlocked) {
@@ -62,11 +76,35 @@ class MemoScreen extends HookConsumerWidget {
       return null;
     }, [isCreateAction, isUnlocked]);
 
+    // 🔒 ローカル取得中に再ロックされた場合、再解除後に同じユーザー・連番で編集シートを再開する
+    useEffect(() {
+      final pending = pendingLockedDeepLinkRef.value;
+      if (!appUnlocked || pending == null) {
+        return null;
+      }
+      pendingLockedDeepLinkRef.value = null;
+      hasPendingLockedDeepLink.value = false;
+      if (deepLinkRequestSeqRef.value == pending.requestSeq &&
+          ref.read(currentUserIdProvider) == pending.userId) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted &&
+              deepLinkRequestSeqRef.value == pending.requestSeq &&
+              ref.read(currentUserIdProvider) == pending.userId &&
+              ref.read(isAppUnlockedProvider)) {
+            unawaited(presentTargetMemo(pending.memo));
+          }
+        });
+      }
+      return null;
+    }, [appUnlocked, hasPendingLockedDeepLink.value]);
+
     // 🔔 通知タップ等で新しい memoId が指定された時点で、一覧の読み込み状態に関わらず
     // 先行取得中の古いリクエストを無効化できるよう連番を進める
     useEffect(() {
       if (hasMemoIdAction) {
         deepLinkRequestSeqRef.value++;
+        pendingLockedDeepLinkRef.value = null;
+        hasPendingLockedDeepLink.value = false;
       }
       return null;
     }, [hasMemoIdAction, targetMemoId]);
@@ -80,11 +118,15 @@ class MemoScreen extends HookConsumerWidget {
       if (!isUnlocked || handledMemoIdRef.value == targetMemoId) {
         return null;
       }
-      if (memosAsyncValue case AsyncData(value: final memos)) {
+      if (memosAsyncValue case AsyncData(
+        isLoading: false,
+        value: final memos,
+      )) {
         handledMemoIdRef.value = targetMemoId;
         final targetId = targetMemoId;
         final requestSeq = deepLinkRequestSeqRef.value;
         final logger = ref.read(loggerProvider);
+        final expectedUserId = ref.read(currentUserIdProvider);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!context.mounted || deepLinkRequestSeqRef.value != requestSeq) {
             return;
@@ -92,51 +134,53 @@ class MemoScreen extends HookConsumerWidget {
           context.replace('/memos');
           Future<void> openTargetMemo() async {
             var targetMemo = memos.where((m) => m.id == targetId).firstOrNull;
-            if (targetMemo == null) {
-              final userId = ref.read(currentUserIdProvider);
-              if (userId != null) {
-                try {
-                  final allLocal = await ref
-                      .read(memoRepositoryProvider)
-                      .getLocalMemos(userId);
-                  if (!context.mounted ||
-                      deepLinkRequestSeqRef.value != requestSeq ||
-                      ref.read(currentUserIdProvider) != userId) {
-                    return;
-                  }
-                  targetMemo = allLocal
-                      .where((m) => m.id == targetId)
-                      .firstOrNull;
-                } on Exception catch (e, st) {
-                  logger.handle(e, st, '通知対象メモのローカル取得に失敗しました');
-                  if (context.mounted &&
-                      deepLinkRequestSeqRef.value == requestSeq) {
-                    context.showSnackBar(
-                      ErrorHandler.message(context, e),
-                      type: SnackBarType.error,
-                      action: SnackBarAction(
-                        label: l10n.retry,
-                        textColor: Theme.of(context)
-                            .colorScheme
-                            .onErrorContainer,
-                        onPressed: () {
-                          if (context.mounted &&
-                              deepLinkRequestSeqRef.value == requestSeq) {
-                            unawaited(openTargetMemo());
-                          }
-                        },
-                      ),
-                    );
-                  }
+            if (targetMemo == null && expectedUserId != null) {
+              try {
+                final allLocal = await ref
+                    .read(memoRepositoryProvider)
+                    .getLocalMemos(expectedUserId);
+                if (!context.mounted ||
+                    deepLinkRequestSeqRef.value != requestSeq ||
+                    ref.read(currentUserIdProvider) != expectedUserId) {
                   return;
                 }
+                targetMemo = allLocal
+                    .where((m) => m.id == targetId)
+                    .firstOrNull;
+              } on Exception catch (e, st) {
+                logger.handle(e, st, '通知対象メモのローカル取得に失敗しました');
+                if (context.mounted &&
+                    deepLinkRequestSeqRef.value == requestSeq &&
+                    ref.read(currentUserIdProvider) == expectedUserId) {
+                  context.showSnackBar(
+                    ErrorHandler.message(context, e),
+                    type: SnackBarType.error,
+                    action: SnackBarAction(
+                      label: l10n.retry,
+                      textColor: Theme.of(context).colorScheme.onErrorContainer,
+                      onPressed: () {
+                        if (context.mounted &&
+                            deepLinkRequestSeqRef.value == requestSeq &&
+                            ref.read(currentUserIdProvider) == expectedUserId) {
+                          unawaited(openTargetMemo());
+                        }
+                      },
+                    ),
+                  );
+                }
+                return;
               }
             }
-            if (targetMemo != null) {
-              await showMemoFormBottomSheet(context, memo: targetMemo);
-            } else {
-              context.showErrorSnackBar(l10n.memoNotFound);
+            if (!ref.read(isAppUnlockedProvider)) {
+              pendingLockedDeepLinkRef.value = (
+                memo: targetMemo,
+                userId: expectedUserId,
+                requestSeq: requestSeq,
+              );
+              hasPendingLockedDeepLink.value = true;
+              return;
             }
+            await presentTargetMemo(targetMemo);
           }
 
           unawaited(openTargetMemo());
@@ -204,12 +248,23 @@ class MemoScreen extends HookConsumerWidget {
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () {
             unawaited(HapticFeedback.lightImpact());
+            DateTime? initialReminderDate;
+            if (isCalendarView.value) {
+              final selected = selectedCalendarDate.value;
+              if (selected != null) {
+                final currentMemos =
+                    ref.read(memoProvider).asData?.value ?? const <MemoModel>[];
+                initialReminderDate = MemoCalendarView.resolveCalendarLocalDate(
+                  selected,
+                  now: ref.read(clockProvider)(),
+                  memos: currentMemos,
+                );
+              }
+            }
             unawaited(
               showMemoFormBottomSheet(
                 context,
-                initialReminderDate: isCalendarView.value
-                    ? selectedCalendarDate.value
-                    : null,
+                initialReminderDate: initialReminderDate,
               ),
             );
           },

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/ui/error_handler.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
+import 'package:flutter_sample/src/core/utils/app_lifecycle_provider.dart';
 import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/memos/application/memo_notifier.dart';
@@ -112,6 +113,15 @@ class MemoFormBottomSheet extends HookConsumerWidget {
     final shouldShowPermissionDenied =
         isReminderEnabled.value && isNotificationDeniedFromState;
 
+    // 設定画面で通知を許可して戻ってきた場合に、拒否状態バナーを即座に更新できるよう権限を再取得する
+    ref.listen<AppLifecycleState>(appLifecycleProvider, (_, next) {
+      if (next == AppLifecycleState.resumed && isReminderEnabled.value) {
+        unawaited(
+          ref.read(notificationProvider.notifier).refreshPermissionStatus(),
+        );
+      }
+    });
+
     Future<void> ensureNotificationPermission() async {
       final currentState = ref.read(notificationProvider);
       if (currentState case final NotificationStateData data) {
@@ -130,7 +140,19 @@ class MemoFormBottomSheet extends HookConsumerWidget {
       final now = clock();
       final localNow = now.toLocal();
       final firstDate = DateTime(localNow.year, localNow.month, localNow.day);
-      final lastDate = MemoCalendarView.maxScheduleLocalDate(now);
+      final baseLastDate = MemoCalendarView.maxScheduleLocalDate(now);
+      final existingReminder = memo?.reminderAt?.toLocal();
+      final existingDate = existingReminder == null
+          ? null
+          : DateTime(
+              existingReminder.year,
+              existingReminder.month,
+              existingReminder.day,
+            );
+      final lastDate =
+          existingDate != null && existingDate.isAfter(baseLastDate)
+          ? existingDate
+          : baseLastDate;
       final current =
           selectedReminderAt.value ?? _buildDefaultReminderDateTime(now);
       final normalizedCurrent = DateTime(
