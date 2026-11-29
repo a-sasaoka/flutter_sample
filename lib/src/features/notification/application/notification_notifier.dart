@@ -27,7 +27,9 @@ class NotificationCleanupEpoch extends _$NotificationCleanupEpoch {
 @Riverpod(keepAlive: true)
 class NotificationNotifier extends _$NotificationNotifier {
   NotificationPayload? _pendingPayload;
-  bool _isCleaningUp = false;
+  Future<void> _cleanupQueue = Future<void>.value();
+  int _pendingCleanupCount = 0;
+  bool _hasPendingSignOutCleanup = false;
   Future<void>? _serviceInitFuture;
   StreamSubscription<String>? _tokenRefreshSubscription;
   String? _latestRefreshedToken;
@@ -53,7 +55,8 @@ class NotificationNotifier extends _$NotificationNotifier {
           } else if (ref.read(currentUserIdProvider) == null) {
             // 自前認証ログイン（currentUserIdProvider は null だが
             // isAuthenticated が true に遷移）
-            unawaited(_init());
+            _hasPendingSignOutCleanup = false;
+            unawaited(_initIfActiveUser(null));
           }
         }
       });
@@ -111,31 +114,61 @@ class NotificationNotifier extends _$NotificationNotifier {
     }
   }
 
-  /// サインアウト時のクリーンアップ処理（トークン破棄・通知バナー消去・状態リセット）
-  Future<void> _handleSignOut() async {
-    if (_isCleaningUp) return;
-    _isCleaningUp = true;
-    try {
-      final service = ref.read(pushNotificationServiceProvider);
-      await service.deleteToken();
-      if (!ref.mounted) return;
-      await service.cancelAllNotifications();
-      if (!ref.mounted) return;
-
-      _pendingPayload = null;
-      if (state case final NotificationStateData dataState) {
-        state = dataState.copyWith(
-          fcmToken: null,
-          initialPayload: null,
-          latestPayload: null,
-          lastReceivedPayload: null,
-        );
-      }
-      ref.read(notificationCleanupEpochProvider.notifier).markCompleted();
-    } finally {
-      _isCleaningUp = false;
+  /// クリーンアップ処理を直列実行し、連続切替やサインアウトの全消去がすべて完了した時点で通知する
+  Future<void> _enqueueCleanup({required bool isSignOut}) {
+    if (isSignOut && _hasPendingSignOutCleanup) {
+      return _cleanupQueue;
     }
+    _hasPendingSignOutCleanup = isSignOut;
+    _pendingCleanupCount++;
+    final previousQueue = _cleanupQueue;
+    final nextTask = () async {
+      await previousQueue;
+      try {
+        if (!ref.mounted) return;
+        final service = ref.read(pushNotificationServiceProvider);
+        await service.deleteToken();
+        if (!ref.mounted) return;
+        await service.cancelAllNotifications();
+        if (!ref.mounted) return;
+
+        _pendingPayload = null;
+        if (state case final NotificationStateData dataState) {
+          state = dataState.copyWith(
+            fcmToken: null,
+            initialPayload: null,
+            latestPayload: null,
+            lastReceivedPayload: null,
+          );
+        }
+      } finally {
+        _pendingCleanupCount--;
+        if (_pendingCleanupCount == 0) {
+          _hasPendingSignOutCleanup = false;
+          if (ref.mounted) {
+            ref.read(notificationCleanupEpochProvider.notifier).markCompleted();
+          }
+        }
+      }
+    }();
+    _cleanupQueue = nextTask;
+    return nextTask;
   }
+
+  /// 進行中クリーンアップの完了後も同一ユーザーで認証中であれば通知初期化を実行する
+  Future<void> _initIfActiveUser(String? expectedUserId) async {
+    await _cleanupQueue;
+    if (!ref.mounted ||
+        _pendingCleanupCount > 0 ||
+        ref.read(currentUserIdProvider) != expectedUserId ||
+        !ref.read(isAuthenticatedProvider)) {
+      return;
+    }
+    await _init();
+  }
+
+  /// サインアウト時のクリーンアップ処理（トークン破棄・通知バナー消去・状態リセット）
+  Future<void> _handleSignOut() => _enqueueCleanup(isSignOut: true);
 
   /// ユーザーID変更時の処理（アカウント切り替え時は破棄後に新トークン再取得）
   Future<void> _handleUserChanged(String? previous, String? next) async {
@@ -146,26 +179,12 @@ class NotificationNotifier extends _$NotificationNotifier {
 
     if (previous != null && previous != next) {
       // 別アカウントへの切り替え
-      final service = ref.read(pushNotificationServiceProvider);
-      await service.deleteToken();
-      if (!ref.mounted) return;
-      await service.cancelAllNotifications();
-      if (!ref.mounted) return;
-
-      _pendingPayload = null;
-      if (state case final NotificationStateData dataState) {
-        state = dataState.copyWith(
-          fcmToken: null,
-          initialPayload: null,
-          latestPayload: null,
-          lastReceivedPayload: null,
-        );
-      }
-      ref.read(notificationCleanupEpochProvider.notifier).markCompleted();
-      await _init();
+      await _enqueueCleanup(isSignOut: false);
+      await _initIfActiveUser(next);
     } else if (previous == null) {
-      // ログイン時: トークン再取得・初期化
-      await _init();
+      // ログイン時: 進行中クリーンアップ完了後にトークン再取得・初期化
+      _hasPendingSignOutCleanup = false;
+      await _initIfActiveUser(next);
     }
   }
 

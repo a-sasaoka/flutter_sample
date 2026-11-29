@@ -2584,6 +2584,60 @@ void main() {
       await tester.tap(deleteIcon);
       await tester.pumpAndSettle();
       check(dismissedIds).deepEquals(['cal-2']);
+
+      // 3. eventLoader は UTC 日キーを .toLocal() でズラさず参照し、onDateSelected は端末暦日を返すこと
+      final june10Memo = MemoModel(
+        id: 'cal-10',
+        userId: 'test_user_id',
+        title: '6月10日メモ',
+        content: '内容10',
+        createdAt: DateTime(2026, 6, 10, 9),
+        updatedAt: DateTime(2026, 6, 10, 9),
+        reminderAt: DateTime(2026, 6, 10, 14),
+      );
+      final selectedDates = <DateTime>[];
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            clockProvider.overrideWithValue(() => DateTime(2026, 6, 15, 10)),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            locale: const Locale('ja'),
+            home: Scaffold(
+              body: MemoCalendarView(
+                memos: [june10Memo],
+                selectedDate: DateTime(2026, 6, 15),
+                onDateSelected: selectedDates.add,
+                onMemoTap: (_) {},
+                onMemoDismiss: (_) async => true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final calendar = tester.widget<TableCalendar<MemoModel>>(
+        find.byType(TableCalendar<MemoModel>),
+      );
+      // .toLocal() が掛かると JST でも日付が翌日にズレる 20:00Z を渡しても 6月10日のキーで引けること
+      final loadedMemos = calendar.eventLoader?.call(
+        DateTime.utc(2026, 6, 10, 20),
+      );
+      check(loadedMemos).isNotNull();
+      check(loadedMemos!.map((m) => m.id).toList()).deepEquals(['cal-10']);
+
+      await tester.tap(find.text('10').first);
+      await tester.pumpAndSettle();
+      check(selectedDates.length).equals(1);
+      check(selectedDates.single.isUtc).isFalse();
+      check(selectedDates.single).equals(DateTime(2026, 6, 10));
     });
 
     testWidgets('ボトムシートでリマインダー新規設定（日付/時刻ピッカー、クリア、初期日付候補、保存）ができること', (

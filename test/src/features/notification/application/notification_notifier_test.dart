@@ -646,6 +646,97 @@ void main() {
           check(container.read(notificationCleanupEpochProvider)).equals(2);
         },
       );
+
+      test('A→B→C 連続アカウント切替時、全消去が直列実行され最後の消去完了時にのみエポック更新・再初期化されること', () async {
+        final container = createContainer();
+        await pumpEventQueue();
+        clearInteractions(mockService);
+
+        final cleanupCompleter1 = Completer<void>();
+        final cleanupCompleter2 = Completer<void>();
+        var cleanupCallCount = 0;
+        when(() => mockService.cancelAllNotifications()).thenAnswer((_) {
+          cleanupCallCount++;
+          return cleanupCallCount == 1
+              ? cleanupCompleter1.future
+              : cleanupCompleter2.future;
+        });
+        when(() => mockService.getToken()).thenAnswer((_) async => 'token_c');
+
+        // 1. A -> B へ切り替え（1件目の cancelAllNotifications が待機状態）
+        container.read(testUserIdProvider.notifier).userId = 'user_b';
+        container.read(currentUserIdProvider);
+        await pumpEventQueue();
+
+        verify(() => mockService.cancelAllNotifications()).called(1);
+        check(container.read(notificationCleanupEpochProvider)).equals(0);
+
+        // 2. 1件目の完了前に B -> C へ切り替え（並行実行せずキューに積まれること）
+        container.read(testUserIdProvider.notifier).userId = 'user_c';
+        container.read(currentUserIdProvider);
+        await pumpEventQueue();
+
+        verifyNever(() => mockService.cancelAllNotifications());
+        check(container.read(notificationCleanupEpochProvider)).equals(0);
+
+        // 3. 1件目完了だけではエポック更新・getToken は走らず、2件目の消去が開始される
+        cleanupCompleter1.complete();
+        await pumpEventQueue();
+
+        verify(() => mockService.cancelAllNotifications()).called(1);
+        verifyNever(() => mockService.getToken());
+        check(container.read(notificationCleanupEpochProvider)).equals(0);
+
+        // 4. 2件目完了後にエポックが更新され、最新ユーザー C の初期化のみ 1 回実行される
+        cleanupCompleter2.complete();
+        await pumpEventQueue();
+
+        check(container.read(notificationCleanupEpochProvider)).equals(1);
+        verify(() => mockService.getToken()).called(1);
+      });
+
+      test('サインアウトの重複発火抑止およびクリーンアップ待機中のログインでも完了後に初期化されること', () async {
+        final container = createContainer();
+        await pumpEventQueue();
+        clearInteractions(mockService);
+
+        final cleanupCompleter = Completer<void>();
+        when(() => mockService.cancelAllNotifications())
+            .thenAnswer((_) => cleanupCompleter.future);
+        when(() => mockService.getToken())
+            .thenAnswer((_) async => 'relogin_token');
+
+        // 1. currentUserId -> null と isAuthenticated -> false の二重発火でも
+        // クリーンアップは 1 回のみ実行されること
+        container.read(testUserIdProvider.notifier).userId = null;
+        container.read(currentUserIdProvider);
+        await pumpEventQueue();
+
+        container.read(testAuthNotifierProvider.notifier).isAuthenticated =
+            false;
+        container.read(isAuthenticatedProvider);
+        await pumpEventQueue();
+
+        verify(() => mockService.cancelAllNotifications()).called(1);
+        check(container.read(notificationCleanupEpochProvider)).equals(0);
+
+        // 2. 消去完了前に別ユーザーでログインした場合は、完了を待ってから初期化される
+        container.read(testAuthNotifierProvider.notifier).isAuthenticated =
+            true;
+        container.read(testUserIdProvider.notifier).userId = 'user_relogin';
+        container
+          ..read(isAuthenticatedProvider)
+          ..read(currentUserIdProvider);
+        await pumpEventQueue();
+
+        verifyNever(() => mockService.getToken());
+
+        cleanupCompleter.complete();
+        await pumpEventQueue();
+
+        check(container.read(notificationCleanupEpochProvider)).equals(1);
+        verify(() => mockService.getToken()).called(1);
+      });
     });
 
     group('スケジュール通知メソッド', () {

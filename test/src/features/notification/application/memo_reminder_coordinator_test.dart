@@ -623,5 +623,95 @@ void main() {
       check(pendingList.length).equals(1);
       check(pendingList.first.id).equals(memoId);
     });
+
+    test(
+      'NotificationNotifier との連携で A→B→C 連続切替時、全消去が完了するまで C の予約を開始しないこと',
+      () async {
+        final userAController = StreamController<List<MemoModel>>.broadcast();
+        final userCController = StreamController<List<MemoModel>>.broadcast();
+        addTearDown(userAController.close);
+        addTearDown(userCController.close);
+
+        when(() => mockRepository.watchAllMemos('user-a'))
+            .thenAnswer((_) => userAController.stream);
+        when(() => mockRepository.watchAllMemos('user-b'))
+            .thenAnswer((_) => const Stream.empty());
+        when(() => mockRepository.watchAllMemos('user-c'))
+            .thenAnswer((_) => userCController.stream);
+
+        when(() => mockService.initialize()).thenAnswer((_) async {});
+        when(() => mockService.getToken()).thenAnswer((_) async => 'token');
+        when(() => mockService.getNotificationSettings())
+            .thenAnswer((_) async => null);
+        when(() => mockService.getInitialNotification())
+            .thenAnswer((_) async => null);
+        when(() => mockService.onTokenRefresh)
+            .thenAnswer((_) => const Stream.empty());
+        when(() => mockService.deleteToken()).thenAnswer((_) async {});
+
+        final cleanupCompleter1 = Completer<void>();
+        final cleanupCompleter2 = Completer<void>();
+        var cancelAllCallCount = 0;
+        when(() => mockService.cancelAllNotifications()).thenAnswer((_) {
+          cancelAllCallCount++;
+          return cancelAllCallCount == 1
+              ? cleanupCompleter1.future
+              : cleanupCompleter2.future;
+        });
+
+        final container = createContainer()
+          ..read(notificationProvider)
+          ..read(memoReminderCoordinatorProvider);
+        await pumpEventQueue();
+
+        // A -> B の切替後、完了前に B -> C へ連続切替
+        container.read(_testUserIdProvider.notifier).userId = 'user-b';
+        container.read(currentUserIdProvider);
+        await pumpEventQueue();
+
+        container.read(_testUserIdProvider.notifier).userId = 'user-c';
+        container.read(currentUserIdProvider);
+        await pumpEventQueue();
+
+        // 1件目の全消去が終わった段階では C の監視・予約はまだ始まらない
+        cleanupCompleter1.complete();
+        await pumpEventQueue();
+        verifyNever(() => mockRepository.watchAllMemos('user-c'));
+        verifyNever(
+          () => mockService.scheduleNotification(
+            id: any(named: 'id'),
+            payload: any(named: 'payload'),
+            scheduledAt: any(named: 'scheduledAt'),
+          ),
+        );
+
+        // 2件目（最終）の全消去完了後に C の購読が始まり、C の未来リマインダーが予約されること
+        cleanupCompleter2.complete();
+        await pumpEventQueue();
+
+        final futureC = fixedNow.add(const Duration(hours: 6));
+        userCController.add([
+          MemoModel(
+            id: 'memo-c',
+            userId: 'user-c',
+            title: 'Cの予定',
+            content: '内容C',
+            createdAt: fixedNow,
+            updatedAt: fixedNow,
+            reminderAt: futureC,
+          ),
+        ]);
+        await pumpEventQueue();
+
+        final idC = NotificationIdHelper.memoNotificationId('memo-c');
+        verify(
+          () => mockService.scheduleNotification(
+            id: idC,
+            payload: any(named: 'payload'),
+            scheduledAt: futureC,
+          ),
+        ).called(1);
+      },
+    );
   });
 }

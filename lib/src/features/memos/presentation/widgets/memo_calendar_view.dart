@@ -126,11 +126,16 @@ class MemoCalendarView extends HookConsumerWidget {
                   locale: _resolveCalendarLocale(context),
                   selectedDayPredicate: (day) =>
                       isSameDay(effectiveSelectedDay, day),
+                  // TableCalendar が渡す UTC 暦日キーをそのまま照合する（.toLocal() で日付がズレるのを防ぐ）
                   eventLoader: (day) =>
-                      eventsByDay[_normalizeUtcDay(day)] ?? const [],
+                      eventsByDay[DateTime.utc(day.year, day.month, day.day)] ??
+                      const [],
                   onDaySelected: (selected, focused) {
                     focusedDay.value = _clampDay(focused, firstDay, lastDay);
-                    onDateSelected(selected);
+                    // 親画面・作成フォーム側で端末の暦日として扱えるようローカル日付として渡す
+                    onDateSelected(
+                      DateTime(selected.year, selected.month, selected.day),
+                    );
                   },
                   onFormatChanged: (format) {
                     calendarFormat.value = format;
