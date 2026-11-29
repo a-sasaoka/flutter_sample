@@ -14,7 +14,7 @@
 | 📢 SNSシェア | `share_plus` によるOS標準共有（テキスト・URL・画像）とiPadポップオーバー対応、特定SNS（X/LINE）直接投稿連携、アプリロック誤作動抑止 (✅ 完了) |
 | 📱 ウィジェット連携 | iOS WidgetKit / Android AppWidget によるホーム画面ウィジェット連携、メモデータ自動同期、およびディープリンクタップ起動 (✅ 完了) |
 | 🤖 AI機能の拡張 | Gemini API のマルチモーダル対応（画像解析）(✅ 完了)、Function Calling によるアプリ操作エージェント機能（メモ操作・テーマ変更）(✅ 完了) |
-| 🔔 通知・連携 | Firebase Cloud Messaging (FCM) の導入、ローカル通知 (`flutter_local_notifications`)、通知タップ時のディープリンク連携 (✅ 完了。※iOS Universal Links は今後対応) |
+| 🔔 通知・連携 | Firebase Cloud Messaging (FCM) の導入、ローカル通知 (`flutter_local_notifications`) とスケジュール予約（`timezone` / `flutter_timezone`）、メモのリマインダー連動・通知タップ時の編集ディープリンク遷移 (✅ 完了。※iOS Universal Links は今後対応) |
 | 🧠 高度なテスト | Maestro による E2E テストの導入（iOS 達成）。今後はテストケースの拡充および CI (GitHub Actions) での自動実行の整備 |
 | 🚀 自動デプロイ | Fastlane を組み合わせた、App Store / Google Play への完全自動リリース（CD）パイプラインの構築 |
 | ☁️ API | GraphQL や gRPC など、REST以外の通信方式への対応・検証 |
@@ -22,7 +22,7 @@
 | ♿️ アクセシビリティ | Semantics を活用したスクリーンリーダー対応（一部達成）、アプリ全体への Semantics 適用とダイナミックタイプ対応 |
 | 🎨 UX / デザイン | Lottie を用いたリッチなアニメーションの導入 (✅ 完了) |
 | 🔍 検索・絞り込み UX | 入力待ち400msデバウンス検索（`Debouncer`）、複数タグ・カテゴリ絞り込み（`FilterChip`）、検索語ハイライト表示（`HighlightedText`）、0件時クリア機能の導入 (✅ 完了) |
-| 📝 リストUI / メモ機能 | `ReorderableListView` によるドラッグ＆ドロップ並び替え（Drift永続化・Optimistic UI）、`Dismissible` による横スワイプ削除とSnackBarでのUndo復元機能の導入 (✅ 完了) |
+| 📝 リストUI / メモ機能 | `table_calendar` によるカレンダー表示・リマインダー編集対応、`ReorderableListView` によるドラッグ＆ドロップ並び替え（Drift永続化・Optimistic UI）、`Dismissible` による横スワイプ削除とSnackBarでのUndo復元機能の導入 (✅ 完了) |
 | 🏗️ アーキテクチャ | Melosを用いたマルチパッケージ（Monorepo）構成の構築 |
 | 📡 リアルタイム通信 | WebSocket や Server-Sent Events (SSE) を用いた完全な双方向リアルタイム通信の実装 |
 

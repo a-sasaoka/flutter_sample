@@ -89,6 +89,7 @@ DBの値が変更されると、それを監視しているUIが自動的に更�
 - **バージョン 4**: `memos` テーブルへの `category` カラム（Nullable TextColumn）追加（カテゴリ別タグ絞り込み機能）
 - **バージョン 5**: `memos` テーブルへの `sortOrder` カラム（NOT NULL、デフォルト 0）追加（ドラッグ＆ドロップ並び替え機能）
 - **バージョン 6**: `memos` テーブルへの `updated_at_micros` カラム（Nullable IntColumn）追加（同秒内のリモート更新比較・未同期保護用）
+- **バージョン 7**: `memos` テーブルへの `reminder_at` カラム（Nullable DateTimeColumn）追加（端末ローカル専用のリマインダー通知日時管理、`mergeRemoteMemos` 時の設定保持）
 
 ### 6. オフラインファースト設計の実装例
 
