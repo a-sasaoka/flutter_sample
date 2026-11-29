@@ -2408,12 +2408,20 @@ void main() {
       check(find.text('リマインダー15日')).findsOne();
       check(find.text('期限切れ12日')).findsNothing();
 
-      // カレンダーの12日が見える位置まで戻してからタップして選択日を更新
+      // カレンダー表示中のメモカードタップで編集シートが開くことを確認
+      await tester.tap(find.text('リマインダー15日'));
+      await tester.pumpAndSettle();
+      check(find.text('メモを編集')).findsOne();
+      Navigator.of(tester.element(find.text('メモを編集'))).pop();
+      await tester.pumpAndSettle();
+
+      // カレンダー先頭が見える位置まで戻してから12日をタップして選択日を更新
       await tester.dragUntilVisible(
-        find.text('12').first,
+        find.byIcon(Icons.chevron_right),
         find.byType(CustomScrollView),
         const Offset(0, 100),
       );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('12').first);
       await tester.pumpAndSettle();
       check(find.text('2026/6/12')).findsOne();

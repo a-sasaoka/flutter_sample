@@ -400,8 +400,7 @@ class MemoFormBottomSheet extends HookConsumerWidget {
                       }
 
                       final reminderToSave = isReminderEnabled.value
-                          ? (selectedReminderAt.value ??
-                                _buildDefaultReminderDateTime(clock()))
+                          ? selectedReminderAt.value
                           : null;
 
                       if (reminderToSave != null &&
