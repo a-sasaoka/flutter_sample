@@ -4,8 +4,10 @@ import 'package:app_settings/app_settings.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_sample/src/core/ui/error_handler.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
+import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/memos/application/memo_notifier.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_category.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_model.dart';
@@ -88,7 +90,8 @@ class MemoFormBottomSheet extends HookConsumerWidget {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
     final isEdit = memo != null;
-    final clock = ref.read(clockProvider);
+    final clock = ref.watch(clockProvider);
+    final notificationState = ref.watch(notificationProvider);
 
     final titleController = useTextEditingController(text: memo?.title ?? '');
     final contentController = useTextEditingController(
@@ -100,6 +103,15 @@ class MemoFormBottomSheet extends HookConsumerWidget {
     final validationError = useState<String?>(null);
     final isPermissionDenied = useState<bool>(false);
     final isLoading = useState<bool>(false);
+
+    final isNotificationDeniedFromState = switch (notificationState) {
+      NotificationStateData(:final authorizationStatus) =>
+        authorizationStatus == AuthorizationStatus.denied,
+      _ => false,
+    };
+    final shouldShowPermissionDenied =
+        isReminderEnabled.value &&
+        (isPermissionDenied.value || isNotificationDeniedFromState);
 
     Future<void> ensureNotificationPermission() async {
       final currentState = ref.read(notificationProvider);
@@ -129,6 +141,7 @@ class MemoFormBottomSheet extends HookConsumerWidget {
     Future<void> pickDate() async {
       final now = clock();
       final firstDate = DateTime(now.year, now.month, now.day);
+      final lastDate = DateTime(firstDate.year + 10, 12, 31);
       final current =
           selectedReminderAt.value ?? _buildDefaultReminderDateTime(now);
       final normalizedCurrent = DateTime(
@@ -138,13 +151,15 @@ class MemoFormBottomSheet extends HookConsumerWidget {
       );
       final initialPickerDate = normalizedCurrent.isBefore(firstDate)
           ? firstDate
-          : normalizedCurrent;
+          : (normalizedCurrent.isAfter(lastDate)
+                ? lastDate
+                : normalizedCurrent);
 
       final pickedDate = await showDatePicker(
         context: context,
         initialDate: initialPickerDate,
         firstDate: firstDate,
-        lastDate: DateTime(2035, 12, 31),
+        lastDate: lastDate,
       );
       if (pickedDate == null || !context.mounted) return;
 
@@ -333,7 +348,7 @@ class MemoFormBottomSheet extends HookConsumerWidget {
                         ),
                       ),
                     ],
-                    if (isPermissionDenied.value) ...[
+                    if (shouldShowPermissionDenied) ...[
                       const SizedBox(height: 4),
                       Container(
                         padding: const EdgeInsets.all(10),
@@ -409,7 +424,9 @@ class MemoFormBottomSheet extends HookConsumerWidget {
                         return;
                       }
 
+                      final sheetRoute = ModalRoute.of(context);
                       isLoading.value = true;
+                      validationError.value = null;
                       unawaited(HapticFeedback.lightImpact());
                       try {
                         final notifier = ref.read(memoProvider.notifier);
@@ -432,8 +449,17 @@ class MemoFormBottomSheet extends HookConsumerWidget {
                           );
                         }
                         unawaited(HapticFeedback.mediumImpact());
-                        if (context.mounted) {
+                        if (context.mounted &&
+                            (sheetRoute?.isCurrent ?? true)) {
                           Navigator.pop(context);
+                        }
+                      } on Object catch (e, st) {
+                        ref.read(loggerProvider).handle(e, st, 'メモの保存に失敗しました');
+                        if (context.mounted) {
+                          validationError.value = ErrorHandler.message(
+                            context,
+                            e,
+                          );
                         }
                       } finally {
                         if (context.mounted) {

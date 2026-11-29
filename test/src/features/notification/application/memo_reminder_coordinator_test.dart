@@ -75,7 +75,8 @@ void main() {
     when(() => mockService.defaultTitle).thenReturn('新しい通知');
     when(() => mockService.getPendingNotifications())
         .thenAnswer((_) async => const []);
-    when(() => mockService.cancelNotification(any())).thenAnswer((_) async {});
+    when(() => mockService.cancelNotification(any()))
+        .thenAnswer((_) async => true);
     when(
       () => mockService.scheduleNotification(
         id: any(named: 'id'),
@@ -88,11 +89,13 @@ void main() {
       () =>
           mockTalker.handle(any<Object>(), any<StackTrace?>(), any<dynamic>()),
     ).thenReturn(null);
+    when(() => mockTalker.warning(any<dynamic>())).thenReturn(null);
   });
 
   ProviderContainer createContainer({
     String? initialUserId = 'user-a',
     bool initialAuthenticated = true,
+    Duration? retryDelay,
   }) {
     final container = ProviderContainer(
       overrides: [
@@ -101,6 +104,8 @@ void main() {
         timezoneInitializerProvider.overrideWithValue(mockTimezoneInitializer),
         clockProvider.overrideWithValue(() => fixedNow),
         loggerProvider.overrideWithValue(mockTalker),
+        if (retryDelay != null)
+          notificationRetryDelayProvider.overrideWithValue(retryDelay),
         currentUserIdProvider.overrideWith(
           (ref) => ref.watch(_testUserIdProvider),
         ),
@@ -426,6 +431,7 @@ void main() {
         ..read(memoReminderCoordinatorProvider);
 
       final futureA = fixedNow.add(const Duration(hours: 2));
+      final staleId = NotificationIdHelper.memoNotificationId('stale-memo');
       controller.add([
         MemoModel(
           id: 'memo-a',
@@ -439,14 +445,25 @@ void main() {
       ]);
       await pumpEventQueue();
 
+      // 切替前に getPendingNotifications() が呼ばれていること
+      verify(() => mockService.getPendingNotifications()).called(1);
+
       // getPendingNotifications 完了前に別ユーザーへ切り替え
       container.read(_testUserIdProvider.notifier).userId = 'user-b';
       container.read(currentUserIdProvider);
 
-      pendingCompleter.complete(const []);
+      // 古い保留通知が返ってもキャンセル・予約ともに行われないこと
+      pendingCompleter.complete([
+        PendingNotificationRequest(
+          staleId,
+          '古い通知',
+          '古い本文',
+          memoPayloadJson('stale-memo', futureA),
+        ),
+      ]);
       await pumpEventQueue();
 
-      // 古いユーザーAのスケジュール予約が実行されないこと
+      verifyNever(() => mockService.cancelNotification(staleId));
       verifyNever(
         () => mockService.scheduleNotification(
           id: any(named: 'id'),
@@ -593,6 +610,7 @@ void main() {
                 invocation.namedArguments[#id] as int? ??
                 invocation.positionalArguments.first as int;
             pendingList.removeWhere((e) => e.id == id);
+            return true;
           });
 
       createContainer().read(memoReminderCoordinatorProvider);
@@ -649,8 +667,8 @@ void main() {
             .thenAnswer((_) => const Stream.empty());
         when(() => mockService.deleteToken()).thenAnswer((_) async {});
 
-        final cleanupCompleter1 = Completer<void>();
-        final cleanupCompleter2 = Completer<void>();
+        final cleanupCompleter1 = Completer<bool>();
+        final cleanupCompleter2 = Completer<bool>();
         var cancelAllCallCount = 0;
         when(() => mockService.cancelAllNotifications()).thenAnswer((_) {
           cancelAllCallCount++;
@@ -674,7 +692,7 @@ void main() {
         await pumpEventQueue();
 
         // 1件目の全消去が終わった段階では C の監視・予約はまだ始まらない
-        cleanupCompleter1.complete();
+        cleanupCompleter1.complete(true);
         await pumpEventQueue();
         verifyNever(() => mockRepository.watchAllMemos('user-c'));
         verifyNever(
@@ -686,7 +704,7 @@ void main() {
         );
 
         // 2件目（最終）の全消去完了後に C の購読が始まり、C の未来リマインダーが予約されること
-        cleanupCompleter2.complete();
+        cleanupCompleter2.complete(true);
         await pumpEventQueue();
 
         final futureC = fixedNow.add(const Duration(hours: 6));
@@ -713,5 +731,185 @@ void main() {
         ).called(1);
       },
     );
+
+    test(
+      'scheduleNotification 実行中にログアウト／ユーザー切替が発生した場合は予約直後に該当通知を取り消すこと',
+      () async {
+        final controller = StreamController<List<MemoModel>>.broadcast();
+        addTearDown(controller.close);
+        when(() => mockRepository.watchAllMemos('user-a'))
+            .thenAnswer((_) => controller.stream);
+        when(() => mockRepository.watchAllMemos('user-b'))
+            .thenAnswer((_) => const Stream.empty());
+
+        final scheduleCompleter = Completer<bool>();
+        when(
+          () => mockService.scheduleNotification(
+            id: any(named: 'id'),
+            payload: any(named: 'payload'),
+            scheduledAt: any(named: 'scheduledAt'),
+          ),
+        ).thenAnswer((_) => scheduleCompleter.future);
+
+        final container = createContainer()
+          ..read(memoReminderCoordinatorProvider);
+
+        final memoId = NotificationIdHelper.memoNotificationId('m-race');
+        controller.add([
+          MemoModel(
+            id: 'm-race',
+            userId: 'user-a',
+            title: '切替競合テスト',
+            content: '本文',
+            createdAt: fixedNow,
+            updatedAt: fixedNow,
+            reminderAt: fixedNow.add(const Duration(hours: 2)),
+          ),
+        ]);
+        await pumpEventQueue();
+
+        // scheduleNotification 完了前に別ユーザーへ切り替え
+        container.read(_testUserIdProvider.notifier).userId = 'user-b';
+        container.read(currentUserIdProvider);
+
+        scheduleCompleter.complete(true);
+        await pumpEventQueue();
+
+        verify(() => mockService.cancelNotification(memoId)).called(1);
+      },
+    );
+
+    test('getPendingNotifications・cancelNotification・scheduleNotification '
+        '失敗時は自動で再同期されること', () async {
+      final controller = StreamController<List<MemoModel>>.broadcast();
+      addTearDown(controller.close);
+      when(() => mockRepository.watchAllMemos('user-a'))
+          .thenAnswer((_) => controller.stream);
+
+      final futureTime = fixedNow.add(const Duration(hours: 3));
+      final staleId = NotificationIdHelper.memoNotificationId('stale-id');
+      final desiredId = NotificationIdHelper.memoNotificationId('desired-id');
+
+      var getPendingCount = 0;
+      var cancelCount = 0;
+      var scheduleCount = 0;
+      when(() => mockService.getPendingNotifications()).thenAnswer((_) async {
+        getPendingCount++;
+        if (getPendingCount == 1) {
+          throw StateError('transient getPending error');
+        }
+        return cancelCount < 2
+            ? [
+                PendingNotificationRequest(
+                  staleId,
+                  '旧通知',
+                  '内容',
+                  memoPayloadJson('stale-id', futureTime),
+                ),
+              ]
+            : const [];
+      });
+      when(() => mockService.cancelNotification(staleId)).thenAnswer((_) async {
+        cancelCount++;
+        return cancelCount >= 2;
+      });
+      when(
+        () => mockService.scheduleNotification(
+          id: desiredId,
+          payload: any(named: 'payload'),
+          scheduledAt: futureTime,
+        ),
+      ).thenAnswer((_) async {
+        scheduleCount++;
+        return scheduleCount >= 2;
+      });
+
+      createContainer(retryDelay: const Duration(milliseconds: 10))
+          .read(memoReminderCoordinatorProvider);
+
+      controller.add([
+        MemoModel(
+          id: 'desired-id',
+          userId: 'user-a',
+          title: '再試行テスト',
+          content: '本文',
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+          reminderAt: futureTime,
+        ),
+      ]);
+
+      // 1. getPending失敗 -> 2. cancel失敗/schedule失敗 -> 3. cancel/schedule成功
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await pumpEventQueue();
+
+      check(getPendingCount).equals(3);
+      check(cancelCount).equals(2);
+      check(scheduleCount).equals(2);
+    });
+
+    test('同期リトライ上限到達時は警告ログを出して終了し、例外待機中のユーザー切替ではリトライを予約しないこと', () async {
+      final controller = StreamController<List<MemoModel>>.broadcast();
+      addTearDown(controller.close);
+      when(() => mockRepository.watchAllMemos('user-a'))
+          .thenAnswer((_) => controller.stream);
+      when(() => mockRepository.watchAllMemos('user-b'))
+          .thenAnswer((_) => const Stream.empty());
+
+      // 1. scheduleNotification 失敗が上限（3回リトライ=計4回）に達した場合の警告
+      final futureTime = fixedNow.add(const Duration(hours: 1));
+      when(
+        () => mockService.scheduleNotification(
+          id: any(named: 'id'),
+          payload: any(named: 'payload'),
+          scheduledAt: any(named: 'scheduledAt'),
+        ),
+      ).thenAnswer((_) async => false);
+
+      final container = createContainer(
+        retryDelay: const Duration(milliseconds: 5),
+      )..read(memoReminderCoordinatorProvider);
+
+      controller.add([
+        MemoModel(
+          id: 'always-fail',
+          userId: 'user-a',
+          title: '常に失敗',
+          content: '内容',
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+          reminderAt: futureTime,
+        ),
+      ]);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await pumpEventQueue();
+
+      verify(() => mockTalker.warning('メモリマインダー同期のリトライ上限に達しました')).called(1);
+
+      // 2. getPendingNotifications 待機中のユーザー切替 + 例外時はリトライをスケジュールしない
+      final pendingCompleter = Completer<List<PendingNotificationRequest>>();
+      when(() => mockService.getPendingNotifications())
+          .thenAnswer((_) => pendingCompleter.future);
+      controller.add([
+        MemoModel(
+          id: 'switch-error',
+          userId: 'user-a',
+          title: '切替中エラー',
+          content: '内容',
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+          reminderAt: futureTime,
+        ),
+      ]);
+      await pumpEventQueue();
+
+      container.read(_testUserIdProvider.notifier).userId = 'user-b';
+      container.read(currentUserIdProvider);
+      pendingCompleter.completeError(StateError('failed after user switch'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await pumpEventQueue();
+
+      verifyNever(() => mockRepository.watchAllMemos('user-b'));
+    });
   });
 }

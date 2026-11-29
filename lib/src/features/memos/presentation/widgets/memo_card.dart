@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
+import 'package:flutter_sample/src/core/utils/app_lifecycle_provider.dart';
 import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
 import 'package:flutter_sample/src/core/widgets/highlighted_text.dart';
 import 'package:flutter_sample/src/features/memos/application/memo_notifier.dart';
@@ -10,7 +12,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 📝 メモ1件を表示するカードウィジェット（リスト・カレンダー共通）
-class MemoCard extends ConsumerWidget {
+class MemoCard extends HookConsumerWidget {
   /// コンストラクタ
   const new({
     required this.index,
@@ -46,7 +48,37 @@ class MemoCard extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final searchQuery = ref.watch(memoFilterProvider).query;
     final reminderAt = memo.reminderAt;
-    final now = ref.watch(clockProvider)();
+    final clock = ref.watch(clockProvider);
+    final resumedEpoch = useState(0);
+    final timerTick = useState(0);
+
+    // アプリ復帰時に現在時刻から期限状態を判定し直し、期限前の場合はタイマーを再設定する
+    ref.listen<AppLifecycleState>(appLifecycleProvider, (_, next) {
+      if (next == AppLifecycleState.resumed) {
+        resumedEpoch.value++;
+      }
+    });
+
+    // 表示中に期限へ達した時点で 1 度だけ再描画して期限切れ表示へ切り替える
+    useEffect(() {
+      if (reminderAt == null) {
+        return null;
+      }
+      final remaining = reminderAt.difference(clock());
+      if (remaining <= Duration.zero) {
+        return null;
+      }
+      final delay = remaining + const Duration(milliseconds: 1);
+      final timer = Timer(delay, () {
+        if (context.mounted) {
+          timerTick.value++;
+        }
+      });
+      return timer.cancel;
+    }, [reminderAt, clock, resumedEpoch.value]);
+
+    // timerTick.value の更新に伴う再描画でも常に最新時刻を取得して判定する
+    final now = clock();
     final isReminderExpired = reminderAt != null && !reminderAt.isAfter(now);
 
     return Dismissible(

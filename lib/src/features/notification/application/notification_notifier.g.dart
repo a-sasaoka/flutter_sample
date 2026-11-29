@@ -67,6 +67,53 @@ abstract class _$NotificationCleanupEpoch extends $Notifier<int> {
   }
 }
 
+/// 🔔 通知クリーンアップ・リマインダー再同期失敗時のリトライ待機時間
+
+@ProviderFor(notificationRetryDelay)
+final notificationRetryDelayProvider = NotificationRetryDelayProvider._();
+
+/// 🔔 通知クリーンアップ・リマインダー再同期失敗時のリトライ待機時間
+
+final class NotificationRetryDelayProvider
+    extends $FunctionalProvider<Duration, Duration, Duration>
+    with $Provider<Duration> {
+  /// 🔔 通知クリーンアップ・リマインダー再同期失敗時のリトライ待機時間
+  NotificationRetryDelayProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'notificationRetryDelayProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$notificationRetryDelayHash();
+
+  @$internal
+  @override
+  $ProviderElement<Duration> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Duration create(Ref ref) {
+    return notificationRetryDelay(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Duration value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Duration>(value),
+    );
+  }
+}
+
+String _$notificationRetryDelayHash() =>
+    r'e044f684cd3a84a0a03778c6c17ba6f3d527a187';
+
 /// 🔔 通知の状態とアクションを管理する Notifier
 
 @ProviderFor(NotificationNotifier)
@@ -104,7 +151,7 @@ final class NotificationNotifierProvider
 }
 
 String _$notificationNotifierHash() =>
-    r'2f980e7d0c96fb1eeee61d71fec941978920d288';
+    r'3947117b2ef207ffeff98599d56f7fe6cea2b3a1';
 
 /// 🔔 通知の状態とアクションを管理する Notifier
 

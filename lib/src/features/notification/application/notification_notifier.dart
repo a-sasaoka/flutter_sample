@@ -23,22 +23,40 @@ class NotificationCleanupEpoch extends _$NotificationCleanupEpoch {
   }
 }
 
+/// 🔔 通知クリーンアップ・リマインダー再同期失敗時のリトライ待機時間
+@Riverpod(keepAlive: true)
+Duration notificationRetryDelay(Ref ref) {
+  return const Duration(seconds: 2);
+}
+
 /// 🔔 通知の状態とアクションを管理する Notifier
 @Riverpod(keepAlive: true)
 class NotificationNotifier extends _$NotificationNotifier {
+  static const int _maxCleanupRetries = 3;
+
   NotificationPayload? _pendingPayload;
   Future<void> _cleanupQueue = Future<void>.value();
   int _pendingCleanupCount = 0;
   bool _hasPendingSignOutCleanup = false;
+  bool _hasUnfinishedCleanup = false;
+  Timer? _cleanupRetryTimer;
   Future<void>? _serviceInitFuture;
   StreamSubscription<String>? _tokenRefreshSubscription;
   String? _latestRefreshedToken;
 
+  void _cancelCleanupRetryTimer() {
+    _cleanupRetryTimer?.cancel();
+    _cleanupRetryTimer = null;
+  }
+
   @override
   NotificationState build() {
     ref.onDispose(() {
+      _cancelCleanupRetryTimer();
       unawaited(_tokenRefreshSubscription?.cancel());
     });
+    // テスト環境でのオーバーライドを反映できるよう初期化時に遅延設定を参照する
+    ref.read(notificationRetryDelayProvider);
 
     // 認証状態の変化（ログアウトや別アカウントへの切り替え）を監視し、
     // FCMトークンの破棄、通知バナーの消去、および再ログイン時のトークン再取得を行う
@@ -114,22 +132,29 @@ class NotificationNotifier extends _$NotificationNotifier {
     }
   }
 
-  /// クリーンアップ処理を直列実行し、連続切替やサインアウトの全消去がすべて完了した時点で通知する
-  Future<void> _enqueueCleanup({required bool isSignOut}) {
-    if (isSignOut && _hasPendingSignOutCleanup) {
+  /// クリーンアップ処理を直列実行し、連続切替やサインアウトの全消去がすべて成功した時点で通知する
+  Future<void> _enqueueCleanup({
+    required bool isSignOut,
+    int retryAttempt = 0,
+  }) {
+    if (isSignOut && _hasPendingSignOutCleanup && retryAttempt == 0) {
       return _cleanupQueue;
+    }
+    if (retryAttempt == 0) {
+      _cancelCleanupRetryTimer();
     }
     _hasPendingSignOutCleanup = isSignOut;
     _pendingCleanupCount++;
     final previousQueue = _cleanupQueue;
     final nextTask = () async {
       await previousQueue;
+      var cleanupSucceeded = false;
       try {
         if (!ref.mounted) return;
         final service = ref.read(pushNotificationServiceProvider);
         await service.deleteToken();
         if (!ref.mounted) return;
-        await service.cancelAllNotifications();
+        cleanupSucceeded = await service.cancelAllNotifications();
         if (!ref.mounted) return;
 
         _pendingPayload = null;
@@ -145,8 +170,35 @@ class NotificationNotifier extends _$NotificationNotifier {
         _pendingCleanupCount--;
         if (_pendingCleanupCount == 0) {
           _hasPendingSignOutCleanup = false;
-          if (ref.mounted) {
-            ref.read(notificationCleanupEpochProvider.notifier).markCompleted();
+          if (cleanupSucceeded) {
+            _hasUnfinishedCleanup = false;
+            if (ref.mounted) {
+              ref
+                  .read(notificationCleanupEpochProvider.notifier)
+                  .markCompleted();
+              if (retryAttempt > 0) {
+                unawaited(_initIfActiveUser(ref.read(currentUserIdProvider)));
+              }
+            }
+          } else {
+            _hasUnfinishedCleanup = true;
+            if (ref.mounted) {
+              if (retryAttempt < _maxCleanupRetries) {
+                final delay = ref.read(notificationRetryDelayProvider);
+                _cleanupRetryTimer = Timer(delay, () {
+                  if (ref.mounted) {
+                    unawaited(
+                      _enqueueCleanup(
+                        isSignOut: isSignOut,
+                        retryAttempt: retryAttempt + 1,
+                      ),
+                    );
+                  }
+                });
+              } else {
+                ref.read(loggerProvider).warning('ローカル通知の一括消去リトライ上限に達しました');
+              }
+            }
           }
         }
       }
@@ -160,6 +212,7 @@ class NotificationNotifier extends _$NotificationNotifier {
     await _cleanupQueue;
     if (!ref.mounted ||
         _pendingCleanupCount > 0 ||
+        _hasUnfinishedCleanup ||
         ref.read(currentUserIdProvider) != expectedUserId ||
         !ref.read(isAuthenticatedProvider)) {
       return;
@@ -247,10 +300,10 @@ class NotificationNotifier extends _$NotificationNotifier {
     );
   }
 
-  /// 指定した予約通知をキャンセル
-  Future<void> cancelNotification(int id) async {
+  /// 指定した予約通知をキャンセル（成否を返す）
+  Future<bool> cancelNotification(int id) async {
     final service = ref.read(pushNotificationServiceProvider);
-    await service.cancelNotification(id);
+    return await service.cancelNotification(id);
   }
 
   /// 予約済み通知の一覧を取得

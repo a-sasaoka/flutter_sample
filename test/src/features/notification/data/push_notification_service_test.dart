@@ -902,18 +902,23 @@ void main() {
     });
 
     group('cancelAllNotifications', () {
-      test('正常系: localNotifications.cancelAll が呼ばれログが出力されること', () async {
-        await service.cancelAllNotifications();
+      test(
+        '正常系: localNotifications.cancelAll が呼ばれログが出力され true を返すこと',
+        () async {
+          final result = await service.cancelAllNotifications();
 
-        check(fakeLocalNotifications.cancelAllCallCount).equals(1);
-        verify(() => mockTalker.info('🔔 全てのローカル通知を消去しました')).called(1);
-      });
+          check(result).isTrue();
+          check(fakeLocalNotifications.cancelAllCallCount).equals(1);
+          verify(() => mockTalker.info('🔔 全てのローカル通知を消去しました')).called(1);
+        },
+      );
 
-      test('異常系: 例外発生時に talker.handle が呼ばれクラッシュしないこと', () async {
+      test('異常系: 例外発生時に talker.handle が呼ばれ false を返すこと', () async {
         fakeLocalNotifications.throwOnCancelAll = true;
 
-        await service.cancelAllNotifications();
+        final result = await service.cancelAllNotifications();
 
+        check(result).isFalse();
         verify(
           () => mockTalker.handle(
             any<Object>(),
@@ -1025,17 +1030,19 @@ void main() {
     });
 
     group('cancelNotification', () {
-      test('正常系: 指定IDで cancel が呼ばれること', () async {
-        await service.cancelNotification(1001);
+      test('正常系: 指定IDで cancel が呼ばれ true を返すこと', () async {
+        final result = await service.cancelNotification(1001);
 
+        check(result).isTrue();
         check(fakeLocalNotifications.cancelledIds).deepEquals([1001]);
       });
 
-      test('異常系: 例外発生時に talker.handle が呼ばれること', () async {
+      test('異常系: 例外発生時に talker.handle が呼ばれ false を返すこと', () async {
         fakeLocalNotifications.throwOnCancel = true;
 
-        await service.cancelNotification(1001);
+        final result = await service.cancelNotification(1001);
 
+        check(result).isFalse();
         verify(
           () => mockTalker.handle(
             any<Object>(),
@@ -1058,12 +1065,10 @@ void main() {
         check(result).deepEquals(expected);
       });
 
-      test('異常系: 例外発生時に talker.handle が呼ばれ空リストを返すこと', () async {
+      test('異常系: 例外発生時に talker.handle が呼ばれ例外が伝播されること', () async {
         fakeLocalNotifications.throwOnPendingRequests = true;
 
-        final result = await service.getPendingNotifications();
-
-        check(result).isEmpty();
+        await check(service.getPendingNotifications()).throws<Exception>();
         verify(
           () => mockTalker.handle(
             any<Object>(),

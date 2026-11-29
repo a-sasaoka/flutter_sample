@@ -355,6 +355,125 @@ void main() {
 
       check(emptyText.evaluate().length).equals(1);
     });
+
+    testWidgets('予約一覧の取得失敗時は既存一覧を保持しつつエラーメッセージを表示すること', (tester) async {
+      final spyNotifier = _SpyNotificationNotifier(
+        const NotificationState.data(),
+        pendingNotifications: const [
+          PendingNotificationRequest(10, '残存予約', '内容あり', null),
+        ],
+      );
+
+      await tester.pumpWidget(buildTestWidget(notifier: spyNotifier));
+      await tester.pumpAndSettle();
+
+      // 初回取得成功後、一覧再取得だけ失敗させる
+      spyNotifier.throwOnGetPending = true;
+      await tester.dragUntilVisible(
+        find.byIcon(Icons.refresh_rounded),
+        find.byType(ListView),
+        const Offset(0, -100),
+      );
+      await tester.tap(find.byIcon(Icons.refresh_rounded));
+      await tester.pumpAndSettle();
+
+      check(
+        find.text('エラーが発生しました。アプリの再起動や、時間をおいての実行をお試しください。').evaluate().length,
+      ).equals(1);
+      check(find.text('残存予約').evaluate().length).equals(1);
+      check(find.text('予約済みの通知はありません').evaluate().length).equals(0);
+    });
+
+    testWidgets('予約キャンセル失敗時は失敗SnackBarを表示し、一覧から削除せず再試行できること', (tester) async {
+      final spyNotifier = _SpyNotificationNotifier(
+        const NotificationState.data(),
+        cancelResult: false,
+        pendingNotifications: const [
+          PendingNotificationRequest(10, 'キャンセル失敗テスト', '本文', null),
+        ],
+      );
+
+      await tester.pumpWidget(buildTestWidget(notifier: spyNotifier));
+      await tester.pumpAndSettle();
+
+      await tester.dragUntilVisible(
+        find.byIcon(Icons.cancel_outlined),
+        find.byType(ListView),
+        const Offset(0, -100),
+      );
+      await tester.ensureVisible(find.byIcon(Icons.cancel_outlined).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.cancel_outlined).first);
+      await tester.pumpAndSettle();
+
+      check(find.text('予約通知をキャンセルしました').evaluate().length).equals(0);
+      check(
+        find.text('エラーが発生しました。アプリの再起動や、時間をおいての実行をお試しください。').evaluate().length,
+      ).equals(1);
+      check(find.text('キャンセル失敗テスト').evaluate().length).equals(1);
+    });
+
+    testWidgets('一覧再取得が逆順で完了しても古い応答で最新一覧を上書きせず、破棄後の更新も無視すること', (tester) async {
+      final firstCompleter = Completer<List<PendingNotificationRequest>>();
+      final secondCompleter = Completer<List<PendingNotificationRequest>>();
+      final spyNotifier = _SpyNotificationNotifier(
+        const NotificationState.data(),
+        pendingCompleterQueue: [firstCompleter, secondCompleter],
+      );
+
+      await tester.pumpWidget(buildTestWidget(notifier: spyNotifier));
+      await tester.pump();
+
+      // 1回目の取得待機中に、10秒後予約ボタン経由で2回目の refreshPendingNotifications を開始する
+      await tester.dragUntilVisible(
+        find.byIcon(Icons.alarm_add_rounded),
+        find.byType(ListView),
+        const Offset(0, -100),
+      );
+      await tester.ensureVisible(find.byIcon(Icons.alarm_add_rounded));
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.alarm_add_rounded));
+      await tester.pump();
+      await tester.pump();
+
+      // 2回目（最新）が先に完了
+      secondCompleter.complete(const [
+        PendingNotificationRequest(20, '最新予約', null, null),
+      ]);
+      await tester.pumpAndSettle();
+      await tester.dragUntilVisible(
+        find.text('最新予約'),
+        find.byType(ListView),
+        const Offset(0, -100),
+      );
+      await tester.ensureVisible(find.text('最新予約'));
+      await tester.pumpAndSettle();
+      check(find.text('最新予約').evaluate().length).equals(1);
+
+      // 1回目（古い応答）が遅れて完了しても上書きされないこと
+      firstCompleter.complete(const [
+        PendingNotificationRequest(10, '古い予約', null, null),
+      ]);
+      await tester.pumpAndSettle();
+      check(find.text('最新予約').evaluate().length).equals(1);
+      check(find.text('古い予約').evaluate().length).equals(0);
+
+      // 予約処理中に画面を閉じても、戻り後の refreshPendingNotifications 入口ガードで安全に終了すること
+      final scheduleCompleter = Completer<bool>();
+      spyNotifier.scheduleCompleter = scheduleCompleter;
+      await tester.dragUntilVisible(
+        find.byIcon(Icons.alarm_add_rounded),
+        find.byType(ListView),
+        const Offset(0, 100),
+      );
+      await tester.ensureVisible(find.byIcon(Icons.alarm_add_rounded));
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.alarm_add_rounded));
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox.shrink());
+      scheduleCompleter.complete(true);
+      await tester.pumpAndSettle();
+    });
   });
 }
 
@@ -362,24 +481,34 @@ class _SpyNotificationNotifier extends NotificationNotifier {
   new(
     this._initialState, {
     this.scheduleResult = true,
+    this.cancelResult = true,
     List<PendingNotificationRequest>? pendingNotifications,
     this.pendingNotificationsCompleter,
+    List<Completer<List<PendingNotificationRequest>>>? pendingCompleterQueue,
   }) : pendingNotifications = List<PendingNotificationRequest>.from(
          pendingNotifications ?? const [],
-       );
+       ),
+       pendingCompleterQueue =
+           List<Completer<List<PendingNotificationRequest>>>.from(
+             pendingCompleterQueue ?? const [],
+           );
 
   final NotificationState _initialState;
   final bool scheduleResult;
-  final List<PendingNotificationRequest> pendingNotifications;
+  final bool cancelResult;
+  List<PendingNotificationRequest> pendingNotifications;
   final Completer<List<PendingNotificationRequest>>?
   pendingNotificationsCompleter;
+  List<Completer<List<PendingNotificationRequest>>> pendingCompleterQueue;
+  Completer<bool>? scheduleCompleter;
+  bool throwOnGetPending = false;
   bool _usedInitialCompleter = false;
   int requestPermissionCallCount = 0;
   int getPendingCallCount = 0;
-  final List<NotificationPayload> sentTestNotifications = [];
-  final List<({NotificationPayload payload, DateTime scheduledAt, int id})>
-  scheduledNotifications = [];
-  final List<int> cancelledIds = [];
+  List<NotificationPayload> sentTestNotifications = const [];
+  List<({NotificationPayload payload, DateTime scheduledAt, int id})>
+  scheduledNotifications = const [];
+  List<int> cancelledIds = const [];
 
   @override
   NotificationState build() => _initialState;
@@ -391,7 +520,7 @@ class _SpyNotificationNotifier extends NotificationNotifier {
 
   @override
   Future<void> sendTestNotification(NotificationPayload payload) async {
-    sentTestNotifications.add(payload);
+    sentTestNotifications = [...sentTestNotifications, payload];
   }
 
   @override
@@ -400,23 +529,42 @@ class _SpyNotificationNotifier extends NotificationNotifier {
     required DateTime scheduledAt,
     int id = 1,
   }) async {
-    scheduledNotifications.add((
-      payload: payload,
-      scheduledAt: scheduledAt,
-      id: id,
-    ));
+    final pendingSchedule = scheduleCompleter;
+    if (pendingSchedule != null) {
+      scheduleCompleter = null;
+      return await pendingSchedule.future;
+    }
+    scheduledNotifications = [
+      ...scheduledNotifications,
+      (payload: payload, scheduledAt: scheduledAt, id: id),
+    ];
     return scheduleResult;
   }
 
   @override
-  Future<void> cancelNotification(int id) async {
-    cancelledIds.add(id);
-    pendingNotifications.removeWhere((e) => e.id == id);
+  Future<bool> cancelNotification(int id) async {
+    cancelledIds = [...cancelledIds, id];
+    if (!cancelResult) {
+      return false;
+    }
+    pendingNotifications = [
+      for (final request in pendingNotifications)
+        if (request.id != id) request,
+    ];
+    return true;
   }
 
   @override
   Future<List<PendingNotificationRequest>> getPendingNotifications() async {
     getPendingCallCount++;
+    if (throwOnGetPending) {
+      throw Exception('Fetch pending error');
+    }
+    if (pendingCompleterQueue.isNotEmpty) {
+      final nextCompleter = pendingCompleterQueue.first;
+      pendingCompleterQueue = pendingCompleterQueue.sublist(1);
+      return await nextCompleter.future;
+    }
     final completer = pendingNotificationsCompleter;
     if (completer != null && !_usedInitialCompleter) {
       _usedInitialCompleter = true;

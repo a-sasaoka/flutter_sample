@@ -88,7 +88,7 @@ memos/
 同一端末で複数アカウントが利用されるシナリオにおいて、ユーザー間のメモ混同やプライバシー漏洩を根本防止するため、データベースからUI層まで完全なマルチユーザー分離を実現しています。
 
 - **テーブル定義とマイグレーション**: [memo_table.dart](../lib/src/features/memos/data/memo_table.dart) に `userId` カラム（NOT NULL）を追加（v3）、さらに `category` カラム（Nullable TextColumn）を追加（v4）、並び順永続化用の `sortOrder` カラム（integer、デフォルト 0）を追加（v5）、同秒内更新比較・保護用の `updatedAtMicros` カラム（Nullable IntColumn）を追加（v6）、端末ローカル専用のリマインダー通知日時用の `reminderAt` カラム（Nullable DateTimeColumn）を追加（v7）。[app_database.dart](../lib/src/app/database/app_database.dart) のスキーマバージョンを段階的に安全にアップデートしています。
-- **DAO & Repository のユーザー制限**: [memos_dao.dart](../lib/src/features/memos/data/memos_dao.dart) および [memo_repository.dart](../lib/src/features/memos/data/memo_repository.dart) のすべてのクエリ（一覧取得・カテゴリ絞り込み・作成・更新・削除・並び順更新・未同期メモ抽出）に `userId` を必須指定とし、他ユーザーのメモを一切参照・変更できない構造を担保。リモート同期（`mergeRemoteMemos`）時も端末ローカル専用の `category`・`sortOrder`・`reminderAt` は安全に保持されます。
+- **DAO & Repository のユーザー制限**: [memos_dao.dart](../lib/src/features/memos/data/memos_dao.dart) および [memo_repository.dart](../lib/src/features/memos/data/memo_repository.dart) のすべてのクエリ（一覧取得・カテゴリ絞り込み・作成・更新・削除・並び順更新・未同期メモ抽出）に `userId` を必須指定とし、他ユーザーのメモを一切参照・変更できない構造を担保。リモート同期（`mergeRemoteMemos`）時も端末ローカル専用の `category`・`sortOrder`・`reminderAt` は安全に保持されます。また、`MemoRepository.updateMemo` はタイトル・本文に変更がなくローカル専用列のみ更新する場合、サーバー共有用の `updatedAt` や `isSynced` を変えずリモート再送信も行いません。
 - **Notifier の認証連動**: [memo_notifier.dart](../lib/src/features/memos/application/memo_notifier.dart) は [auth_service.dart](../lib/src/features/auth/application/auth_service.dart) の `currentUserIdProvider` をリアクティブに監視。未ログイン時は即座に空リスト（`[]`）を返却し、ログイン（またはアカウント切り替え）時に現在ログインしているユーザーのメモのみを即時提供します。
 - **退会時の一括物理削除 (Issue #324)**: [memos_dao.dart](../lib/src/features/memos/data/memos_dao.dart) の `deleteAllMemosByUser(String userId)` および [memo_repository.dart](../lib/src/features/memos/data/memo_repository.dart) の `MemoSyncQueue`（`clearUserTokens` / `cancelUserFetches`）・`deleteAllMemosByUser(String userId)` により、退会対象ユーザーのメモ（論理削除済みを含む）のみを他ユーザーデータへ影響を与えずに物理削除します。さらにユーザー単位の削除世代と `CancelToken` による進行中 `/memos` 取得の中止・応答破棄を行い、削除前に開始した取得結果の遅延マージによる再挿入を防ぎます。
 
@@ -111,10 +111,10 @@ AIチャット画面からの自然言語指示に基づき、AIエージェン�
 
 メモ単位でのリマインダー通知予約と、カレンダー上でのスケジュール俯瞰に対応しています。
 
-- **ローカル完結の `reminderAt` 管理とカードバッジ**: [memo_model.dart](../lib/src/features/memos/domain/memo_model.dart) の `reminderAt` は端末ローカル専用属性として保存され、カレンダー上では `reminderAt ?? createdAt` の日付へマッピングされます。[memo_card.dart](../lib/src/features/memos/presentation/widgets/memo_card.dart) では未来日時のリマインダーと期限切れリマインダーを視覚的に区別できるバッジを表示します。
-- **共通フォーム・バリデーション・通知権限案内**: [memo_form_bottom_sheet.dart](../lib/src/features/memos/presentation/widgets/memo_form_bottom_sheet.dart) で日付/時刻ピッカー、クリア、過去日時バリデーションを提供し、通知スイッチON時にOSの通知権限状態を確認（拒否時は設定画面への導線を表示）します。カレンダー表示中にFABから作成すると、選択中の日付がリマインダー候補日として引き継がれます。
+- **ローカル完結の `reminderAt` 管理とカードバッジ**: [memo_model.dart](../lib/src/features/memos/domain/memo_model.dart) の `reminderAt` は端末ローカル専用属性として保存され、カレンダー（[memo_calendar_view.dart](../lib/src/features/memos/presentation/widgets/memo_calendar_view.dart)）上では `reminderAt ?? createdAt` の日付へマッピングされます。カレンダーのセル照合では `TableCalendar` の UTC 暦日キーをそのまま参照し、日付選択時は端末のローカル暦日として親画面へ渡します。[memo_card.dart](../lib/src/features/memos/presentation/widgets/memo_card.dart) では未来日時のリマインダーと期限切れリマインダーを視覚的に区別できるバッジを表示し、Core 層の [app_lifecycle_provider.dart](../lib/src/core/utils/app_lifecycle_provider.dart) によるアプリ復帰時再判定と期限到来タイマーにより表示中の期限切れ切替を自動更新します。
+- **共通フォーム・バリデーション・通知権限案内**: [memo_form_bottom_sheet.dart](../lib/src/features/memos/presentation/widgets/memo_form_bottom_sheet.dart) で日付/時刻ピッカー（上下限クランプ対応）、クリア、過去日時バリデーションを提供し、通知スイッチON時の権限確認に加えて既存リマインダー編集時にも拒否状態なら設定案内バナーを表示します。保存時はモーダル状態（`isCurrent`）確認による誤 `pop` 防止とローカル保存失敗時のフォーム内エラー表示を備え、カレンダー表示中にFABから作成すると選択中の日付がリマインダー候補日として引き継がれます。
 - **フィルタ非依存の自動スケジュール調停**: [memo_reminder_coordinator.dart](../lib/src/features/notification/application/memo_reminder_coordinator.dart) が `memoRepository.watchAllMemos(userId)` を監視するため、UI上で検索やタグ絞り込みを行っても他メモの予約通知が誤キャンセルされません。サインアウト／アカウント切替時は `notificationCleanupEpochProvider` の完了を待ってから再予約を行います。詳細は [通知仕様書 (notification.md)](./notification.md) を参照してください。
-- **通知タップによる対象メモ編集ディープリンク**: 予約通知タップ時のペイロード `/memos?memoId=<id>` を [memos_tab_routes.dart](../lib/src/app/router/routes/memos_tab_routes.dart) で受け取り、[memo_screen.dart](../lib/src/features/memos/presentation/memo_screen.dart) にて `isAppUnlockedProvider` の解除を待ってから対象メモの編集ボトムシートを自動で開きます（絞り込み外のメモも `getLocalMemos` でフォールバック検索し、削除済み等で見つからない場合はエラー通知を表示）。
+- **通知タップによる対象メモ編集ディープリンク**: 予約通知タップ時のペイロード `/memos?memoId=<id>` を [memos_tab_routes.dart](../lib/src/app/router/routes/memos_tab_routes.dart) で受け取り、[memo_screen.dart](../lib/src/features/memos/presentation/memo_screen.dart) にて `isAppUnlockedProvider` の解除を待ってから対象メモの編集ボトムシートを自動で開きます（絞り込み外のメモも `getLocalMemos` でフォールバック検索し、待機中のユーザー切替抑止・取得失敗時の再試行付きエラー通知・削除済み等の未存在通知・同一 `memoId` 再タップリセットに対応）。
 
 ---
 
@@ -125,14 +125,14 @@ AIチャット画面からの自然言語指示に基づき、AIエージェン�
 - **Unit Test**:
   - `AppDatabase`: スキーマバージョン 3, 4, 5, 6, および 7 への安全な冪等マイグレーション検証（[app_database_test.dart](../test/src/app/database/app_database_test.dart)）。
   - `MemosDao`: カテゴリ・未同期絞り込み、新規追加時の順序シフト（`shiftSortOrders`）、一括並び替え（`updateSortOrders`）、削除復元（`restoreMemo`）、`reminderAt` のローカル保存・マージ時保持、特定ユーザーの全メモ物理削除（`deleteAllMemosByUser`）・削除世代による古いリモートマージ拒否の正確性検証（[memos_dao_test.dart](../test/src/features/memos/data/memos_dao_test.dart)）。
-  - `MemoRepository`: オフライン保存、エラー時のリトライフラグ、リモートデータとのマージロジック、新規メモ先頭採番、`updateMemo`（`reminderAt` クリア含む）や並び替え一括保存、Undo復元、未完了同期トークン無効化・進行中取得のキャンセル・削除世代／認証再確認による遅延応答破棄・退会時一括物理削除、および複数ユーザー間での完全データ分離の検証（[memo_repository_test.dart](../test/src/features/memos/data/memo_repository_test.dart)）。
+  - `MemoRepository`: オフライン保存、エラー時のリトライフラグ、リモートデータとのマージロジック、新規メモ先頭採番、`updateMemo`（`reminderAt`・`category` のローカル専用更新時の再送信抑止・解除含む）や並び替え一括保存、Undo復元、未完了同期トークン無効化・進行中取得のキャンセル・削除世代／認証再確認による遅延応答破棄・退会時一括物理削除、および複数ユーザー間での完全データ分離の検証（[memo_repository_test.dart](../test/src/features/memos/data/memo_repository_test.dart)）。
   - `MemoFilterNotifier`: 検索クエリ、カテゴリ選択、未同期フラグ、カスタム順を含むソート順の更新・リセットおよびアクティブフィルタ判定の検証（[memo_filter_notifier_test.dart](../test/src/features/memos/application/memo_filter_notifier_test.dart)）。
   - `MemoNotifier`: 追加・更新・削除・同期命令後の状態更新、未ログイン時の空配列返却、ログイン時のユーザー別メモ読み込み、Optimistic UI 並び替えとロールバック、Undo復元の検証（[memo_notifier_test.dart](../test/src/features/memos/application/memo_notifier_test.dart)）。
-  - `MemoReminderCoordinator`: リマインダー通知予約・再予約・削除/過去日時時の差分キャンセル、サインアウト時のクリーンアップ完了待ち協調の検証（[memo_reminder_coordinator_test.dart](../test/src/features/notification/application/memo_reminder_coordinator_test.dart)）。
+  - `MemoReminderCoordinator`: リマインダー通知予約・再予約・削除/過去日時時の差分キャンセル、連続アカウント切替とサインアウト完了待ち協調・競合取り消し・失敗時自動再同期の検証（[memo_reminder_coordinator_test.dart](../test/src/features/notification/application/memo_reminder_coordinator_test.dart)）。
 - **Widget Test**:
   - `MemoScreen`: 空状態の表示、ボトムシートでの新規作成・更新入力、同期ボタンの動作。
   - `MemoScreen (検索・タグ絞り込み・ソート)`: 400ms デバウンス検索、FilterChip によるカテゴリおよび未同期絞り込み、一致ハイライト表示、検索結果0件時の条件クリアボタンの動作、新規作成ダイアログでのカテゴリ保存の検証。
-  - `MemoScreen (カレンダー・リマインダー・ディープリンク)`: リスト⇄カレンダー表示切替、日付選択・フォーマット切替・ページ送・範囲外クランプ・地域フォールバック、日時ピッカー・過去日時バリデーション・通知権限確認、`memoId` ディープリンク（ロック解除待機・フォールバック検索・未存在エラー）の検証。
+  - `MemoScreen (カレンダー・リマインダー・ディープリンク・MemoCard)`: リスト⇄カレンダー表示切替、UTC日キー照合・端末暦日選択・フォーマット切替・ページ送・範囲外クランプ・地域フォールバック、日時ピッカー（時刻変更・上限クランプ）・過去日時バリデーション・権限拒否警告・保存エラー＆誤pop防止・タイマーおよび復帰時の期限切れバッジ更新、`memoId` ディープリンク（ロック解除待機・再タップ・フォールバック検索・取得エラー再試行・ユーザー切替抑止）の検証。
   - `MemoScreen (並び替え・削除・Undo)`: ドラッグハンドルの活性/非活性切り替え、カスタムソートメニュー選択、右から左スワイプおよびキーボードフォーカスの削除ボタンによる削除、SnackBar の「元に戻す」タップによる復元およびエラー時再試行・タブ切り替え復帰動作の検証（[memo_screen_test.dart](../test/src/features/memos/presentation/memo_screen_test.dart)）。
 - **Golden Test**:
   - `MemoScreen`: メモ一覧画面（データあり/空/検索キーワード一致ハイライト/カテゴリタグ絞り込み/検索結果0件）およびカレンダー表示（ライト/ダーク・マーカー色分け・リマインダーバッジ）の表示確認（[memo_screen_golden_test.dart](../test/src/features/memos/presentation/memo_screen_golden_test.dart)）。

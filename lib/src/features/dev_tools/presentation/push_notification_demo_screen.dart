@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
+import 'package:flutter_sample/src/core/ui/error_handler.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/ui/snackbar_extension.dart';
 import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
@@ -25,18 +26,27 @@ class PushNotificationDemoScreen extends HookConsumerWidget {
     final notificationState = ref.watch(notificationProvider);
     final pendingNotifications = useState<List<PendingNotificationRequest>>([]);
     final isLoadingPending = useState(false);
+    final pendingLoadError = useState<Object?>(null);
+    final requestSeq = useRef(0);
 
     Future<void> refreshPendingNotifications() async {
+      if (!context.mounted) return;
+      final requestId = ++requestSeq.value;
       isLoadingPending.value = true;
+      pendingLoadError.value = null;
       try {
         final list = await ref
             .read(notificationProvider.notifier)
             .getPendingNotifications();
-        if (context.mounted) {
+        if (context.mounted && requestId == requestSeq.value) {
           pendingNotifications.value = list;
         }
+      } on Object catch (e) {
+        if (context.mounted && requestId == requestSeq.value) {
+          pendingLoadError.value = e;
+        }
       } finally {
-        if (context.mounted) {
+        if (context.mounted && requestId == requestSeq.value) {
           isLoadingPending.value = false;
         }
       }
@@ -312,6 +322,17 @@ class PushNotificationDemoScreen extends HookConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 8),
+                      if (pendingLoadError.value case final Object error)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(
+                            ErrorHandler.message(context, error),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                          ),
+                        ),
                       if (isLoadingPending.value &&
                           pendingNotifications.value.isEmpty)
                         const Center(
@@ -320,7 +341,8 @@ class PushNotificationDemoScreen extends HookConsumerWidget {
                             child: CircularProgressIndicator(),
                           ),
                         )
-                      else if (pendingNotifications.value.isEmpty)
+                      else if (pendingNotifications.value.isEmpty &&
+                          pendingLoadError.value == null)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           child: Text(
@@ -347,15 +369,18 @@ class PushNotificationDemoScreen extends HookConsumerWidget {
                               tooltip: l10n.devNotificationCancel,
                               icon: const Icon(Icons.cancel_outlined),
                               onPressed: () async {
-                                await ref
+                                final cancelled = await ref
                                     .read(notificationProvider.notifier)
                                     .cancelNotification(request.id);
-                                if (context.mounted) {
+                                if (!context.mounted) return;
+                                if (cancelled) {
                                   context.showSuccessSnackBar(
                                     l10n.devNotificationCancelled,
                                   );
+                                  await refreshPendingNotifications();
+                                } else {
+                                  context.showErrorSnackBar(l10n.errorUnknown);
                                 }
-                                await refreshPendingNotifications();
                               },
                             ),
                           );

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'
+    show PendingNotificationRequest;
 import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
@@ -27,6 +29,8 @@ typedef _DesiredReminder = ({
 /// 🔔 ログイン中ユーザーのメモ（未来の reminderAt）と OS 側の予約ローカル通知を同期するコーディネーター
 @Riverpod(keepAlive: true)
 class MemoReminderCoordinator extends _$MemoReminderCoordinator {
+  static const int _maxSyncRetries = 3;
+
   int _syncGeneration = 0;
   String? _lastUserId;
   bool _lastIsAuthenticated = false;
@@ -34,6 +38,48 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
   String? _subscribedUserId;
   StreamSubscription<List<MemoModel>>? _memoSubscription;
   Future<void> _syncQueue = Future<void>.value();
+  Timer? _retryTimer;
+  int _retryAttempt = 0;
+
+  void _cancelRetryTimer() {
+    _retryTimer?.cancel();
+    _retryTimer = null;
+  }
+
+  void _resetSyncRetryState() {
+    _cancelRetryTimer();
+    _retryAttempt = 0;
+  }
+
+  void _scheduleSyncRetry(
+    String userId,
+    int expectedGeneration,
+    List<MemoModel> memos,
+  ) {
+    if (!_canRunForUser(userId, expectedGeneration)) {
+      return;
+    }
+    if (_retryAttempt >= _maxSyncRetries) {
+      ref.read(loggerProvider).warning('メモリマインダー同期のリトライ上限に達しました');
+      return;
+    }
+    _retryAttempt++;
+    _cancelRetryTimer();
+    final delay = ref.read(notificationRetryDelayProvider);
+    _retryTimer = Timer(delay, () {
+      if (!_canRunForUser(userId, expectedGeneration)) {
+        return;
+      }
+      unawaited(
+        _enqueueSync(() async {
+          if (!_canRunForUser(userId, expectedGeneration)) {
+            return;
+          }
+          await _syncReminders(userId, expectedGeneration, memos);
+        }),
+      );
+    });
+  }
 
   Future<void> _enqueueSync(Future<void> Function() action) {
     final nextTask = _syncQueue
@@ -54,10 +100,13 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
   @override
   void build() {
     ref.onDispose(() {
+      _cancelRetryTimer();
       unawaited(_memoSubscription?.cancel());
       _memoSubscription = null;
       _subscribedUserId = null;
     });
+    // デフォルトのリトライ遅延プロバイダー参照を維持し、失敗時は同じ経路で待機する
+    ref.read(notificationRetryDelayProvider);
 
     _lastUserId = ref.read(currentUserIdProvider);
     _lastIsAuthenticated = ref.read(isAuthenticatedProvider);
@@ -97,6 +146,7 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
       // ログアウトまたは別アカウント切替時は、NotificationNotifier による
       // cancelAllNotifications() の完了を待ってから新ユーザーの再予約を開始する
       _syncGeneration++;
+      _resetSyncRetryState();
       unawaited(_memoSubscription?.cancel());
       _memoSubscription = null;
       _subscribedUserId = null;
@@ -131,6 +181,7 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
     // フィルタ適用中も他メモのリマインダー通知が消えないよう保護する
     _memoSubscription = repository.watchAllMemos(userId).listen((memos) {
       final taskGen = _syncGeneration;
+      _resetSyncRetryState();
       unawaited(
         _enqueueSync(() async {
           if (!_canRunForUser(userId, taskGen)) {
@@ -182,7 +233,13 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
       );
     }
 
-    final pendingRequests = await service.getPendingNotifications();
+    final List<PendingNotificationRequest> pendingRequests;
+    try {
+      pendingRequests = await service.getPendingNotifications();
+    } on Object {
+      _scheduleSyncRetry(userId, expectedGeneration, memos);
+      rethrow;
+    }
     if (!_canRunForUser(userId, expectedGeneration)) {
       return;
     }
@@ -216,13 +273,18 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
       }
     }
 
+    var hasOperationFailure = false;
+
     // 1. 削除・リマインダー解除・過去化したメモ由来通知をキャンセル
     for (final existing in existingMemoPendingById.values) {
       if (!_canRunForUser(userId, expectedGeneration)) {
         return;
       }
       if (!desiredById.containsKey(existing.id)) {
-        await service.cancelNotification(existing.id);
+        final cancelled = await service.cancelNotification(existing.id);
+        if (!cancelled) {
+          hasOperationFailure = true;
+        }
       }
     }
 
@@ -252,7 +314,7 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
         }
       }
 
-      await service.scheduleNotification(
+      final scheduled = await service.scheduleNotification(
         id: desired.id,
         payload: NotificationPayload(
           path: desired.path,
@@ -266,6 +328,21 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
         ),
         scheduledAt: desired.reminderAt,
       );
+      if (!_canRunForUser(userId, expectedGeneration)) {
+        if (scheduled) {
+          await service.cancelNotification(desired.id);
+        }
+        return;
+      }
+      if (!scheduled && desired.reminderAt.isAfter(clock())) {
+        hasOperationFailure = true;
+      }
+    }
+
+    if (hasOperationFailure) {
+      _scheduleSyncRetry(userId, expectedGeneration, memos);
+    } else {
+      _resetSyncRetryState();
     }
   }
 }

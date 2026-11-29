@@ -63,31 +63,59 @@ class MemoScreen extends HookConsumerWidget {
 
     // 🔔 通知タップ等で memoId が指定された場合、アプリロック解除後に対象メモの編集シートを開く
     useEffect(() {
-      if (!hasMemoIdAction ||
-          !isUnlocked ||
-          handledMemoIdRef.value == targetMemoId) {
+      if (!hasMemoIdAction) {
+        handledMemoIdRef.value = null;
+        return null;
+      }
+      if (!isUnlocked || handledMemoIdRef.value == targetMemoId) {
         return null;
       }
       if (memosAsyncValue case AsyncData(value: final memos)) {
         handledMemoIdRef.value = targetMemoId;
+        final targetId = targetMemoId;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!context.mounted) {
             return;
           }
           context.replace('/memos');
-          unawaited(() async {
-            var targetMemo = memos
-                .where((m) => m.id == targetMemoId)
-                .firstOrNull;
+          Future<void> openTargetMemo() async {
+            var targetMemo = memos.where((m) => m.id == targetId).firstOrNull;
             if (targetMemo == null) {
               final userId = ref.read(currentUserIdProvider);
               if (userId != null) {
-                final allLocal = await ref
-                    .read(memoRepositoryProvider)
-                    .getLocalMemos(userId);
-                targetMemo = allLocal
-                    .where((m) => m.id == targetMemoId)
-                    .firstOrNull;
+                try {
+                  final allLocal = await ref
+                      .read(memoRepositoryProvider)
+                      .getLocalMemos(userId);
+                  if (ref.read(currentUserIdProvider) != userId) {
+                    return;
+                  }
+                  targetMemo = allLocal
+                      .where((m) => m.id == targetId)
+                      .firstOrNull;
+                } on Exception catch (e, st) {
+                  ref
+                      .read(loggerProvider)
+                      .handle(e, st, '通知対象メモのローカル取得に失敗しました');
+                  if (context.mounted) {
+                    context.showSnackBar(
+                      ErrorHandler.message(context, e),
+                      type: SnackBarType.error,
+                      action: SnackBarAction(
+                        label: l10n.retry,
+                        textColor: Theme.of(context)
+                            .colorScheme
+                            .onErrorContainer,
+                        onPressed: () {
+                          if (context.mounted) {
+                            unawaited(openTargetMemo());
+                          }
+                        },
+                      ),
+                    );
+                  }
+                  return;
+                }
               }
             }
             if (!context.mounted) {
@@ -98,7 +126,9 @@ class MemoScreen extends HookConsumerWidget {
             } else {
               context.showErrorSnackBar(l10n.memoNotFound);
             }
-          }());
+          }
+
+          unawaited(openTargetMemo());
         });
       }
       return null;

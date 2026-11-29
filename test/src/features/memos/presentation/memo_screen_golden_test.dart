@@ -1,5 +1,7 @@
 import 'package:alchemist/alchemist.dart';
+import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/src/core/config/app_theme.dart';
@@ -12,6 +14,7 @@ import 'package:flutter_sample/src/features/memos/domain/memo_category.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_filter_state.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_model.dart';
 import 'package:flutter_sample/src/features/memos/presentation/memo_screen.dart';
+import 'package:flutter_sample/src/features/memos/presentation/widgets/memo_calendar_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -348,11 +351,12 @@ void main() {
       pumpBeforeTest: (tester) async {
         await tester.pumpAndSettle();
         final buttons = find.byIcon(Icons.calendar_month);
-        final count = buttons.evaluate().length;
-        for (var i = 0; i < count; i++) {
+        check(buttons).findsExactly(2);
+        for (var i = 0; i < 2; i++) {
           await tester.tap(buttons.at(i));
         }
         await tester.pumpAndSettle();
+        check(find.byType(MemoCalendarView)).findsExactly(2);
       },
       builder: () => GoldenTestGroup(
         children: [

@@ -46,6 +46,7 @@ import 'package:flutter_sample/src/features/map/presentation/map_screen.dart';
 import 'package:flutter_sample/src/features/memos/data/memo_repository.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_model.dart';
 import 'package:flutter_sample/src/features/memos/presentation/memo_screen.dart';
+import 'package:flutter_sample/src/features/memos/presentation/widgets/memo_form_bottom_sheet.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_state.dart';
 import 'package:flutter_sample/src/features/notification/domain/notification_payload.dart';
@@ -747,7 +748,18 @@ void main() {
 
         check(find.byType(MemoScreen)).findsOne();
         check(find.text('Edit Memo')).findsOne();
-        check(find.text('通知対象メモ')).findsAny();
+        final formEditableTexts = tester
+            .widgetList<EditableText>(
+              find.descendant(
+                of: find.byType(MemoFormBottomSheet),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .map((widget) => widget.controller.text)
+            .toList();
+        check(formEditableTexts)
+          ..contains('通知対象メモ')
+          ..contains('通知から開く本文');
 
         await teardownWidget(tester, container);
       },

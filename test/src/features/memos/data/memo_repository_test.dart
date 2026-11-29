@@ -3668,7 +3668,12 @@ void main() {
       test('addMemo / updateMemo で reminderAt の設定・変更・維持・解除ができること', () async {
         final container = createContainer(isOnline: false);
         addTearDown(container.dispose);
-        final repository = container.read(memoRepositoryProvider);
+        final subscription = container.listen(
+          memoRepositoryProvider,
+          (_, _) {},
+        );
+        addTearDown(subscription.close);
+        final repository = subscription.read();
 
         final initialReminder = DateTime(2026, 5, 2, 9, 30);
         final updatedReminder = DateTime(2026, 5, 3, 18);
@@ -3720,7 +3725,12 @@ void main() {
         () async {
           final container = createContainer();
           addTearDown(container.dispose);
-          final repository = container.read(memoRepositoryProvider);
+          final subscription = container.listen(
+            memoRepositoryProvider,
+            (_, _) {},
+          );
+          addTearDown(subscription.close);
+          final repository = subscription.read();
 
           final localReminder = DateTime(2026, 5, 10, 8, 15);
           await repository.addMemo(

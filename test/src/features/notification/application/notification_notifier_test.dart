@@ -86,7 +86,8 @@ void main() {
     when(() => mockService.onTokenRefresh)
         .thenAnswer((_) => tokenRefreshController.stream);
     when(() => mockService.deleteToken()).thenAnswer((_) async {});
-    when(() => mockService.cancelAllNotifications()).thenAnswer((_) async {});
+    when(() => mockService.cancelAllNotifications())
+        .thenAnswer((_) async => true);
     when(
       () => mockService.scheduleNotification(
         id: any(named: 'id'),
@@ -94,7 +95,8 @@ void main() {
         scheduledAt: any(named: 'scheduledAt'),
       ),
     ).thenAnswer((_) async => true);
-    when(() => mockService.cancelNotification(any())).thenAnswer((_) async {});
+    when(() => mockService.cancelNotification(any()))
+        .thenAnswer((_) async => true);
     when(() => mockService.getPendingNotifications())
         .thenAnswer((_) async => const []);
   });
@@ -103,13 +105,15 @@ void main() {
     await tokenRefreshController.close();
   });
 
-  ProviderContainer createContainer() {
+  ProviderContainer createContainer({Duration? retryDelay}) {
     final container = ProviderContainer(
       overrides: [
         pushNotificationServiceProvider.overrideWithValue(mockService),
         timezoneInitializerProvider.overrideWithValue(mockTimezoneInitializer),
         routerProvider.overrideWithValue(mockRouter),
         loggerProvider.overrideWithValue(mockTalker),
+        if (retryDelay != null)
+          notificationRetryDelayProvider.overrideWithValue(retryDelay),
         currentUserIdProvider.overrideWith(
           (ref) => ref.watch(testUserIdProvider),
         ),
@@ -652,8 +656,8 @@ void main() {
         await pumpEventQueue();
         clearInteractions(mockService);
 
-        final cleanupCompleter1 = Completer<void>();
-        final cleanupCompleter2 = Completer<void>();
+        final cleanupCompleter1 = Completer<bool>();
+        final cleanupCompleter2 = Completer<bool>();
         var cleanupCallCount = 0;
         when(() => mockService.cancelAllNotifications()).thenAnswer((_) {
           cleanupCallCount++;
@@ -680,7 +684,7 @@ void main() {
         check(container.read(notificationCleanupEpochProvider)).equals(0);
 
         // 3. 1件目完了だけではエポック更新・getToken は走らず、2件目の消去が開始される
-        cleanupCompleter1.complete();
+        cleanupCompleter1.complete(true);
         await pumpEventQueue();
 
         verify(() => mockService.cancelAllNotifications()).called(1);
@@ -688,7 +692,7 @@ void main() {
         check(container.read(notificationCleanupEpochProvider)).equals(0);
 
         // 4. 2件目完了後にエポックが更新され、最新ユーザー C の初期化のみ 1 回実行される
-        cleanupCompleter2.complete();
+        cleanupCompleter2.complete(true);
         await pumpEventQueue();
 
         check(container.read(notificationCleanupEpochProvider)).equals(1);
@@ -700,7 +704,7 @@ void main() {
         await pumpEventQueue();
         clearInteractions(mockService);
 
-        final cleanupCompleter = Completer<void>();
+        final cleanupCompleter = Completer<bool>();
         when(() => mockService.cancelAllNotifications())
             .thenAnswer((_) => cleanupCompleter.future);
         when(() => mockService.getToken())
@@ -731,12 +735,73 @@ void main() {
 
         verifyNever(() => mockService.getToken());
 
-        cleanupCompleter.complete();
+        cleanupCompleter.complete(true);
         await pumpEventQueue();
 
         check(container.read(notificationCleanupEpochProvider)).equals(1);
         verify(() => mockService.getToken()).called(1);
       });
+
+      test(
+        'cancelAllNotifications が失敗したときは完了扱いとせず再試行し、成功時のみエポック更新・初期化されること',
+        () async {
+          final container = createContainer(
+            retryDelay: const Duration(milliseconds: 10),
+          );
+          await pumpEventQueue();
+          clearInteractions(mockService);
+
+          var cancelAttempts = 0;
+          when(() => mockService.cancelAllNotifications())
+              .thenAnswer((_) async {
+                cancelAttempts++;
+                return cancelAttempts >= 2;
+              });
+          when(() => mockService.getToken())
+              .thenAnswer((_) async => 'recovered_token');
+
+          container.read(testUserIdProvider.notifier).userId = 'user_retry';
+          container.read(currentUserIdProvider);
+          await pumpEventQueue();
+
+          // 1回目は失敗したため完了エポックも _init も進まない
+          check(cancelAttempts).equals(1);
+          check(container.read(notificationCleanupEpochProvider)).equals(0);
+          verifyNever(() => mockService.getToken());
+
+          // リトライ待機後に成功し、完了エポック更新と初期化が行われる
+          await Future<void>.delayed(const Duration(milliseconds: 30));
+          await pumpEventQueue();
+
+          check(cancelAttempts).equals(2);
+          check(container.read(notificationCleanupEpochProvider)).equals(1);
+          verify(() => mockService.getToken()).called(1);
+        },
+      );
+
+      test(
+        'cancelAllNotifications の失敗がリトライ上限を超えた場合は警告ログを出し未完了を維持すること',
+        () async {
+          final container = createContainer(
+            retryDelay: const Duration(milliseconds: 5),
+          );
+          await pumpEventQueue();
+          clearInteractions(mockService);
+
+          when(() => mockService.cancelAllNotifications())
+              .thenAnswer((_) async => false);
+          when(() => mockTalker.warning(any<dynamic>())).thenReturn(null);
+
+          container.read(testUserIdProvider.notifier).userId = 'user_fail';
+          container.read(currentUserIdProvider);
+          await Future<void>.delayed(const Duration(milliseconds: 80));
+          await pumpEventQueue();
+
+          verify(() => mockService.cancelAllNotifications()).called(4);
+          check(container.read(notificationCleanupEpochProvider)).equals(0);
+          verify(() => mockTalker.warning('ローカル通知の一括消去リトライ上限に達しました')).called(1);
+        },
+      );
     });
 
     group('スケジュール通知メソッド', () {
@@ -775,8 +840,13 @@ void main() {
         final pending = await notifier.getPendingNotifications();
         check(pending).deepEquals(pendingList);
 
-        await notifier.cancelNotification(42);
+        final cancelled = await notifier.cancelNotification(42);
+        check(cancelled).isTrue();
         verify(() => mockService.cancelNotification(42)).called(1);
+
+        when(() => mockService.cancelNotification(99))
+            .thenAnswer((_) async => false);
+        check(await notifier.cancelNotification(99)).isFalse();
       });
     });
   });

@@ -292,22 +292,26 @@ class PushNotificationService {
   }
 
   /// 全ての表示中ローカル通知・通知バナー・スケジュール済み通知を消去
-  Future<void> cancelAllNotifications() async {
+  Future<bool> cancelAllNotifications() async {
     try {
       await _localNotifications.cancelAll();
       _talker.info('🔔 全てのローカル通知を消去しました');
+      return true;
     } on Object catch (e, st) {
       _talker.handle(e, st, 'ローカル通知の消去に失敗しました');
+      return false;
     }
   }
 
   /// 指定した ID の予約済みローカル通知をキャンセル
-  Future<void> cancelNotification(int id) async {
+  Future<bool> cancelNotification(int id) async {
     try {
       await _localNotifications.cancel(id: id);
       _talker.info('🔔 予約通知をキャンセルしました (id: $id)');
+      return true;
     } on Object catch (e, st) {
       _talker.handle(e, st, '予約通知のキャンセルに失敗しました (id: $id)');
+      return false;
     }
   }
 
@@ -317,7 +321,7 @@ class PushNotificationService {
       return await _localNotifications.pendingNotificationRequests();
     } on Object catch (e, st) {
       _talker.handle(e, st, '予約済みローカル通知の一覧取得に失敗しました');
-      return const [];
+      rethrow;
     }
   }
 
