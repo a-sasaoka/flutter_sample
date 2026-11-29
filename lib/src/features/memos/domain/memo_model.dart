@@ -17,5 +17,6 @@ sealed class MemoModel with _$MemoModel {
     @Default(false) bool isSynced,
     MemoCategory? category,
     @Default(0) int sortOrder,
+    DateTime? reminderAt,
   }) = _MemoModel;
 }

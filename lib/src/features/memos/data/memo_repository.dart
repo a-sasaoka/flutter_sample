@@ -126,6 +126,7 @@ class MemoRepository {
     String content,
     String userId, {
     MemoCategory? category,
+    DateTime? reminderAt,
   }) async {
     final now = _clock();
 
@@ -145,6 +146,7 @@ class MemoRepository {
         updatedAtMicros: drift.Value(now.microsecondsSinceEpoch),
         category: drift.Value(category),
         sortOrder: const drift.Value(0),
+        reminderAt: drift.Value(reminderAt),
       ),
     );
 
@@ -171,6 +173,7 @@ class MemoRepository {
     String content,
     String userId, {
     drift.Value<MemoCategory?> category = const drift.Value.absent(),
+    drift.Value<DateTime?> reminderAt = const drift.Value.absent(),
   }) async {
     final now = _clock();
 
@@ -185,6 +188,7 @@ class MemoRepository {
         updatedAtMicros: drift.Value(now.microsecondsSinceEpoch),
         isSynced: const drift.Value(false),
         category: category,
+        reminderAt: reminderAt,
       ),
     );
 
@@ -512,6 +516,7 @@ class MemoRepository {
       isSynced: memo.isSynced,
       category: memo.category,
       sortOrder: memo.sortOrder,
+      reminderAt: memo.reminderAt,
     );
   }
 

@@ -319,6 +319,7 @@ class MemosDao extends DatabaseAccessor<AppDatabase> with _$MemosDaoMixin {
               isSynced: const Value(true),
               category: Value(localMemo?.category),
               sortOrder: Value(sortOrder),
+              reminderAt: Value(localMemo?.reminderAt),
             ),
           );
         }

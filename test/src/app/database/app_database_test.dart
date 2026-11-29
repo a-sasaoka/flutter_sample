@@ -22,8 +22,8 @@ void main() {
       await database.close();
     });
 
-    test('schemaVersion returns 6', () {
-      check(database.schemaVersion).equals(6);
+    test('schemaVersion returns 7', () {
+      check(database.schemaVersion).equals(7);
     });
 
     test('onUpgrade migration strategy executes without error', () async {
@@ -32,7 +32,7 @@ void main() {
 
       // 実際には Migrator インスタンスが必要だが、モックやダミーで呼び出しだけ確認
       // ここでは、onUpgrade が例外なく実行されることをテストし、カバレッジを通す
-      await strategy.onUpgrade(database.createMigrator(), 1, 6);
+      await strategy.onUpgrade(database.createMigrator(), 1, 7);
 
       // 前後のフックもカバレッジのために実行
       // onCreate は AppDatabase インスタンス作成時に暗黙的に呼ばれているが、明示的にも呼ぶ
@@ -259,6 +259,51 @@ void main() {
         await database.migration.onUpgrade(database.createMigrator(), 5, 6);
       },
     );
+
+    test('onUpgrade (from 6 to 7): reminder_at カラムが追加され既存行が保持されること', () async {
+      // v6 状態の memos テーブルを再現する
+      await database.customStatement('DROP TABLE memos;');
+      await database.customStatement('''
+        CREATE TABLE memos (
+          id TEXT NOT NULL PRIMARY KEY,
+          user_id TEXT NOT NULL DEFAULT '',
+          title TEXT NOT NULL,
+          content TEXT NOT NULL,
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL,
+          updated_at_micros INTEGER NULL,
+          is_deleted INTEGER NOT NULL DEFAULT 0,
+          is_synced INTEGER NOT NULL DEFAULT 0,
+          category TEXT NULL,
+          sort_order INTEGER NOT NULL DEFAULT 0
+        );
+      ''');
+
+      await database.customStatement('''
+        INSERT INTO memos (id, user_id, title, content, created_at, updated_at, updated_at_micros, is_deleted, is_synced, category, sort_order)
+        VALUES ('memo-1', 'user-1', 'メモ1', '内容', 1000, 2000, 2000000000, 0, 1, 'work', 0);
+      ''');
+
+      // マイグレーション実行 (from 6 to 7)
+      await database.migration.onUpgrade(database.createMigrator(), 6, 7);
+
+      final columns = await database
+          .customSelect('PRAGMA table_info(memos);')
+          .get();
+      final hasReminderAt = columns.any(
+        (row) => row.read<String>('name') == 'reminder_at',
+      );
+      check(hasReminderAt).isTrue();
+
+      final memos = await database.select(database.memos).get();
+      check(memos.length).equals(1);
+      check(memos.first.id).equals('memo-1');
+      check(memos.first.reminderAt).isNull();
+      check(memos.first.updatedAtMicros).equals(2000000000);
+
+      // 冪等性の確認: 既に reminder_at が存在する場合に再実行してもエラーにならないこと
+      await database.migration.onUpgrade(database.createMigrator(), 6, 7);
+    });
 
     test('テーブル操作の基本テスト (CRUD)', () async {
       // Create

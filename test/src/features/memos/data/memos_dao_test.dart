@@ -1777,5 +1777,61 @@ void main() {
         check(freshMemos.single.id).equals('fresh-remote-1');
       });
     });
+
+    group('reminderAt', () {
+      test('【正常系】reminderAt の挿入・更新・解除およびリモートマージ時のローカル値保持ができること', () async {
+        final now = DateTime(2026, 11, 29, 10);
+        final initialReminder = DateTime(2026, 11, 30, 9);
+        final updatedReminder = DateTime(2026, 12, 1, 18, 30);
+
+        await dao.insertMemo(
+          MemosCompanion.insert(
+            id: 'reminder-memo-1',
+            userId: testUserId,
+            title: '予定メモ',
+            content: '会議',
+            createdAt: now,
+            updatedAt: now,
+            isSynced: const Value(true),
+            reminderAt: Value(initialReminder),
+          ),
+        );
+
+        var memo = await dao.getMemoById('reminder-memo-1', testUserId);
+        check(memo.reminderAt).equals(initialReminder);
+
+        await dao.updateMemo(
+          'reminder-memo-1',
+          testUserId,
+          MemosCompanion(reminderAt: Value(updatedReminder)),
+        );
+        memo = await dao.getMemoById('reminder-memo-1', testUserId);
+        check(memo.reminderAt).equals(updatedReminder);
+
+        // リモートから新しい更新が来てもローカルの reminderAt が保持されること
+        await dao.mergeRemoteMemos(testUserId, [
+          {
+            'id': 'reminder-memo-1',
+            'title': 'リモート更新タイトル',
+            'content': 'リモート更新本文',
+            'createdAt': now,
+            'updatedAt': now.add(const Duration(minutes: 5)),
+            'isDeleted': false,
+          },
+        ]);
+        memo = await dao.getMemoById('reminder-memo-1', testUserId);
+        check(memo.title).equals('リモート更新タイトル');
+        check(memo.reminderAt).equals(updatedReminder);
+
+        // 明示的に null を渡して解除できること
+        await dao.updateMemo(
+          'reminder-memo-1',
+          testUserId,
+          const MemosCompanion(reminderAt: Value(null)),
+        );
+        memo = await dao.getMemoById('reminder-memo-1', testUserId);
+        check(memo.reminderAt).isNull();
+      });
+    });
   });
 }

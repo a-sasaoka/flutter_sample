@@ -37,6 +37,9 @@ class Memos extends Table {
   /// メモの並び順（0が一番上。昇順でソートする）
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 
+  /// メモのリマインダー通知予定日時（未設定はnull）
+  DateTimeColumn get reminderAt => dateTime().nullable()();
+
   @override
   Set<Column> get primaryKey => {id}; // idを主キー（メインの目印）にする
 }

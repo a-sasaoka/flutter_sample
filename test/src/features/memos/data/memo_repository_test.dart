@@ -3663,5 +3663,101 @@ void main() {
         ).isEmpty();
       });
     });
+
+    group('reminderAt', () {
+      test('addMemo / updateMemo で reminderAt の設定・変更・維持・解除ができること', () async {
+        final container = createContainer(isOnline: false);
+        addTearDown(container.dispose);
+        final repository = container.read(memoRepositoryProvider);
+
+        final initialReminder = DateTime(2026, 5, 2, 9, 30);
+        final updatedReminder = DateTime(2026, 5, 3, 18);
+
+        // 1. reminderAt 付きで追加し MemoModel へ変換されること
+        await repository.addMemo(
+          '予定メモ',
+          '持ち物を準備する',
+          testUserId,
+          reminderAt: initialReminder,
+        );
+
+        var localMemos = await repository.getLocalMemos(testUserId);
+        check(localMemos.length).equals(1);
+        final memoId = localMemos.first.id;
+        check(localMemos.first.reminderAt).equals(initialReminder);
+
+        // 2. reminderAt を変更できること
+        await repository.updateMemo(
+          memoId,
+          '予定メモ更新',
+          '持ち物を準備する',
+          testUserId,
+          reminderAt: drift.Value(updatedReminder),
+        );
+        localMemos = await repository.getLocalMemos(testUserId);
+        check(localMemos.first.reminderAt).equals(updatedReminder);
+
+        // 3. reminderAt を指定しない（absent）更新では既存値が維持されること
+        await repository.updateMemo(memoId, 'タイトルのみ変更', '持ち物を準備する', testUserId);
+        localMemos = await repository.getLocalMemos(testUserId);
+        check(localMemos.first.title).equals('タイトルのみ変更');
+        check(localMemos.first.reminderAt).equals(updatedReminder);
+
+        // 4. Value(null) でリマインダーを解除できること
+        await repository.updateMemo(
+          memoId,
+          'タイトルのみ変更',
+          '持ち物を準備する',
+          testUserId,
+          reminderAt: const drift.Value(null),
+        );
+        localMemos = await repository.getLocalMemos(testUserId);
+        check(localMemos.first.reminderAt).isNull();
+      });
+
+      test(
+        'fetchAndMergeRemoteMemos: リモート更新マージ時に既存のローカル reminderAt が維持されること',
+        () async {
+          final container = createContainer();
+          addTearDown(container.dispose);
+          final repository = container.read(memoRepositoryProvider);
+
+          final localReminder = DateTime(2026, 5, 10, 8, 15);
+          await repository.addMemo(
+            '既存タイトル',
+            '既存本文',
+            testUserId,
+            reminderAt: localReminder,
+          );
+          final localMemos = await database.select(database.memos).get();
+          final memoId = localMemos.first.id;
+
+          when(
+            () => mockRemoteService.fetchMemos(
+              expectedUserId: any(named: 'expectedUserId'),
+              cancelToken: any(named: 'cancelToken'),
+            ),
+          ).thenAnswer(
+            (_) async => [
+              {
+                'id': memoId,
+                'title': 'リモート更新タイトル',
+                'content': 'リモート更新本文',
+                'createdAt': now,
+                'updatedAt': now.add(const Duration(minutes: 5)),
+                'isDeleted': false,
+              },
+            ],
+          );
+
+          await repository.fetchAndMergeRemoteMemos(testUserId);
+
+          final mergedMemos = await repository.getLocalMemos(testUserId);
+          check(mergedMemos.length).equals(1);
+          check(mergedMemos.first.title).equals('リモート更新タイトル');
+          check(mergedMemos.first.reminderAt).equals(localReminder);
+        },
+      );
+    });
   });
 }
