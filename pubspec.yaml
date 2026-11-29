@@ -92,6 +92,8 @@ dependencies:
 
   # --- 🔔 通知 ---
   flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
 
   # --- 🖼️ 画像キャッシュ ---
   cached_network_image: ^4.0.7
@@ -131,6 +133,9 @@ dependencies:
 
   # --- 📱 ホーム画面ウィジェット ---
   home_widget: ^0.10.0
+
+  # --- 📅 カレンダー ---
+  table_calendar: ^3.3.0
 
 # -----------------------------------------------
 # 🛠️ 開発時に使用する依存関係（コード生成・Lintなど）
