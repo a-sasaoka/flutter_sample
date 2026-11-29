@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:checks/checks.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_sample/src/app/router/app_router.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_sample/src/features/notification/application/notificatio
 import 'package:flutter_sample/src/features/notification/application/notification_state.dart';
 import 'package:flutter_sample/src/features/notification/data/push_notification_service.dart';
 import 'package:flutter_sample/src/features/notification/data/push_notification_service_provider.dart';
+import 'package:flutter_sample/src/features/notification/data/timezone_initializer.dart';
 import 'package:flutter_sample/src/features/notification/domain/notification_payload.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +26,8 @@ class MockGoRouter extends Mock implements GoRouter;
 class MockNotificationSettings extends Mock implements NotificationSettings;
 
 class MockTalker extends Mock implements Talker;
+
+class MockTimezoneInitializer extends Mock implements TimezoneInitializer;
 
 class TestUserIdNotifier extends Notifier<String?> {
   @override
@@ -49,17 +53,20 @@ final testAuthNotifierProvider = NotifierProvider<TestAuthNotifier, bool>(
 
 void main() {
   late MockPushNotificationService mockService;
+  late MockTimezoneInitializer mockTimezoneInitializer;
   late MockGoRouter mockRouter;
   late MockTalker mockTalker;
   late StreamController<String> tokenRefreshController;
 
   setUpAll(() {
     registerFallbackValue(const NotificationPayload());
+    registerFallbackValue(DateTime(2026));
     registerFallbackValue(StackTrace.current);
   });
 
   setUp(() {
     mockService = MockPushNotificationService();
+    mockTimezoneInitializer = MockTimezoneInitializer();
     mockRouter = MockGoRouter();
     mockTalker = MockTalker();
     tokenRefreshController = StreamController<String>.broadcast();
@@ -68,6 +75,7 @@ void main() {
       () =>
           mockTalker.handle(any<Object>(), any<StackTrace?>(), any<dynamic>()),
     ).thenReturn(null);
+    when(() => mockTimezoneInitializer.initialize()).thenAnswer((_) async {});
     when(() => mockService.initialize()).thenAnswer((_) async {});
     when(() => mockService.getToken())
         .thenAnswer((_) async => 'initial_test_token');
@@ -79,6 +87,16 @@ void main() {
         .thenAnswer((_) => tokenRefreshController.stream);
     when(() => mockService.deleteToken()).thenAnswer((_) async {});
     when(() => mockService.cancelAllNotifications()).thenAnswer((_) async {});
+    when(
+      () => mockService.scheduleNotification(
+        id: any(named: 'id'),
+        payload: any(named: 'payload'),
+        scheduledAt: any(named: 'scheduledAt'),
+      ),
+    ).thenAnswer((_) async => true);
+    when(() => mockService.cancelNotification(any())).thenAnswer((_) async {});
+    when(() => mockService.getPendingNotifications())
+        .thenAnswer((_) async => const []);
   });
 
   tearDown(() async {
@@ -89,6 +107,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         pushNotificationServiceProvider.overrideWithValue(mockService),
+        timezoneInitializerProvider.overrideWithValue(mockTimezoneInitializer),
         routerProvider.overrideWithValue(mockRouter),
         loggerProvider.overrideWithValue(mockTalker),
         currentUserIdProvider.overrideWith(
@@ -605,6 +624,68 @@ void main() {
 
         // 完了後も追加呼び出しされていないこと
         verifyNever(() => mockService.initialize());
+      });
+
+      test(
+        'ログアウトおよびアカウント切り替え時に notificationCleanupEpochProvider が更新されること',
+        () async {
+          final container = createContainer();
+          await pumpEventQueue();
+          check(container.read(notificationCleanupEpochProvider)).equals(0);
+
+          // アカウント切り替え
+          container.read(testUserIdProvider.notifier).userId = 'user_2';
+          container.read(currentUserIdProvider);
+          await pumpEventQueue();
+          check(container.read(notificationCleanupEpochProvider)).equals(1);
+
+          // ログアウト
+          container.read(testUserIdProvider.notifier).userId = null;
+          container.read(currentUserIdProvider);
+          await pumpEventQueue();
+          check(container.read(notificationCleanupEpochProvider)).equals(2);
+        },
+      );
+    });
+
+    group('スケジュール通知メソッド', () {
+      test('scheduleTestNotification / cancelNotification / getPendingNotifications がサービスに委譲されること', () async {
+        const pendingList = [
+          PendingNotificationRequest(1, '予約タイトル', '予約本文', '{"path":"/memos"}'),
+        ];
+        when(() => mockService.getPendingNotifications())
+            .thenAnswer((_) async => pendingList);
+
+        final container = createContainer();
+        await pumpEventQueue();
+
+        final notifier = container.read(notificationProvider.notifier);
+        final scheduledAt = DateTime(2026, 12, 1, 9);
+        const payload = NotificationPayload(
+          path: '/memos',
+          title: 'テスト予約',
+          body: '10秒後通知',
+        );
+
+        final scheduled = await notifier.scheduleTestNotification(
+          payload,
+          scheduledAt: scheduledAt,
+          id: 42,
+        );
+        check(scheduled).isTrue();
+        verify(
+          () => mockService.scheduleNotification(
+            id: 42,
+            payload: payload,
+            scheduledAt: scheduledAt,
+          ),
+        ).called(1);
+
+        final pending = await notifier.getPendingNotifications();
+        check(pending).deepEquals(pendingList);
+
+        await notifier.cancelNotification(42);
+        verify(() => mockService.cancelNotification(42)).called(1);
       });
     });
   });

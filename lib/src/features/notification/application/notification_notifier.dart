@@ -1,13 +1,27 @@
 import 'dart:async';
 
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_state.dart';
 import 'package:flutter_sample/src/features/notification/data/push_notification_service_provider.dart';
+import 'package:flutter_sample/src/features/notification/data/timezone_initializer.dart';
 import 'package:flutter_sample/src/features/notification/domain/notification_payload.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'notification_notifier.g.dart';
+
+/// 🔔 サインアウト・アカウント切替時の通知一括消去完了を通知するエポック管理
+@Riverpod(keepAlive: true)
+class NotificationCleanupEpoch extends _$NotificationCleanupEpoch {
+  @override
+  int build() => 0;
+
+  /// 一括消去の完了を通知して世代を進める
+  void markCompleted() {
+    state++;
+  }
+}
 
 /// 🔔 通知の状態とアクションを管理する Notifier
 @Riverpod(keepAlive: true)
@@ -52,10 +66,14 @@ class NotificationNotifier extends _$NotificationNotifier {
     final talker = ref.read(loggerProvider);
     try {
       final service = ref.read(pushNotificationServiceProvider);
+      final timezoneInitializer = ref.read(timezoneInitializerProvider);
 
-      // 通知サービス自体の初期化（チャンネル作成・受信リスナー設定）は初回のみ実行し、
+      // 通知サービスとタイムゾーンの初期化は初回のみ実行し、
       // 並行して _init() が呼ばれた場合も同一の Future を共有して二重実行を防止する
-      _serviceInitFuture ??= service.initialize();
+      _serviceInitFuture ??= () async {
+        await timezoneInitializer.initialize();
+        await service.initialize();
+      }();
       await _serviceInitFuture;
 
       // トークン更新ストリームの購読（初回のみ登録して再利用）
@@ -113,6 +131,7 @@ class NotificationNotifier extends _$NotificationNotifier {
           lastReceivedPayload: null,
         );
       }
+      ref.read(notificationCleanupEpochProvider.notifier).markCompleted();
     } finally {
       _isCleaningUp = false;
     }
@@ -142,6 +161,7 @@ class NotificationNotifier extends _$NotificationNotifier {
           lastReceivedPayload: null,
         );
       }
+      ref.read(notificationCleanupEpochProvider.notifier).markCompleted();
       await _init();
     } else if (previous == null) {
       // ログイン時: トークン再取得・初期化
@@ -190,6 +210,34 @@ class NotificationNotifier extends _$NotificationNotifier {
   Future<void> sendTestNotification(NotificationPayload payload) async {
     final service = ref.read(pushNotificationServiceProvider);
     await service.showLocalNotification(payload);
+  }
+
+  /// 指定日時にテスト通知をスケジュール予約
+  Future<bool> scheduleTestNotification(
+    NotificationPayload payload, {
+    required DateTime scheduledAt,
+    int id = 1,
+  }) async {
+    final timezoneInitializer = ref.read(timezoneInitializerProvider);
+    final service = ref.read(pushNotificationServiceProvider);
+    await timezoneInitializer.initialize();
+    return await service.scheduleNotification(
+      id: id,
+      payload: payload,
+      scheduledAt: scheduledAt,
+    );
+  }
+
+  /// 指定した予約通知をキャンセル
+  Future<void> cancelNotification(int id) async {
+    final service = ref.read(pushNotificationServiceProvider);
+    await service.cancelNotification(id);
+  }
+
+  /// 予約済み通知の一覧を取得
+  Future<List<PendingNotificationRequest>> getPendingNotifications() async {
+    final service = ref.read(pushNotificationServiceProvider);
+    return await service.getPendingNotifications();
   }
 
   /// 通知タップ時のディープリンク画面遷移ハンドラ
