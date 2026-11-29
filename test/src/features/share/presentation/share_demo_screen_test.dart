@@ -1,9 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/services/lock_suppression_handler.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
@@ -12,18 +13,19 @@ import 'package:flutter_sample/src/features/share/presentation/share_demo_screen
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockShareService extends Mock implements ShareService {}
+class MockShareService extends Mock implements ShareService;
 
 class MockImagePickerPlatform extends Mock
     with MockPlatformInterfaceMixin
-    implements ImagePickerPlatform {}
+    implements ImagePickerPlatform;
 
-class FakeImagePickerOptions extends Fake implements ImagePickerOptions {}
+class FakeImagePickerOptions extends Fake implements ImagePickerOptions;
 
 void main() {
   late MockShareService mockShareService;
@@ -253,9 +255,8 @@ void main() {
     testWidgets('LINEで送るボタンをタップした時、shareToLine が呼ばれ成功SnackBarが表示されること', (
       tester,
     ) async {
-      when(
-        () => mockShareService.shareToLine(text: any(named: 'text')),
-      ).thenAnswer((_) async => true);
+      when(() => mockShareService.shareToLine(text: any(named: 'text')))
+          .thenAnswer((_) async => true);
 
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -272,9 +273,8 @@ void main() {
       await tester.tap(lineBtn);
       await tester.pumpAndSettle();
 
-      verify(
-        () => mockShareService.shareToLine(text: any(named: 'text')),
-      ).called(1);
+      verify(() => mockShareService.shareToLine(text: any(named: 'text')))
+          .called(1);
 
       check(find.text('LINEを開きました')).findsOne();
     });
@@ -475,9 +475,8 @@ void main() {
       await tester.tap(pickBtn);
       await tester.pumpAndSettle();
 
-      check(
-        find.byKey(const Key('share_selected_image_button')),
-      ).findsNothing();
+      check(find.byKey(const Key('share_selected_image_button')))
+          .findsNothing();
       check(find.byKey(const Key('pick_image_button'))).findsOne();
       check(suppressionCallCount).isGreaterThan(0);
     });
@@ -505,9 +504,8 @@ void main() {
       await tester.tap(pickBtn);
       await tester.pumpAndSettle();
 
-      check(
-        find.byKey(const Key('share_selected_image_button')),
-      ).findsNothing();
+      check(find.byKey(const Key('share_selected_image_button')))
+          .findsNothing();
       check(find.byKey(const Key('pick_image_button'))).findsOne();
       check(suppressionCallCount).isGreaterThan(0);
     });
@@ -576,9 +574,8 @@ void main() {
     });
 
     testWidgets('LINEで送るが失敗した時、失敗SnackBarが表示されること', (tester) async {
-      when(
-        () => mockShareService.shareToLine(text: any(named: 'text')),
-      ).thenAnswer((_) async => false);
+      when(() => mockShareService.shareToLine(text: any(named: 'text')))
+          .thenAnswer((_) async => false);
 
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -601,9 +598,8 @@ void main() {
     testWidgets('テキストとURLが空の状態でLINEで送るボタンをタップした時、デフォルト文言が渡されること', (
       tester,
     ) async {
-      when(
-        () => mockShareService.shareToLine(text: any(named: 'text')),
-      ).thenAnswer((_) async => true);
+      when(() => mockShareService.shareToLine(text: any(named: 'text')))
+          .thenAnswer((_) async => true);
 
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();

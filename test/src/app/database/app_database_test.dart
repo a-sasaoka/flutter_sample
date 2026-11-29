@@ -252,9 +252,8 @@ void main() {
         check(memos.length).equals(1);
         check(memos.first.id).equals('memo-1');
         check(memos.first.updatedAtMicros).isNull();
-        check(
-          memos.first.updatedAt,
-        ).equals(DateTime.fromMillisecondsSinceEpoch(2000 * 1000));
+        check(memos.first.updatedAt)
+            .equals(DateTime.fromMillisecondsSinceEpoch(2000 * 1000));
 
         // 冪等性の確認: 既に updated_at_micros が存在する場合に再実行してもエラーにならないこと
         await database.migration.onUpgrade(database.createMigrator(), 5, 6);

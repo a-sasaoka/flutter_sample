@@ -133,7 +133,7 @@ final class MemoRepositoryProvider
         argument: null,
         retry: null,
         name: r'memoRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -160,4 +160,4 @@ final class MemoRepositoryProvider
   }
 }
 
-String _$memoRepositoryHash() => r'e599fa364b6443285338a01d5d53763125a6ee65';
+String _$memoRepositoryHash() => r'4687b771bc93a74be659bdebb2325a6aabdc5e52';

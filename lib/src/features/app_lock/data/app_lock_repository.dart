@@ -10,11 +10,7 @@ part 'app_lock_repository.g.dart';
 /// 🔐 パスコードの安全な保存と生体認証を扱うリポジトリ
 class AppLockRepository {
   /// コンストラクタ
-  const AppLockRepository({
-    required FlutterSecureStorage secureStorage,
-    required LocalAuthentication localAuth,
-  }) : _secureStorage = secureStorage,
-       _localAuth = localAuth;
+  const new({required this._secureStorage, required this._localAuth});
 
   final FlutterSecureStorage _secureStorage;
   final LocalAuthentication _localAuth;

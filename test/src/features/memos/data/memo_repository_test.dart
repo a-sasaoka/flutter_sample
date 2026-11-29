@@ -29,12 +29,12 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockMemoRemoteService extends Mock implements MemoRemoteService {}
+class MockMemoRemoteService extends Mock implements MemoRemoteService;
 
-class MockTokenStorage extends Mock implements TokenStorage {}
+class MockTokenStorage extends Mock implements TokenStorage;
 
 class _RecordingHttpClientAdapter implements HttpClientAdapter {
-  _RecordingHttpClientAdapter(this._onFetch);
+  new(this._onFetch);
 
   final Future<ResponseBody> Function(RequestOptions options) _onFetch;
 
@@ -52,7 +52,7 @@ class _RecordingHttpClientAdapter implements HttpClientAdapter {
 }
 
 class _HookedMemosDao extends MemosDao {
-  _HookedMemosDao(
+  new(
     super.attachedDatabase, {
     this.onBeforeGetMemoById,
     this.onBeforeGetMemosByIds,
@@ -88,7 +88,7 @@ final _testUserIdProvider = NotifierProvider<_TestUserIdNotifier, String?>(
 );
 
 class HandleCall {
-  const HandleCall({required this.exception, this.stackTrace, this.message});
+  const new({required this.exception, this.stackTrace, this.message});
 
   final Object exception;
   final StackTrace? stackTrace;
@@ -96,7 +96,7 @@ class HandleCall {
 }
 
 class SpyTalker extends Talker {
-  SpyTalker() : super(settings: TalkerSettings(enabled: false));
+  new() : super(settings: TalkerSettings(enabled: false));
 
   final List<HandleCall> handleCalls = [];
 
@@ -238,9 +238,8 @@ void main() {
       check(spyTalker.handleCalls).length.equals(1);
       check(spyTalker.handleCalls.first.exception).equals(uploadError);
       check(spyTalker.handleCalls.first.stackTrace).isNotNull();
-      check(
-        spyTalker.handleCalls.first.message,
-      ).equals('Failed to save data to the server');
+      check(spyTalker.handleCalls.first.message)
+          .equals('Failed to save data to the server');
     });
 
     test('updateMemo: オフラインの場合、ローカルが更新され isSynced が false になること', () async {
@@ -367,9 +366,8 @@ void main() {
       check(spyTalker.handleCalls).length.equals(1);
       check(spyTalker.handleCalls.first.exception).equals(uploadError);
       check(spyTalker.handleCalls.first.stackTrace).isNotNull();
-      check(
-        spyTalker.handleCalls.first.message,
-      ).equals('Failed to update data to the server');
+      check(spyTalker.handleCalls.first.message)
+          .equals('Failed to update data to the server');
     });
 
     test('deleteMemo: オフラインの場合、ローカルで論理削除され isSynced が false になること', () async {
@@ -475,9 +473,8 @@ void main() {
       check(spyTalker.handleCalls).length.equals(1);
       check(spyTalker.handleCalls.first.exception).equals(uploadError);
       check(spyTalker.handleCalls.first.stackTrace).isNotNull();
-      check(
-        spyTalker.handleCalls.first.message,
-      ).equals('Failed to delete data on the server');
+      check(spyTalker.handleCalls.first.message)
+          .equals('Failed to delete data on the server');
     });
 
     test('syncUnsentMemos: 未送信のメモがない場合、何もしないこと', () async {
@@ -607,9 +604,8 @@ void main() {
       check(spyTalker.handleCalls).length.equals(1);
       check(spyTalker.handleCalls.first.exception).equals(syncError);
       check(spyTalker.handleCalls.first.stackTrace).isNotNull();
-      check(
-        spyTalker.handleCalls.first.message,
-      ).equals('Failed to sync memo (id: 1) to server');
+      check(spyTalker.handleCalls.first.message)
+          .equals('Failed to sync memo (id: 1) to server');
     });
 
     test('getAllMemos: オフラインの場合、同期をスキップしローカルの未削除メモを返すこと', () async {
@@ -790,9 +786,8 @@ void main() {
       check(spyTalker.handleCalls).length.equals(1);
       check(spyTalker.handleCalls.first.exception).equals(fetchError);
       check(spyTalker.handleCalls.first.stackTrace).isNotNull();
-      check(
-        spyTalker.handleCalls.first.message,
-      ).equals('Failed to fetch data from the server');
+      check(spyTalker.handleCalls.first.message)
+          .equals('Failed to fetch data from the server');
     });
 
     test(
@@ -1325,9 +1320,8 @@ void main() {
       check(restored.isDeleted).isFalse();
       check(restored.isSynced).isFalse();
       check(spyTalker.handleCalls.length).equals(1);
-      check(
-        spyTalker.handleCalls.first.message,
-      ).equals('Failed to restore data on the server');
+      check(spyTalker.handleCalls.first.message)
+          .equals('Failed to restore data on the server');
     });
 
     group('deleteMemo / restoreMemo のバックグラウンド同期と順序保証', () {
@@ -1455,9 +1449,8 @@ void main() {
         final current = await database.memosDao.getMemoById(memoId, testUserId);
         check(current.isDeleted).isFalse();
         check(current.isSynced).isTrue();
-        check(
-          spyTalker.handleCalls.first.message,
-        ).equals('Failed to delete data on the server');
+        check(spyTalker.handleCalls.first.message)
+            .equals('Failed to delete data on the server');
         verify(
           () => mockRemoteService.uploadMemo(
             id: memoId,
@@ -2181,9 +2174,9 @@ void main() {
         );
 
         await repository.addMemo('認証直前切替', '内容', testUserId);
-        final memoId = (await database.memosDao.getAllMemos(
-          testUserId,
-        )).first.id;
+        final memoId = (await database.memosDao.getAllMemos(testUserId))
+            .first
+            .id;
         check(sentRequests.length).equals(1);
         check(sentRequests.single.$3).equals('Bearer token-a');
 
@@ -2208,9 +2201,8 @@ void main() {
         await repository.syncUnsentMemos(testUserId);
 
         check(sentRequests.length).equals(2);
-        check(
-          sentRequests.last,
-        ).equals(('PUT', '/memos/$memoId', 'Bearer token-a'));
+        check(sentRequests.last)
+            .equals(('PUT', '/memos/$memoId', 'Bearer token-a'));
         current = await database.memosDao.getMemoById(memoId, testUserId);
         check(current.isSynced).isTrue();
       });
@@ -2306,9 +2298,9 @@ void main() {
 
         final repository = container.read(memoRepositoryProvider);
         await repository.addMemo('サブ秒テスト', '本文', testUserId);
-        final memoId = (await database.memosDao.getAllMemos(
-          testUserId,
-        )).first.id;
+        final memoId = (await database.memosDao.getAllMemos(testUserId))
+            .first
+            .id;
 
         // 1. 削除をサブ秒（01:00:00.200Z）で実行し、サーバー採番時刻（.500Z）がローカルへ反映されること
         currentClock = deleteClockTime;
@@ -2319,9 +2311,8 @@ void main() {
           memoId,
           testUserId,
         );
-        check(
-          deletedLocal.updatedAtMicros,
-        ).equals(serverDeleteTime.microsecondsSinceEpoch);
+        check(deletedLocal.updatedAtMicros)
+            .equals(serverDeleteTime.microsecondsSinceEpoch);
         check(uploadedRecords.last.isDeleted).isTrue();
         check(uploadedRecords.last.updatedAt).equals(deleteClockTime);
 
@@ -2336,9 +2327,8 @@ void main() {
         );
         check(restoredLocal.isDeleted).isFalse();
         check(restoredLocal.isSynced).isFalse();
-        check(
-          restoredLocal.updatedAtMicros,
-        ).equals(restoreClockTime.microsecondsSinceEpoch);
+        check(restoredLocal.updatedAtMicros)
+            .equals(restoreClockTime.microsecondsSinceEpoch);
 
         // 3. リモートがサーバー採番の削除時刻（.500）を返しても未同期の復元を維持すること
         await repository.fetchAndMergeRemoteMemos(testUserId);
@@ -2346,9 +2336,8 @@ void main() {
         restoredLocal = await database.memosDao.getMemoById(memoId, testUserId);
         check(restoredLocal.isDeleted).isFalse();
         check(restoredLocal.isSynced).isFalse();
-        check(
-          restoredLocal.updatedAtMicros,
-        ).equals(restoreClockTime.microsecondsSinceEpoch);
+        check(restoredLocal.updatedAtMicros)
+            .equals(restoreClockTime.microsecondsSinceEpoch);
         final localModels = await repository.getLocalMemos(testUserId);
         check(localModels.single.updatedAt.toUtc()).equals(restoreClockTime);
 
@@ -2360,9 +2349,8 @@ void main() {
         restoredLocal = await database.memosDao.getMemoById(memoId, testUserId);
         check(restoredLocal.isDeleted).isFalse();
         check(restoredLocal.isSynced).isTrue();
-        check(
-          restoredLocal.updatedAtMicros,
-        ).equals(serverRestoreTime.microsecondsSinceEpoch);
+        check(restoredLocal.updatedAtMicros)
+            .equals(serverRestoreTime.microsecondsSinceEpoch);
         check(uploadedRecords.last.isDeleted).isFalse();
         check(uploadedRecords.last.updatedAt.toUtc()).equals(restoreClockTime);
       });
@@ -2462,9 +2450,9 @@ void main() {
 
         final repository = container.read(memoRepositoryProvider);
         await repository.addMemo('遅延削除テスト', '本文', testUserId);
-        final memoId = (await database.memosDao.getAllMemos(
-          testUserId,
-        )).first.id;
+        final memoId = (await database.memosDao.getAllMemos(testUserId))
+            .first
+            .id;
 
         // 1. 削除を開始し、削除通信を途中で停止させる
         currentClock = deleteClockTime;
@@ -2492,9 +2480,8 @@ void main() {
         var localMemo = await database.memosDao.getMemoById(memoId, testUserId);
         check(localMemo.isDeleted).isFalse();
         check(localMemo.isSynced).isFalse();
-        check(
-          localMemo.updatedAtMicros,
-        ).equals(restoreClockTime.microsecondsSinceEpoch);
+        check(localMemo.updatedAtMicros)
+            .equals(restoreClockTime.microsecondsSinceEpoch);
         check(serverMemos[memoId]!['isDeleted']).equals(true);
         check(serverMemos[memoId]!['updatedAt']).equals(serverDeleteTime);
 
@@ -2508,9 +2495,8 @@ void main() {
         localMemo = await database.memosDao.getMemoById(memoId, testUserId);
         check(localMemo.isDeleted).isFalse();
         check(localMemo.isSynced).isFalse();
-        check(
-          localMemo.updatedAtMicros,
-        ).equals(restoreClockTime.microsecondsSinceEpoch);
+        check(localMemo.updatedAtMicros)
+            .equals(restoreClockTime.microsecondsSinceEpoch);
 
         // 5. 通信回復後の再送で復元が成功し、サーバー採番時刻と整合した同期済み状態になること
         shouldFailRestore = false;
@@ -2520,9 +2506,8 @@ void main() {
         localMemo = await database.memosDao.getMemoById(memoId, testUserId);
         check(localMemo.isDeleted).isFalse();
         check(localMemo.isSynced).isTrue();
-        check(
-          localMemo.updatedAtMicros,
-        ).equals(serverRestoreTime.microsecondsSinceEpoch);
+        check(localMemo.updatedAtMicros)
+            .equals(serverRestoreTime.microsecondsSinceEpoch);
         check(serverMemos[memoId]!['isDeleted']).equals(false);
 
         // 6. 同期済みとなった後であれば、別端末によるさらに新しいサーバー削除も正常に取り込まれること
@@ -2536,9 +2521,8 @@ void main() {
         localMemo = await database.memosDao.getMemoById(memoId, testUserId);
         check(localMemo.isDeleted).isTrue();
         check(localMemo.isSynced).isTrue();
-        check(
-          localMemo.updatedAtMicros,
-        ).equals(serverSubsequentDeleteTime.microsecondsSinceEpoch);
+        check(localMemo.updatedAtMicros)
+            .equals(serverSubsequentDeleteTime.microsecondsSinceEpoch);
       });
 
       test('別端末で削除（同期済み）を取得した後、同秒内の復元（サブ秒更新および同一updatedAt更新）を'
@@ -2728,9 +2712,9 @@ void main() {
 
         final repository = container.read(memoRepositoryProvider);
         await repository.addMemo('競合レーステスト', '本文', testUserId);
-        final memoId = (await database.memosDao.getAllMemos(
-          testUserId,
-        )).first.id;
+        final memoId = (await database.memosDao.getAllMemos(testUserId))
+            .first
+            .id;
 
         // 1. sameTime で削除済み・同期済みの状態を作成
         currentClock = sameTime;
@@ -2860,9 +2844,9 @@ void main() {
             );
 
             await repository.addMemo('非同期拒否テスト', '内容', testUserId);
-            final memoId = (await database.memosDao.getAllMemos(
-              testUserId,
-            )).first.id;
+            final memoId = (await database.memosDao.getAllMemos(testUserId))
+                .first
+                .id;
 
             // 1. deleteMemo(waitForRemoteSync: false) で syncFuture が Error 拒否
             failMode = 1;
@@ -2876,9 +2860,8 @@ void main() {
             check(unhandledErrors).isEmpty();
             check(spyTalker.handleCalls.length).equals(1);
             check(spyTalker.handleCalls.last.exception).isA<StateError>();
-            check(
-              spyTalker.handleCalls.last.message,
-            ).equals('Failed to delete data on the server');
+            check(spyTalker.handleCalls.last.message)
+                .equals('Failed to delete data on the server');
 
             // 2. restoreMemo(waitForRemoteSync: false) での Exception 拒否
             failMode = 2;
@@ -2892,9 +2875,8 @@ void main() {
             check(unhandledErrors).isEmpty();
             check(spyTalker.handleCalls.length).equals(2);
             check(spyTalker.handleCalls.last.exception).isA<Exception>();
-            check(
-              spyTalker.handleCalls.last.message,
-            ).equals('Failed to restore data on the server');
+            check(spyTalker.handleCalls.last.message)
+                .equals('Failed to restore data on the server');
           },
           (error, _) {
             unhandledErrors.add(error);
@@ -2957,9 +2939,9 @@ void main() {
         final addFuture = repository.addMemo('追加時タイトル', '追加時内容', testUserId);
         await uploadStarted.future;
 
-        final memoId = (await database.memosDao.getAllMemos(
-          testUserId,
-        )).first.id;
+        final memoId = (await database.memosDao.getAllMemos(testUserId))
+            .first
+            .id;
         currentClock = currentClock.add(const Duration(seconds: 1));
         await offlineRepo.updateMemo(memoId, '送信中編集', '最新内容', testUserId);
 
@@ -3008,9 +2990,9 @@ void main() {
         final offlineRepo = offlineContainer.read(memoRepositoryProvider);
 
         await repository.addMemo('初期タイトル', '初期内容', testUserId);
-        final memoId = (await database.memosDao.getAllMemos(
-          testUserId,
-        )).first.id;
+        final memoId = (await database.memosDao.getAllMemos(testUserId))
+            .first
+            .id;
 
         final uploadStarted = Completer<void>();
         final uploadGate = Completer<UploadedMemoTimestamps?>();
@@ -3080,9 +3062,9 @@ void main() {
         uploadGate.complete();
         await addFuture;
 
-        final memoId = (await database.memosDao.getAllMemos(
-          testUserId,
-        )).first.id;
+        final memoId = (await database.memosDao.getAllMemos(testUserId))
+            .first
+            .id;
         final afterAdd = await database.memosDao.getMemoById(
           memoId,
           testUserId,
@@ -3200,9 +3182,8 @@ void main() {
 
         check(sentRequests).isEmpty();
         check(spyTalker.handleCalls.length).equals(1);
-        check(
-          spyTalker.handleCalls.single.message,
-        ).equals('Failed to fetch data from the server');
+        check(spyTalker.handleCalls.single.message)
+            .equals('Failed to fetch data from the server');
         check(await repository.getLocalMemos(testUserId)).isEmpty();
 
         // 2. 認証ユーザーが一致していれば期待ユーザーのトークンで取得してマージされること
@@ -3319,9 +3300,9 @@ void main() {
         );
 
         await repository.addMemo('キューエラー回復テスト', '本文', testUserId);
-        final memoId = (await database.memosDao.getAllMemos(
-          testUserId,
-        )).first.id;
+        final memoId = (await database.memosDao.getAllMemos(testUserId))
+            .first
+            .id;
 
         await repository.deleteMemo(
           memoId,
@@ -3391,9 +3372,8 @@ void main() {
 
         check(deletedCount).equals(2);
         check(syncQueue.currentToken(testUserId, 'user-active')).isNull();
-        check(
-          syncQueue.currentToken(otherUserId, 'other-user-memo'),
-        ).isNotNull();
+        check(syncQueue.currentToken(otherUserId, 'other-user-memo'))
+            .isNotNull();
 
         final remainingRows = await database.select(database.memos).get();
         check(remainingRows.length).equals(1);

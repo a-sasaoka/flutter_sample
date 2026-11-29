@@ -25,7 +25,7 @@ UserRepository userRepository(Ref ref) {
 /// UserRepository本体
 class UserRepository {
   /// コンストラクタ
-  const UserRepository({
+  const new({
     required this.api,
     required this.cache,
     required this.talker,

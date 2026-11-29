@@ -15,16 +15,16 @@ import 'package:mocktail/mocktail.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockQrScanHistoriesDao extends Mock implements QrScanHistoriesDao {}
+class MockQrScanHistoriesDao extends Mock implements QrScanHistoriesDao;
 
-class MockImagePicker extends Mock implements ImagePicker {}
+class MockImagePicker extends Mock implements ImagePicker;
 
 class MockImagePickerPlatform extends Mock
     with MockPlatformInterfaceMixin
-    implements ImagePickerPlatform {}
+    implements ImagePickerPlatform;
 
 class MockMobileScannerController extends Mock
-    implements MobileScannerController {}
+    implements MobileScannerController;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -55,24 +55,21 @@ void main() {
     test('初期状態は scanning かつ isTorchOn=false であること', () {
       final state = container.read(qrScannerControllerProvider);
       check(state).equals(const QrScannerState.scanning());
-      check(
-        container.read(qrScannerControllerProvider.notifier).isScanning,
-      ).equals(true);
+      check(container.read(qrScannerControllerProvider.notifier).isScanning)
+          .equals(true);
     });
 
     test('pauseScanning / resumeScanning でスキャン状態が正しく切り替わること', () {
       final notifier = container.read(qrScannerControllerProvider.notifier)
         ..pauseScanning();
       check(notifier.isScanning).equals(false);
-      check(
-        container.read(qrScannerControllerProvider),
-      ).equals(const QrScannerState.paused());
+      check(container.read(qrScannerControllerProvider))
+          .equals(const QrScannerState.paused());
 
       notifier.resumeScanning();
       check(notifier.isScanning).equals(true);
-      check(
-        container.read(qrScannerControllerProvider),
-      ).equals(const QrScannerState.scanning());
+      check(container.read(qrScannerControllerProvider))
+          .equals(const QrScannerState.scanning());
     });
 
     test('toggleTorch でライトの ON/OFF が切り替わること（各状態に対応）', () async {
@@ -81,43 +78,37 @@ void main() {
         ..toggleTorch();
       check(container.read(qrScannerControllerProvider).isTorchOn).equals(true);
       notifier.toggleTorch();
-      check(
-        container.read(qrScannerControllerProvider).isTorchOn,
-      ).equals(false);
+      check(container.read(qrScannerControllerProvider).isTorchOn)
+          .equals(false);
 
       // 2. paused 状態でのトグル
       notifier
         ..pauseScanning()
         ..toggleTorch();
       check(container.read(qrScannerControllerProvider).isTorchOn).equals(true);
-      check(
-        container.read(qrScannerControllerProvider),
-      ).equals(const QrScannerState.paused(isTorchOn: true));
+      check(container.read(qrScannerControllerProvider))
+          .equals(const QrScannerState.paused(isTorchOn: true));
 
       notifier.toggleTorch();
-      check(
-        container.read(qrScannerControllerProvider).isTorchOn,
-      ).equals(false);
-      check(
-        container.read(qrScannerControllerProvider),
-      ).equals(const QrScannerState.paused());
+      check(container.read(qrScannerControllerProvider).isTorchOn)
+          .equals(false);
+      check(container.read(qrScannerControllerProvider))
+          .equals(const QrScannerState.paused());
 
       // 3. processingImage 状態でのトグル
       notifier.resumeScanning();
       final mockPicker = MockImagePicker();
       final completer = Completer<XFile?>();
-      when(
-        () => mockPicker.pickImage(source: ImageSource.gallery),
-      ).thenAnswer((_) => completer.future);
+      when(() => mockPicker.pickImage(source: ImageSource.gallery))
+          .thenAnswer((_) => completer.future);
 
       final future = notifier.pickAndScanImage(
         imagePicker: mockPicker,
         scannerController: MockMobileScannerController(),
       );
 
-      check(
-        container.read(qrScannerControllerProvider),
-      ).isA<QrScannerProcessingImage>();
+      check(container.read(qrScannerControllerProvider))
+          .isA<QrScannerProcessingImage>();
       notifier.toggleTorch();
       check(container.read(qrScannerControllerProvider).isTorchOn).equals(true);
 
@@ -166,9 +157,8 @@ void main() {
       );
       final mockPicker = MockImagePicker();
       final mockController = MockMobileScannerController();
-      when(
-        () => mockPicker.pickImage(source: ImageSource.gallery),
-      ).thenAnswer((_) async => null);
+      when(() => mockPicker.pickImage(source: ImageSource.gallery))
+          .thenAnswer((_) async => null);
 
       final notifier = container.read(qrScannerControllerProvider.notifier);
       final result = await notifier.pickAndScanImage(
@@ -190,9 +180,8 @@ void main() {
       final mockController = MockMobileScannerController();
       final xFile = XFile('/path/to/qr.png');
 
-      when(
-        () => mockPicker.pickImage(source: ImageSource.gallery),
-      ).thenAnswer((_) async => xFile);
+      when(() => mockPicker.pickImage(source: ImageSource.gallery))
+          .thenAnswer((_) async => xFile);
       when(() => mockController.analyzeImage(xFile.path)).thenAnswer(
         (_) async => const BarcodeCapture(
           barcodes: [
@@ -210,9 +199,8 @@ void main() {
         scannerController: mockController,
       );
 
-      check(
-        result,
-      ).equals(const QrImagePickResult.success('https://example.com'));
+      check(result)
+          .equals(const QrImagePickResult.success('https://example.com'));
       check(notifier.isScanning).equals(false);
       verify(() => mockDao.upsertHistory('https://example.com')).called(1);
       subscription.close();
@@ -229,9 +217,8 @@ void main() {
         final mockController = MockMobileScannerController();
         final xFile = XFile('/path/to/qr.png');
 
-        when(
-          () => mockPicker.pickImage(source: ImageSource.gallery),
-        ).thenAnswer((_) async => xFile);
+        when(() => mockPicker.pickImage(source: ImageSource.gallery))
+            .thenAnswer((_) async => xFile);
         when(() => mockController.analyzeImage(xFile.path)).thenAnswer(
           (_) async => const BarcodeCapture(
             barcodes: [Barcode(format: BarcodeFormat.qrCode, rawValue: '')],
@@ -261,12 +248,10 @@ void main() {
       final mockController = MockMobileScannerController();
       final xFile = XFile('/path/to/qr.png');
 
-      when(
-        () => mockPicker.pickImage(source: ImageSource.gallery),
-      ).thenAnswer((_) async => xFile);
-      when(
-        () => mockController.analyzeImage(xFile.path),
-      ).thenThrow(UnsupportedError('Not supported on simulator.'));
+      when(() => mockPicker.pickImage(source: ImageSource.gallery))
+          .thenAnswer((_) async => xFile);
+      when(() => mockController.analyzeImage(xFile.path))
+          .thenThrow(UnsupportedError('Not supported on simulator.'));
 
       final notifier = container.read(qrScannerControllerProvider.notifier);
       await check(
@@ -339,16 +324,14 @@ void main() {
       final mockController = MockMobileScannerController();
       final xFile = XFile('/path/to/qr.png');
 
-      when(
-        () => mockPicker.pickImage(source: ImageSource.gallery),
-      ).thenAnswer((_) async => xFile);
+      when(() => mockPicker.pickImage(source: ImageSource.gallery))
+          .thenAnswer((_) async => xFile);
 
       final notifier = container.read(qrScannerControllerProvider.notifier);
 
       // 1. analyzeImage が null を返した場合
-      when(
-        () => mockController.analyzeImage(xFile.path),
-      ).thenAnswer((_) async => null);
+      when(() => mockController.analyzeImage(xFile.path))
+          .thenAnswer((_) async => null);
       var result = await notifier.pickAndScanImage(
         imagePicker: mockPicker,
         scannerController: mockController,
@@ -357,9 +340,8 @@ void main() {
       check(notifier.isScanning).equals(true);
 
       // 2. analyzeImage の barcodes が空の場合
-      when(
-        () => mockController.analyzeImage(xFile.path),
-      ).thenAnswer((_) async => const BarcodeCapture());
+      when(() => mockController.analyzeImage(xFile.path))
+          .thenAnswer((_) async => const BarcodeCapture());
       result = await notifier.pickAndScanImage(
         imagePicker: mockPicker,
         scannerController: mockController,
@@ -379,9 +361,8 @@ void main() {
       final mockController = MockMobileScannerController();
       final xFile = XFile('/path/to/qr.png');
 
-      when(
-        () => mockPicker.pickImage(source: ImageSource.gallery),
-      ).thenAnswer((_) async => xFile);
+      when(() => mockPicker.pickImage(source: ImageSource.gallery))
+          .thenAnswer((_) async => xFile);
       when(() => mockController.analyzeImage(xFile.path)).thenAnswer(
         (_) async => const BarcodeCapture(
           barcodes: [
@@ -412,9 +393,8 @@ void main() {
       final mockController = MockMobileScannerController();
       final xFile = XFile('/path/to/qr.png');
 
-      when(
-        () => mockPicker.pickImage(source: ImageSource.gallery),
-      ).thenAnswer((_) async => xFile);
+      when(() => mockPicker.pickImage(source: ImageSource.gallery))
+          .thenAnswer((_) async => xFile);
       when(() => mockController.analyzeImage(xFile.path)).thenAnswer(
         (_) async => const BarcodeCapture(
           barcodes: [
@@ -432,9 +412,8 @@ void main() {
         scannerController: mockController,
       );
 
-      check(
-        result,
-      ).equals(const QrImagePickResult.success('https://example.com'));
+      check(result)
+          .equals(const QrImagePickResult.success('https://example.com'));
       check(notifier.isScanning).equals(false);
       subscription.close();
     });
@@ -448,12 +427,10 @@ void main() {
       final mockController = MockMobileScannerController();
       final xFile = XFile('/path/to/qr.png');
 
-      when(
-        () => mockPicker.pickImage(source: ImageSource.gallery),
-      ).thenAnswer((_) async => xFile);
-      when(
-        () => mockController.analyzeImage(xFile.path),
-      ).thenThrow(Exception('Analyze failed'));
+      when(() => mockPicker.pickImage(source: ImageSource.gallery))
+          .thenAnswer((_) async => xFile);
+      when(() => mockController.analyzeImage(xFile.path))
+          .thenThrow(Exception('Analyze failed'));
 
       final notifier = container.read(qrScannerControllerProvider.notifier);
       await check(
@@ -463,9 +440,8 @@ void main() {
         ),
       ).throws<Exception>();
 
-      check(
-        container.read(qrScannerControllerProvider),
-      ).isA<QrScannerScanning>();
+      check(container.read(qrScannerControllerProvider))
+          .isA<QrScannerScanning>();
       subscription.close();
     });
 
@@ -486,9 +462,8 @@ void main() {
         return await action();
       }
 
-      when(
-        () => mockPicker.pickImage(source: ImageSource.gallery),
-      ).thenAnswer((_) async => null);
+      when(() => mockPicker.pickImage(source: ImageSource.gallery))
+          .thenAnswer((_) async => null);
 
       final notifier = container.read(qrScannerControllerProvider.notifier);
       final result = await notifier.pickAndScanImage(

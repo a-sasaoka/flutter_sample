@@ -1,18 +1,20 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/services/url_launcher_service.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/qr_scanner/presentation/widgets/qr_scan_result_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockUrlLauncherService extends Mock implements UrlLauncherService {}
+class MockUrlLauncherService extends Mock implements UrlLauncherService;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -55,12 +57,10 @@ void main() {
     }
 
     testWidgets('URLの場合、「URLを開く」ボタンが表示されタップで openUrl が実行されること', (tester) async {
-      when(
-        () => mockUrlService.isWebUrl('https://example.com'),
-      ).thenReturn(true);
-      when(
-        () => mockUrlService.openUrl('https://example.com'),
-      ).thenAnswer((_) async => true);
+      when(() => mockUrlService.isWebUrl('https://example.com'))
+          .thenReturn(true);
+      when(() => mockUrlService.openUrl('https://example.com'))
+          .thenAnswer((_) async => true);
 
       final container = ProviderContainer(
         overrides: [
@@ -86,9 +86,8 @@ void main() {
 
     testWidgets('URLを開くのに失敗した場合、SnackBarが表示されること', (tester) async {
       when(() => mockUrlService.isWebUrl('https://fail.test')).thenReturn(true);
-      when(
-        () => mockUrlService.openUrl('https://fail.test'),
-      ).thenAnswer((_) async => false);
+      when(() => mockUrlService.openUrl('https://fail.test'))
+          .thenAnswer((_) async => false);
 
       final container = ProviderContainer(
         overrides: [
@@ -110,12 +109,10 @@ void main() {
     });
 
     testWidgets('URLを開く処理で例外が発生した場合、ログが記録され SnackBar が表示されること', (tester) async {
-      when(
-        () => mockUrlService.isWebUrl('https://error.test'),
-      ).thenReturn(true);
-      when(
-        () => mockUrlService.openUrl('https://error.test'),
-      ).thenThrow(PlatformException(code: 'ACTIVITY_NOT_FOUND'));
+      when(() => mockUrlService.isWebUrl('https://error.test'))
+          .thenReturn(true);
+      when(() => mockUrlService.openUrl('https://error.test'))
+          .thenThrow(PlatformException(code: 'ACTIVITY_NOT_FOUND'));
 
       final container = ProviderContainer(
         overrides: [

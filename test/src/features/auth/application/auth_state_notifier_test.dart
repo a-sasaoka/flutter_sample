@@ -20,16 +20,16 @@ import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockAuthRepository extends Mock implements AuthRepository {}
+class MockAuthRepository extends Mock implements AuthRepository;
 
-class MockApiClient extends Mock implements ApiClient {}
+class MockApiClient extends Mock implements ApiClient;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 class MockCustomAuthInvalidationStore extends Mock
-    implements CustomAuthInvalidationStore {}
+    implements CustomAuthInvalidationStore;
 
-class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
+class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage;
 
 String _buildJwt({String? sub, String? email, String? jti}) {
   final header = base64Url.encode(
@@ -44,7 +44,7 @@ String _buildJwt({String? sub, String? email, String? jti}) {
 }
 
 class FakeTokenStorage extends Mock implements TokenStorage {
-  FakeTokenStorage({
+  new({
     this.mockAccessToken,
     this.mockAccessTokenFuture,
     this.currentUserId,
@@ -320,9 +320,8 @@ void main() {
       when(mockStore.getInvalidationEntries).thenAnswer(
         (_) async => [(targetUserId: 'user-a', targetEmail: 'a@example.com')],
       );
-      when(
-        mockStore.clearInvalidated,
-      ).thenAnswer((_) async => throw clearError);
+      when(mockStore.clearInvalidated)
+          .thenAnswer((_) async => throw clearError);
 
       final container = createContainer(
         fakeStorage: fakeStorage,
@@ -354,11 +353,10 @@ void main() {
       when(() => mockSecureStorage.read(key: any(named: 'key'))).thenAnswer(
         (inv) async => storedValues[inv.namedArguments[#key] as String],
       );
-      when(() => mockSecureStorage.delete(key: any(named: 'key'))).thenAnswer((
-        inv,
-      ) async {
-        storedValues.remove(inv.namedArguments[#key] as String);
-      });
+      when(() => mockSecureStorage.delete(key: any(named: 'key')))
+          .thenAnswer((inv) async {
+            storedValues.remove(inv.namedArguments[#key] as String);
+          });
       final realStorage = TokenStorage(secureStorage: mockSecureStorage);
       final store = CustomAuthInvalidationStore(
         getDirectory: () async => tempDir,
@@ -521,14 +519,13 @@ void main() {
       final secondContainer = createContainer(fakeStorage: fakeStorage);
       check(await secondContainer.read(authStateProvider.future)).equals(true);
       check(fakeStorage.isClearCalled).equals(false);
-      check(
-        secondContainer.read(authSessionLockProvider).currentSession,
-      ).equals(
-        TrackedAuthSession.authenticated(
-          accessToken: tokenBEmailOnly,
-          email: 'b@example.com',
-        ),
-      );
+      check(secondContainer.read(authSessionLockProvider).currentSession)
+          .equals(
+            TrackedAuthSession.authenticated(
+              accessToken: tokenBEmailOnly,
+              email: 'b@example.com',
+            ),
+          );
       verify(
         () => mockTalker.handle(
           readError,
@@ -647,9 +644,8 @@ void main() {
       check(fakeStorage.isClearCalled).equals(false);
       check(fakeStorage.mockAccessToken).equals(opaqueToken);
       check(await store.isInvalidated()).equals(true);
-      check(
-        container.read(authSessionLockProvider).currentSession,
-      ).isA<SignedOutTrackedAuthSession>();
+      check(container.read(authSessionLockProvider).currentSession)
+          .isA<SignedOutTrackedAuthSession>();
       verify(
         () => mockTalker.handle(
           readError,
@@ -776,9 +772,8 @@ void main() {
 
       // Assert
       check(fakeStorage.isSaveTokensCalled).equals(true); // saveTokens が呼ばれたか
-      check(
-        container.read(authStateProvider).value,
-      ).equals(true); // state が true か
+      check(container.read(authStateProvider).value)
+          .equals(true); // state が true か
     });
 
     test('login: トークンの保存に失敗した場合、例外がスローされ state が AsyncError になること', () async {
@@ -793,9 +788,8 @@ void main() {
       // Assert
       check(fakeStorage.isSaveTokensCalled).equals(true); // saveTokens が呼ばれたか
       check(fakeStorage.mockAccessToken).isNull();
-      check(
-        container.read(authStateProvider).hasError,
-      ).equals(true); // state が AsyncError か
+      check(container.read(authStateProvider).hasError)
+          .equals(true); // state が AsyncError か
     });
 
     test('login: 途中まで保存した後に失敗した場合でもロールバックされ新しい資格情報が残らないこと', () async {
@@ -806,9 +800,8 @@ void main() {
       final container = createContainer(fakeStorage: fakeStorage);
       final notifier = container.read(authStateProvider.notifier);
 
-      await check(
-        notifier.login('partial-access', 'partial-refresh'),
-      ).throws<Exception>((it) => it.equals(partialSaveError));
+      await check(notifier.login('partial-access', 'partial-refresh'))
+          .throws<Exception>((it) => it.equals(partialSaveError));
 
       check(fakeStorage.isSaveTokensCalled).equals(true);
       check(fakeStorage.isClearCalled).equals(true);
@@ -828,9 +821,8 @@ void main() {
       final container = createContainer(fakeStorage: fakeStorage);
       final notifier = container.read(authStateProvider.notifier);
 
-      await check(
-        notifier.login('partial-access', 'partial-refresh'),
-      ).throws<Exception>((it) => it.equals(partialSaveError));
+      await check(notifier.login('partial-access', 'partial-refresh'))
+          .throws<Exception>((it) => it.equals(partialSaveError));
 
       check(fakeStorage.mockAccessToken).equals('partial-access');
       final store = container.read(customAuthInvalidationStoreProvider);
@@ -838,9 +830,8 @@ void main() {
 
       // ストレージ障害が継続した状態で再起動しても未ログインになりフラグは維持されること
       final failedRestartContainer = createContainer(fakeStorage: fakeStorage);
-      check(
-        await failedRestartContainer.read(authStateProvider.future),
-      ).equals(false);
+      check(await failedRestartContainer.read(authStateProvider.future))
+          .equals(false);
       check(await store.isLoginPending()).equals(true);
       verify(
         () => mockTalker.handle(
@@ -853,9 +844,8 @@ void main() {
       // ストレージが回復した次回起動では残留トークンと未確定フラグが両方消去されること
       fakeStorage.shouldThrowOnClear = false;
       final recoveredContainer = createContainer(fakeStorage: fakeStorage);
-      check(
-        await recoveredContainer.read(authStateProvider.future),
-      ).equals(false);
+      check(await recoveredContainer.read(authStateProvider.future))
+          .equals(false);
       check(fakeStorage.mockAccessToken).isNull();
       check(await store.isLoginPending()).equals(false);
     });
@@ -893,9 +883,8 @@ void main() {
       await container.read(authStateProvider.future);
       final notifier = container.read(authStateProvider.notifier);
 
-      await check(
-        notifier.login('saved-access', 'saved-refresh'),
-      ).throws<Exception>((it) => it.equals(clearPendingError));
+      await check(notifier.login('saved-access', 'saved-refresh'))
+          .throws<Exception>((it) => it.equals(clearPendingError));
 
       check(fakeStorage.isClearCalled).equals(true);
       check(fakeStorage.mockAccessToken).isNull();
@@ -912,9 +901,8 @@ void main() {
         fakeStorage: fakeStorage,
         mockInvalidationStore: mockStore,
       );
-      check(
-        await restartedContainer.read(authStateProvider.future),
-      ).equals(false);
+      check(await restartedContainer.read(authStateProvider.future))
+          .equals(false);
     });
 
     test('login: 無効化状態の確認・解除に失敗した場合は saveTokens を呼ばず資格情報を保存しないこと', () async {
@@ -942,9 +930,8 @@ void main() {
       await container.read(authStateProvider.future);
       final notifier = container.read(authStateProvider.notifier);
 
-      await check(
-        notifier.login('new-access', 'new-refresh'),
-      ).throws<Exception>((it) => it.equals(clearAllowedError));
+      await check(notifier.login('new-access', 'new-refresh'))
+          .throws<Exception>((it) => it.equals(clearAllowedError));
 
       verify(mockStore.markLoginPending).called(1);
       verify(
@@ -995,13 +982,11 @@ void main() {
       await container.read(authStateProvider.future);
       final notifier = container.read(authStateProvider.notifier);
 
-      await check(
-        notifier.login('new-access', 'new-refresh'),
-      ).throws<Exception>((it) => it.equals(clearAllowedError));
+      await check(notifier.login('new-access', 'new-refresh'))
+          .throws<Exception>((it) => it.equals(clearAllowedError));
 
-      check(
-        callOrder,
-      ).deepEquals(['markLoginPending', 'clearIfAllowedForLogin']);
+      check(callOrder)
+          .deepEquals(['markLoginPending', 'clearIfAllowedForLogin']);
       check(fakeStorage.isSaveTokensCalled).equals(false);
       check(isPending).equals(true);
 
@@ -1009,9 +994,8 @@ void main() {
         fakeStorage: fakeStorage,
         mockInvalidationStore: mockStore,
       );
-      check(
-        await restartedContainer.read(authStateProvider.future),
-      ).equals(false);
+      check(await restartedContainer.read(authStateProvider.future))
+          .equals(false);
       check(fakeStorage.mockAccessToken).isNull();
       check(isPending).equals(false);
     });
@@ -1422,9 +1406,8 @@ void main() {
 
       // Assert
       check(fakeStorage.isClearCalled).equals(true); // clear が呼ばれたか
-      check(
-        container.read(authStateProvider).value,
-      ).equals(false); // state が false か
+      check(container.read(authStateProvider).value)
+          .equals(false); // state が false か
     });
 
     test('logout: トークンの削除に失敗した場合、例外がスローされ state が AsyncError になること', () async {
@@ -1444,9 +1427,8 @@ void main() {
 
       // Assert
       check(fakeStorage.isClearCalled).equals(true); // clear が呼ばれたか
-      check(
-        container.read(authStateProvider).hasError,
-      ).equals(true); // state が AsyncError か
+      check(container.read(authStateProvider).hasError)
+          .equals(true); // state が AsyncError か
     });
 
     test('logout: clearInvalidated だけ失敗してもトークン削除済みなら Talker に記録して '
@@ -1459,9 +1441,8 @@ void main() {
       when(mockStore.markLogoutPending).thenAnswer((_) async {});
       when(mockStore.clearLogoutPending).thenAnswer((_) async {});
       when(mockStore.getInvalidationEntries).thenAnswer((_) async => const []);
-      when(
-        mockStore.clearInvalidated,
-      ).thenAnswer((_) async => throw clearError);
+      when(mockStore.clearInvalidated)
+          .thenAnswer((_) async => throw clearError);
 
       final container = createContainer(
         fakeStorage: fakeStorage,
@@ -1550,15 +1531,14 @@ void main() {
         }
       });
       var failEmailDelete = true;
-      when(() => mockSecureStorage.delete(key: any(named: 'key'))).thenAnswer((
-        inv,
-      ) async {
-        final key = extractStorageKey('delete', inv);
-        if (key == SecureStorageKeys.customUserEmail && failEmailDelete) {
-          throw Exception('customUserEmail delete failed');
-        }
-        storedValues.remove(key);
-      });
+      when(() => mockSecureStorage.delete(key: any(named: 'key')))
+          .thenAnswer((inv) async {
+            final key = extractStorageKey('delete', inv);
+            if (key == SecureStorageKeys.customUserEmail && failEmailDelete) {
+              throw Exception('customUserEmail delete failed');
+            }
+            storedValues.remove(key);
+          });
 
       final realStorage = TokenStorage(secureStorage: mockSecureStorage);
       await realStorage.saveTokens(
@@ -1589,9 +1569,8 @@ void main() {
       check(lock.currentSession).isA<SignedOutTrackedAuthSession>();
       check(await store.isLogoutPending()).equals(true);
       // accessToken 等が消えて customUserEmail のみ残留した状態になっていること
-      check(
-        storedValues,
-      ).deepEquals({SecureStorageKeys.customUserEmail: 'a@example.com'});
+      check(storedValues)
+          .deepEquals({SecureStorageKeys.customUserEmail: 'a@example.com'});
 
       // 起動時の再消去でも email 削除が失敗する場合は未完了記録を保持し未ログインにすること
       final failedRestart = ProviderContainer(
@@ -1606,9 +1585,8 @@ void main() {
       addTearDown(failedRestart.dispose);
       check(await failedRestart.read(authStateProvider.future)).equals(false);
       check(await store.isLogoutPending()).equals(true);
-      check(
-        storedValues,
-      ).deepEquals({SecureStorageKeys.customUserEmail: 'a@example.com'});
+      check(storedValues)
+          .deepEquals({SecureStorageKeys.customUserEmail: 'a@example.com'});
       verify(
         () => mockTalker.handle(
           any<Object>(),
@@ -1629,9 +1607,8 @@ void main() {
         ],
       );
       addTearDown(recoveredRestart.dispose);
-      check(
-        await recoveredRestart.read(authStateProvider.future),
-      ).equals(false);
+      check(await recoveredRestart.read(authStateProvider.future))
+          .equals(false);
       check(storedValues).isEmpty();
       check(await store.isLogoutPending()).equals(false);
     });
@@ -1712,15 +1689,14 @@ void main() {
         }
       });
       var failEmailDelete = true;
-      when(() => mockSecureStorage.delete(key: any(named: 'key'))).thenAnswer((
-        inv,
-      ) async {
-        final key = extractStorageKey('delete', inv);
-        if (key == SecureStorageKeys.customUserEmail && failEmailDelete) {
-          throw Exception('customUserEmail delete failed');
-        }
-        storedValues.remove(key);
-      });
+      when(() => mockSecureStorage.delete(key: any(named: 'key')))
+          .thenAnswer((inv) async {
+            final key = extractStorageKey('delete', inv);
+            if (key == SecureStorageKeys.customUserEmail && failEmailDelete) {
+              throw Exception('customUserEmail delete failed');
+            }
+            storedValues.remove(key);
+          });
 
       final realStorage = TokenStorage(secureStorage: mockSecureStorage);
       await realStorage.saveTokens(
@@ -1782,9 +1758,8 @@ void main() {
       addTearDown(restarted.dispose);
       check(await restarted.read(authStateProvider.future)).equals(true);
       check(storedValues[SecureStorageKeys.accessToken]).equals('opaque-b');
-      check(
-        storedValues[SecureStorageKeys.customUserEmail],
-      ).equals('b@example.com');
+      check(storedValues[SecureStorageKeys.customUserEmail])
+          .equals('b@example.com');
     });
 
     test('logout: 通常経路では markLogoutPending を tokenStorage.clear() より先に実行し '
@@ -2077,9 +2052,8 @@ void main() {
 
       // そのまま完了前に再起動相当で build() しても B のトークンを維持し、古い A レコードを片付けること
       final midRestartContainer = createContainer(fakeStorage: fakeStorage);
-      check(
-        await midRestartContainer.read(authStateProvider.future),
-      ).equals(true);
+      check(await midRestartContainer.read(authStateProvider.future))
+          .equals(true);
       check(fakeStorage.mockAccessToken).equals(tokenB);
       check(await store.isInvalidated()).equals(false);
 
@@ -2806,9 +2780,8 @@ void main() {
       final deleteFuture = notifier.deleteAccount();
       await deleteStarted.future;
 
-      check(
-        await notifier.login('opaque-without-claims', 'refresh-opaque'),
-      ).equals(false);
+      check(await notifier.login('opaque-without-claims', 'refresh-opaque'))
+          .equals(false);
       check(fakeStorage.mockAccessToken).equals(tokenSubOnly);
       check(await store.isInvalidated()).equals(true);
 
@@ -3019,14 +2992,13 @@ void main() {
       });
       final deleteError = Exception('clear failed on deletion completion');
       var shouldFailDelete = false;
-      when(() => mockSecureStorage.delete(key: any(named: 'key'))).thenAnswer((
-        inv,
-      ) async {
-        if (shouldFailDelete) {
-          throw deleteError;
-        }
-        storedValues.remove(inv.namedArguments[#key] as String);
-      });
+      when(() => mockSecureStorage.delete(key: any(named: 'key')))
+          .thenAnswer((inv) async {
+            if (shouldFailDelete) {
+              throw deleteError;
+            }
+            storedValues.remove(inv.namedArguments[#key] as String);
+          });
 
       final realStorage = TokenStorage(secureStorage: mockSecureStorage);
       final tokenA = _buildJwt(sub: 'user-a', email: 'a@example.com');
@@ -3084,12 +3056,10 @@ void main() {
           password: 'password123',
         ),
       ).equals(true);
-      check(
-        storedValues[SecureStorageKeys.customUserEmail],
-      ).equals('a@example.com');
-      check(
-        storedValues.containsKey(SecureStorageKeys.customUserId),
-      ).equals(false);
+      check(storedValues[SecureStorageKeys.customUserEmail])
+          .equals('a@example.com');
+      check(storedValues.containsKey(SecureStorageKeys.customUserId))
+          .equals(false);
 
       shouldFailDelete = true;
       deleteCompleter1.complete(
@@ -3196,22 +3166,19 @@ void main() {
         ],
       );
       addTearDown(restartedDifferent.dispose);
-      check(
-        await restartedDifferent.read(authStateProvider.future),
-      ).equals(true);
+      check(await restartedDifferent.read(authStateProvider.future))
+          .equals(true);
       check(storedValues[SecureStorageKeys.accessToken]).equals(opaqueLoginB);
       check(storedValues[SecureStorageKeys.refreshToken]).equals('ref-op-b');
-      check(
-        storedValues[SecureStorageKeys.customUserEmail],
-      ).equals('b@example.com');
-      check(
-        restartedDifferent.read(authSessionLockProvider).currentSession,
-      ).equals(
-        TrackedAuthSession.authenticated(
-          accessToken: opaqueLoginB,
-          email: 'b@example.com',
-        ),
-      );
+      check(storedValues[SecureStorageKeys.customUserEmail])
+          .equals('b@example.com');
+      check(restartedDifferent.read(authSessionLockProvider).currentSession)
+          .equals(
+            TrackedAuthSession.authenticated(
+              accessToken: opaqueLoginB,
+              email: 'b@example.com',
+            ),
+          );
       check(
         await restartedDifferent
             .read(customAuthInvalidationStoreProvider)

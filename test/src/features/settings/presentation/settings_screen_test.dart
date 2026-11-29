@@ -3,11 +3,12 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:checks/checks.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:dio/dio.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/analytics/analytics_event.dart';
 import 'package:flutter_sample/src/core/analytics/analytics_service.dart';
@@ -38,29 +39,29 @@ import 'package:flutter_sample/src/features/user/data/user_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 // --- モックとFakeクラスの定義 ---
 
-class MockAuthService extends Mock implements AuthService {}
+class MockAuthService extends Mock implements AuthService;
 
-class MockFirebaseAuthRepository extends Mock
-    implements FirebaseAuthRepository {}
+class MockFirebaseAuthRepository extends Mock implements FirebaseAuthRepository;
 
-class MockAuthRepository extends Mock implements AuthRepository {}
+class MockAuthRepository extends Mock implements AuthRepository;
 
-class MockTokenStorage extends Mock implements TokenStorage {}
+class MockTokenStorage extends Mock implements TokenStorage;
 
-class MockStorageService extends Mock implements StorageService {}
+class MockStorageService extends Mock implements StorageService;
 
-class MockMemoRepository extends Mock implements MemoRepository {}
+class MockMemoRepository extends Mock implements MemoRepository;
 
-class MockQrScanHistoriesDao extends Mock implements QrScanHistoriesDao {}
+class MockQrScanHistoriesDao extends Mock implements QrScanHistoriesDao;
 
-class MockCacheManager extends Mock implements CacheManager {}
+class MockCacheManager extends Mock implements CacheManager;
 
-class MockAnalyticsService extends Mock implements AnalyticsService {}
+class MockAnalyticsService extends Mock implements AnalyticsService;
 
 class _FakeDeletionAuthStateNotifier extends AuthStateNotifier {
   @override
@@ -68,7 +69,7 @@ class _FakeDeletionAuthStateNotifier extends AuthStateNotifier {
 }
 
 class _StubHttpClientAdapter implements HttpClientAdapter {
-  _StubHttpClientAdapter(this._onFetch);
+  new(this._onFetch);
 
   final Future<ResponseBody> Function(RequestOptions options) _onFetch;
 
@@ -83,12 +84,10 @@ class _StubHttpClientAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-class MockAppLocalizations extends Mock implements AppLocalizations {}
+class MockAppLocalizations extends Mock implements AppLocalizations;
 
 class FakeThemeSchemeNotifier extends ThemeSchemeNotifier {
-  FakeThemeSchemeNotifier([
-    this._initialScheme = ThemeSchemeNotifier.defaultScheme,
-  ]);
+  new([this._initialScheme = ThemeSchemeNotifier.defaultScheme]);
   final FlexScheme _initialScheme;
 
   FlexScheme? calledSetScheme;
@@ -108,7 +107,7 @@ class LoadingThemeSchemeNotifier extends ThemeSchemeNotifier {
 }
 
 class FakeTextScaleNotifier extends TextScaleNotifier {
-  FakeTextScaleNotifier([this._initialScale = TextScaleNotifier.defaultScale]);
+  new([this._initialScale = TextScaleNotifier.defaultScale]);
   final AppTextScale _initialScale;
 
   AppTextScale? calledSetScale;
@@ -128,7 +127,7 @@ class LoadingTextScaleNotifier extends TextScaleNotifier {
 }
 
 class FakeThemeModeNotifier extends ThemeModeNotifier {
-  FakeThemeModeNotifier([this._initialMode = ThemeMode.system]);
+  new([this._initialMode = ThemeMode.system]);
   final ThemeMode _initialMode;
 
   ThemeMode? calledSetMode;
@@ -154,7 +153,7 @@ class LoadingThemeModeNotifier extends ThemeModeNotifier {
 }
 
 class FakeLocaleNotifier extends LocaleNotifier {
-  FakeLocaleNotifier([this._initialLocale]);
+  new([this._initialLocale]);
   final Locale? _initialLocale;
 
   String? calledSetLocale;
@@ -175,7 +174,7 @@ class LoadingLocaleNotifier extends LocaleNotifier {
 
 class MockLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {
-  const MockLocalizationsDelegate(this.mock);
+  const new(this.mock);
   final MockAppLocalizations mock;
   @override
   bool isSupported(Locale locale) => true;
@@ -247,29 +246,24 @@ void main() {
     when(() => mockL10n.cancel).thenReturn('キャンセル');
     when(() => mockL10n.accountDeletionButton).thenReturn('アカウントを削除（退会）');
     when(() => mockL10n.accountDeletionStep1Title).thenReturn('アカウント削除の確認');
-    when(
-      () => mockL10n.accountDeletionStep1Description,
-    ).thenReturn('以下のデータが完全に消去されます。');
+    when(() => mockL10n.accountDeletionStep1Description)
+        .thenReturn('以下のデータが完全に消去されます。');
     when(() => mockL10n.accountDeletionItemAccount).thenReturn('・アカウント情報');
     when(() => mockL10n.accountDeletionItemProfile).thenReturn('・プロフィール');
     when(() => mockL10n.accountDeletionItemMemos).thenReturn('・メモ');
     when(() => mockL10n.accountDeletionItemHistory).thenReturn('・履歴');
     when(() => mockL10n.accountDeletionStep1Continue).thenReturn('退会手続きへ進む');
     when(() => mockL10n.accountDeletionStep2Title).thenReturn('最終確認');
-    when(
-      () => mockL10n.accountDeletionStep2Description,
-    ).thenReturn('本当によろしいですか？');
-    when(
-      () => mockL10n.accountDeletionStep2Confirm,
-    ).thenReturn('アカウントを完全に削除する');
-    when(
-      () => mockL10n.accountDeletionProcessing,
-    ).thenReturn('アカウントとデータを削除しています...');
+    when(() => mockL10n.accountDeletionStep2Description)
+        .thenReturn('本当によろしいですか？');
+    when(() => mockL10n.accountDeletionStep2Confirm)
+        .thenReturn('アカウントを完全に削除する');
+    when(() => mockL10n.accountDeletionProcessing)
+        .thenReturn('アカウントとデータを削除しています...');
     when(() => mockL10n.reauthDialogTitle).thenReturn('本人確認（再認証）');
     when(() => mockL10n.reauthDialogDescription).thenReturn('再認証を行ってください。');
-    when(
-      () => mockL10n.reauthTargetEmailLabel(any()),
-    ).thenAnswer((invocation) => '対象: ${invocation.positionalArguments[0]}');
+    when(() => mockL10n.reauthTargetEmailLabel(any()))
+        .thenAnswer((invocation) => '対象: ${invocation.positionalArguments[0]}');
     when(() => mockL10n.reauthPasswordTab).thenReturn('パスワード');
     when(() => mockL10n.reauthGoogleTab).thenReturn('Google');
     when(() => mockL10n.reauthPasswordSubmit).thenReturn('パスワードで確認して続行');
@@ -454,9 +448,8 @@ void main() {
           await tester.tap(largeButton);
           await tester.pumpAndSettle();
 
-          check(
-            fakeTextScaleNotifier.calledSetScale,
-          ).equals(AppTextScale.large);
+          check(fakeTextScaleNotifier.calledSetScale)
+              .equals(AppTextScale.large);
         },
       );
 
@@ -470,9 +463,8 @@ void main() {
           await tester.tap(find.text('ティール'));
           await tester.pumpAndSettle();
 
-          check(
-            fakeThemeSchemeNotifier.calledSetScheme,
-          ).equals(FlexScheme.tealM3);
+          check(fakeThemeSchemeNotifier.calledSetScheme)
+              .equals(FlexScheme.tealM3);
         },
       );
 
@@ -704,9 +696,8 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          check(
-            find.byKey(const Key('account_deletion_step2_confirm')),
-          ).findsNothing();
+          check(find.byKey(const Key('account_deletion_step2_confirm')))
+              .findsNothing();
           verifyNever(() => mockAuthService.checkReauthRequirement());
           verifyNever(() => mockAuthService.deleteAccount());
         });
@@ -732,9 +723,8 @@ void main() {
           tester,
         ) async {
           setMobileView(tester);
-          when(
-            () => mockAuthService.checkReauthRequirement(),
-          ).thenThrow(const AppException.server(statusCode: 500));
+          when(() => mockAuthService.checkReauthRequirement())
+              .thenThrow(const AppException.server(statusCode: 500));
 
           await tester.pumpWidget(createTestWidget());
           await tester.pumpAndSettle();
@@ -761,9 +751,8 @@ void main() {
               email: 'user@example.com',
             ),
           );
-          when(
-            () => mockAuthService.deleteAccount(),
-          ).thenAnswer((_) => deleteCompleter.future);
+          when(() => mockAuthService.deleteAccount())
+              .thenAnswer((_) => deleteCompleter.future);
 
           await tester.pumpWidget(createTestWidget());
           await tester.pumpAndSettle();
@@ -775,16 +764,14 @@ void main() {
           await tester.pump();
           await tester.pump();
 
-          check(
-            find.byKey(const Key('account_deletion_processing_dialog')),
-          ).findsOne();
+          check(find.byKey(const Key('account_deletion_processing_dialog')))
+              .findsOne();
 
           deleteCompleter.complete();
           await tester.pumpAndSettle();
 
-          check(
-            find.byKey(const Key('account_deletion_processing_dialog')),
-          ).findsNothing();
+          check(find.byKey(const Key('account_deletion_processing_dialog')))
+              .findsNothing();
           verify(() => mockAuthService.deleteAccount()).called(1);
         });
 
@@ -868,9 +855,8 @@ void main() {
               availableMethods: {ReauthMethod.google},
             ),
           );
-          when(
-            () => mockAuthService.reauthenticateWithGoogle(),
-          ).thenAnswer((_) async {});
+          when(() => mockAuthService.reauthenticateWithGoogle())
+              .thenAnswer((_) async {});
           when(() => mockAuthService.deleteAccount()).thenAnswer((_) async {});
 
           await tester.pumpWidget(createTestWidget());
@@ -951,12 +937,10 @@ void main() {
                 availableMethods: {ReauthMethod.google},
               ),
             );
-            when(
-              () => mockAuthService.deleteAccount(),
-            ).thenThrow(const ReauthRequiresRecentLoginException());
-            when(
-              () => mockAuthService.reauthenticateWithGoogle(),
-            ).thenAnswer((_) async {});
+            when(() => mockAuthService.deleteAccount())
+                .thenThrow(const ReauthRequiresRecentLoginException());
+            when(() => mockAuthService.reauthenticateWithGoogle())
+                .thenAnswer((_) async {});
 
             await tester.pumpWidget(createTestWidget());
             await tester.pumpAndSettle();
@@ -987,9 +971,8 @@ void main() {
                 availableMethods: {ReauthMethod.password},
               ),
             );
-            when(
-              () => mockAuthService.deleteAccount(),
-            ).thenThrow(const AppException.server(statusCode: 500));
+            when(() => mockAuthService.deleteAccount())
+                .thenThrow(const AppException.server(statusCode: 500));
 
             await tester.pumpWidget(createTestWidget());
             await tester.pumpAndSettle();
@@ -1000,9 +983,8 @@ void main() {
             );
             await tester.pumpAndSettle();
 
-            check(
-              find.byKey(const Key('account_deletion_processing_dialog')),
-            ).findsNothing();
+            check(find.byKey(const Key('account_deletion_processing_dialog')))
+                .findsNothing();
             check(find.textContaining('サーバーエラー')).findsOne();
           },
         );
@@ -1143,15 +1125,12 @@ void main() {
 
           when(() => mockFirebaseRepo.currentUserId).thenReturn('uid-wired');
           when(() => mockFirebaseRepo.currentUserPhotoUrl).thenReturn(null);
-          when(
-            () => mockFirebaseRepo.needsRecentLogin(any<DateTime>()),
-          ).thenReturn(false);
-          when(
-            mockFirebaseRepo.getAvailableReauthMethods,
-          ).thenReturn({ReauthMethod.password});
-          when(
-            () => mockFirebaseRepo.currentUserEmail,
-          ).thenReturn('user@example.com');
+          when(() => mockFirebaseRepo.needsRecentLogin(any<DateTime>()))
+              .thenReturn(false);
+          when(mockFirebaseRepo.getAvailableReauthMethods)
+              .thenReturn({ReauthMethod.password});
+          when(() => mockFirebaseRepo.currentUserEmail)
+              .thenReturn('user@example.com');
           when(
             () => mockFirebaseRepo.reauthenticateWithPassword(
               password: 'retry-password',
@@ -1164,13 +1143,11 @@ void main() {
               parameters: any(named: 'parameters'),
             ),
           ).thenAnswer((_) async {});
-          when(
-            () => mockMemoRepo.deleteAllMemosByUser('uid-wired'),
-          ).thenAnswer((_) async => 1);
+          when(() => mockMemoRepo.deleteAllMemosByUser('uid-wired'))
+              .thenAnswer((_) async => 1);
           when(mockQrDao.deleteAllHistories).thenAnswer((_) async => 0);
-          when(
-            () => mockCacheManager.clear(UserRepository.cacheKey),
-          ).thenAnswer((_) async {});
+          when(() => mockCacheManager.clear(UserRepository.cacheKey))
+              .thenAnswer((_) async {});
 
           await tester.pumpWidget(
             createWiredDeletionWidget(
@@ -1208,9 +1185,8 @@ void main() {
             ),
           ).called(1);
           verify(mockFirebaseRepo.deleteAccount).called(1);
-          verify(
-            () => mockMemoRepo.deleteAllMemosByUser('uid-wired'),
-          ).called(1);
+          verify(() => mockMemoRepo.deleteAllMemosByUser('uid-wired'))
+              .called(1);
         });
 
         testWidgets('実Dio+ProfileRepository連携: DELETE /users/me の通常の 403 は '
@@ -1247,15 +1223,12 @@ void main() {
 
           when(() => mockFirebaseRepo.currentUserId).thenReturn('uid-403');
           when(() => mockFirebaseRepo.currentUserPhotoUrl).thenReturn(null);
-          when(
-            () => mockFirebaseRepo.needsRecentLogin(any<DateTime>()),
-          ).thenReturn(false);
-          when(
-            mockFirebaseRepo.getAvailableReauthMethods,
-          ).thenReturn({ReauthMethod.password});
-          when(
-            () => mockFirebaseRepo.currentUserEmail,
-          ).thenReturn('user@example.com');
+          when(() => mockFirebaseRepo.needsRecentLogin(any<DateTime>()))
+              .thenReturn(false);
+          when(mockFirebaseRepo.getAvailableReauthMethods)
+              .thenReturn({ReauthMethod.password});
+          when(() => mockFirebaseRepo.currentUserEmail)
+              .thenReturn('user@example.com');
 
           await tester.pumpWidget(
             createWiredDeletionWidget(
@@ -1292,9 +1265,8 @@ void main() {
           await tester.tap(deleteButton);
           await tester.pumpAndSettle();
 
-          check(
-            find.byKey(const Key('account_deletion_step1_continue')),
-          ).findsOne();
+          check(find.byKey(const Key('account_deletion_step1_continue')))
+              .findsOne();
           check(tester.widget<OutlinedButton>(deleteButton).onPressed).isNull();
 
           await tester.tap(
@@ -1302,15 +1274,13 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          check(
-            tester.widget<OutlinedButton>(deleteButton).onPressed,
-          ).isNotNull();
+          check(tester.widget<OutlinedButton>(deleteButton).onPressed)
+              .isNotNull();
 
           await tester.tap(deleteButton);
           await tester.pumpAndSettle();
-          check(
-            find.byKey(const Key('account_deletion_step1_continue')),
-          ).findsOne();
+          check(find.byKey(const Key('account_deletion_step1_continue')))
+              .findsOne();
           await tester.tap(
             find.byKey(const Key('account_deletion_step1_cancel')),
           );

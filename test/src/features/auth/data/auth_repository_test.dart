@@ -28,26 +28,26 @@ import 'package:talker_flutter/talker_flutter.dart';
 // --- モックとFakeクラスの定義 ---
 
 // ApiClientのモック
-class MockApiClient extends Mock implements ApiClient {}
+class MockApiClient extends Mock implements ApiClient;
 
 // Dioのモック
-class MockDio extends Mock implements Dio {}
+class MockDio extends Mock implements Dio;
 
 // DioのResponseのモック
-class MockResponse extends Mock implements Response<Map<String, dynamic>> {}
+class MockResponse extends Mock implements Response<Map<String, dynamic>>;
 
 // Talkerのモック
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 // FlutterSecureStorageのモック
-class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
+class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage;
 
 // CustomAuthInvalidationStoreのモック
 class MockCustomAuthInvalidationStore extends Mock
-    implements CustomAuthInvalidationStore {}
+    implements CustomAuthInvalidationStore;
 
 class _TestQueryExecutorUser implements QueryExecutorUser {
-  const _TestQueryExecutorUser();
+  const new();
 
   @override
   int get schemaVersion => 1;
@@ -60,7 +60,7 @@ class _TestQueryExecutorUser implements QueryExecutorUser {
 }
 
 class _SpyCustomAuthInvalidationStore extends CustomAuthInvalidationStore {
-  _SpyCustomAuthInvalidationStore({required super.getDirectory});
+  new({required super.getDirectory});
 
   final List<int> markedEntryIds = [];
   final List<int?> clearedEntryIds = [];
@@ -95,7 +95,7 @@ class _SpyCustomAuthInvalidationStore extends CustomAuthInvalidationStore {
 
 // TokenStorageのモック
 class FakeTokenStorage extends Mock implements TokenStorage {
-  FakeTokenStorage({
+  new({
     this.initialRefreshToken,
     this.currentUserId,
     this.currentUserEmail,
@@ -203,7 +203,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const AppException.unknown());
-    registerFallbackValue(SqliteException(0, ''));
+    registerFallbackValue(SqliteException(extendedResultCode: 0, message: ''));
     registerFallbackValue(StackTrace.current);
     registerFallbackValue(Options());
   });
@@ -445,9 +445,8 @@ void main() {
         ),
       ).thenAnswer((_) async => mockResponse);
 
-      await check(
-        repo.login('a@example.com', 'password123'),
-      ).throws<SqliteException>();
+      await check(repo.login('a@example.com', 'password123'))
+          .throws<SqliteException>();
 
       check(saveCalled).equals(false);
       check(fakeStorage.savedAccessToken).isNull();
@@ -570,9 +569,8 @@ void main() {
         container.read(authRepositoryProvider).login('a@example.com', 'pw'),
       ).throws<Exception>((it) => it.equals(clearAllowedError));
 
-      check(
-        callOrder,
-      ).deepEquals(['markLoginPending', 'clearIfAllowedForLogin']);
+      check(callOrder)
+          .deepEquals(['markLoginPending', 'clearIfAllowedForLogin']);
       check(saveCalled).equals(false);
       verifyNever(mockStore.clearLoginPending);
     });
@@ -598,9 +596,8 @@ void main() {
         ),
       ).thenAnswer((_) async => mockResponse);
 
-      await check(
-        repo.login('a@example.com', 'password123'),
-      ).throws<Exception>((it) => it.equals(partialSaveError));
+      await check(repo.login('a@example.com', 'password123'))
+          .throws<Exception>((it) => it.equals(partialSaveError));
 
       check(fakeStorage.savedAccessToken).isNull();
       check(fakeStorage.savedRefreshToken).isNull();
@@ -630,9 +627,8 @@ void main() {
         ),
       ).thenAnswer((_) async => mockResponse);
 
-      await check(
-        repo.login('a@example.com', 'password123'),
-      ).throws<Exception>((it) => it.equals(partialSaveError));
+      await check(repo.login('a@example.com', 'password123'))
+          .throws<Exception>((it) => it.equals(partialSaveError));
 
       verify(
         () => mockTalker.handle(
@@ -646,17 +642,15 @@ void main() {
 
       // 消去失敗によりトークンが残存したまま再起動しても未ログイン(false)と判定されること
       final restartedContainer = createContainer(fakeStorage);
-      check(
-        await restartedContainer.read(authStateProvider.future),
-      ).equals(false);
+      check(await restartedContainer.read(authStateProvider.future))
+          .equals(false);
       check(await invalidationStore.isLoginPending()).equals(true);
 
       // ストレージ回復後の次回起動で残留トークンと未確定フラグが消去されること
       fakeStorage.clearError = null;
       final recoveredContainer = createContainer(fakeStorage);
-      check(
-        await recoveredContainer.read(authStateProvider.future),
-      ).equals(false);
+      check(await recoveredContainer.read(authStateProvider.future))
+          .equals(false);
       check(fakeStorage.savedAccessToken).isNull();
       check(await invalidationStore.isLoginPending()).equals(false);
     });
@@ -686,9 +680,8 @@ void main() {
         return deleteCompleter.future;
       });
       final mockLoginResponse = MockResponse();
-      when(
-        () => mockLoginResponse.data,
-      ).thenReturn({'access_token': tokenB, 'refresh_token': 'refresh-b'});
+      when(() => mockLoginResponse.data)
+          .thenReturn({'access_token': tokenB, 'refresh_token': 'refresh-b'});
       when(
         () => mockApi.post<Map<String, dynamic>>(
           '/auth/login',
@@ -702,9 +695,8 @@ void main() {
       fakeStorage
         ..clearError = clearError
         ..onSaveTokens = (_, _) async => throw partialSaveError;
-      await check(
-        repo.login('b@example.com', 'password123'),
-      ).throws<Exception>((it) => it.equals(partialSaveError));
+      await check(repo.login('b@example.com', 'password123'))
+          .throws<Exception>((it) => it.equals(partialSaveError));
 
       // 退会側の無効化レコード(user-a)と未確定ログインフラグが独立して両方維持されること
       final invalidationState = await invalidationStore.getInvalidationState();
@@ -717,9 +709,8 @@ void main() {
         ..clearError = null
         ..onSaveTokens = null;
       final restartedContainer = createContainer(fakeStorage);
-      check(
-        await restartedContainer.read(authStateProvider.future),
-      ).equals(false);
+      check(await restartedContainer.read(authStateProvider.future))
+          .equals(false);
       check(fakeStorage.savedAccessToken).isNull();
       check(await invalidationStore.isLoginPending()).equals(false);
       check(await invalidationStore.isInvalidated()).equals(false);
@@ -1033,9 +1024,8 @@ void main() {
         final repo = container.read(authRepositoryProvider);
 
         final mockResponse = MockResponse();
-        when(
-          () => mockResponse.data,
-        ).thenReturn({'access_token': 'refreshed_access'});
+        when(() => mockResponse.data)
+            .thenReturn({'access_token': 'refreshed_access'});
 
         when(
           () => mockApi.post<Map<String, dynamic>>(
@@ -1211,9 +1201,8 @@ void main() {
           ),
         ).thenAnswer((_) async {
           final response = MockResponse();
-          when(
-            () => response.data,
-          ).thenReturn({'access_token': 'new_access_a'});
+          when(() => response.data)
+              .thenReturn({'access_token': 'new_access_a'});
           return response;
         });
         when(
@@ -1476,9 +1465,8 @@ void main() {
           invalidationStore: invalidationStore,
         );
         final mockResponse = MockResponse();
-        when(
-          () => mockResponse.data,
-        ).thenReturn({'access_token': 'refreshed_access'});
+        when(() => mockResponse.data)
+            .thenReturn({'access_token': 'refreshed_access'});
         when(
           () => mockApi.post<Map<String, dynamic>>(
             '/auth/refresh',
@@ -1503,11 +1491,10 @@ void main() {
         when(
           () => mockSecureStorage.read(key: any(named: 'key')),
         ).thenAnswer((inv) async => store[inv.namedArguments[#key] as String]);
-        when(() => mockSecureStorage.delete(key: any(named: 'key'))).thenAnswer(
-          (inv) async {
-            store.remove(inv.namedArguments[#key] as String);
-          },
-        );
+        when(() => mockSecureStorage.delete(key: any(named: 'key')))
+            .thenAnswer((inv) async {
+              store.remove(inv.namedArguments[#key] as String);
+            });
 
         final refreshWriteError = Exception('refresh write failed');
         when(
@@ -1550,9 +1537,8 @@ void main() {
 
         final newAccess = buildJwt(sub: 'user-a', email: 'new@example.com');
         final refreshResponse = MockResponse();
-        when(
-          () => refreshResponse.data,
-        ).thenReturn({'access_token': newAccess});
+        when(() => refreshResponse.data)
+            .thenReturn({'access_token': newAccess});
         when(
           () => mockApi.post<Map<String, dynamic>>(
             '/auth/refresh',
@@ -1563,9 +1549,8 @@ void main() {
         // ① refreshToken 経路の途中失敗では書き込み前の accessToken が復元され、
         //    有効な refreshToken / customUserId も削除されず保持されること
         final previousAccess = store[SecureStorageKeys.accessToken];
-        await check(
-          repo.refreshToken('user-a'),
-        ).throws<Exception>((it) => it.equals(refreshWriteError));
+        await check(repo.refreshToken('user-a'))
+            .throws<Exception>((it) => it.equals(refreshWriteError));
         check(store[SecureStorageKeys.accessToken]).equals(previousAccess);
         check(store[SecureStorageKeys.refreshToken]).equals('valid-refresh');
         check(store[SecureStorageKeys.customUserId]).equals('user-a');
@@ -1584,9 +1569,8 @@ void main() {
           ),
         ).thenAnswer((_) async => loginResponse);
 
-        await check(
-          repo.login('b@example.com', 'password123'),
-        ).throws<Exception>((it) => it.equals(refreshWriteError));
+        await check(repo.login('b@example.com', 'password123'))
+            .throws<Exception>((it) => it.equals(refreshWriteError));
         check(store).isEmpty();
       });
 
@@ -1803,9 +1787,8 @@ void main() {
 
           final refreshedJwtB = buildJwt(sub: 'user-b', email: 'b@example.com');
           final mockResponse = MockResponse();
-          when(
-            () => mockResponse.data,
-          ).thenReturn({'access_token': refreshedJwtB});
+          when(() => mockResponse.data)
+              .thenReturn({'access_token': refreshedJwtB});
           when(
             () => mockApi.post<Map<String, dynamic>>(
               '/auth/refresh',
@@ -1837,9 +1820,8 @@ void main() {
             targetUserId: 'user-a',
             targetEmail: 'a@example.com',
           );
-          when(
-            () => mockResponse.data,
-          ).thenReturn({'access_token': 'refreshed-opaque-b'});
+          when(() => mockResponse.data)
+              .thenReturn({'access_token': 'refreshed-opaque-b'});
           check(await repo.refreshToken(null)).equals(true);
           check(fakeStorage.savedAccessToken).equals('refreshed-opaque-b');
 
@@ -1855,13 +1837,11 @@ void main() {
             ..savedAccessToken = 'reloaded-opaque-b'
             ..currentUserId = null
             ..currentUserEmail = 'b@example.com';
-          when(
-            () => mockResponse.data,
-          ).thenReturn({'access_token': 'refreshed-reloaded-opaque-b'});
+          when(() => mockResponse.data)
+              .thenReturn({'access_token': 'refreshed-reloaded-opaque-b'});
           check(await repo.refreshToken(null)).equals(true);
-          check(
-            fakeStorage.savedAccessToken,
-          ).equals('refreshed-reloaded-opaque-b');
+          check(fakeStorage.savedAccessToken)
+              .equals('refreshed-reloaded-opaque-b');
           check(fakeStorage.currentUserEmail).equals('b@example.com');
         },
       );
@@ -1947,9 +1927,8 @@ void main() {
         );
         final refreshedJwtB = buildJwt(sub: 'user-b', email: 'b@example.com');
         final mockResponse = MockResponse();
-        when(
-          () => mockResponse.data,
-        ).thenReturn({'access_token': refreshedJwtB});
+        when(() => mockResponse.data)
+            .thenReturn({'access_token': refreshedJwtB});
         when(
           () => mockApi.post<Map<String, dynamic>>(
             '/auth/refresh',
@@ -2024,14 +2003,12 @@ void main() {
           accessToken: 'new-opaque-b',
           email: 'mismatched@example.com',
         );
-        when(
-          () => mockResponse.data,
-        ).thenReturn({'access_token': 'new-opaque-b'});
+        when(() => mockResponse.data)
+            .thenReturn({'access_token': 'new-opaque-b'});
         check(await repo.refreshToken(null)).equals(true);
         check(fakeStorage.currentUserEmail).equals('stored-b@example.com');
-        check(
-          lock.trackedEmailForAccessToken('new-opaque-b'),
-        ).equals('stored-b@example.com');
+        check(lock.trackedEmailForAccessToken('new-opaque-b'))
+            .equals('stored-b@example.com');
 
         // 2. 置き換え対象の保存済みアクセストークンが追跡トークンと一致する場合は、
         //    保存済みメールより追跡メール (tracked-b@example.com) を優先すること
@@ -2042,14 +2019,12 @@ void main() {
           accessToken: 'saved-opaque-b2',
           email: 'tracked-b@example.com',
         );
-        when(
-          () => mockResponse.data,
-        ).thenReturn({'access_token': 'refreshed-opaque-b2'});
+        when(() => mockResponse.data)
+            .thenReturn({'access_token': 'refreshed-opaque-b2'});
         check(await repo.refreshToken(null)).equals(true);
         check(fakeStorage.currentUserEmail).equals('tracked-b@example.com');
-        check(
-          lock.trackedEmailForAccessToken('refreshed-opaque-b2'),
-        ).equals('tracked-b@example.com');
+        check(lock.trackedEmailForAccessToken('refreshed-opaque-b2'))
+            .equals('tracked-b@example.com');
       });
     });
   });
@@ -2353,9 +2328,8 @@ void main() {
         return deleteCompleter.future;
       });
 
-      final deleteFuture = check(
-        repo.deleteAccount(),
-      ).throws<ServerException>();
+      final deleteFuture = check(repo.deleteAccount())
+          .throws<ServerException>();
       await deleteStarted.future;
 
       // 削除 API の応答待ち中はトークンが消去されていないこと
@@ -2402,9 +2376,8 @@ void main() {
         return deleteCompleter.future;
       });
       final mockLoginResponse = MockResponse();
-      when(
-        () => mockLoginResponse.data,
-      ).thenReturn({'access_token': newJwt, 'refresh_token': 'refresh-new'});
+      when(() => mockLoginResponse.data)
+          .thenReturn({'access_token': newJwt, 'refresh_token': 'refresh-new'});
       when(
         () => mockApi.post<Map<String, dynamic>>(
           '/auth/login',
@@ -2455,11 +2428,10 @@ void main() {
         storedValues[invocation.namedArguments[#key] as String] =
             invocation.namedArguments[#value] as String?;
       });
-      when(() => mockSecureStorage.delete(key: any(named: 'key'))).thenAnswer((
-        invocation,
-      ) async {
-        storedValues.remove(invocation.namedArguments[#key] as String);
-      });
+      when(() => mockSecureStorage.delete(key: any(named: 'key')))
+          .thenAnswer((invocation) async {
+            storedValues.remove(invocation.namedArguments[#key] as String);
+          });
 
       final realStorage = TokenStorage(secureStorage: mockSecureStorage);
       await realStorage.saveTokens(
@@ -2534,9 +2506,8 @@ void main() {
         ],
       );
       addTearDown(restartedContainer.dispose);
-      check(
-        await restartedContainer.read(authStateProvider.future),
-      ).equals(true);
+      check(await restartedContainer.read(authStateProvider.future))
+          .equals(true);
       check(await realStorage.getAccessToken()).equals(emailOnlyNewJwt);
     });
 
@@ -2635,9 +2606,8 @@ void main() {
       check(await invalidationStore.isInvalidated()).equals(true);
 
       final restartedContainer = createContainer(fakeStorage);
-      check(
-        await restartedContainer.read(authStateProvider.future),
-      ).equals(false);
+      check(await restartedContainer.read(authStateProvider.future))
+          .equals(false);
       check(await fakeStorage.getAccessToken()).isNull();
       check(await invalidationStore.isInvalidated()).equals(false);
     });
@@ -2706,9 +2676,8 @@ void main() {
       check(await fakeStorage.getAccessToken()).equals(reloginJwt);
 
       final restartedContainer = createContainer(fakeStorage);
-      check(
-        await restartedContainer.read(authStateProvider.future),
-      ).equals(false);
+      check(await restartedContainer.read(authStateProvider.future))
+          .equals(false);
     });
 
     test('deleteAccount: API待機中にトークンが空（別操作でサインアウト済み）になっていた場合は '
@@ -3261,9 +3230,8 @@ void main() {
         ..savedRefreshToken = 'refresh-retry';
       await check(repo.deleteAccount()).throws<TimeoutException>();
       final restartedContainer = createContainer(fakeStorage);
-      check(
-        await restartedContainer.read(authStateProvider.future),
-      ).equals(false);
+      check(await restartedContainer.read(authStateProvider.future))
+          .equals(false);
       check(await fakeStorage.getAccessToken()).isNull();
       check(await invalidationStore.isInvalidated()).equals(false);
     });
@@ -3632,9 +3600,8 @@ void main() {
 
       fakeStorage.clearError = null;
       final restartedContainer = createContainer(fakeStorage);
-      check(
-        await restartedContainer.read(authStateProvider.future),
-      ).equals(false);
+      check(await restartedContainer.read(authStateProvider.future))
+          .equals(false);
       check(fakeStorage.savedAccessToken).isNull();
       check(await invalidationStore.isInvalidated()).equals(false);
     });
@@ -3751,9 +3718,8 @@ void main() {
 
       // 再起動時は識別不能レコードとみなして残留トークンを消去し false にすること
       final restartedContainer = createContainer(fakeStorage);
-      check(
-        await restartedContainer.read(authStateProvider.future),
-      ).equals(false);
+      check(await restartedContainer.read(authStateProvider.future))
+          .equals(false);
       check(fakeStorage.savedAccessToken).isNull();
       check(await invalidationStore.isInvalidated()).equals(false);
     });
@@ -3810,9 +3776,8 @@ void main() {
 
       // 1 件目待機中に再ログインし、2 件目の退会も開始する
       final loginResponse1 = MockResponse();
-      when(
-        () => loginResponse1.data,
-      ).thenReturn({'access_token': tokenA2, 'refresh_token': 'refresh-a2'});
+      when(() => loginResponse1.data)
+          .thenReturn({'access_token': tokenA2, 'refresh_token': 'refresh-a2'});
       when(
         () => mockApi.post<Map<String, dynamic>>(
           '/auth/login',
@@ -3837,9 +3802,8 @@ void main() {
 
       // 1 件目完了後に再び A が再ログインし、2 件目完了時のトークン消去に失敗してもレコードが残ること
       final loginResponse2 = MockResponse();
-      when(
-        () => loginResponse2.data,
-      ).thenReturn({'access_token': tokenA3, 'refresh_token': 'refresh-a3'});
+      when(() => loginResponse2.data)
+          .thenReturn({'access_token': tokenA3, 'refresh_token': 'refresh-a3'});
       when(
         () => mockApi.post<Map<String, dynamic>>(
           '/auth/login',
@@ -3862,9 +3826,8 @@ void main() {
       // 再起動時に A が復元されないこと
       fakeStorage.clearError = null;
       final restartedContainer = createContainer(fakeStorage);
-      check(
-        await restartedContainer.read(authStateProvider.future),
-      ).equals(false);
+      check(await restartedContainer.read(authStateProvider.future))
+          .equals(false);
       check(fakeStorage.savedAccessToken).isNull();
       check(await invalidationStore.isInvalidated()).equals(false);
     });
@@ -3917,9 +3880,8 @@ void main() {
       // さらにリフレッシュでクレームなし新トークンへ更新されても入力メールを引き継いで消去できること
       final refreshResponse = MockResponse();
       final opaqueRefreshedA = buildJwt(jti: 'opaque-refreshed-a');
-      when(
-        () => refreshResponse.data,
-      ).thenReturn({'access_token': opaqueRefreshedA});
+      when(() => refreshResponse.data)
+          .thenReturn({'access_token': opaqueRefreshedA});
       when(
         () => mockApi.post<Map<String, dynamic>>(
           '/auth/refresh',
@@ -4075,9 +4037,8 @@ void main() {
           ),
         ).thenAnswer((_) async => throw error);
 
-        await check(
-          repo.deleteAccount(),
-        ).throws<Object>((it) => it.equals(error));
+        await check(repo.deleteAccount())
+            .throws<Object>((it) => it.equals(error));
         check(lock.isDeletionInProgress).equals(false);
         check(
           lock.hasOtherActiveDeletion(
@@ -4116,9 +4077,8 @@ void main() {
           ),
         ).thenAnswer((_) async => throw error);
 
-        await check(
-          repo.deleteAccount(),
-        ).throws<Exception>((it) => it.equals(error));
+        await check(repo.deleteAccount())
+            .throws<Exception>((it) => it.equals(error));
         check(spyStore.markedEntryIds.length).equals(markCountBefore + 1);
         expectedRemainingIds.add(spyStore.markedEntryIds.last);
         check(spyStore.clearedEntryIds).isEmpty();
@@ -4152,9 +4112,8 @@ void main() {
       check(await fakeStorage.getAccessToken()).equals(jwtA);
 
       final restartedContainer = createContainer(fakeStorage);
-      check(
-        await restartedContainer.read(authStateProvider.future),
-      ).equals(true);
+      check(await restartedContainer.read(authStateProvider.future))
+          .equals(true);
       check(await fakeStorage.getAccessToken()).equals(jwtA);
     });
 
@@ -4162,14 +4121,12 @@ void main() {
         '実TokenStorageへ永続化・引き継ぎし、再起動後にメール照合で削除実行できること', () async {
       final store = <String, String>{};
       final mockSecureStorage = MockFlutterSecureStorage();
-      when(
-        () => mockSecureStorage.read(key: any(named: 'key')),
-      ).thenAnswer((inv) async => store[extractStorageKey('read', inv)]);
-      when(() => mockSecureStorage.delete(key: any(named: 'key'))).thenAnswer((
-        inv,
-      ) async {
-        store.remove(extractStorageKey('delete', inv));
-      });
+      when(() => mockSecureStorage.read(key: any(named: 'key')))
+          .thenAnswer((inv) async => store[extractStorageKey('read', inv)]);
+      when(() => mockSecureStorage.delete(key: any(named: 'key')))
+          .thenAnswer((inv) async {
+            store.remove(extractStorageKey('delete', inv));
+          });
       when(
         () => mockSecureStorage.write(
           key: any(named: 'key'),
@@ -4218,16 +4175,14 @@ void main() {
       ).thenAnswer((_) async => loginResponse);
 
       check(await repo.login('user@example.com', 'password123')).equals(true);
-      check(
-        store[SecureStorageKeys.customUserEmail],
-      ).equals('user@example.com');
+      check(store[SecureStorageKeys.customUserEmail])
+          .equals('user@example.com');
       check(await repo.getCurrentEmail()).equals('user@example.com');
 
       // リフレッシュ後も入力メールが永続化ストレージに維持されること
       final refreshResponse = MockResponse();
-      when(
-        () => refreshResponse.data,
-      ).thenReturn({'access_token': opaqueRefresh});
+      when(() => refreshResponse.data)
+          .thenReturn({'access_token': opaqueRefresh});
       when(
         () => mockApi.post<Map<String, dynamic>>(
           '/auth/refresh',
@@ -4235,9 +4190,8 @@ void main() {
         ),
       ).thenAnswer((_) async => refreshResponse);
       check(await repo.refreshToken(null)).equals(true);
-      check(
-        store[SecureStorageKeys.customUserEmail],
-      ).equals('user@example.com');
+      check(store[SecureStorageKeys.customUserEmail])
+          .equals('user@example.com');
 
       // 新しい Container（再起動相当、AuthSessionLock は新規）から deleteAccount を開始し、
       // 無効化レコードへ targetEmail が記録されること
@@ -4279,9 +4233,8 @@ void main() {
         ],
       );
       addTearDown(recoveryContainer.dispose);
-      check(
-        await recoveryContainer.read(authStateProvider.future),
-      ).equals(false);
+      check(await recoveryContainer.read(authStateProvider.future))
+          .equals(false);
       check(store).isEmpty();
       check(await invalidationStore.isInvalidated()).equals(false);
     });
@@ -4290,14 +4243,12 @@ void main() {
         'b@example.com が保存されている場合、true を返し B の資格情報を保持すること', () async {
       final store = <String, String>{};
       final mockSecureStorage = MockFlutterSecureStorage();
-      when(
-        () => mockSecureStorage.read(key: any(named: 'key')),
-      ).thenAnswer((inv) async => store[extractStorageKey('read', inv)]);
-      when(() => mockSecureStorage.delete(key: any(named: 'key'))).thenAnswer((
-        inv,
-      ) async {
-        store.remove(extractStorageKey('delete', inv));
-      });
+      when(() => mockSecureStorage.read(key: any(named: 'key')))
+          .thenAnswer((inv) async => store[extractStorageKey('read', inv)]);
+      when(() => mockSecureStorage.delete(key: any(named: 'key')))
+          .thenAnswer((inv) async {
+            store.remove(extractStorageKey('delete', inv));
+          });
       when(
         () => mockSecureStorage.write(
           key: any(named: 'key'),

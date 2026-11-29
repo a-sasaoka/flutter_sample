@@ -1,15 +1,15 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/utils/connectivity_provider.dart';
 import 'package:flutter_sample/src/core/widgets/offline_banner.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../golden_test_helper.dart';
 
 /// テスト中にオンライン状態を動的に変更するための通知クラス
 class _TestOnlineNotifier extends Notifier<bool> {
-  _TestOnlineNotifier({required bool initial}) : _initial = initial;
+  new({required this._initial});
 
   final bool _initial;
 
@@ -25,7 +25,7 @@ class _TestOnlineNotifier extends Notifier<bool> {
 
 /// ゴールデンテスト用にオンライン復旧状態（緑色バナー）を再現するラッパーウィジェット
 class _RecoveryBannerWrapper extends StatefulWidget {
-  const _RecoveryBannerWrapper({required this.child, required this.notifier});
+  const new({required this.child, required this.notifier});
 
   final Widget child;
   final _TestOnlineNotifier notifier;

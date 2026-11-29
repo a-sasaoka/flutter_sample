@@ -1,17 +1,17 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/core/widgets/app_cached_image.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
-class MockBaseCacheManager extends Mock implements BaseCacheManager {}
+class MockBaseCacheManager extends Mock implements BaseCacheManager;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

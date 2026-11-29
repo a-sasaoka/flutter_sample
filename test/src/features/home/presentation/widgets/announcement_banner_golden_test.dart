@@ -1,7 +1,7 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/features/home/presentation/widgets/announcement_banner.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../../golden_test_helper.dart';
 

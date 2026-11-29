@@ -11,7 +11,7 @@ import 'package:talker_flutter/talker_flutter.dart';
 part 'profile_repository.g.dart';
 
 /// ProfileRepositoryを提供するプロバイダ
-@riverpod
+@Riverpod(keepAlive: true)
 ProfileRepository profileRepository(Ref ref) {
   return ProfileRepository(
     api: ref.watch(apiClientProvider),
@@ -22,7 +22,7 @@ ProfileRepository profileRepository(Ref ref) {
 /// プロフィールに関する通信を管理するリポジトリ
 class ProfileRepository {
   /// コンストラクタ
-  const ProfileRepository({required this.api, required this.talker});
+  const new({required this.api, required this.talker});
 
   /// APIクライアント
   final ApiClient api;

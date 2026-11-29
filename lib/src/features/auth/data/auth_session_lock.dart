@@ -18,10 +18,10 @@ AuthSessionLock authSessionLock(Ref ref) {
 @freezed
 sealed class TrackedAuthSession with _$TrackedAuthSession {
   /// 未ログイン（サインアウト済み）状態
-  const factory TrackedAuthSession.signedOut() = SignedOutTrackedAuthSession;
+  const factory signedOut() = SignedOutTrackedAuthSession;
 
   /// ログイン中アカウントの識別情報
-  const factory TrackedAuthSession.authenticated({
+  const factory authenticated({
     /// 現在の識別情報に紐付くアクセストークン
     String? accessToken,
 

@@ -6,7 +6,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockGeocoding extends Mock implements Geocoding {}
+class MockGeocoding extends Mock implements Geocoding;
 
 void main() {
   late MockGeocoding mockGeocoding;
@@ -58,9 +58,8 @@ void main() {
           ),
         ];
 
-        when(
-          () => mockGeocoding.locationFromAddress('東京駅'),
-        ).thenAnswer((_) async => sampleLocations);
+        when(() => mockGeocoding.locationFromAddress('東京駅'))
+            .thenAnswer((_) async => sampleLocations);
 
         when(
           () => mockGeocoding.placemarkFromCoordinates(35.681236, 139.767125),
@@ -84,13 +83,11 @@ void main() {
         ),
       ];
 
-      when(
-        () => mockGeocoding.locationFromAddress('東京駅'),
-      ).thenAnswer((_) async => sampleLocations);
+      when(() => mockGeocoding.locationFromAddress('東京駅'))
+          .thenAnswer((_) async => sampleLocations);
 
-      when(
-        () => mockGeocoding.placemarkFromCoordinates(35.681236, 139.767125),
-      ).thenThrow(Exception('Placemark error'));
+      when(() => mockGeocoding.placemarkFromCoordinates(35.681236, 139.767125))
+          .thenThrow(Exception('Placemark error'));
 
       final result = await repository.locationCandidatesFromAddress('東京駅');
       check(result).length.equals(1);
@@ -117,13 +114,11 @@ void main() {
         ),
       ];
 
-      when(
-        () => mockGeocoding.locationFromAddress('東京駅'),
-      ).thenAnswer((_) async => sampleLocations);
+      when(() => mockGeocoding.locationFromAddress('東京駅'))
+          .thenAnswer((_) async => sampleLocations);
 
-      when(
-        () => mockGeocoding.placemarkFromCoordinates(35.681236, 139.767125),
-      ).thenAnswer((_) async => samplePlacemarks);
+      when(() => mockGeocoding.placemarkFromCoordinates(35.681236, 139.767125))
+          .thenAnswer((_) async => samplePlacemarks);
 
       final result = await repository.locationCandidatesFromAddress('東京駅');
       check(result).length.equals(1);

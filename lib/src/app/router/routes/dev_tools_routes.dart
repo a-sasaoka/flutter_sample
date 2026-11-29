@@ -5,7 +5,7 @@ part of '../app_router.dart';
 @TypedGoRoute<DeveloperStorageRoute>(path: '/dev-tools/storage')
 class DeveloperStorageRoute extends GoRouteData with $DeveloperStorageRoute {
   /// コンストラクタ
-  const DeveloperStorageRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -17,7 +17,7 @@ class DeveloperStorageRoute extends GoRouteData with $DeveloperStorageRoute {
 @TypedGoRoute<DeveloperLottieRoute>(path: '/dev-tools/lottie')
 class DeveloperLottieRoute extends GoRouteData with $DeveloperLottieRoute {
   /// コンストラクタ
-  const DeveloperLottieRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -30,7 +30,7 @@ class DeveloperLottieRoute extends GoRouteData with $DeveloperLottieRoute {
 class PushNotificationDemoRoute extends GoRouteData
     with $PushNotificationDemoRoute {
   /// コンストラクタ
-  const PushNotificationDemoRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -42,7 +42,7 @@ class PushNotificationDemoRoute extends GoRouteData
 @TypedGoRoute<ImageCacheDemoRoute>(path: '/dev-tools/image-cache')
 class ImageCacheDemoRoute extends GoRouteData with $ImageCacheDemoRoute {
   /// コンストラクタ
-  const ImageCacheDemoRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -54,7 +54,7 @@ class ImageCacheDemoRoute extends GoRouteData with $ImageCacheDemoRoute {
 @TypedGoRoute<RebuildDemoRoute>(path: '/dev-tools/rebuild')
 class RebuildDemoRoute extends GoRouteData with $RebuildDemoRoute {
   /// コンストラクタ
-  const RebuildDemoRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -66,7 +66,7 @@ class RebuildDemoRoute extends GoRouteData with $RebuildDemoRoute {
 @TypedGoRoute<ShareDemoRoute>(path: '/dev-tools/share')
 class ShareDemoRoute extends GoRouteData with $ShareDemoRoute {
   /// コンストラクタ
-  const ShareDemoRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {

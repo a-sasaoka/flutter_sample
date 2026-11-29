@@ -5,7 +5,6 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/app/actions/app_action_overrides.dart';
 import 'package:flutter_sample/src/core/analytics/analytics_event.dart';
@@ -15,6 +14,7 @@ import 'package:flutter_sample/src/core/config/app_env.dart';
 import 'package:flutter_sample/src/core/config/env_config.dart';
 import 'package:flutter_sample/src/core/config/firebase_options.dart';
 import 'package:flutter_sample/src/core/config/flavor_provider.dart';
+import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/core/utils/package_info_provider.dart';
 import 'package:flutter_sample/src/core/utils/scaffold_messenger_key.dart';
@@ -26,6 +26,7 @@ import 'package:flutter_sample/src/features/home_widget/application/home_widget_
 import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
 import 'package:flutter_sample/src/features/notification/data/firebase_messaging_background_handler.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart' show Override;
 import 'package:talker_flutter/talker_flutter.dart';
@@ -147,7 +148,7 @@ Future<void> mainCommon(
 /// アプリ本体のウィジェット
 class MyApp extends ConsumerWidget {
   /// コンストラクタ
-  const MyApp({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -168,7 +169,7 @@ class MyApp extends ConsumerWidget {
         MaterialApp.router(
           scaffoldMessengerKey: scaffoldMessengerKey,
           locale: locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           title: '', // タイトルは _AppTitleWrapper 内で設定するため空文字
           theme: lightTheme,
@@ -223,7 +224,7 @@ class MyApp extends ConsumerWidget {
 
 /// アプリのタイトルや共通設定をラップするウィジェット
 class _AppTitleWrapper extends StatelessWidget {
-  const _AppTitleWrapper({required this.child});
+  const new({required this.child});
 
   final Widget? child;
 

@@ -10,7 +10,7 @@ import 'package:legacy_checks/legacy_checks.dart';
 import 'package:mocktail/mocktail.dart';
 
 // --- モッククラスの定義 ---
-class MockChatApiClient extends Mock implements ChatApiClient {}
+class MockChatApiClient extends Mock implements ChatApiClient;
 
 void main() {
   late MockChatApiClient mockApiClient;
@@ -26,9 +26,8 @@ void main() {
     group('sendMessage (単発メッセージ)', () {
       test('正常系: AIからの返答がそのまま返されること', () async {
         // Arrange: モックが返す値を設定
-        when(
-          () => mockApiClient.sendMessage('テストプロンプト'),
-        ).thenAnswer((_) async => 'こんにちは！AIです。');
+        when(() => mockApiClient.sendMessage('テストプロンプト'))
+            .thenAnswer((_) async => 'こんにちは！AIです。');
 
         // Act: テスト対象のメソッドを実行
         final result = await repository.sendMessage('テストプロンプト');
@@ -40,9 +39,8 @@ void main() {
 
       test('正常系: 画像データ付きで送信した場合、APIクライアントに画像データが渡されること', () async {
         final dummyBytes = Uint8List.fromList([1, 2, 3]);
-        when(
-          () => mockApiClient.sendMessage('テスト', imageBytes: dummyBytes),
-        ).thenAnswer((_) async => '画像認識結果');
+        when(() => mockApiClient.sendMessage('テスト', imageBytes: dummyBytes))
+            .thenAnswer((_) async => '画像認識結果');
 
         final result = await repository.sendMessage(
           'テスト',
@@ -50,34 +48,29 @@ void main() {
         );
 
         check(result).equals('画像認識結果');
-        verify(
-          () => mockApiClient.sendMessage('テスト', imageBytes: dummyBytes),
-        ).called(1);
+        verify(() => mockApiClient.sendMessage('テスト', imageBytes: dummyBytes))
+            .called(1);
       });
 
       test(
         '異常系: AIからの返答が空文字("")の場合、ChatEmptyResponseExceptionを投げること',
         () async {
-          when(
-            () => mockApiClient.sendMessage(any()),
-          ).thenAnswer((_) async => '');
+          when(() => mockApiClient.sendMessage(any()))
+              .thenAnswer((_) async => '');
 
           // 例外が投げられることを検証
-          await check(
-            repository.sendMessage('テスト'),
-          ).throws<ChatEmptyResponseException>();
+          await check(repository.sendMessage('テスト'))
+              .throws<ChatEmptyResponseException>();
         },
       );
 
       test('異常系: AIからの返答がnullの場合、ChatEmptyResponseExceptionを投げること', () async {
-        when(
-          () => mockApiClient.sendMessage(any()),
-        ).thenAnswer((_) async => null);
+        when(() => mockApiClient.sendMessage(any()))
+            .thenAnswer((_) async => null);
 
         // nullの場合も同様に例外になることを検証
-        await check(
-          repository.sendMessage('テスト'),
-        ).throws<ChatEmptyResponseException>();
+        await check(repository.sendMessage('テスト'))
+            .throws<ChatEmptyResponseException>();
       });
     });
 
@@ -93,15 +86,13 @@ void main() {
           const ChatStreamEvent.text('完了'),
         ];
 
-        when(
-          () => mockApiClient.sendMessageStream('ストリームテスト'),
-        ).thenAnswer((_) => Stream.fromIterable(expectedEvents));
+        when(() => mockApiClient.sendMessageStream('ストリームテスト'))
+            .thenAnswer((_) => Stream.fromIterable(expectedEvents));
 
         final stream = repository.sendMessageStream('ストリームテスト');
 
-        check(
-          stream,
-        ).legacyMatcher(emitsInOrder([...expectedEvents, emitsDone]));
+        check(stream)
+            .legacyMatcher(emitsInOrder([...expectedEvents, emitsDone]));
       });
 
       test('正常系: 画像データ付きでStream送信した場合、APIクライアントに画像データが渡されること', () async {
@@ -137,16 +128,14 @@ void main() {
           (name: 'createMemo', response: {'status': 'success'}, id: 'call_1'),
         ];
 
-        when(
-          () => mockApiClient.sendFunctionResponseStream(responses),
-        ).thenAnswer((_) => Stream.fromIterable([expectedEvent]));
+        when(() => mockApiClient.sendFunctionResponseStream(responses))
+            .thenAnswer((_) => Stream.fromIterable([expectedEvent]));
 
         final stream = repository.sendFunctionResponseStream(responses);
 
         check(stream).legacyMatcher(emitsInOrder([expectedEvent, emitsDone]));
-        verify(
-          () => mockApiClient.sendFunctionResponseStream(responses),
-        ).called(1);
+        verify(() => mockApiClient.sendFunctionResponseStream(responses))
+            .called(1);
       });
     });
   });

@@ -13,17 +13,17 @@ import 'package:talker_flutter/talker_flutter.dart';
 
 // --- モックの定義 ---
 
-class MockApiClient extends Mock implements ApiClient {}
+class MockApiClient extends Mock implements ApiClient;
 
-class MockCacheManager extends Mock implements CacheManager {}
+class MockCacheManager extends Mock implements CacheManager;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
-class MockResponse extends Mock implements Response<List<dynamic>> {}
+class MockResponse extends Mock implements Response<List<dynamic>>;
 
-class MockMapResponse extends Mock implements Response<Map<String, dynamic>> {}
+class MockMapResponse extends Mock implements Response<Map<String, dynamic>>;
 
-class MockVoidResponse extends Mock implements Response<void> {}
+class MockVoidResponse extends Mock implements Response<void>;
 
 void main() {
   setUpAll(() {
@@ -79,9 +79,8 @@ void main() {
     test('キャッシュが存在する場合、APIは呼ばれずにキャッシュからデータが返されること', () async {
       // Arrange (準備)
       // キャッシュマネージャーがデータ（JSONリスト）とタイムスタンプを1回で返すように設定
-      when(
-        () => mockCache.getWithTimestamp('users'),
-      ).thenAnswer((_) async => (dummyJsonList, dummyTimestamp));
+      when(() => mockCache.getWithTimestamp('users'))
+          .thenAnswer((_) async => (dummyJsonList, dummyTimestamp));
 
       // Act (実行)
       final (users, fetchedAt) = await repository.fetchUsers();
@@ -99,9 +98,8 @@ void main() {
     test('キャッシュデータは存在するが、タイムスタンプが null の場合、現在時刻が返されること', () async {
       // Arrange (準備)
       // データはあるがタイムスタンプが null という状況をモックで再現
-      when(
-        () => mockCache.getWithTimestamp('users'),
-      ).thenAnswer((_) async => (dummyJsonList, null));
+      when(() => mockCache.getWithTimestamp('users'))
+          .thenAnswer((_) async => (dummyJsonList, null));
 
       // Act (実行)
       final (users, fetchedAt) = await repository.fetchUsers();
@@ -115,9 +113,8 @@ void main() {
     test('キャッシュが存在しない場合、APIからデータを取得してキャッシュに保存されること', () async {
       // Arrange (準備)
       // 1. キャッシュマネージャーは (null, null) を返す
-      when(
-        () => mockCache.getWithTimestamp('users'),
-      ).thenAnswer((_) async => (null, null));
+      when(() => mockCache.getWithTimestamp('users'))
+          .thenAnswer((_) async => (null, null));
 
       // 2. APIクライアントは、ダミーデータが入ったレスポンスを返す
       final mockResponse = MockResponse();
@@ -125,14 +122,12 @@ void main() {
       when(() => mockResponse.data).thenReturn(dummyJsonList);
 
       // api.get() が呼ばれたら、このモックレスポンスを返す
-      when(
-        () => mockApi.get<List<dynamic>>('/users'),
-      ).thenAnswer((_) async => mockResponse);
+      when(() => mockApi.get<List<dynamic>>('/users'))
+          .thenAnswer((_) async => mockResponse);
 
       // 3. キャッシュの保存処理（voidなので空のFutureを返す）
-      when(
-        () => mockCache.save('users', dummyJsonList),
-      ).thenAnswer((_) async {});
+      when(() => mockCache.save('users', dummyJsonList))
+          .thenAnswer((_) async {});
 
       // Act (実行)
       final (users, fetchedAt) = await repository.fetchUsers();
@@ -150,16 +145,14 @@ void main() {
     test('APIからのレスポンスデータが null の場合、空のリストが返され、キャッシュは保存されないこと', () async {
       // Arrange (準備)
       // キャッシュが存在しないように設定
-      when(
-        () => mockCache.getWithTimestamp('users'),
-      ).thenAnswer((_) async => (null, null));
+      when(() => mockCache.getWithTimestamp('users'))
+          .thenAnswer((_) async => (null, null));
 
       // APIクライアントは、data が null のレスポンスを返す
       final mockResponse = MockResponse();
       when(() => mockResponse.data).thenReturn(null);
-      when(
-        () => mockApi.get<List<dynamic>>('/users'),
-      ).thenAnswer((_) async => mockResponse);
+      when(() => mockApi.get<List<dynamic>>('/users'))
+          .thenAnswer((_) async => mockResponse);
 
       // Act (実行)
       final (users, _) = await repository.fetchUsers();
@@ -176,13 +169,11 @@ void main() {
       // APIクライアントは正常にレスポンスを返すように設定
       final mockResponse = MockResponse();
       when(() => mockResponse.data).thenReturn(dummyJsonList);
-      when(
-        () => mockApi.get<List<dynamic>>('/users'),
-      ).thenAnswer((_) async => mockResponse);
+      when(() => mockApi.get<List<dynamic>>('/users'))
+          .thenAnswer((_) async => mockResponse);
 
-      when(
-        () => mockCache.save('users', dummyJsonList),
-      ).thenAnswer((_) async {});
+      when(() => mockCache.save('users', dummyJsonList))
+          .thenAnswer((_) async {});
 
       // Act (実行)
       // 引数に forceRefresh: true を渡す
@@ -207,9 +198,8 @@ void main() {
       final exception = Exception('API Error');
 
       // キャッシュは空
-      when(
-        () => mockCache.getWithTimestamp('users'),
-      ).thenAnswer((_) async => (null, null));
+      when(() => mockCache.getWithTimestamp('users'))
+          .thenAnswer((_) async => (null, null));
 
       // APIが例外を投げる
       when(() => mockApi.get<List<dynamic>>('/users')).thenThrow(exception);
@@ -258,21 +248,18 @@ void main() {
         imageBaseUrl: 'https://picsum.photos',
       );
 
-      when(
-        () => mockCache.getWithTimestamp('users'),
-      ).thenAnswer((_) async => (dummyJsonList, dummyTimestamp));
+      when(() => mockCache.getWithTimestamp('users'))
+          .thenAnswer((_) async => (dummyJsonList, dummyTimestamp));
 
       final (users, _) = await repoWithImage.fetchUsers();
 
-      check(
-        users.first.avatarUrl,
-      ).equals('https://picsum.photos/seed/1/150/150');
+      check(users.first.avatarUrl)
+          .equals('https://picsum.photos/seed/1/150/150');
     });
 
     test('imageBaseUrl が空文字の場合、avatarUrl は null のままであること', () async {
-      when(
-        () => mockCache.getWithTimestamp('users'),
-      ).thenAnswer((_) async => (dummyJsonList, dummyTimestamp));
+      when(() => mockCache.getWithTimestamp('users'))
+          .thenAnswer((_) async => (dummyJsonList, dummyTimestamp));
 
       final (users, _) = await repository.fetchUsers();
 
@@ -283,17 +270,15 @@ void main() {
       'APIレスポンスのリスト内に不正データが含まれる場合、AppException.dataParse をスローしログを出力すること',
       () async {
         // Arrange
-        when(
-          () => mockCache.getWithTimestamp('users'),
-        ).thenAnswer((_) async => (null, null));
+        when(() => mockCache.getWithTimestamp('users'))
+            .thenAnswer((_) async => (null, null));
 
         final mockResponse = MockResponse();
         when(() => mockResponse.data).thenReturn([
           {'id': 'invalid-id'},
         ]);
-        when(
-          () => mockApi.get<List<dynamic>>('/users'),
-        ).thenAnswer((_) async => mockResponse);
+        when(() => mockApi.get<List<dynamic>>('/users'))
+            .thenAnswer((_) async => mockResponse);
 
         // Act & Assert
         await check(repository.fetchUsers()).throws<DataParseException>();
@@ -383,9 +368,8 @@ void main() {
     test('deleteUser: 正しいIDでDELETEを呼び出すこと', () async {
       // Arrange
       final mockResponse = MockVoidResponse();
-      when(
-        () => mockApi.delete<void>('/users/1'),
-      ).thenAnswer((_) async => mockResponse);
+      when(() => mockApi.delete<void>('/users/1'))
+          .thenAnswer((_) async => mockResponse);
 
       // 💡 キャッシュクリアをスタブ化
       when(() => mockCache.clear(any())).thenAnswer((_) async {});
@@ -409,9 +393,8 @@ void main() {
       ).thenAnswer((_) async => mockResponse);
 
       // Act & Assert
-      await check(
-        repository.createUser('Name', 'email@example.com'),
-      ).throws<DataParseException>();
+      await check(repository.createUser('Name', 'email@example.com'))
+          .throws<DataParseException>();
 
       verify(
         () => mockTalker.handle(
@@ -432,9 +415,8 @@ void main() {
       ).thenAnswer((_) async => mockResponse);
 
       // Act & Assert
-      await check(
-        repository.createUser('Name', 'email@example.com'),
-      ).throws<DataParseException>();
+      await check(repository.createUser('Name', 'email@example.com'))
+          .throws<DataParseException>();
 
       verify(
         () => mockTalker.handle(
@@ -457,9 +439,8 @@ void main() {
       ).thenAnswer((_) async => mockResponse);
 
       // Act & Assert
-      await check(
-        repository.updateUserName(1, 'New Name'),
-      ).throws<DataParseException>();
+      await check(repository.updateUserName(1, 'New Name'))
+          .throws<DataParseException>();
 
       verify(
         () => mockTalker.handle(

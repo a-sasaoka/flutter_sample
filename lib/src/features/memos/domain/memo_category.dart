@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 🏷️ メモのカテゴリ（タグ）を表すデータ（列挙型）
 enum MemoCategory {

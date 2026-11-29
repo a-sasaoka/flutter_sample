@@ -1,15 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/features/map/domain/map_spot.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 📍 スポット詳細情報を表示するモーダルボトムシート
 class SpotDetailBottomSheet extends StatelessWidget {
   /// コンストラクタ
-  const SpotDetailBottomSheet({
-    required this.spot,
-    super.key,
-    this.onStartRoutePressed,
-  });
+  const new({required this.spot, super.key, this.onStartRoutePressed});
 
   /// 表示対象のスポット
   final MapSpot spot;

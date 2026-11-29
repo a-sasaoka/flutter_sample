@@ -10,8 +10,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // SharedPreferencesAsyncのモック
-class MockSharedPreferencesAsync extends Mock
-    implements SharedPreferencesAsync {}
+class MockSharedPreferencesAsync extends Mock implements SharedPreferencesAsync;
 
 void main() {
   late MockSharedPreferencesAsync mockPrefs;
@@ -34,9 +33,8 @@ void main() {
       '初期化時(build): 保存された倍率設定がない場合は defaultScale (AppTextScale.normal) を返すこと',
       () async {
         // Arrange
-        when(
-          () => mockPrefs.getString(SharedPrefKeys.textScale),
-        ).thenAnswer((_) async => null);
+        when(() => mockPrefs.getString(SharedPrefKeys.textScale))
+            .thenAnswer((_) async => null);
 
         final container = createContainer();
 
@@ -51,9 +49,8 @@ void main() {
 
     test('初期化時(build): "small" が保存されている場合は AppTextScale.small を返すこと', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString(SharedPrefKeys.textScale),
-      ).thenAnswer((_) async => 'small');
+      when(() => mockPrefs.getString(SharedPrefKeys.textScale))
+          .thenAnswer((_) async => 'small');
 
       final container = createContainer();
 
@@ -67,9 +64,8 @@ void main() {
 
     test('初期化時(build): "large" が保存されている場合は AppTextScale.large を返すこと', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString(SharedPrefKeys.textScale),
-      ).thenAnswer((_) async => 'large');
+      when(() => mockPrefs.getString(SharedPrefKeys.textScale))
+          .thenAnswer((_) async => 'large');
 
       final container = createContainer();
 
@@ -83,9 +79,8 @@ void main() {
 
     test('初期化時(build): 無効な文字列が保存されていた場合は defaultScale を返すこと', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString(SharedPrefKeys.textScale),
-      ).thenAnswer((_) async => 'invalid_scale');
+      when(() => mockPrefs.getString(SharedPrefKeys.textScale))
+          .thenAnswer((_) async => 'invalid_scale');
 
       final container = createContainer();
 
@@ -98,12 +93,10 @@ void main() {
 
     test('setScale(): 任意の倍率を渡すと状態が更新され、ストレージに保存されること', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString(SharedPrefKeys.textScale),
-      ).thenAnswer((_) async => null);
-      when(
-        () => mockPrefs.setString(SharedPrefKeys.textScale, 'large'),
-      ).thenAnswer((_) async {});
+      when(() => mockPrefs.getString(SharedPrefKeys.textScale))
+          .thenAnswer((_) async => null);
+      when(() => mockPrefs.setString(SharedPrefKeys.textScale, 'large'))
+          .thenAnswer((_) async {});
 
       final container = createContainer();
       await container.read(textScaleProvider.future);
@@ -119,37 +112,33 @@ void main() {
         (data) => data.has((d) => d.value, 'value').equals(AppTextScale.large),
       );
 
-      verify(
-        () => mockPrefs.setString(SharedPrefKeys.textScale, 'large'),
-      ).called(1);
+      verify(() => mockPrefs.setString(SharedPrefKeys.textScale, 'large'))
+          .called(1);
     });
 
     test('setScale(): 連続して呼び出された場合、 '
         'SharedPreferencesAsyncの完了が逆順になっても呼び出し順(FIFO)で状態と保存が確定すること', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString(SharedPrefKeys.textScale),
-      ).thenAnswer((_) async => null);
+      when(() => mockPrefs.getString(SharedPrefKeys.textScale))
+          .thenAnswer((_) async => null);
 
       final firstCompleter = Completer<void>();
       final secondCompleter = Completer<void>();
       final saveOrder = <String>[];
 
-      when(
-        () => mockPrefs.setString(SharedPrefKeys.textScale, 'small'),
-      ).thenAnswer((_) async {
-        saveOrder.add('small_start');
-        await firstCompleter.future;
-        saveOrder.add('small_end');
-      });
+      when(() => mockPrefs.setString(SharedPrefKeys.textScale, 'small'))
+          .thenAnswer((_) async {
+            saveOrder.add('small_start');
+            await firstCompleter.future;
+            saveOrder.add('small_end');
+          });
 
-      when(
-        () => mockPrefs.setString(SharedPrefKeys.textScale, 'large'),
-      ).thenAnswer((_) async {
-        saveOrder.add('large_start');
-        await secondCompleter.future;
-        saveOrder.add('large_end');
-      });
+      when(() => mockPrefs.setString(SharedPrefKeys.textScale, 'large'))
+          .thenAnswer((_) async {
+            saveOrder.add('large_start');
+            await secondCompleter.future;
+            saveOrder.add('large_end');
+          });
 
       final container = createContainer();
       await container.read(textScaleProvider.future);
@@ -173,9 +162,8 @@ void main() {
       await Future.wait([firstFuture, secondFuture]);
 
       // Assert: 実行順が small -> large の順になっていること
-      check(
-        saveOrder,
-      ).deepEquals(['small_start', 'small_end', 'large_start', 'large_end']);
+      check(saveOrder)
+          .deepEquals(['small_start', 'small_end', 'large_start', 'large_end']);
       final state = container.read(textScaleProvider);
       check(state).isA<AsyncData<AppTextScale>>().which(
         (data) => data.has((d) => d.value, 'value').equals(AppTextScale.large),
@@ -184,15 +172,12 @@ void main() {
 
     test('setScale(): 直前の保存処理で例外が発生しても、後続の保存処理が中断されずに実行されること', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString(SharedPrefKeys.textScale),
-      ).thenAnswer((_) async => null);
-      when(
-        () => mockPrefs.setString(SharedPrefKeys.textScale, 'small'),
-      ).thenThrow(Exception('ストレージ保存エラー'));
-      when(
-        () => mockPrefs.setString(SharedPrefKeys.textScale, 'large'),
-      ).thenAnswer((_) async {});
+      when(() => mockPrefs.getString(SharedPrefKeys.textScale))
+          .thenAnswer((_) async => null);
+      when(() => mockPrefs.setString(SharedPrefKeys.textScale, 'small'))
+          .thenThrow(Exception('ストレージ保存エラー'));
+      when(() => mockPrefs.setString(SharedPrefKeys.textScale, 'large'))
+          .thenAnswer((_) async {});
 
       final container = createContainer();
       await container.read(textScaleProvider.future);

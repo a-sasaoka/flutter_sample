@@ -1,17 +1,17 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_sample/src/app/router/snackbar_navigation_observer.dart';
 import 'package:flutter_sample/src/core/utils/scaffold_messenger_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:legacy_checks/legacy_checks.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 /// [PageRoute] のモッククラス
-class MockPageRoute extends Mock implements PageRoute<dynamic> {}
+class MockPageRoute extends Mock implements PageRoute<dynamic>;
 
 /// [PopupRoute] のモッククラス（ダイアログなどを想定）
-class MockPopupRoute extends Mock implements PopupRoute<dynamic> {}
+class MockPopupRoute extends Mock implements PopupRoute<dynamic>;
 
 void main() {
   late SnackBarNavigationObserver observer;
@@ -117,9 +117,8 @@ void main() {
       final dummyKey = GlobalKey<ScaffoldMessengerState>();
       final dummyObserver = SnackBarNavigationObserver(dummyKey);
 
-      check(
-        () => dummyObserver.didPush(MockPageRoute(), null),
-      ).legacyMatcher(returnsNormally);
+      check(() => dummyObserver.didPush(MockPageRoute(), null))
+          .legacyMatcher(returnsNormally);
     });
   });
 }

@@ -30,7 +30,7 @@ final class MemoRemoteServiceProvider
         argument: null,
         retry: null,
         name: r'memoRemoteServiceProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -58,4 +58,4 @@ final class MemoRemoteServiceProvider
   }
 }
 
-String _$memoRemoteServiceHash() => r'9302ce93780f134849d7d12421678e268b45889e';
+String _$memoRemoteServiceHash() => r'f7903fd61228614c54804d2746dd6a726620acc9';

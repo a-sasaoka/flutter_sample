@@ -30,7 +30,7 @@ final class FirebaseAnalyticsProvider
         argument: null,
         retry: null,
         name: r'firebaseAnalyticsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -58,7 +58,7 @@ final class FirebaseAnalyticsProvider
   }
 }
 
-String _$firebaseAnalyticsHash() => r'00a82f1fb02a87d9f2b3720ecfce305a80ae39da';
+String _$firebaseAnalyticsHash() => r'50223a2a038fe07ae55006344e88f86923613e7d';
 
 /// Analytics Service を Riverpod で提供
 

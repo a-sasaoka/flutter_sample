@@ -60,7 +60,7 @@ fvm flutter gen-l10n
 
 ## 🏗 MaterialApp への組み込み
 
-[main.dart](../lib/main.dart) の `MyApp` において、`MaterialApp.router` の `localizationsDelegates` および `supportedLocales` に `AppLocalizations` の設定を注入してアプリ全体で多言語対応を有効化しています。
+[main.dart](../lib/main.dart) の `MyApp` において、`MaterialApp.router` の `localizationsDelegates` に `material_ui` 対応の共通デリゲート一覧 `appLocalizationsDelegates`（[l10n_extension.dart](../lib/src/core/ui/l10n_extension.dart)）を、`supportedLocales` に `AppLocalizations.supportedLocales` を指定してアプリ全体で多言語対応を有効化しています（ウィジェットテストでも同様に [l10n_extension.dart](../lib/src/core/ui/l10n_extension.dart) の `appLocalizationsDelegates` を参照します）。
 
 ## 🧩 翻訳の利用方法
 

@@ -36,7 +36,7 @@ typedef CustomAuthInvalidationState = ({
 });
 
 class _StoreQueryExecutorUser implements QueryExecutorUser {
-  const _StoreQueryExecutorUser();
+  const new();
 
   @override
   int get schemaVersion => 1;
@@ -76,9 +76,7 @@ CustomAuthInvalidationStore customAuthInvalidationStore(Ref ref) {
 /// 保証（ACID）を利用して完了時点でのディスク永続化を確保します。
 class CustomAuthInvalidationStore {
   /// [CustomAuthInvalidationStore] を生成する
-  CustomAuthInvalidationStore({
-    required Future<Directory> Function() getDirectory,
-  }) : _getDirectory = getDirectory;
+  new({required this._getDirectory});
 
   final Future<Directory> Function() _getDirectory;
 

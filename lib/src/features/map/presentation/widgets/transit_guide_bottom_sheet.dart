@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 🚆 公共交通機関（電車・バス）ルート案内のGoogleマップ連携を案内するモーダルボトムシート
 class TransitGuideBottomSheet extends StatelessWidget {
   /// コンストラクタ
-  const TransitGuideBottomSheet({
+  const new({
     required this.onOpenGoogleMapsPressed,
     this.destinationName,
     this.onCancelPressed,

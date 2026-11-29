@@ -7,14 +7,14 @@ part 'rebuild_item.freezed.dart';
 @freezed
 sealed class RebuildItem with _$RebuildItem {
   /// コンストラクタ
-  const factory RebuildItem({
+  const factory({
     required int id,
     required String name,
     required String category,
     required String description,
   }) = _RebuildItem;
 
-  const RebuildItem._();
+  const new _();
 
   /// 検索クエリと合致するかどうかを判定する
   bool matchesQuery(String query) {

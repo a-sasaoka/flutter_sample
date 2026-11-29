@@ -15,11 +15,11 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockAppLockRepository extends Mock implements AppLockRepository {}
+class MockAppLockRepository extends Mock implements AppLockRepository;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
-class MockUser extends Mock implements User {}
+class MockUser extends Mock implements User;
 
 void main() {
   late MockAppLockRepository mockRepository;
@@ -42,32 +42,26 @@ void main() {
     var failedAttempts = 0;
     DateTime? lockoutUntil;
 
-    when(
-      () => mockRepository.getFailedAttempts(),
-    ).thenAnswer((_) async => failedAttempts);
-    when(() => mockRepository.saveFailedAttempts(any())).thenAnswer((
-      invocation,
-    ) async {
-      failedAttempts = invocation.positionalArguments[0] as int;
-    });
-    when(
-      () => mockRepository.getLockoutUntil(),
-    ).thenAnswer((_) async => lockoutUntil);
-    when(() => mockRepository.saveLockoutUntil(any())).thenAnswer((
-      invocation,
-    ) async {
-      lockoutUntil = invocation.positionalArguments[0] as DateTime?;
-    });
+    when(() => mockRepository.getFailedAttempts())
+        .thenAnswer((_) async => failedAttempts);
+    when(() => mockRepository.saveFailedAttempts(any()))
+        .thenAnswer((invocation) async {
+          failedAttempts = invocation.positionalArguments[0] as int;
+        });
+    when(() => mockRepository.getLockoutUntil())
+        .thenAnswer((_) async => lockoutUntil);
+    when(() => mockRepository.saveLockoutUntil(any()))
+        .thenAnswer((invocation) async {
+          lockoutUntil = invocation.positionalArguments[0] as DateTime?;
+        });
     when(() => mockRepository.resetLockout()).thenAnswer((_) async {
       failedAttempts = 0;
       lockoutUntil = null;
     });
-    when(
-      () => mockRepository.hasPasscode(),
-    ).thenAnswer((_) async => hasPasscode);
-    when(
-      () => mockRepository.isBiometricEnabled(),
-    ).thenAnswer((_) async => isBiometricEnabled);
+    when(() => mockRepository.hasPasscode())
+        .thenAnswer((_) async => hasPasscode);
+    when(() => mockRepository.isBiometricEnabled())
+        .thenAnswer((_) async => isBiometricEnabled);
 
     final container = ProviderContainer(
       overrides: [
@@ -180,9 +174,8 @@ void main() {
       await container.read(appLockServiceProvider.future);
 
       when(() => mockRepository.savePasscode('1234')).thenAnswer((_) async {});
-      when(
-        () => mockRepository.canCheckBiometrics(),
-      ).thenAnswer((_) async => true);
+      when(() => mockRepository.canCheckBiometrics())
+          .thenAnswer((_) async => true);
 
       final canCheck = await container
           .read(appLockServiceProvider.notifier)
@@ -204,9 +197,8 @@ void main() {
       container.read(appLockServiceProvider.notifier).skipBiometric();
 
       final state = container.read(appLockServiceProvider).value;
-      check(
-        state,
-      ).equals(const AppLockState.unlocked(isBiometricEnabled: false));
+      check(state)
+          .equals(const AppLockState.unlocked(isBiometricEnabled: false));
     });
 
     test('enableBiometric: 生体認証成功時は有効化して unlocked 状態に移行する', () async {
@@ -222,9 +214,8 @@ void main() {
           localizedReason: 'Reason',
         ),
       ).thenAnswer((_) async => true);
-      when(
-        () => mockRepository.setBiometricEnabled(enabled: true),
-      ).thenAnswer((_) async {});
+      when(() => mockRepository.setBiometricEnabled(enabled: true))
+          .thenAnswer((_) async {});
 
       final result = await container
           .read(appLockServiceProvider.notifier)
@@ -232,9 +223,8 @@ void main() {
 
       check(result).equals(true);
       final state = container.read(appLockServiceProvider).value;
-      check(
-        state,
-      ).equals(const AppLockState.unlocked(isBiometricEnabled: true));
+      check(state)
+          .equals(const AppLockState.unlocked(isBiometricEnabled: true));
       verify(() => mockRepository.setBiometricEnabled(enabled: true)).called(1);
     });
 
@@ -251,9 +241,8 @@ void main() {
           localizedReason: 'Reason',
         ),
       ).thenAnswer((_) async => false);
-      when(
-        () => mockRepository.setBiometricEnabled(enabled: false),
-      ).thenAnswer((_) async {});
+      when(() => mockRepository.setBiometricEnabled(enabled: false))
+          .thenAnswer((_) async {});
 
       final result = await container
           .read(appLockServiceProvider.notifier)
@@ -261,12 +250,10 @@ void main() {
 
       check(result).equals(false);
       final state = container.read(appLockServiceProvider).value;
-      check(
-        state,
-      ).equals(const AppLockState.unlocked(isBiometricEnabled: false));
-      verify(
-        () => mockRepository.setBiometricEnabled(enabled: false),
-      ).called(1);
+      check(state)
+          .equals(const AppLockState.unlocked(isBiometricEnabled: false));
+      verify(() => mockRepository.setBiometricEnabled(enabled: false))
+          .called(1);
     });
 
     test('unlockWithPasscode: 正しいパスコードでロック解除に成功する', () async {
@@ -277,9 +264,8 @@ void main() {
       );
       await container.read(appLockServiceProvider.future);
 
-      when(
-        () => mockRepository.verifyPasscode('1234'),
-      ).thenAnswer((_) async => true);
+      when(() => mockRepository.verifyPasscode('1234'))
+          .thenAnswer((_) async => true);
 
       final result = await container
           .read(appLockServiceProvider.notifier)
@@ -287,9 +273,8 @@ void main() {
 
       check(result).isA<UnlockResultSuccess>();
       final state = container.read(appLockServiceProvider).value;
-      check(
-        state,
-      ).equals(const AppLockState.unlocked(isBiometricEnabled: false));
+      check(state)
+          .equals(const AppLockState.unlocked(isBiometricEnabled: false));
     });
 
     test('unlockWithPasscode: 誤ったパスコードの場合はロック維持される', () async {
@@ -300,9 +285,8 @@ void main() {
       );
       await container.read(appLockServiceProvider.future);
 
-      when(
-        () => mockRepository.verifyPasscode('9999'),
-      ).thenAnswer((_) async => false);
+      when(() => mockRepository.verifyPasscode('9999'))
+          .thenAnswer((_) async => false);
 
       final result = await container
           .read(appLockServiceProvider.notifier)
@@ -324,9 +308,8 @@ void main() {
       );
       await container.read(appLockServiceProvider.future);
 
-      when(
-        () => mockRepository.verifyPasscode('9999'),
-      ).thenAnswer((_) async => false);
+      when(() => mockRepository.verifyPasscode('9999'))
+          .thenAnswer((_) async => false);
 
       // 1回目、2回目失敗
       check(
@@ -379,9 +362,8 @@ void main() {
 
       // 61秒経過後は解除され、正しいパスコードで成功・カウンターがリセットされる
       currentTime = currentTime.add(const Duration(seconds: 31));
-      when(
-        () => mockRepository.verifyPasscode('1234'),
-      ).thenAnswer((_) async => true);
+      when(() => mockRepository.verifyPasscode('1234'))
+          .thenAnswer((_) async => true);
 
       check(
         await container
@@ -390,9 +372,8 @@ void main() {
       ).isA<UnlockResultSuccess>();
 
       final state = container.read(appLockServiceProvider).value;
-      check(
-        state,
-      ).equals(const AppLockState.unlocked(isBiometricEnabled: false));
+      check(state)
+          .equals(const AppLockState.unlocked(isBiometricEnabled: false));
     });
 
     test('unlockWithBiometrics: 生体認証成功でロック解除される', () async {
@@ -415,9 +396,8 @@ void main() {
 
       check(result).equals(true);
       final state = container.read(appLockServiceProvider).value;
-      check(
-        state,
-      ).equals(const AppLockState.unlocked(isBiometricEnabled: true));
+      check(state)
+          .equals(const AppLockState.unlocked(isBiometricEnabled: true));
     });
 
     test(
@@ -442,14 +422,12 @@ void main() {
 
         check(result).equals(false);
         final state = container.read(appLockServiceProvider).value;
-        check(
-          state,
-        ).equals(const AppLockState.locked(isBiometricEnabled: true));
+        check(state)
+            .equals(const AppLockState.locked(isBiometricEnabled: true));
 
         // その後パスコードでアンロックした場合、残存したスキップフラグでロックがスキップされないこと
-        when(
-          () => mockRepository.verifyPasscode('1234'),
-        ).thenAnswer((_) async => true);
+        when(() => mockRepository.verifyPasscode('1234'))
+            .thenAnswer((_) async => true);
         when(() => mockRepository.resetLockout()).thenAnswer((_) async {});
         await container
             .read(appLockServiceProvider.notifier)
@@ -457,9 +435,8 @@ void main() {
 
         // lockApp() で1回目から即座にロックされること（スキップフラグが残っていない証明）
         container.read(appLockServiceProvider.notifier).lockApp();
-        check(
-          container.read(appLockServiceProvider).value,
-        ).equals(const AppLockState.locked(isBiometricEnabled: true));
+        check(container.read(appLockServiceProvider).value)
+            .equals(const AppLockState.locked(isBiometricEnabled: true));
       },
     );
 
@@ -504,9 +481,8 @@ void main() {
       container.read(appLockServiceProvider.notifier).lockApp();
 
       final state = container.read(appLockServiceProvider).value;
-      check(
-        state,
-      ).equals(const AppLockState.unlocked(isBiometricEnabled: true));
+      check(state)
+          .equals(const AppLockState.unlocked(isBiometricEnabled: true));
     });
 
     test('lockApp: 生体認証成功直後のプロンプト復帰(1回目)はスキップされ、 '
@@ -533,17 +509,15 @@ void main() {
       container.read(appLockServiceProvider.notifier).lockApp();
 
       final unlockedState = container.read(appLockServiceProvider).value;
-      check(
-        unlockedState,
-      ).equals(const AppLockState.unlocked(isBiometricEnabled: true));
+      check(unlockedState)
+          .equals(const AppLockState.unlocked(isBiometricEnabled: true));
 
       // 2回目の lockApp() (ユーザーによる手動バックグラウンド・復帰): 正常にロックされる
       container.read(appLockServiceProvider.notifier).lockApp();
 
       final lockedState = container.read(appLockServiceProvider).value;
-      check(
-        lockedState,
-      ).equals(const AppLockState.locked(isBiometricEnabled: true));
+      check(lockedState)
+          .equals(const AppLockState.locked(isBiometricEnabled: true));
     });
 
     test('runWithLockSuppression: 実行中は誤ロックがスキップされ、 '
@@ -566,9 +540,8 @@ void main() {
 
         // 実行中の lockApp() はスキップされる
         notifier.lockApp();
-        check(
-          container.read(appLockServiceProvider).value,
-        ).equals(const AppLockState.unlocked(isBiometricEnabled: false));
+        check(container.read(appLockServiceProvider).value)
+            .equals(const AppLockState.unlocked(isBiometricEnabled: false));
       });
 
       check(executed).equals(true);
@@ -577,15 +550,13 @@ void main() {
 
       // 復帰直後の1回目の lockApp() はスキップされる
       notifier.lockApp();
-      check(
-        container.read(appLockServiceProvider).value,
-      ).equals(const AppLockState.unlocked(isBiometricEnabled: false));
+      check(container.read(appLockServiceProvider).value)
+          .equals(const AppLockState.unlocked(isBiometricEnabled: false));
 
       // その後の2回目の lockApp() は正常にロックされる
       notifier.lockApp();
-      check(
-        container.read(appLockServiceProvider).value,
-      ).equals(const AppLockState.locked(isBiometricEnabled: false));
+      check(container.read(appLockServiceProvider).value)
+          .equals(const AppLockState.locked(isBiometricEnabled: false));
     });
 
     test(
@@ -611,9 +582,8 @@ void main() {
 
         // 例外発生時はスキップフラグが設定されないため、直後の lockApp() で即座にロックされる
         notifier.lockApp();
-        check(
-          container.read(appLockServiceProvider).value,
-        ).equals(const AppLockState.locked(isBiometricEnabled: false));
+        check(container.read(appLockServiceProvider).value)
+            .equals(const AppLockState.locked(isBiometricEnabled: false));
       },
     );
 
@@ -638,9 +608,8 @@ void main() {
 
       // false 返却時はスキップフラグが設定されないため、直後の lockApp() で即座にロックされる
       notifier.lockApp();
-      check(
-        container.read(appLockServiceProvider).value,
-      ).equals(const AppLockState.locked(isBiometricEnabled: false));
+      check(container.read(appLockServiceProvider).value)
+          .equals(const AppLockState.locked(isBiometricEnabled: false));
     });
 
     test('runWithLockSuppression: 戻り値が null（ピッカーキャンセル等）の場合は失敗とみなし、 '
@@ -665,9 +634,8 @@ void main() {
 
       // null 返却時はスキップフラグが設定されないため、直後の lockApp() で即座にロックされる
       notifier.lockApp();
-      check(
-        container.read(appLockServiceProvider).value,
-      ).equals(const AppLockState.locked(isBiometricEnabled: false));
+      check(container.read(appLockServiceProvider).value)
+          .equals(const AppLockState.locked(isBiometricEnabled: false));
     });
 
     test('runWithLockSuppression: isSuccess 述語が false を返した場合は失敗とみなし、 '
@@ -692,9 +660,8 @@ void main() {
 
       // isSuccess が false のためスキップフラグは設定されず即座にロックされる
       notifier.lockApp();
-      check(
-        container.read(appLockServiceProvider).value,
-      ).equals(const AppLockState.locked(isBiometricEnabled: false));
+      check(container.read(appLockServiceProvider).value)
+          .equals(const AppLockState.locked(isBiometricEnabled: false));
     });
 
     test(
@@ -720,15 +687,13 @@ void main() {
 
         // 1回目の lockApp() はスキップされる
         notifier.lockApp();
-        check(
-          container.read(appLockServiceProvider).value,
-        ).equals(const AppLockState.unlocked(isBiometricEnabled: false));
+        check(container.read(appLockServiceProvider).value)
+            .equals(const AppLockState.unlocked(isBiometricEnabled: false));
 
         // 2回目の lockApp() で再ロックされる
         notifier.lockApp();
-        check(
-          container.read(appLockServiceProvider).value,
-        ).equals(const AppLockState.locked(isBiometricEnabled: false));
+        check(container.read(appLockServiceProvider).value)
+            .equals(const AppLockState.locked(isBiometricEnabled: false));
       },
     );
 
@@ -753,9 +718,8 @@ void main() {
 
       // タイムアウトによりフラグが失効しているため、1回目の lockApp() で即座にロックされる
       notifier.lockApp();
-      check(
-        container.read(appLockServiceProvider).value,
-      ).equals(const AppLockState.locked(isBiometricEnabled: false));
+      check(container.read(appLockServiceProvider).value)
+          .equals(const AppLockState.locked(isBiometricEnabled: false));
     });
 
     test('runWithLockSuppression: 完了後2秒以内であれば1回目のロックがスキップされ、 '
@@ -779,15 +743,13 @@ void main() {
 
       // 期限内のため1回目はスキップ
       notifier.lockApp();
-      check(
-        container.read(appLockServiceProvider).value,
-      ).equals(const AppLockState.unlocked(isBiometricEnabled: false));
+      check(container.read(appLockServiceProvider).value)
+          .equals(const AppLockState.unlocked(isBiometricEnabled: false));
 
       // 1回目でフラグが消費されたため、2回目はロックされる
       notifier.lockApp();
-      check(
-        container.read(appLockServiceProvider).value,
-      ).equals(const AppLockState.locked(isBiometricEnabled: false));
+      check(container.read(appLockServiceProvider).value)
+          .equals(const AppLockState.locked(isBiometricEnabled: false));
     });
 
     test('runWithLockSuppression: ネスト呼び出し時は最外層が完了するまでスキップフラグは立たないこと', () async {
@@ -814,15 +776,13 @@ void main() {
 
       // 最外層完了直後の1回はスキップ
       notifier.lockApp();
-      check(
-        container.read(appLockServiceProvider).value,
-      ).equals(const AppLockState.unlocked(isBiometricEnabled: false));
+      check(container.read(appLockServiceProvider).value)
+          .equals(const AppLockState.unlocked(isBiometricEnabled: false));
 
       // 2回目で再ロック
       notifier.lockApp();
-      check(
-        container.read(appLockServiceProvider).value,
-      ).equals(const AppLockState.locked(isBiometricEnabled: false));
+      check(container.read(appLockServiceProvider).value)
+          .equals(const AppLockState.locked(isBiometricEnabled: false));
     });
 
     test('clearAppLock: ロック情報をすべて削除し disabled 状態へ遷移する', () async {
@@ -867,9 +827,8 @@ void main() {
 
     test('ログアウト時の clearAll で例外が発生した場合、エラーが記録され disabled 状態になること', () async {
       final authNotifier = _TestAuthStateNotifier(isAuthenticated: true);
-      when(
-        () => mockRepository.clearAll(),
-      ).thenThrow(Exception('Clear failed'));
+      when(() => mockRepository.clearAll())
+          .thenThrow(Exception('Clear failed'));
       when(
         () => mockTalker.handle(
           any<Object>(),
@@ -928,9 +887,8 @@ void main() {
           testAuthNotifier: authNotifier,
         );
 
-        when(
-          () => mockRepository.clearAll(),
-        ).thenAnswer((_) => clearCompleter.future);
+        when(() => mockRepository.clearAll())
+            .thenAnswer((_) => clearCompleter.future);
         when(() => mockRepository.hasPasscode()).thenAnswer((_) async {
           hasPasscodeCallCount++;
           // 1回目は設定あり、clearAll 完了後の2回目は設定なし
@@ -941,9 +899,8 @@ void main() {
         final initialState = await container.read(
           appLockServiceProvider.future,
         );
-        check(
-          initialState,
-        ).equals(const AppLockState.locked(isBiometricEnabled: false));
+        check(initialState)
+            .equals(const AppLockState.locked(isBiometricEnabled: false));
         check(hasPasscodeCallCount).equals(1);
 
         // ログアウト（clearAll が開始されるが保留中）
@@ -984,8 +941,7 @@ void main() {
 }
 
 class _TestAuthStateNotifier extends AuthStateNotifier {
-  _TestAuthStateNotifier({required bool isAuthenticated})
-    : _isAuthenticated = isAuthenticated;
+  new({required this._isAuthenticated});
   bool _isAuthenticated;
 
   @override
@@ -998,7 +954,7 @@ class _TestAuthStateNotifier extends AuthStateNotifier {
 }
 
 class _TestFirebaseAuthStateNotifier extends FirebaseAuthStateNotifier {
-  _TestFirebaseAuthStateNotifier(this._user);
+  new(this._user);
   final User? _user;
 
   @override

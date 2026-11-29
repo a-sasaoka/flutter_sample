@@ -7,25 +7,24 @@ part 'location_state.freezed.dart';
 @freezed
 sealed class LocationState with _$LocationState {
   /// 初期状態
-  const factory LocationState.initial() = LocationStateInitial;
+  const factory initial() = LocationStateInitial;
 
   /// 位置情報取得中
-  const factory LocationState.loading() = LocationStateLoading;
+  const factory loading() = LocationStateLoading;
 
   /// 取得成功
-  const factory LocationState.success(Position position) = LocationStateSuccess;
+  const factory success(Position position) = LocationStateSuccess;
 
   /// パーミッション拒否 (1回目)
-  const factory LocationState.permissionDenied() =
-      LocationStatePermissionDenied;
+  const factory permissionDenied() = LocationStatePermissionDenied;
 
   /// パーミッション永久拒否 (端末設定画面誘導が必要)
-  const factory LocationState.permissionDeniedForever() =
+  const factory permissionDeniedForever() =
       LocationStatePermissionDeniedForever;
 
   /// 位置情報サービス (GPS) 自体が無効
-  const factory LocationState.serviceDisabled() = LocationStateServiceDisabled;
+  const factory serviceDisabled() = LocationStateServiceDisabled;
 
   /// エラー発生
-  const factory LocationState.error(String message) = LocationStateError;
+  const factory error(String message) = LocationStateError;
 }

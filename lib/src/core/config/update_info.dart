@@ -7,7 +7,7 @@ part 'update_info.g.dart';
 @freezed
 sealed class UpdateInfo with _$UpdateInfo {
   /// factoryコンストラクタ
-  const factory UpdateInfo({
+  const factory({
     /// 要求バージョン
     required String requiredVersion,
 
@@ -19,6 +19,5 @@ sealed class UpdateInfo with _$UpdateInfo {
   }) = _UpdateInfo;
 
   /// JSONから作成
-  factory UpdateInfo.fromJson(Map<String, dynamic> json) =>
-      _$UpdateInfoFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$UpdateInfoFromJson(json);
 }

@@ -1,8 +1,9 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/config/app_theme.dart';
 import 'package:flutter_sample/src/core/config/env_config.dart';
@@ -11,14 +12,15 @@ import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/dev_tools/presentation/image_cache_demo_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
-class MockImageCacheService extends Mock implements ImageCacheService {}
+class MockImageCacheService extends Mock implements ImageCacheService;
 
-class MockBaseCacheManager extends Mock implements BaseCacheManager {}
+class MockBaseCacheManager extends Mock implements BaseCacheManager;
 
 void main() {
   group('ImageCacheDemoScreen Golden Tests', () {

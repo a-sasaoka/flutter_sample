@@ -15,13 +15,13 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 // 1. モッククラスとフェイククラスの作成
-class MockFirebaseRemoteConfig extends Mock implements FirebaseRemoteConfig {}
+class MockFirebaseRemoteConfig extends Mock implements FirebaseRemoteConfig;
 
-class FakeRemoteConfigSettings extends Fake implements RemoteConfigSettings {}
+class FakeRemoteConfigSettings extends Fake implements RemoteConfigSettings;
 
-class MockRemoteConfigUpdate extends Mock implements RemoteConfigUpdate {}
+class MockRemoteConfigUpdate extends Mock implements RemoteConfigUpdate;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 void main() {
   late MockFirebaseRemoteConfig mockRemoteConfig;
@@ -52,15 +52,12 @@ void main() {
     );
 
     // FirebaseRemoteConfig の基本的な挙動をスタブ化
-    when(
-      () => mockRemoteConfig.setConfigSettings(any()),
-    ).thenAnswer((_) async {});
-    when(
-      () => mockRemoteConfig.onConfigUpdated,
-    ).thenAnswer((_) => configUpdateController.stream);
-    when(
-      () => mockRemoteConfig.fetchAndActivate(),
-    ).thenAnswer((_) async => true);
+    when(() => mockRemoteConfig.setConfigSettings(any()))
+        .thenAnswer((_) async {});
+    when(() => mockRemoteConfig.onConfigUpdated)
+        .thenAnswer((_) => configUpdateController.stream);
+    when(() => mockRemoteConfig.fetchAndActivate())
+        .thenAnswer((_) async => true);
     when(() => mockRemoteConfig.activate()).thenAnswer((_) async => true);
   });
 
@@ -132,9 +129,8 @@ void main() {
     });
 
     test('RemoteConfigのJSONが不正(パース失敗)な場合は例外をキャッチし not を返すこと', () async {
-      when(
-        () => mockRemoteConfig.getString('update_info'),
-      ).thenReturn('invalid_json_format');
+      when(() => mockRemoteConfig.getString('update_info'))
+          .thenReturn('invalid_json_format');
 
       final container = createContainer();
       final state = await container.read(
@@ -190,9 +186,8 @@ void main() {
           enabledAt: pastTime,
           canCancel: true,
         );
-        when(
-          () => mockRemoteConfig.getString('update_info'),
-        ).thenReturn(jsonStr);
+        when(() => mockRemoteConfig.getString('update_info'))
+            .thenReturn(jsonStr);
 
         final container = createContainer();
         final state = await container.read(
@@ -213,9 +208,8 @@ void main() {
           enabledAt: pastTime,
           canCancel: false,
         );
-        when(
-          () => mockRemoteConfig.getString('update_info'),
-        ).thenReturn(jsonStr);
+        when(() => mockRemoteConfig.getString('update_info'))
+            .thenReturn(jsonStr);
 
         final container = createContainer();
         final state = await container.read(

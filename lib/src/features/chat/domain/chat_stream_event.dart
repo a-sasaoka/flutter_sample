@@ -9,10 +9,10 @@ part 'chat_stream_event.freezed.dart';
 @freezed
 sealed class ChatStreamEvent with _$ChatStreamEvent {
   /// 通常のテキストチャンク
-  const factory ChatStreamEvent.text(String text) = ChatStreamEventText;
+  const factory text(String text) = ChatStreamEventText;
 
   /// AIモデルからのアプリ機能実行要求
-  const factory ChatStreamEvent.functionCall({
+  const factory functionCall({
     required String name,
     required Map<String, Object?> args,
     String? id,

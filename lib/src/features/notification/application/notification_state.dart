@@ -8,10 +8,10 @@ part 'notification_state.freezed.dart';
 @freezed
 sealed class NotificationState with _$NotificationState {
   /// 初期化中（FCMトークン取得中）
-  const factory NotificationState.loading() = NotificationStateLoading;
+  const factory loading() = NotificationStateLoading;
 
   /// 読み込み完了・利用可能状態
-  const factory NotificationState.data({
+  const factory data({
     /// 取得した FCM トークン
     String? fcmToken,
 
@@ -29,6 +29,5 @@ sealed class NotificationState with _$NotificationState {
   }) = NotificationStateData;
 
   /// エラー発生状態
-  const factory NotificationState.error({required String message}) =
-      NotificationStateError;
+  const factory error({required String message}) = NotificationStateError;
 }

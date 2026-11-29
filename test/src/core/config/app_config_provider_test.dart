@@ -1,6 +1,5 @@
 import 'package:checks/checks.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/app/router/app_router.dart';
 import 'package:flutter_sample/src/core/config/app_config_provider.dart';
 import 'package:flutter_sample/src/core/config/app_theme.dart';
@@ -11,30 +10,31 @@ import 'package:flutter_sample/src/core/config/theme_scheme_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MockThemeModeNotifier extends ThemeModeNotifier {
-  MockThemeModeNotifier(this._mode);
+  new(this._mode);
   final ThemeMode _mode;
   @override
   Future<ThemeMode> build() async => _mode;
 }
 
 class MockLocaleNotifier extends LocaleNotifier {
-  MockLocaleNotifier(this._locale);
+  new(this._locale);
   final Locale? _locale;
   @override
   Future<Locale?> build() async => _locale;
 }
 
 class MockThemeSchemeNotifier extends ThemeSchemeNotifier {
-  MockThemeSchemeNotifier(this._scheme);
+  new(this._scheme);
   final FlexScheme _scheme;
   @override
   Future<FlexScheme> build() async => _scheme;
 }
 
 class MockTextScaleNotifier extends TextScaleNotifier {
-  MockTextScaleNotifier(this._scale);
+  new(this._scale);
   final AppTextScale _scale;
   @override
   Future<AppTextScale> build() async => _scale;
@@ -75,12 +75,10 @@ void main() {
       check(config.themeMode).equals(dummyTheme);
       check(config.locale).equals(dummyLocale);
       check(config.textScaler).equals(TextScaler.linear(dummyScale.scale));
-      check(
-        config.lightTheme.colorScheme.primary,
-      ).equals(AppTheme.light(dummyScheme).colorScheme.primary);
-      check(
-        config.darkTheme.colorScheme.primary,
-      ).equals(AppTheme.dark(dummyScheme).colorScheme.primary);
+      check(config.lightTheme.colorScheme.primary)
+          .equals(AppTheme.light(dummyScheme).colorScheme.primary);
+      check(config.darkTheme.colorScheme.primary)
+          .equals(AppTheme.dark(dummyScheme).colorScheme.primary);
     });
   });
 }

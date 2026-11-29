@@ -9,11 +9,11 @@ import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockFirebaseRemoteConfig extends Mock implements FirebaseRemoteConfig {}
+class MockFirebaseRemoteConfig extends Mock implements FirebaseRemoteConfig;
 
-class MockPackageInfo extends Mock implements PackageInfo {}
+class MockPackageInfo extends Mock implements PackageInfo;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 void main() {
   setUpAll(() {
@@ -58,9 +58,8 @@ void main() {
         'enabledAt': '2026-05-01T00:00:00Z',
         'canCancel': false,
       };
-      when(
-        () => mockRemoteConfig.getString('update_info'),
-      ).thenReturn(json.encode(updateInfo));
+      when(() => mockRemoteConfig.getString('update_info'))
+          .thenReturn(json.encode(updateInfo));
       when(() => mockPackageInfo.version).thenReturn('1.0.0');
 
       final service = createService();
@@ -75,9 +74,8 @@ void main() {
         'enabledAt': '2026-05-01T00:00:00Z',
         'canCancel': true,
       };
-      when(
-        () => mockRemoteConfig.getString('update_info'),
-      ).thenReturn(json.encode(updateInfo));
+      when(() => mockRemoteConfig.getString('update_info'))
+          .thenReturn(json.encode(updateInfo));
       when(() => mockPackageInfo.version).thenReturn('1.0.0');
 
       final service = createService();
@@ -92,9 +90,8 @@ void main() {
         'enabledAt': '2026-05-20T00:00:00Z', // 未来の日時
         'canCancel': false,
       };
-      when(
-        () => mockRemoteConfig.getString('update_info'),
-      ).thenReturn(json.encode(updateInfo));
+      when(() => mockRemoteConfig.getString('update_info'))
+          .thenReturn(json.encode(updateInfo));
       when(() => mockPackageInfo.version).thenReturn('1.0.0');
 
       final service = createService();
@@ -109,9 +106,8 @@ void main() {
         'enabledAt': '2026-05-01T00:00:00Z',
         'canCancel': false,
       };
-      when(
-        () => mockRemoteConfig.getString('update_info'),
-      ).thenReturn(json.encode(updateInfo));
+      when(() => mockRemoteConfig.getString('update_info'))
+          .thenReturn(json.encode(updateInfo));
       when(() => mockPackageInfo.version).thenReturn('1.0.0');
 
       final service = createService();
@@ -121,9 +117,8 @@ void main() {
     });
 
     test('JSONのパースに失敗した場合、例外をキャッチして not を返し、エラーログをhandleすること', () async {
-      when(
-        () => mockRemoteConfig.getString('update_info'),
-      ).thenReturn('invalid-json');
+      when(() => mockRemoteConfig.getString('update_info'))
+          .thenReturn('invalid-json');
       final service = createService();
 
       final result = await service.getUpdateRequestType();

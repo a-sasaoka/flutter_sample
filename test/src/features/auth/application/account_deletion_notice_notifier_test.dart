@@ -9,9 +9,8 @@ void main() {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.none);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.none);
     });
 
     test('reserve なしで confirmCompleted を呼んでも completed に遷移しないこと', () {
@@ -21,9 +20,8 @@ void main() {
       final notifier = container.read(accountDeletionNoticeProvider.notifier)
         ..confirmCompleted();
 
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.none);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.none);
       check(notifier.consume()).isFalse();
     });
 
@@ -33,14 +31,12 @@ void main() {
 
       final notifier = container.read(accountDeletionNoticeProvider.notifier)
         ..reserve();
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.reserved);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.reserved);
 
       check(notifier.consume()).isFalse();
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.reserved);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.reserved);
     });
 
     test('reserve 後に confirmCompleted で completed になり、 '
@@ -51,21 +47,18 @@ void main() {
       final notifier = container.read(accountDeletionNoticeProvider.notifier)
         ..reserve()
         ..confirmCompleted();
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.completed);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.completed);
 
       final firstConsume = notifier.consume();
       check(firstConsume).isTrue();
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.none);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.none);
 
       final secondConsume = notifier.consume();
       check(secondConsume).isFalse();
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.none);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.none);
     });
 
     test('clear を呼ぶと reserved / completed が none に戻り、 '
@@ -78,18 +71,16 @@ void main() {
         ..clear()
         ..confirmCompleted();
 
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.none);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.none);
 
       notifier
         ..reserve()
         ..confirmCompleted()
         ..clear();
 
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.none);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.none);
     });
   });
 }

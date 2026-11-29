@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/ui/error_handler.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/utils/form_validators.dart';
 import 'package:flutter_sample/src/features/auth/domain/account_deletion_precheck.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// アカウント削除前の本人確認（再認証）ダイアログを表示するユーティリティ
 abstract final class ReauthenticateDialog {
@@ -37,7 +37,7 @@ abstract final class ReauthenticateDialog {
 /// パスワード誤りや `user-mismatch` 等が発生した際はダイアログ内で再試行できます。
 class ReauthenticateDialogContent extends HookWidget {
   /// コンストラクタ
-  const ReauthenticateDialogContent({
+  const new({
     required this.availableMethods,
     required this.onPasswordSubmit,
     required this.onGoogleSubmit,

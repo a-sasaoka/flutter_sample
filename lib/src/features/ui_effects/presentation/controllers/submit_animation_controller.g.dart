@@ -53,7 +53,7 @@ abstract class _$SubmitAnimationController extends $Notifier<SubmitStatus> {
   SubmitStatus build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<SubmitStatus, SubmitStatus>;
     final element =
         ref.element
@@ -63,6 +63,6 @@ abstract class _$SubmitAnimationController extends $Notifier<SubmitStatus> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

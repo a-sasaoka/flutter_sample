@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/features/map/domain/map_route.dart';
 import 'package:flutter_sample/src/features/map/domain/travel_mode.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 目的地までの距離・所要時間および案内終了ボタンを表示するナビゲーションカード
 class RouteNavigationCard extends StatelessWidget {
   /// コンストラクタ
-  const RouteNavigationCard({
+  const new({
     required this.route,
     required this.onClose,
     this.onTravelModeChanged,

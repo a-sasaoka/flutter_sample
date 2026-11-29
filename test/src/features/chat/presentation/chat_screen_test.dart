@@ -4,9 +4,10 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/src/core/services/image_picker_service.dart';
 import 'package:flutter_sample/src/core/utils/connectivity_provider.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
@@ -23,6 +24,7 @@ import 'package:flutter_sample/src/features/chat/presentation/chat_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:talker_flutter/talker_flutter.dart';
@@ -124,15 +126,15 @@ final dummyPng = Uint8List.fromList([
 
 // --- モッククラス ---
 
-class MockChatRepository extends Mock implements ChatRepository {}
+class MockChatRepository extends Mock implements ChatRepository;
 
-class MockImagePickerService extends Mock implements ImagePickerService {}
+class MockImagePickerService extends Mock implements ImagePickerService;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 // Notifier の挙動をコントロールするための Fake
 class FakeChatNotifier extends ChatNotifier {
-  FakeChatNotifier([ChatState? initialState]) : _initialState = initialState;
+  new([ChatState? initialState]) : _initialState = initialState;
   final ChatState? _initialState;
 
   @override
@@ -193,26 +195,20 @@ void main() {
     when(() => mockL10n.chatCamera).thenReturn('写真を撮る');
     when(() => mockL10n.chatGallery).thenReturn('アルバムから選ぶ');
     when(() => mockL10n.chatRemoveImage).thenReturn('写真を削除');
-    when(
-      () => mockL10n.chatDefaultPromptWithImage,
-    ).thenReturn('この画像について詳しく説明してください');
-    when(
-      () => mockL10n.chatActionMemoCreated(any()),
-    ).thenAnswer((inv) => 'メモ「${inv.positionalArguments.first}」を作成しました');
+    when(() => mockL10n.chatDefaultPromptWithImage)
+        .thenReturn('この画像について詳しく説明してください');
+    when(() => mockL10n.chatActionMemoCreated(any()))
+        .thenAnswer((inv) => 'メモ「${inv.positionalArguments.first}」を作成しました');
     when(() => mockL10n.chatActionMemoCreateFailed).thenReturn('メモの作成に失敗しました');
-    when(
-      () => mockL10n.chatActionMemosListed(any()),
-    ).thenAnswer((inv) => '${inv.positionalArguments.first}件のメモを取得しました');
+    when(() => mockL10n.chatActionMemosListed(any()))
+        .thenAnswer((inv) => '${inv.positionalArguments.first}件のメモを取得しました');
     when(() => mockL10n.chatActionMemosListFailed).thenReturn('メモの取得に失敗しました');
-    when(
-      () => mockL10n.chatActionThemeChanged(any()),
-    ).thenAnswer((inv) => 'テーマを「${inv.positionalArguments.first}」に変更しました');
-    when(
-      () => mockL10n.chatActionThemeChangeFailed,
-    ).thenReturn('テーマの変更に失敗しました');
-    when(
-      () => mockL10n.chatActionSearchWebExecuted(any()),
-    ).thenAnswer((inv) => '「${inv.positionalArguments.first}」を検索しました');
+    when(() => mockL10n.chatActionThemeChanged(any()))
+        .thenAnswer((inv) => 'テーマを「${inv.positionalArguments.first}」に変更しました');
+    when(() => mockL10n.chatActionThemeChangeFailed)
+        .thenReturn('テーマの変更に失敗しました');
+    when(() => mockL10n.chatActionSearchWebExecuted(any()))
+        .thenAnswer((inv) => '「${inv.positionalArguments.first}」を検索しました');
     when(() => mockL10n.chatActionSearchWebFailed).thenReturn('Web検索に失敗しました');
     when(() => mockL10n.settingsThemeLight).thenReturn('ライト');
     when(() => mockL10n.settingsThemeDark).thenReturn('ダーク');
@@ -270,9 +266,8 @@ void main() {
         find.byType(CircleAvatar),
       );
       // オフライン時は colorScheme.outline になるはず
-      check(
-        circleAvatar.backgroundColor,
-      ).equals(ThemeData(useMaterial3: true).colorScheme.outline);
+      check(circleAvatar.backgroundColor)
+          .equals(ThemeData(useMaterial3: true).colorScheme.outline);
 
       final textField = tester.widget<TextField>(find.byType(TextField));
       check(textField.enabled).equals(true); // テキスト入力は可能なはず
@@ -575,11 +570,10 @@ void main() {
     });
 
     testWidgets('写真添付: 権限拒否時にSnackBarが表示されること', (tester) async {
-      when(
-        () => mockImagePickerService.pickImage(source: any(named: 'source')),
-      ).thenThrow(
-        const ImagePermissionDeniedException(permission: Permission.camera),
-      );
+      when(() => mockImagePickerService.pickImage(source: any(named: 'source')))
+          .thenThrow(
+            const ImagePermissionDeniedException(permission: Permission.camera),
+          );
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -594,9 +588,8 @@ void main() {
     });
 
     testWidgets('写真添付: 予期せぬエラー発生時にSnackBarが表示されること', (tester) async {
-      when(
-        () => mockImagePickerService.pickImage(source: any(named: 'source')),
-      ).thenThrow(Exception('Unknown Error'));
+      when(() => mockImagePickerService.pickImage(source: any(named: 'source')))
+          .thenThrow(Exception('Unknown Error'));
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -611,9 +604,8 @@ void main() {
     });
 
     testWidgets('写真添付: ピッカーで選択をキャンセル（null返却）した場合は何もしないこと', (tester) async {
-      when(
-        () => mockImagePickerService.pickImage(source: any(named: 'source')),
-      ).thenAnswer((_) async => null);
+      when(() => mockImagePickerService.pickImage(source: any(named: 'source')))
+          .thenAnswer((_) async => null);
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -631,9 +623,8 @@ void main() {
       tester,
     ) async {
       final dummyFile = XFile.fromData(dummyPng, name: 'test.png');
-      when(
-        () => mockImagePickerService.pickImage(source: any(named: 'source')),
-      ).thenAnswer((_) async => dummyFile);
+      when(() => mockImagePickerService.pickImage(source: any(named: 'source')))
+          .thenAnswer((_) async => dummyFile);
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -650,9 +641,8 @@ void main() {
 
       // プレビュー画像とテキストが存在することを確認
       check(find.byIcon(Icons.close).evaluate()).isNotEmpty();
-      check(
-        tester.widget<TextField>(find.byType(TextField)).controller?.text,
-      ).equals('下書きテキスト');
+      check(tester.widget<TextField>(find.byType(TextField)).controller?.text)
+          .equals('下書きテキスト');
 
       // ユーザーIDを変更（アカウント切り替え）
       final element = tester.element(find.byType(ChatScreen));
@@ -662,16 +652,14 @@ void main() {
 
       // プレビュー画像とテキストが消去されていることを検証
       check(find.byIcon(Icons.close).evaluate()).isEmpty();
-      check(
-        tester.widget<TextField>(find.byType(TextField)).controller?.text,
-      ).equals('');
+      check(tester.widget<TextField>(find.byType(TextField)).controller?.text)
+          .equals('');
     });
 
     testWidgets('写真添付後・テキスト入力後にサインアウトした場合、下書き画像とテキストがクリアされること', (tester) async {
       final dummyFile = XFile.fromData(dummyPng, name: 'test.png');
-      when(
-        () => mockImagePickerService.pickImage(source: any(named: 'source')),
-      ).thenAnswer((_) async => dummyFile);
+      when(() => mockImagePickerService.pickImage(source: any(named: 'source')))
+          .thenAnswer((_) async => dummyFile);
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -696,18 +684,16 @@ void main() {
 
       // プレビュー画像とテキストが消去されていることを検証
       check(find.byIcon(Icons.close).evaluate()).isEmpty();
-      check(
-        tester.widget<TextField>(find.byType(TextField)).controller?.text,
-      ).equals('');
+      check(tester.widget<TextField>(find.byType(TextField)).controller?.text)
+          .equals('');
     });
 
     testWidgets('画像選択待機中にユーザーIDが切り替わった場合、完了後の画像が破棄されてセットされないこと', (
       tester,
     ) async {
       final completer = Completer<XFile?>();
-      when(
-        () => mockImagePickerService.pickImage(source: any(named: 'source')),
-      ).thenAnswer((_) => completer.future);
+      when(() => mockImagePickerService.pickImage(source: any(named: 'source')))
+          .thenAnswer((_) => completer.future);
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -734,9 +720,8 @@ void main() {
 
     testWidgets('画像選択待機中にサインアウトした場合、完了後の画像が破棄されてセットされないこと', (tester) async {
       final completer = Completer<XFile?>();
-      when(
-        () => mockImagePickerService.pickImage(source: any(named: 'source')),
-      ).thenAnswer((_) => completer.future);
+      when(() => mockImagePickerService.pickImage(source: any(named: 'source')))
+          .thenAnswer((_) => completer.future);
 
       await setupWidget(tester);
       await tester.pumpAndSettle();
@@ -781,9 +766,8 @@ void main() {
         await tester.pumpAndSettle();
 
         check(find.text('メモ「牛乳を買う」を作成しました').evaluate()).length.equals(1);
-        check(
-          find.byIcon(Icons.build_circle_outlined).evaluate(),
-        ).length.equals(1);
+        check(find.byIcon(Icons.build_circle_outlined).evaluate()).length
+            .equals(1);
         check(find.byIcon(Icons.error_outline).evaluate()).isEmpty();
       });
 

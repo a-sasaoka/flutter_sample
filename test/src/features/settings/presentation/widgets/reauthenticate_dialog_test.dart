@@ -1,21 +1,23 @@
 import 'dart:async';
 
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/exceptions/reauth_exception.dart';
 import 'package:flutter_sample/src/features/auth/domain/account_deletion_precheck.dart';
 import 'package:flutter_sample/src/features/settings/presentation/widgets/reauthenticate_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockAppLocalizations extends Mock implements AppLocalizations {}
+class MockAppLocalizations extends Mock implements AppLocalizations;
 
 class _MockLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {
-  const _MockLocalizationsDelegate(this.mock);
+  const new(this.mock);
 
   final MockAppLocalizations mock;
 
@@ -36,9 +38,8 @@ void main() {
   setUp(() {
     mockL10n = MockAppLocalizations();
     when(() => mockL10n.reauthDialogTitle).thenReturn('本人確認（再認証）');
-    when(
-      () => mockL10n.reauthDialogDescription,
-    ).thenReturn('もう一度本人確認を行ってください。');
+    when(() => mockL10n.reauthDialogDescription)
+        .thenReturn('もう一度本人確認を行ってください。');
     when(() => mockL10n.reauthTargetEmailLabel(any())).thenAnswer(
       (invocation) => '対象アカウント: ${invocation.positionalArguments[0]}',
     );
@@ -46,9 +47,8 @@ void main() {
     when(() => mockL10n.reauthGoogleTab).thenReturn('Google');
     when(() => mockL10n.reauthPasswordSubmit).thenReturn('パスワードで確認して続行');
     when(() => mockL10n.reauthGoogleSubmit).thenReturn('Googleアカウントで再認証');
-    when(
-      () => mockL10n.reauthUnavailableProvider,
-    ).thenReturn('再認証方法が見つかりませんでした。');
+    when(() => mockL10n.reauthUnavailableProvider)
+        .thenReturn('再認証方法が見つかりませんでした。');
     when(() => mockL10n.loginEmailLabel).thenReturn('メールアドレス');
     when(() => mockL10n.loginPasswordLabel).thenReturn('パスワード欄');
     when(() => mockL10n.validationEmailRequired).thenReturn('メール必須');
@@ -57,9 +57,8 @@ void main() {
     when(() => mockL10n.validationNotOnlyWhitespace).thenReturn('空白のみ禁止');
     when(() => mockL10n.errorWrongPassword).thenReturn('パスワードが正しくありません。');
     when(() => mockL10n.errorUserMismatch).thenReturn('別アカウントが選択されました。');
-    when(
-      () => mockL10n.errorReauthInvalidCredential,
-    ).thenReturn('資格情報の確認に失敗しました。');
+    when(() => mockL10n.errorReauthInvalidCredential)
+        .thenReturn('資格情報の確認に失敗しました。');
     when(() => mockL10n.cancel).thenReturn('キャンセル');
     when(() => mockL10n.close).thenReturn('閉じる');
   });
@@ -178,16 +177,14 @@ void main() {
         of: find.byKey(const Key('reauth_password_field')),
         matching: find.byType(EditableText),
       );
-      check(
-        tester.widget<EditableText>(passwordFieldFinder).obscureText,
-      ).isTrue();
+      check(tester.widget<EditableText>(passwordFieldFinder).obscureText)
+          .isTrue();
       await tester.tap(
         find.byKey(const Key('reauth_password_visibility_toggle')),
       );
       await tester.pump();
-      check(
-        tester.widget<EditableText>(passwordFieldFinder).obscureText,
-      ).isFalse();
+      check(tester.widget<EditableText>(passwordFieldFinder).obscureText)
+          .isFalse();
 
       // パスワード誤りでダイアログ内にエラー表示され、閉じないこと
       await tester.enterText(

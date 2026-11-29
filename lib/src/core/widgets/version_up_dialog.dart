@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// バージョンアップダイアログのアクション結果を表す列挙型
 enum VersionUpDialogResult {
@@ -48,7 +48,7 @@ abstract final class VersionUpDialog {
 /// ゴールデンテストで直接描画できるように公開クラスとして定義します。
 class VersionUpDialogContent extends StatelessWidget {
   /// バージョンアップダイアログの表示内容を構築します。
-  const VersionUpDialogContent({required this.isCancelable, super.key});
+  const new({required this.isCancelable, super.key});
 
   /// キャンセル可能かどうか（キャンセルボタンを表示し、ダイアログ外タップで閉じることを許可するか）
   final bool isCancelable;

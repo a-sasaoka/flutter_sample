@@ -89,37 +89,23 @@ AuthService authService(Ref ref) {
 /// [AuthService] の実装クラス
 class AuthService {
   /// コンストラクタ
-  const AuthService({
-    required Talker talker,
-    required bool useFirebaseAuth,
-    required FirebaseAuthRepository firebaseAuthRepository,
-    required AuthRepository authRepository,
-    required AuthStateNotifier authStateNotifier,
-    required TokenStorage tokenStorage,
-    required ProfileRepository profileRepository,
-    required StorageService storageService,
-    required MemoRepository memoRepository,
-    required QrScanHistoriesDao qrScanHistoriesDao,
-    required CacheManager cacheManager,
-    required AnalyticsService analyticsService,
-    required AccountDeletionNoticeNotifier accountDeletionNoticeNotifier,
-    required DateTime Function() clock,
-    required LockSuppressionRunner runWithLockSuppression,
-  }) : _talker = talker,
-       _useFirebaseAuth = useFirebaseAuth,
-       _firebaseAuthRepository = firebaseAuthRepository,
-       _authRepository = authRepository,
-       _authStateNotifier = authStateNotifier,
-       _tokenStorage = tokenStorage,
-       _profileRepository = profileRepository,
-       _storageService = storageService,
-       _memoRepository = memoRepository,
-       _qrScanHistoriesDao = qrScanHistoriesDao,
-       _cacheManager = cacheManager,
-       _analyticsService = analyticsService,
-       _accountDeletionNoticeNotifier = accountDeletionNoticeNotifier,
-       _clock = clock,
-       _runWithLockSuppression = runWithLockSuppression;
+  const new({
+    required this._talker,
+    required this._useFirebaseAuth,
+    required this._firebaseAuthRepository,
+    required this._authRepository,
+    required this._authStateNotifier,
+    required this._tokenStorage,
+    required this._profileRepository,
+    required this._storageService,
+    required this._memoRepository,
+    required this._qrScanHistoriesDao,
+    required this._cacheManager,
+    required this._analyticsService,
+    required this._accountDeletionNoticeNotifier,
+    required this._clock,
+    required this._runWithLockSuppression,
+  });
 
   final Talker _talker;
   final bool _useFirebaseAuth;

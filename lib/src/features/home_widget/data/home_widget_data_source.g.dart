@@ -30,7 +30,7 @@ final class HomeWidgetDataSourceProvider
         argument: null,
         retry: null,
         name: r'homeWidgetDataSourceProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -59,4 +59,4 @@ final class HomeWidgetDataSourceProvider
 }
 
 String _$homeWidgetDataSourceHash() =>
-    r'44455ba8e1ee8f7905f373b68664afa70387f85d';
+    r'e6d54dc4ed69daa37a1394bab3a3f3ce7867567e';

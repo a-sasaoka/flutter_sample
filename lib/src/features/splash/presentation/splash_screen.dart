@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/features/splash/presentation/splash_state_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 🎨 スプラッシュ画面のデザインカスタマイズ用定数
 class SplashConfig {
@@ -33,7 +33,7 @@ class SplashConfig {
 /// 最低表示時間である2秒を満たした時点で次の画面へ遷移します。
 class SplashScreen extends HookConsumerWidget {
   /// コンストラクタ
-  const SplashScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -114,7 +114,7 @@ class SplashScreen extends HookConsumerWidget {
 /// デザインを変更したい場合は、このWidget内の実装を書き換えます。
 class SplashLogo extends StatelessWidget {
   /// コンストラクタ
-  const SplashLogo({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

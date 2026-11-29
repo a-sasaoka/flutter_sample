@@ -1,13 +1,15 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/features/map/domain/map_route.dart';
 import 'package:flutter_sample/src/features/map/domain/travel_mode.dart';
 import 'package:flutter_sample/src/features/map/presentation/widgets/route_navigation_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('RouteNavigationCard Tests', () {
@@ -215,9 +217,8 @@ void main() {
       await tester.pump();
 
       check(find.byKey(const Key('routeNavigationWarningBanner'))).findsOne();
-      check(
-        find.text('自転車ルートには専用道がない区間が含まれる場合があります。交通ルールに従って走行してください。'),
-      ).findsOne();
+      check(find.text('自転車ルートには専用道がない区間が含まれる場合があります。交通ルールに従って走行してください。'))
+          .findsOne();
     });
 
     testWidgets('API からの warnings がある場合にそれを優先表示すること', (tester) async {
@@ -288,9 +289,8 @@ void main() {
       );
       await tester.pump();
 
-      check(
-        find.byKey(const Key('routeNavigationWarningBanner')),
-      ).findsNothing();
+      check(find.byKey(const Key('routeNavigationWarningBanner')))
+          .findsNothing();
     });
 
     testWidgets('詳細表示時に折りたたみボタンが表示され、タップ時に onToggleExpand が呼ばれること', (

@@ -1,7 +1,6 @@
 // ignore_for_file: prefer_const_constructors, document_ignores
 import 'package:checks/checks.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/features/auth/application/account_deletion_notice_notifier.dart';
@@ -10,18 +9,18 @@ import 'package:flutter_sample/src/features/auth/presentation/firebase_login_scr
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 // --- モッククラスの定義 ---
 
-class MockFirebaseAuthRepository extends Mock
-    implements FirebaseAuthRepository {}
+class MockFirebaseAuthRepository extends Mock implements FirebaseAuthRepository;
 
-class MockAppLocalizations extends Mock implements AppLocalizations {}
+class MockAppLocalizations extends Mock implements AppLocalizations;
 
 class MockLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {
-  const MockLocalizationsDelegate(this.mock);
+  const new(this.mock);
   final MockAppLocalizations mock;
   @override
   bool isSupported(Locale locale) => true;
@@ -100,9 +99,8 @@ void main() {
 
     group('メール・パスワードログイン', () {
       testWidgets('入力値が Repository に渡されること', (tester) async {
-        when(
-          () => mockAuthRepo.signIn('test@example.com', 'password123'),
-        ).thenAnswer((_) async {});
+        when(() => mockAuthRepo.signIn('test@example.com', 'password123'))
+            .thenAnswer((_) async {});
 
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
@@ -119,9 +117,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // 正しい引数で signIn が呼ばれたか検証
-        verify(
-          () => mockAuthRepo.signIn('test@example.com', 'password123'),
-        ).called(1);
+        verify(() => mockAuthRepo.signIn('test@example.com', 'password123'))
+            .called(1);
       });
 
       testWidgets('ログイン処理中、ローディング表示になり入力がロックされること', (tester) async {
@@ -157,9 +154,8 @@ void main() {
         tester,
       ) async {
         // FirebaseAuthException を投げることで、ErrorHandler が適切な翻訳文言を返すことを確認
-        when(
-          () => mockAuthRepo.signIn(any(), any()),
-        ).thenThrow(FirebaseAuthException(code: 'wrong-password'));
+        when(() => mockAuthRepo.signIn(any(), any()))
+            .thenThrow(FirebaseAuthException(code: 'wrong-password'));
 
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
@@ -190,9 +186,8 @@ void main() {
 
     group('Googleログイン', () {
       testWidgets('ログイン成功時(trueを返す場合)、Repositoryが呼ばれること', (tester) async {
-        when(
-          () => mockAuthRepo.signInWithGoogle(),
-        ).thenAnswer((_) async => true);
+        when(() => mockAuthRepo.signInWithGoogle())
+            .thenAnswer((_) async => true);
 
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
@@ -204,9 +199,8 @@ void main() {
       });
 
       testWidgets('ログインキャンセル時(falseを返す場合)、何も起きないこと', (tester) async {
-        when(
-          () => mockAuthRepo.signInWithGoogle(),
-        ).thenAnswer((_) async => false);
+        when(() => mockAuthRepo.signInWithGoogle())
+            .thenAnswer((_) async => false);
 
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
@@ -248,9 +242,8 @@ void main() {
       testWidgets('ログイン例外発生時(一般的なException)、汎用のSnackBarが表示されること', (
         tester,
       ) async {
-        when(
-          () => mockAuthRepo.signInWithGoogle(),
-        ).thenThrow(Exception('Google Login Error'));
+        when(() => mockAuthRepo.signInWithGoogle())
+            .thenThrow(Exception('Google Login Error'));
 
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
@@ -352,9 +345,8 @@ void main() {
 
       check(find.byType(SnackBar)).findsOne();
       check(find.text('アカウントを削除しました')).findsOne();
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.none);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.none);
     });
 
     testWidgets('退会通知が reserved のみの場合、完了SnackBarは表示されず clear されても表示されないこと', (
@@ -393,9 +385,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       check(find.byType(SnackBar)).findsNothing();
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.reserved);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.reserved);
 
       // Auth削除失敗時に clear() されても完了SnackBarは表示されない
       notifier.clear();
@@ -403,9 +394,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       check(find.byType(SnackBar)).findsNothing();
-      check(
-        container.read(accountDeletionNoticeProvider),
-      ).equals(AccountDeletionNoticeStatus.none);
+      check(container.read(accountDeletionNoticeProvider))
+          .equals(AccountDeletionNoticeStatus.none);
     });
 
     testWidgets(
@@ -451,9 +441,8 @@ void main() {
 
         check(find.byType(SnackBar)).findsOne();
         check(find.text('アカウントを削除しました')).findsOne();
-        check(
-          container.read(accountDeletionNoticeProvider),
-        ).equals(AccountDeletionNoticeStatus.none);
+        check(container.read(accountDeletionNoticeProvider))
+            .equals(AccountDeletionNoticeStatus.none);
       },
     );
   });

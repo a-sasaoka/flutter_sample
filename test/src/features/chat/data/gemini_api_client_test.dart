@@ -136,9 +136,8 @@ void main() {
         0x47, 0x49, 0x46, 0x38, 0x39, 0x61, // GIF89a
       ]);
 
-      check(
-        () => GeminiApiClient.buildContent('GIFテスト', gifBytes),
-      ).throws<ChatUnsupportedImageFormatException>();
+      check(() => GeminiApiClient.buildContent('GIFテスト', gifBytes))
+          .throws<ChatUnsupportedImageFormatException>();
     });
 
     test('未対応画像（HEIC）の場合、ChatUnsupportedImageFormatException がスローされること', () {
@@ -148,17 +147,15 @@ void main() {
         0x68, 0x65, 0x69, 0x63, // heic
       ]);
 
-      check(
-        () => GeminiApiClient.buildContent('HEICテスト', heicBytes),
-      ).throws<ChatUnsupportedImageFormatException>();
+      check(() => GeminiApiClient.buildContent('HEICテスト', heicBytes))
+          .throws<ChatUnsupportedImageFormatException>();
     });
 
     test('未知のバイト列の場合、ChatUnsupportedImageFormatException がスローされること', () {
       final unknownBytes = Uint8List.fromList([0x00, 0x01, 0x02]);
 
-      check(
-        () => GeminiApiClient.buildContent('未知フォーマットテスト', unknownBytes),
-      ).throws<ChatUnsupportedImageFormatException>();
+      check(() => GeminiApiClient.buildContent('未知フォーマットテスト', unknownBytes))
+          .throws<ChatUnsupportedImageFormatException>();
     });
   });
 
@@ -195,7 +192,7 @@ void main() {
 
       final content = GeminiApiClient.buildFunctionResponsesContent(responses);
 
-      check(content.role).equals('function');
+      check(content.role).equals('user');
       check(content.parts.length).equals(1);
       check(content.parts[0]).isA<FunctionResponse>();
       final part = content.parts[0] as FunctionResponse;
@@ -216,7 +213,7 @@ void main() {
 
       final content = GeminiApiClient.buildFunctionResponsesContent(responses);
 
-      check(content.role).equals('function');
+      check(content.role).equals('user');
       check(content.parts.length).equals(2);
       check(content.parts[0]).isA<FunctionResponse>();
       check(content.parts[1]).isA<FunctionResponse>();

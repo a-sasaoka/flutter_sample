@@ -13,7 +13,7 @@ enum TravelMode {
   transit('TRANSIT');
 
   /// コンストラクタ
-  const TravelMode(this.apiValue);
+  new(this.apiValue);
 
   /// Google Routes API に渡す travelMode パラメータ値
   final String apiValue;

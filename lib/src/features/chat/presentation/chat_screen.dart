@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/services/image_picker_service.dart';
 import 'package:flutter_sample/src/core/ui/error_handler.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
+import 'package:flutter_sample/src/core/ui/markdown_style_extension.dart';
 import 'package:flutter_sample/src/core/utils/connectivity_provider.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
@@ -17,13 +17,14 @@ import 'package:flutter_sample/src/features/chat/domain/chat_action_type.dart';
 import 'package:flutter_sample/src/features/chat/domain/chat_message.dart';
 import 'package:flutter_sample/src/features/chat/presentation/chat_bubble_shimmer.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// チャット画面
 /// 画面全体のレイアウトを定義しますが、自身は状態を監視しないため、
 /// メッセージの更新による不要なリビルドを防ぎます。
 class ChatScreen extends ConsumerWidget {
   /// コンストラクタ
-  const ChatScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -84,7 +85,7 @@ class ChatScreen extends ConsumerWidget {
 
 /// メッセージリストを表示するウィジェット
 class _ChatListView extends HookConsumerWidget {
-  const _ChatListView();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -133,7 +134,7 @@ class _ChatListView extends HookConsumerWidget {
 /// 1つのメッセージ吹き出しを表示するウィジェット
 class _ChatBubble extends StatelessWidget {
   /// コンストラクタ
-  const _ChatBubble({required this.message, required this.l10n, super.key});
+  const new({required this.message, required this.l10n, super.key});
 
   /// 表示するメッセージ
   final ChatMessage message;
@@ -183,11 +184,7 @@ class _ChatBubble extends StatelessWidget {
 
 /// アプリ操作（ツール実行）結果を表示するチップウィジェット
 class _ActionChipLayout extends StatelessWidget {
-  const _ActionChipLayout({
-    required this.actionType,
-    required this.isError,
-    this.detail,
-  });
+  const new({required this.actionType, required this.isError, this.detail});
 
   final ChatActionType actionType;
   final bool isError;
@@ -271,7 +268,7 @@ class _ActionChipLayout extends StatelessWidget {
 /// 吹き出しの共通レイアウト
 class _BubbleLayout extends StatelessWidget {
   /// コンストラクタ
-  const _BubbleLayout({
+  const new({
     required this.text,
     required this.isUser,
     required this.color,
@@ -308,9 +305,8 @@ class _BubbleLayout extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: Text(
         timeString,
-        style: Theme.of(
-          context,
-        ).textTheme.bodySmall?.copyWith(fontSize: 10, color: Colors.grey[600]),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(fontSize: 10, color: Colors.grey[600]),
       ),
     );
 
@@ -342,7 +338,7 @@ class _BubbleLayout extends StatelessWidget {
 /// 吹き出しのコンテナ（文字装飾を含む）
 class _BubbleContainer extends StatelessWidget {
   /// コンストラクタ
-  const _BubbleContainer({
+  const new({
     required this.text,
     required this.color,
     required this.textColor,
@@ -401,14 +397,11 @@ class _BubbleContainer extends StatelessWidget {
             MarkdownBody(
               data: text,
               selectable: true,
-              styleSheet: MarkdownStyleSheet(
-                p: TextStyle(color: textColor),
-                code: TextStyle(
-                  backgroundColor: Theme.of(
-                    context,
-                  ).colorScheme.surfaceContainerHighest,
-                  fontFamily: 'monospace',
-                ),
+              styleSheet: context.markdownStyleSheet(
+                textColor: textColor,
+                codeBackgroundColor: Theme.of(context)
+                    .colorScheme
+                    .surfaceContainerHighest,
               ),
             ),
         ],
@@ -419,7 +412,7 @@ class _BubbleContainer extends StatelessWidget {
 
 /// チャット入力エリア
 class _ChatInputArea extends HookConsumerWidget {
-  const _ChatInputArea();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

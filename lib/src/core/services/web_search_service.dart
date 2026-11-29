@@ -83,11 +83,7 @@ abstract final class WikipediaApiConstants {
 /// Web検索（Wikipedia）の1件あたりの検索結果
 class WebSearchResult {
   /// コンストラクタ
-  const WebSearchResult({
-    required this.title,
-    required this.snippet,
-    required this.url,
-  });
+  const new({required this.title, required this.snippet, required this.url});
 
   /// 記事タイトル
   final String title;
@@ -109,13 +105,8 @@ class WebSearchResult {
 /// Wikipedia API を利用したWeb検索サービスクラス
 class WebSearchService {
   /// コンストラクタ
-  WebSearchService({
-    required Dio dio,
-    required Talker logger,
-    required String userAgent,
-  }) : _dio = dio,
-       _logger = logger,
-       _userAgent = userAgent {
+  new({required this._dio, required this._logger, required String userAgent})
+    : _userAgent = userAgent {
     if (userAgent.trim().isEmpty) {
       throw ArgumentError.value(
         userAgent,

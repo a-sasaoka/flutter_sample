@@ -53,7 +53,7 @@ abstract class _$SalesChartController extends $Notifier<SalesChartState> {
   SalesChartState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<SalesChartState, SalesChartState>;
     final element =
         ref.element
@@ -63,6 +63,6 @@ abstract class _$SalesChartController extends $Notifier<SalesChartState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

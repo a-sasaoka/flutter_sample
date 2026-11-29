@@ -1,10 +1,10 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/features/chart/presentation/controllers/sales_chart_controller.dart';
 import 'package:flutter_sample/src/features/chart/presentation/controllers/sales_chart_state.dart';
 import 'package:flutter_sample/src/features/chart/presentation/sales_chart_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../golden_test_helper.dart';
 

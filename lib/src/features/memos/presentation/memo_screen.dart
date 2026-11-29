@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/services/app_lock_state_provider.dart';
@@ -17,11 +16,12 @@ import 'package:flutter_sample/src/features/memos/domain/memo_sort_order.dart';
 import 'package:flutter_sample/src/features/memos/presentation/memo_list_shimmer.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// メモ画面
 class MemoScreen extends HookConsumerWidget {
   /// コンストラクタ
-  const MemoScreen({this.action, super.key});
+  const new({this.action, super.key});
 
   /// ウィジェット等から渡されるアクション（'create' など）
   final String? action;
@@ -126,9 +126,8 @@ class MemoScreen extends HookConsumerWidget {
                 children: [
                   Text(
                     l10n.memoAdd,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 24),
                   TextField(
@@ -155,9 +154,8 @@ class MemoScreen extends HookConsumerWidget {
                   // カテゴリ選択用のチップ
                   Text(
                     l10n.memoCategorySelect,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -227,7 +225,7 @@ class MemoScreen extends HookConsumerWidget {
 
 /// メモ一覧の上部に表示する、検索窓と並び替え（ソート）ボタンのバー
 class _MemoSearchAndSortBar extends HookConsumerWidget {
-  const _MemoSearchAndSortBar();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -343,7 +341,7 @@ class _MemoSearchAndSortBar extends HookConsumerWidget {
 
 /// カテゴリタグおよび未同期フラグによる横スクロール絞り込みバー
 class _MemoFilterChipsBar extends ConsumerWidget {
-  const _MemoFilterChipsBar();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -405,7 +403,7 @@ class _MemoFilterChipsBar extends ConsumerWidget {
 
 /// タブ非アクティブ中も再表示できるよう保持する Undo / 再試行通知情報
 class _PendingUndo {
-  const _PendingUndo({
+  const new({
     required this.buildMessage,
     required this.actionLabel,
     required this.onPressed,
@@ -418,7 +416,7 @@ class _PendingUndo {
 
 /// メモ一覧を表示するウィジェット
 class _MemoListView extends HookConsumerWidget {
-  const _MemoListView();
+  const new();
 
   /// メモ画面が現在アクティブ（表示中）かどうかを判定する
   /// - TickerMode: StatefulShellRoute で非選択タブ（非表示・お休み中）になっていないかを判定
@@ -629,7 +627,7 @@ class _MemoListView extends HookConsumerWidget {
 }
 
 class _MemoCard extends ConsumerWidget {
-  const _MemoCard({
+  const new({
     required this.index,
     required this.memo,
     required this.canReorder,
@@ -743,9 +741,8 @@ class _MemoCard extends ConsumerWidget {
                   const Spacer(),
                   Text(
                     '${memo.createdAt.month}/${memo.createdAt.day} ${memo.createdAt.hour.toString().padLeft(2, '0')}:${memo.createdAt.minute.toString().padLeft(2, '0')}',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(fontSize: 10),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(fontSize: 10),
                   ),
                 ],
               ),

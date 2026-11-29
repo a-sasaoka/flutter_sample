@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// ホーム画面上部に表示する動的お知らせバナー
 class AnnouncementBanner extends StatelessWidget {
   /// コンストラクタ
-  const AnnouncementBanner({required this.message, super.key});
+  const new({required this.message, super.key});
 
   /// 表示するメッセージ
   final String message;

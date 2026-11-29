@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'app_exception.dart';
@@ -9,6 +9,7 @@ part of 'app_exception.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $AppExceptionCopyWith<AppException> get copyWith => _$AppExceptionCopyWithImpl<A
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppException&&(identical(other.message, message) || other.message == message));
+  final _this = this as AppException;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppException&&(identical(other.message, _this.message) || other.message == _this.message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode {
+  final _this = this as AppException;
+  return Object.hash(runtimeType,_this.message);
+}
 
 @override
 String toString() {
-  return 'AppException(message: $message)';
+  final _this = this as AppException;
+  return 'AppException(message: ${_this.message})';
 }
 
 
@@ -269,16 +275,18 @@ $NetworkExceptionCopyWith<NetworkException> get copyWith => _$NetworkExceptionCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NetworkException&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NetworkException&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
 
 @override
 String toString() {
-  return 'AppException.network(message: $message)';
+    return 'AppException.network(message: $message)';
 }
 
 
@@ -336,16 +344,18 @@ $ServerExceptionCopyWith<ServerException> get copyWith => _$ServerExceptionCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServerException&&(identical(other.statusCode, statusCode) || other.statusCode == statusCode)&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ServerException&&(identical(other.statusCode, statusCode) || other.statusCode == statusCode)&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,statusCode,message);
+int get hashCode {
+    return Object.hash(runtimeType,statusCode,message);
+}
 
 @override
 String toString() {
-  return 'AppException.server(statusCode: $statusCode, message: $message)';
+    return 'AppException.server(statusCode: $statusCode, message: $message)';
 }
 
 
@@ -404,16 +414,18 @@ $BadRequestExceptionCopyWith<BadRequestException> get copyWith => _$BadRequestEx
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BadRequestException&&(identical(other.statusCode, statusCode) || other.statusCode == statusCode)&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is BadRequestException&&(identical(other.statusCode, statusCode) || other.statusCode == statusCode)&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,statusCode,message);
+int get hashCode {
+    return Object.hash(runtimeType,statusCode,message);
+}
 
 @override
 String toString() {
-  return 'AppException.badRequest(statusCode: $statusCode, message: $message)';
+    return 'AppException.badRequest(statusCode: $statusCode, message: $message)';
 }
 
 
@@ -471,16 +483,18 @@ $UnauthenticatedExceptionCopyWith<UnauthenticatedException> get copyWith => _$Un
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UnauthenticatedException&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is UnauthenticatedException&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
 
 @override
 String toString() {
-  return 'AppException.unauthenticated(message: $message)';
+    return 'AppException.unauthenticated(message: $message)';
 }
 
 
@@ -537,16 +551,18 @@ $UnauthorizedExceptionCopyWith<UnauthorizedException> get copyWith => _$Unauthor
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UnauthorizedException&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is UnauthorizedException&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
 
 @override
 String toString() {
-  return 'AppException.unauthorized(message: $message)';
+    return 'AppException.unauthorized(message: $message)';
 }
 
 
@@ -603,16 +619,18 @@ $TimeoutExceptionCopyWith<TimeoutException> get copyWith => _$TimeoutExceptionCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TimeoutException&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TimeoutException&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
 
 @override
 String toString() {
-  return 'AppException.timeout(message: $message)';
+    return 'AppException.timeout(message: $message)';
 }
 
 
@@ -669,16 +687,18 @@ $DataParseExceptionCopyWith<DataParseException> get copyWith => _$DataParseExcep
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DataParseException&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DataParseException&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
 
 @override
 String toString() {
-  return 'AppException.dataParse(message: $message)';
+    return 'AppException.dataParse(message: $message)';
 }
 
 
@@ -736,16 +756,18 @@ $DatabaseExceptionCopyWith<DatabaseException> get copyWith => _$DatabaseExceptio
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DatabaseException&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.error, error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DatabaseException&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.error, error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message,const DeepCollectionEquality().hash(error));
+int get hashCode {
+    return Object.hash(runtimeType,message,const DeepCollectionEquality().hash(error));
+}
 
 @override
 String toString() {
-  return 'AppException.database(message: $message, error: $error)';
+    return 'AppException.database(message: $message, error: $error)';
 }
 
 
@@ -802,16 +824,18 @@ $CancelExceptionCopyWith<CancelException> get copyWith => _$CancelExceptionCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CancelException&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CancelException&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
 
 @override
 String toString() {
-  return 'AppException.cancel(message: $message)';
+    return 'AppException.cancel(message: $message)';
 }
 
 
@@ -869,16 +893,18 @@ $UnknownExceptionCopyWith<UnknownException> get copyWith => _$UnknownExceptionCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UnknownException&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.error, error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is UnknownException&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.error, error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message,const DeepCollectionEquality().hash(error));
+int get hashCode {
+    return Object.hash(runtimeType,message,const DeepCollectionEquality().hash(error));
+}
 
 @override
 String toString() {
-  return 'AppException.unknown(message: $message, error: $error)';
+    return 'AppException.unknown(message: $message, error: $error)';
 }
 
 

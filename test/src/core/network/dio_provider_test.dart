@@ -14,12 +14,12 @@ import 'package:mocktail/mocktail.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockTokenInterceptor extends Mock implements Interceptor {}
+class MockTokenInterceptor extends Mock implements Interceptor;
 
-class MockDioInterceptor extends Mock implements InterceptorsWrapper {}
+class MockDioInterceptor extends Mock implements InterceptorsWrapper;
 
 class MockFirebasePerformanceDioInterceptor extends Mock
-    implements FirebasePerformanceDioInterceptor {}
+    implements FirebasePerformanceDioInterceptor;
 
 class MockTalker extends Mock implements Talker {
   String? lastWarningMessage;
@@ -196,9 +196,8 @@ void main() {
           .toList();
 
       // トークンインターセプターが含まれていないこと
-      check(
-        interceptorTypes,
-      ).legacyMatcher(isNot(contains(mockTokenInterceptor.runtimeType)));
+      check(interceptorTypes)
+          .legacyMatcher(isNot(contains(mockTokenInterceptor.runtimeType)));
       // 共通インターセプターとロガーは含まれていること
       check(interceptorTypes).contains(mockDioInterceptor.runtimeType);
       check(interceptorTypes).contains(TalkerDioLogger);

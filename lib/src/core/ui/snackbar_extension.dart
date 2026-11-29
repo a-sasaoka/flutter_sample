@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// スナックバーの種類
 enum SnackBarType {

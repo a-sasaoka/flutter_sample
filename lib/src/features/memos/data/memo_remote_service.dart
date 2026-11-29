@@ -12,7 +12,7 @@ typedef UploadedMemoTimestamps = ({DateTime? createdAt, DateTime? updatedAt});
 /// サーバーやクラウドと通信するためのクラス
 class MemoRemoteService {
   /// ApiClientを受け取って初期化します
-  MemoRemoteService(this._api);
+  new(this._api);
 
   final ApiClient _api;
 
@@ -129,7 +129,7 @@ class MemoRemoteService {
 }
 
 /// [MemoRemoteService] をアプリのどこからでも簡単に呼び出せるようにするためのプロバイダー
-@riverpod
+@Riverpod(keepAlive: true)
 MemoRemoteService memoRemoteService(Ref ref) {
   return MemoRemoteService(ref.watch(apiClientProvider));
 }

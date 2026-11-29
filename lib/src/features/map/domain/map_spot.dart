@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'map_spot.freezed.dart';
 
@@ -105,7 +105,7 @@ extension SpotCategoryX on SpotCategory {
 @freezed
 sealed class MapSpot with _$MapSpot {
   /// コンストラクタ
-  const factory MapSpot({
+  const factory({
     /// スポット ID
     required String id,
 

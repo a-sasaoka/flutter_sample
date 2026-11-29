@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 class StubAppLockService extends AppLockService {
-  StubAppLockService(this._buildState);
+  new(this._buildState);
   final Future<AppLockState> Function() _buildState;
 
   @override

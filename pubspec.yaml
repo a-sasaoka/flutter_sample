@@ -1,6 +1,6 @@
 # ===============================================
 # Flutter Sample Project
-# Flutter 3.47.4（FVM管理）用設定
+# Flutter 3.50.1（FVM管理）用設定
 # ===============================================
 
 name: flutter_sample
@@ -13,7 +13,7 @@ version: 1.0.0+1
 # 💡 環境設定
 # -----------------------------------------------
 environment:
-  sdk: ^3.9.2
+  sdk: ^3.14.0
 
 # -----------------------------------------------
 # 📦 依存パッケージ
@@ -26,103 +26,108 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
+  # --- 🎨 Flutter 3.50+ 分離UIパッケージ ---
+  material_ui: ^1.11.1
+  cupertino_ui: ^1.1.7
+
   # --- 標準UIアイコン ---
-  cupertino_icons: ^1.0.8
+  cupertino_icons: ^2.0.0
 
   # --- 🌱 状態管理（Riverpod + Hooks構成）---
-  flutter_riverpod: ^3.0.3
-  hooks_riverpod: ^3.0.3
-  flutter_hooks: ^0.21.3+1
-  riverpod_annotation: ^4.0.0
+  flutter_riverpod: ^3.5.0
+  hooks_riverpod: ^3.5.0
+  flutter_hooks: ^0.21.4
+  material_hooks: ^0.1.0
+  riverpod_annotation: ^4.0.8
 
   # --- 🚀 ルーティング（画面遷移）---
-  go_router: ^18.0.1
+  go_router: ^18.1.4
 
   # --- 🌐 HTTP通信 ---
-  dio: ^5.9.0
+  dio: ^5.11.1
 
   # --- 🎨 テーマ管理 ---
-  flex_color_scheme: ^8.4.0
+  flex_color_scheme: ^9.0.0
 
   # --- 🧾 環境変数管理 ---
-  envied: ^1.3.1
+  envied: ^1.3.10
 
   # --- 🪵 ログ出力 ---
-  talker_flutter: ^5.1.16
-  talker_riverpod_logger: ^5.1.16
-  talker_dio_logger: ^5.1.16
+  talker_flutter: ^5.2.0
+  talker_riverpod_logger: ^5.2.0
+  talker_dio_logger: ^5.2.0
 
   # --- 💾 ローカルデータ保存 ---
-  shared_preferences: ^2.5.3
+  shared_preferences: ^2.5.6
   flutter_secure_storage: ^11.2.0
-  drift: ^2.29.0
-  drift_flutter: ^0.2.8
+  drift: ^2.35.4
+  drift_flutter: ^0.3.1
 
   # --- 🧱 JSONシリアライズ・デシリアライズ ---
   freezed_annotation: ^3.1.0
-  json_annotation: ^4.9.0
+  json_annotation: ^4.12.0
 
   # --- 📝 バリデーション ---
   form_builder_validators: ^11.3.0
 
   # --- 📱 アプリ情報取得 ---
-  package_info_plus: ^10.2.1
+  package_info_plus: ^10.2.2
   version: ^3.0.2
 
   # --- 🌍 多言語対応 ---
-  intl: ^0.20.2
+  intl: ^0.20.3
 
   # --- 🔐 Firebase ---
-  firebase_core: ^4.2.1
-  firebase_crashlytics: ^5.3.0
-  firebase_analytics: ^12.5.0
-  firebase_auth: ^6.6.1
-  firebase_storage: ^13.5.0
+  firebase_core: ^5.2.0
+  firebase_crashlytics: ^6.1.0
+  firebase_analytics: ^13.1.0
+  firebase_auth: ^7.1.0
+  firebase_storage: ^14.1.0
   google_sign_in: ^7.2.0
-  firebase_remote_config: ^6.6.0
-  firebase_ai: ^4.0.0
-  firebase_app_check: ^0.4.7
-  firebase_messaging: ^16.6.0
-  firebase_performance: ^0.11.5
+  firebase_remote_config: ^7.1.0
+  firebase_ai: ^5.2.0
+  firebase_app_check: ^0.5.2
+  firebase_messaging: ^17.1.0
+  firebase_performance: ^0.12.2
 
   # --- 🔔 通知 ---
-  flutter_local_notifications: ^22.3.0
+  flutter_local_notifications: ^23.0.4
 
   # --- 🖼️ 画像キャッシュ ---
-  cached_network_image: ^4.0.0
-  flutter_cache_manager: ^3.4.1
+  cached_network_image: ^4.0.7
+  flutter_cache_manager: ^3.5.0
 
   # --- Util ---
-  flutter_markdown_plus: ^1.0.7
+  flutter_markdown_plus: ^1.0.12
   shimmer: ^4.0.0
-  lottie: ^3.3.3
-  uuid: ^4.5.3
-  connectivity_plus: ^7.1.1
+  lottie: ^3.8.2
+  uuid: ^4.6.0
+  connectivity_plus: ^7.3.1
   ansicolor: ^2.0.3
-  path_provider: ^2.1.5
+  path_provider: ^2.1.6
   path: ^1.9.1
-  fl_chart: ^1.2.0
+  fl_chart: ^1.3.2
   local_auth: ^3.0.2
 
   # --- 🗺️ 地図・位置情報 ---
-  google_maps_flutter: ^2.18.0
-  geolocator: ^14.0.3
-  geocoding: ^5.0.0
-  app_settings: ^9.0.0
+  google_maps_flutter: ^2.19.0
+  geolocator: ^14.1.2
+  geocoding: ^5.0.1
+  app_settings: ^9.0.1
 
   # --- 📷 写真・カメラ・画像切り抜き ---
-  image_picker: ^1.2.3
-  image_cropper: ^12.2.1
+  image_picker: ^1.2.4
+  image_cropper: ^14.0.0
   permission_handler: ^13.0.2
 
   # --- 📷 QRコード・バーコードスキャン ---
-  mobile_scanner: ^7.4.2
+  mobile_scanner: ^7.5.0
 
   # --- 🔗 外部連携（URL起動等） ---
-  url_launcher: ^6.3.2
+  url_launcher: ^6.3.3
 
   # --- 📤 シェア機能 ---
-  share_plus: ^13.3.0
+  share_plus: ^13.3.1
 
   # --- 📱 ホーム画面ウィジェット ---
   home_widget: ^0.10.0
@@ -133,37 +138,36 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  google_maps_flutter_platform_interface: ^2.16.0
+  google_maps_flutter_platform_interface: ^2.18.0
   plugin_platform_interface: ^2.1.8
   permission_handler_platform_interface: ^4.4.1
-  image_picker_platform_interface: ^2.11.1
+  image_picker_platform_interface: ^2.11.2
   url_launcher_platform_interface: ^2.3.2
   share_plus_platform_interface: ^7.2.0
 
   # --- 🔍 Lint設定（コード品質チェック） ---
   flutter_lints: ^6.0.0
   very_good_analysis: ^11.0.0
-  custom_lint: ^0.8.0
-  riverpod_lint: ^3.0.3
+  riverpod_lint: ^3.2.0
 
   # --- 🧱 コード生成関連 ---
-  build_runner: ^2.15.0 # 各種ジェネレーターを動かす
+  build_runner: ^2.16.2 # 各種ジェネレーターを動かす
   flutter_gen_runner: ^5.15.0 # アセット用コード生成
-  freezed: ^3.2.3 # イミュータブルクラス生成
-  json_serializable: ^6.11.1 # JSONモデル生成
-  envied_generator: ^1.3.1 # 環境変数ファイル生成
-  riverpod_generator: ^4.0.0+1 # Riverpod用コード生成
-  mocktail: ^1.0.4 # モック生成
-  drift_dev: ^2.29.0 # drift用コード生成
-  go_router_builder: ^4.1.1 # go_router用コード生成
-  flutter_flavorizr: ^2.2.3 # Flavorの自動構成ツール
+  freezed: ^4.0.3 # イミュータブルクラス生成
+  json_serializable: ^6.15.2 # JSONモデル生成
+  envied_generator: ^1.3.10 # 環境変数ファイル生成
+  riverpod_generator: ^4.0.10 # Riverpod用コード生成
+  mocktail: ^1.0.5 # モック生成
+  drift_dev: ^2.35.3 # drift用コード生成
+  go_router_builder: ^4.5.3 # go_router用コード生成
+  flutter_flavorizr: ^2.6.0 # Flavorの自動構成ツール
   flutter_launcher_icons: ^0.14.4 # アイコン生成ツール（Flavor対応用）
 
   # --- テスト関連 ---
-  checks: ^0.3.1
+  checks: ^0.3.2
   flutter_checks: ^0.1.2
   legacy_checks: ^0.1.1
-  alchemist: ^0.14.0
+  alchemist: ^0.15.0
 
 # -----------------------------------------------
 # 🎯 Flutter固有の設定

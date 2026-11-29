@@ -12,7 +12,7 @@ part of '../app_router.dart';
 )
 class AppShellRouteData extends StatefulShellRouteData {
   /// コンストラクタ
-  const AppShellRouteData();
+  const new();
 
   @override
   Widget builder(

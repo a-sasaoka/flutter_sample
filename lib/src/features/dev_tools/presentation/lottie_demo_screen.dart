@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/gen/assets.gen.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
@@ -7,6 +6,7 @@ import 'package:flutter_sample/src/core/widgets/app_lottie_widget.dart';
 import 'package:flutter_sample/src/features/ui_effects/presentation/controllers/submit_animation_controller.dart';
 import 'package:flutter_sample/src/features/ui_effects/presentation/widgets/interactive_lottie_button.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 🎨 Lottie アニメーションの操作・デモ画面
 ///
@@ -14,7 +14,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 /// Lottie アニメーションの多彩な制御方法を実践的に学べるデモ画面です。
 class LottieDemoScreen extends HookWidget {
   /// コンストラクタ
-  const LottieDemoScreen({super.key, this.animate = true});
+  const new({super.key, this.animate = true});
 
   /// アニメーションを自動再生するかどうか（テスト時は false にしてタイムアウトを防止）
   final bool animate;
@@ -108,9 +108,8 @@ class LottieDemoScreen extends HookWidget {
             clipBehavior: Clip.antiAlias,
             child: Container(
               height: 240,
-              color: Theme.of(
-                context,
-              ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+              color: Theme.of(context).colorScheme.surfaceContainerHighest
+                  .withValues(alpha: 0.3),
               alignment: Alignment.center,
               child: AppLottieWidget.asset(
                 lottie: selectedAsset.lottie,
@@ -135,9 +134,8 @@ class LottieDemoScreen extends HookWidget {
                   // 進捗表示 ＆ シークバースライダー
                   Text(
                     l10n.devLottieProgress((progress.value * 100).toInt()),
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   Slider(
                     value: progress.value.clamp(0.0, 1.0),
@@ -206,9 +204,8 @@ class LottieDemoScreen extends HookWidget {
                 children: [
                   Text(
                     l10n.devLottieAssetSelect,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   Wrap(
@@ -270,8 +267,7 @@ class LottieDemoScreen extends HookWidget {
                   const SizedBox(height: 16),
                   Center(
                     child: AppLottieWidget.network(
-                      url:
-                          'https://raw.githubusercontent.com/xvrh/lottie-flutter/master/example/assets/Mobilo/A.json',
+                      url: 'https://raw.githubusercontent.com/xvrh/lottie-flutter/master/example/assets/Mobilo/A.json',
                       width: 100,
                       height: 100,
                       animate: animate,

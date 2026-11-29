@@ -1,9 +1,10 @@
 import 'dart:async';
 
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/services/url_launcher_service.dart';
@@ -12,12 +13,13 @@ import 'package:flutter_sample/src/features/legal/domain/legal_document_type.dar
 import 'package:flutter_sample/src/features/legal/presentation/legal_document_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-class MockUrlLauncherService extends Mock implements UrlLauncherService {}
+class MockUrlLauncherService extends Mock implements UrlLauncherService;
 
-class MockAssetBundle extends Mock implements AssetBundle {}
+class MockAssetBundle extends Mock implements AssetBundle;
 
 void main() {
   group('LegalDocumentScreen', () {
@@ -57,9 +59,8 @@ void main() {
         createTestWidget(
           type: LegalDocumentType.termsOfService,
           overrides: [
-            legalDocumentProvider(
-              LegalDocumentType.termsOfService,
-            ).overrideWith((ref) async => markdownContent),
+            legalDocumentProvider(LegalDocumentType.termsOfService)
+                .overrideWith((ref) async => markdownContent),
           ],
         ),
       );
@@ -77,9 +78,8 @@ void main() {
         createTestWidget(
           type: LegalDocumentType.privacyPolicy,
           overrides: [
-            legalDocumentProvider(
-              LegalDocumentType.privacyPolicy,
-            ).overrideWith((ref) async => markdownContent),
+            legalDocumentProvider(LegalDocumentType.privacyPolicy)
+                .overrideWith((ref) async => markdownContent),
           ],
         ),
       );
@@ -97,9 +97,8 @@ void main() {
         createTestWidget(
           type: LegalDocumentType.termsOfService,
           overrides: [
-            legalDocumentProvider(
-              LegalDocumentType.termsOfService,
-            ).overrideWith((ref) => completer.future),
+            legalDocumentProvider(LegalDocumentType.termsOfService)
+                .overrideWith((ref) => completer.future),
           ],
         ),
       );
@@ -136,9 +135,8 @@ void main() {
       check(retryButton).findsOne();
 
       // 再試行時は成功するように設定を更新
-      when(
-        () => mockAssetBundle.loadString(any()),
-      ).thenAnswer((_) => Future.value('# 再読み込み成功'));
+      when(() => mockAssetBundle.loadString(any()))
+          .thenAnswer((_) => Future.value('# 再読み込み成功'));
 
       // 再試行ボタンをタップ
       await tester.tap(retryButton);
@@ -154,17 +152,15 @@ void main() {
       const linkUrl = 'https://example.com/terms';
       const markdownContent = '[利用規約リンク]($linkUrl)';
 
-      when(
-        () => mockUrlLauncherService.openUrl(linkUrl),
-      ).thenAnswer((_) async => true);
+      when(() => mockUrlLauncherService.openUrl(linkUrl))
+          .thenAnswer((_) async => true);
 
       await tester.pumpWidget(
         createTestWidget(
           type: LegalDocumentType.termsOfService,
           overrides: [
-            legalDocumentProvider(
-              LegalDocumentType.termsOfService,
-            ).overrideWith((ref) async => markdownContent),
+            legalDocumentProvider(LegalDocumentType.termsOfService)
+                .overrideWith((ref) async => markdownContent),
           ],
         ),
       );
@@ -192,9 +188,8 @@ void main() {
         createTestWidget(
           type: LegalDocumentType.termsOfService,
           overrides: [
-            legalDocumentProvider(
-              LegalDocumentType.termsOfService,
-            ).overrideWith((ref) async => markdownContent),
+            legalDocumentProvider(LegalDocumentType.termsOfService)
+                .overrideWith((ref) async => markdownContent),
           ],
         ),
       );
@@ -212,17 +207,15 @@ void main() {
       const linkUrl = 'https://example.com/invalid';
       const markdownContent = '[無効なリンク]($linkUrl)';
 
-      when(
-        () => mockUrlLauncherService.openUrl(linkUrl),
-      ).thenAnswer((_) async => false);
+      when(() => mockUrlLauncherService.openUrl(linkUrl))
+          .thenAnswer((_) async => false);
 
       await tester.pumpWidget(
         createTestWidget(
           type: LegalDocumentType.termsOfService,
           overrides: [
-            legalDocumentProvider(
-              LegalDocumentType.termsOfService,
-            ).overrideWith((ref) async => markdownContent),
+            legalDocumentProvider(LegalDocumentType.termsOfService)
+                .overrideWith((ref) async => markdownContent),
           ],
         ),
       );

@@ -6,7 +6,7 @@ part 'memo_model.freezed.dart';
 /// メモモデル
 @freezed
 sealed class MemoModel with _$MemoModel {
-  const factory MemoModel({
+  const factory({
     required String id,
     required String userId,
     required String title,

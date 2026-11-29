@@ -1,18 +1,18 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/features/user/application/user_search_query.dart';
 import 'package:flutter_sample/src/features/user/data/user_repository.dart';
 import 'package:flutter_sample/src/features/user/domain/user_model.dart';
 import 'package:flutter_sample/src/features/user/presentation/user_list_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../golden_test_helper.dart';
 import '../../../core/widgets/widgets_test_helper.dart';
 
 class _TestUserSearchQuery extends UserSearchQuery {
-  _TestUserSearchQuery(this._initialState);
+  new(this._initialState);
   final String _initialState;
 
   @override
@@ -27,9 +27,8 @@ void main() {
     setUp(() {
       mockL10n = MockAppLocalizations();
       when(() => mockL10n.userListTitle).thenReturn('User List');
-      when(
-        () => mockL10n.userListLastFetched(any()),
-      ).thenReturn('Last fetched: 2026/05/17 10:30');
+      when(() => mockL10n.userListLastFetched(any()))
+          .thenReturn('Last fetched: 2026/05/17 10:30');
       when(() => mockL10n.userListEmpty).thenReturn('No users found.');
       when(() => mockL10n.errorUnknown).thenReturn('Error Occurred');
       when(() => mockL10n.userListFetchError).thenReturn('Pull to refresh');

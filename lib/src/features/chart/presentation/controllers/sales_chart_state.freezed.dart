@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'sales_chart_state.dart';
@@ -9,6 +9,7 @@ part of 'sales_chart_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -31,16 +32,21 @@ $SalesChartStateCopyWith<SalesChartState> get copyWith => _$SalesChartStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SalesChartState&&(identical(other.period, period) || other.period == period)&&const DeepCollectionEquality().equals(other.spots, spots)&&const DeepCollectionEquality().equals(other.dateLabels, dateLabels)&&(identical(other.maxY, maxY) || other.maxY == maxY)&&(identical(other.totalSales, totalSales) || other.totalSales == totalSales)&&(identical(other.dailyAverage, dailyAverage) || other.dailyAverage == dailyAverage));
+  final _this = this as SalesChartState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SalesChartState&&(identical(other.period, _this.period) || other.period == _this.period)&&const DeepCollectionEquality().equals(other.spots, _this.spots)&&const DeepCollectionEquality().equals(other.dateLabels, _this.dateLabels)&&(identical(other.maxY, _this.maxY) || other.maxY == _this.maxY)&&(identical(other.totalSales, _this.totalSales) || other.totalSales == _this.totalSales)&&(identical(other.dailyAverage, _this.dailyAverage) || other.dailyAverage == _this.dailyAverage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,period,const DeepCollectionEquality().hash(spots),const DeepCollectionEquality().hash(dateLabels),maxY,totalSales,dailyAverage);
+int get hashCode {
+  final _this = this as SalesChartState;
+  return Object.hash(runtimeType,_this.period,const DeepCollectionEquality().hash(_this.spots),const DeepCollectionEquality().hash(_this.dateLabels),_this.maxY,_this.totalSales,_this.dailyAverage);
+}
 
 @override
 String toString() {
-  return 'SalesChartState(period: $period, spots: $spots, dateLabels: $dateLabels, maxY: $maxY, totalSales: $totalSales, dailyAverage: $dailyAverage)';
+  final _this = this as SalesChartState;
+  return 'SalesChartState(period: ${_this.period}, spots: ${_this.spots}, dateLabels: ${_this.dateLabels}, maxY: ${_this.maxY}, totalSales: ${_this.totalSales}, dailyAverage: ${_this.dailyAverage})';
 }
 
 
@@ -69,7 +75,7 @@ class _$SalesChartStateCopyWithImpl<$Res>
 /// Create a copy of SalesChartState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? period = null,Object? spots = null,Object? dateLabels = null,Object? maxY = null,Object? totalSales = null,Object? dailyAverage = null,}) {
-  return _then(_self.copyWith(
+  return _then(SalesChartState(
 period: null == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
 as SalesPeriod,spots: null == spots ? _self.spots : spots // ignore: cast_nullable_to_non_nullable
 as List<FlSpot>,dateLabels: null == dateLabels ? _self.dateLabels : dateLabels // ignore: cast_nullable_to_non_nullable
@@ -211,7 +217,7 @@ return $default(_that.period,_that.spots,_that.dateLabels,_that.maxY,_that.total
 
 
 class _SalesChartState implements SalesChartState {
-  const _SalesChartState({required this.period, required final  List<FlSpot> spots, required final  List<String> dateLabels, required this.maxY, required this.totalSales, required this.dailyAverage}): _spots = spots,_dateLabels = dateLabels;
+  const _SalesChartState({required this.period, required  List<FlSpot> spots, required  List<String> dateLabels, required this.maxY, required this.totalSales, required this.dailyAverage}): _spots = spots,_dateLabels = dateLabels;
   
 
 /// 選択中の表示期間
@@ -251,16 +257,18 @@ _$SalesChartStateCopyWith<_SalesChartState> get copyWith => __$SalesChartStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SalesChartState&&(identical(other.period, period) || other.period == period)&&const DeepCollectionEquality().equals(other._spots, _spots)&&const DeepCollectionEquality().equals(other._dateLabels, _dateLabels)&&(identical(other.maxY, maxY) || other.maxY == maxY)&&(identical(other.totalSales, totalSales) || other.totalSales == totalSales)&&(identical(other.dailyAverage, dailyAverage) || other.dailyAverage == dailyAverage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SalesChartState&&(identical(other.period, period) || other.period == period)&&const DeepCollectionEquality().equals(other.spots, _spots)&&const DeepCollectionEquality().equals(other.dateLabels, _dateLabels)&&(identical(other.maxY, maxY) || other.maxY == maxY)&&(identical(other.totalSales, totalSales) || other.totalSales == totalSales)&&(identical(other.dailyAverage, dailyAverage) || other.dailyAverage == dailyAverage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,period,const DeepCollectionEquality().hash(_spots),const DeepCollectionEquality().hash(_dateLabels),maxY,totalSales,dailyAverage);
+int get hashCode {
+    return Object.hash(runtimeType,period,const DeepCollectionEquality().hash(_spots),const DeepCollectionEquality().hash(_dateLabels),maxY,totalSales,dailyAverage);
+}
 
 @override
 String toString() {
-  return 'SalesChartState(period: $period, spots: $spots, dateLabels: $dateLabels, maxY: $maxY, totalSales: $totalSales, dailyAverage: $dailyAverage)';
+    return 'SalesChartState(period: $period, spots: $spots, dateLabels: $dateLabels, maxY: $maxY, totalSales: $totalSales, dailyAverage: $dailyAverage)';
 }
 
 

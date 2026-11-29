@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'address.dart';
@@ -9,6 +9,7 @@ part of 'address.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $AddressCopyWith<Address> get copyWith => _$AddressCopyWithImpl<Address>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Address&&(identical(other.city, city) || other.city == city)&&(identical(other.street, street) || other.street == street)&&(identical(other.suite, suite) || other.suite == suite));
+  final _this = this as Address;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Address&&(identical(other.city, _this.city) || other.city == _this.city)&&(identical(other.street, _this.street) || other.street == _this.street)&&(identical(other.suite, _this.suite) || other.suite == _this.suite));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,city,street,suite);
+int get hashCode {
+  final _this = this as Address;
+  return Object.hash(runtimeType,_this.city,_this.street,_this.suite);
+}
 
 @override
 String toString() {
-  return 'Address(city: $city, street: $street, suite: $suite)';
+  final _this = this as Address;
+  return 'Address(city: ${_this.city}, street: ${_this.street}, suite: ${_this.suite})';
 }
 
 
@@ -66,7 +72,7 @@ class _$AddressCopyWithImpl<$Res>
 /// Create a copy of Address
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? city = null,Object? street = null,Object? suite = null,}) {
-  return _then(_self.copyWith(
+  return _then(Address(
 city: null == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String,street: null == street ? _self.street : street // ignore: cast_nullable_to_non_nullable
 as String,suite: null == suite ? _self.suite : suite // ignore: cast_nullable_to_non_nullable
@@ -225,16 +231,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Address&&(identical(other.city, city) || other.city == city)&&(identical(other.street, street) || other.street == street)&&(identical(other.suite, suite) || other.suite == suite));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Address&&(identical(other.city, city) || other.city == city)&&(identical(other.street, street) || other.street == street)&&(identical(other.suite, suite) || other.suite == suite));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,city,street,suite);
+int get hashCode {
+    return Object.hash(runtimeType,city,street,suite);
+}
 
 @override
 String toString() {
-  return 'Address(city: $city, street: $street, suite: $suite)';
+    return 'Address(city: $city, street: $street, suite: $suite)';
 }
 
 

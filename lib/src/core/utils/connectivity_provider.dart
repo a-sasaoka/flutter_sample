@@ -27,7 +27,7 @@ Stream<List<ConnectivityResult>> connectivity(Ref ref) {
 // coverage:ignore-end
 
 /// 「現在オンラインかどうか」をリアクティブに返すProvider
-@riverpod
+@Riverpod(keepAlive: true)
 bool isOnline(Ref ref) {
   final results = ref.watch(connectivityProvider).value;
   if (results == null) {

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 /// ⏱️ 指定された待機時間の間、新しい処理が来なければコールバックを実行するデバウンス制御クラス
@@ -6,7 +7,7 @@ class Debouncer {
   /// コンストラクタ
   ///
   /// [delay] で待機時間（デフォルト: 400ミリ秒）を指定します。
-  Debouncer({this.delay = const Duration(milliseconds: 400)});
+  new({this.delay = const Duration(milliseconds: 400)});
 
   /// 待機時間
   final Duration delay;

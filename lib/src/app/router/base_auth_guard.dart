@@ -9,7 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 /// 認証状態に応じたリダイレクト先を判定する共通ヘルパー
 class AuthGuardHelper {
   /// コンストラクタ
-  const AuthGuardHelper({
+  const new({
     required this.loginLocation,
     required this.defaultLocation,
     required this.guestOnlyPaths,

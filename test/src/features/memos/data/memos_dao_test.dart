@@ -187,9 +187,8 @@ void main() {
         );
         // work-1(タイトル) と idea-1(本文) がヒット。deleted-1 と他人のメモは除外
         check(results.length).equals(2);
-        check(
-          results.map((m) => m.id).toList(),
-        ).deepEquals(['work-1', 'idea-1']);
+        check(results.map((m) => m.id).toList())
+            .deepEquals(['work-1', 'idea-1']);
       });
 
       test('【正常系】カテゴリ（MemoCategory）指定による絞り込み', () async {
@@ -207,9 +206,8 @@ void main() {
           unsyncedOnly: true,
         );
         check(results.length).equals(2);
-        check(
-          results.map((m) => m.id).toList(),
-        ).deepEquals(['personal-1', 'idea-1']);
+        check(results.map((m) => m.id).toList())
+            .deepEquals(['personal-1', 'idea-1']);
       });
 
       test('【正常系】キーワード + カテゴリ + 未同期の複合条件絞り込み', () async {
@@ -1255,9 +1253,8 @@ void main() {
           updatedAt: now,
           isDeleted: false,
         );
-        check(
-          (await dao.getMemoById('memo-cond', testUserId)).isSynced,
-        ).isFalse();
+        check((await dao.getMemoById('memo-cond', testUserId)).isSynced)
+            .isFalse();
 
         // 状態が一致する場合は isSynced = true に更新されること
         await dao.markAsSyncedIfUnchanged(
@@ -1269,9 +1266,8 @@ void main() {
           updatedAt: now,
           isDeleted: true,
         );
-        check(
-          (await dao.getMemoById('memo-cond', testUserId)).isSynced,
-        ).isTrue();
+        check((await dao.getMemoById('memo-cond', testUserId)).isSynced)
+            .isTrue();
       });
 
       test('【正常系】mergeRemoteMemosで同一秒内のサブ秒のみを持つ古い削除データを受信しても'
@@ -1320,9 +1316,8 @@ void main() {
         check(current.isDeleted).isFalse();
         check(current.isSynced).isFalse();
         check(current.updatedAt).equals(baseTime);
-        check(
-          current.updatedAtMicros,
-        ).equals(restoreSubSecTime.microsecondsSinceEpoch);
+        check(current.updatedAtMicros)
+            .equals(restoreSubSecTime.microsecondsSinceEpoch);
       });
 
       test('【正常系】mergeRemoteMemosで別端末の削除（同期済み）を取得後、'
@@ -1399,16 +1394,14 @@ void main() {
         final subSecMemo = await dao.getMemoById('memo-subsec', testUserId);
         check(subSecMemo.isDeleted).isFalse();
         check(subSecMemo.isSynced).isTrue();
-        check(
-          subSecMemo.updatedAtMicros,
-        ).equals(restoreSubSecTime.microsecondsSinceEpoch);
+        check(subSecMemo.updatedAtMicros)
+            .equals(restoreSubSecTime.microsecondsSinceEpoch);
 
         final sameTsMemo = await dao.getMemoById('memo-same-ts', testUserId);
         check(sameTsMemo.isDeleted).isFalse();
         check(sameTsMemo.isSynced).isTrue();
-        check(
-          sameTsMemo.updatedAtMicros,
-        ).equals(restoreSubSecTime.microsecondsSinceEpoch);
+        check(sameTsMemo.updatedAtMicros)
+            .equals(restoreSubSecTime.microsecondsSinceEpoch);
 
         // 未同期のローカル復元は同一 updatedAt のリモート削除で上書きされない
         final unsyncedMemo = await dao.getMemoById(
@@ -1462,9 +1455,8 @@ void main() {
 
         current = await dao.getMemoById('memo-v5-legacy', testUserId);
         check(current.title).equals('移行データ更新');
-        check(
-          current.updatedAtMicros,
-        ).equals(subSecSameSecond.microsecondsSinceEpoch);
+        check(current.updatedAtMicros)
+            .equals(subSecSameSecond.microsecondsSinceEpoch);
       });
 
       test('【正常系】fetchedBeforeSeq以降に同一updatedAtで復元・同期完了したメモは'
@@ -1590,9 +1582,8 @@ void main() {
         );
         check(current.isDeleted).isFalse();
         check(current.isSynced).isFalse();
-        check(
-          current.updatedAtMicros,
-        ).equals(restoreClockTime.microsecondsSinceEpoch);
+        check(current.updatedAtMicros)
+            .equals(restoreClockTime.microsecondsSinceEpoch);
       });
 
       test('【正常系】markAsSyncedIfUnchangedは状態一致時にサーバー採番の'
@@ -1628,9 +1619,8 @@ void main() {
         );
         var current = await dao.getMemoById('memo-server-ts', testUserId);
         check(current.isSynced).isFalse();
-        check(
-          current.updatedAtMicros,
-        ).equals(clientUpdated.microsecondsSinceEpoch);
+        check(current.updatedAtMicros)
+            .equals(clientUpdated.microsecondsSinceEpoch);
 
         // 条件一致時は isSynced = true とともにサーバー採番時刻へ揃えられる
         await dao.markAsSyncedIfUnchanged(
@@ -1646,12 +1636,10 @@ void main() {
         );
         current = await dao.getMemoById('memo-server-ts', testUserId);
         check(current.isSynced).isTrue();
-        check(
-          current.updatedAtMicros,
-        ).equals(serverUpdated.microsecondsSinceEpoch);
-        check(
-          current.createdAt.millisecondsSinceEpoch ~/ 1000,
-        ).equals(serverCreated.millisecondsSinceEpoch ~/ 1000);
+        check(current.updatedAtMicros)
+            .equals(serverUpdated.microsecondsSinceEpoch);
+        check(current.createdAt.millisecondsSinceEpoch ~/ 1000)
+            .equals(serverCreated.millisecondsSinceEpoch ~/ 1000);
       });
     });
 

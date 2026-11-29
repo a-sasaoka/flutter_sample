@@ -7,14 +7,14 @@ part 'map_route_state.freezed.dart';
 @freezed
 sealed class MapRouteState with _$MapRouteState {
   /// 初期状態 (ルート未検索)
-  const factory MapRouteState.initial() = MapRouteStateInitial;
+  const factory initial() = MapRouteStateInitial;
 
   /// ルート検索・計算中
-  const factory MapRouteState.loading() = MapRouteStateLoading;
+  const factory loading() = MapRouteStateLoading;
 
   /// ルート検索成功 (案内中)
-  const factory MapRouteState.success(MapRoute route) = MapRouteStateSuccess;
+  const factory success(MapRoute route) = MapRouteStateSuccess;
 
   /// ルート検索エラー
-  const factory MapRouteState.error(String message) = MapRouteStateError;
+  const factory error(String message) = MapRouteStateError;
 }

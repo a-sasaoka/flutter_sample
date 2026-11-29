@@ -12,7 +12,7 @@ part 'analytics_service.g.dart';
 
 // coverage:ignore-start
 /// Firebase Analytics のインスタンスを提供する Provider
-@riverpod
+@Riverpod(keepAlive: true)
 FirebaseAnalytics firebaseAnalytics(Ref ref) {
   return FirebaseAnalytics.instance;
 }
@@ -40,13 +40,11 @@ AnalyticsService analyticsService(Ref ref) {
 /// Analytics Service
 class AnalyticsService {
   /// コンストラクタ
-  AnalyticsService({
-    required FirebaseAnalytics firebaseAnalytics,
-    required Talker talker,
-    required DateTime Function() getCurrentDateTime,
-  }) : _firebaseAnalytics = firebaseAnalytics,
-       _talker = talker,
-       _getCurrentDateTime = getCurrentDateTime;
+  new({
+    required this._firebaseAnalytics,
+    required this._talker,
+    required this._getCurrentDateTime,
+  });
 
   final FirebaseAnalytics _firebaseAnalytics;
   final Talker _talker;

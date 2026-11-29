@@ -1,8 +1,8 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/features/auth/domain/account_deletion_precheck.dart';
 import 'package:flutter_sample/src/features/settings/presentation/widgets/reauthenticate_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../../golden_test_helper.dart';
@@ -15,9 +15,8 @@ void main() {
     setUp(() {
       mockL10n = MockAppLocalizations();
       when(() => mockL10n.reauthDialogTitle).thenReturn('本人確認（再認証）');
-      when(
-        () => mockL10n.reauthDialogDescription,
-      ).thenReturn('安全のため、退会を完了する前にもう一度本人確認を行ってください。');
+      when(() => mockL10n.reauthDialogDescription)
+          .thenReturn('安全のため、退会を完了する前にもう一度本人確認を行ってください。');
       when(() => mockL10n.reauthTargetEmailLabel(any())).thenAnswer(
         (invocation) => '対象アカウント: ${invocation.positionalArguments[0]}',
       );
@@ -27,18 +26,14 @@ void main() {
       when(() => mockL10n.reauthGoogleSubmit).thenReturn('Googleアカウントで再認証');
       when(() => mockL10n.loginEmailLabel).thenReturn('メールアドレス');
       when(() => mockL10n.loginPasswordLabel).thenReturn('パスワード');
-      when(
-        () => mockL10n.validationEmailRequired,
-      ).thenReturn('メールアドレスを入力してください');
-      when(
-        () => mockL10n.validationEmailInvalid,
-      ).thenReturn('正しいメールアドレスの形式で入力してください');
-      when(
-        () => mockL10n.validationPasswordRequired,
-      ).thenReturn('パスワードを入力してください');
-      when(
-        () => mockL10n.validationNotOnlyWhitespace,
-      ).thenReturn('空白のみの入力はできません');
+      when(() => mockL10n.validationEmailRequired)
+          .thenReturn('メールアドレスを入力してください');
+      when(() => mockL10n.validationEmailInvalid)
+          .thenReturn('正しいメールアドレスの形式で入力してください');
+      when(() => mockL10n.validationPasswordRequired)
+          .thenReturn('パスワードを入力してください');
+      when(() => mockL10n.validationNotOnlyWhitespace)
+          .thenReturn('空白のみの入力はできません');
       when(() => mockL10n.cancel).thenReturn('キャンセル');
       when(() => mockL10n.close).thenReturn('閉じる');
     });

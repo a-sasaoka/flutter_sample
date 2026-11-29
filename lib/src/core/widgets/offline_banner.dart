@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/utils/connectivity_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// ネットワーク切断・復旧を全画面で自動通知するグローバルバナー
 class OfflineBanner extends ConsumerStatefulWidget {
   /// コンストラクタ
-  const OfflineBanner({
+  const new({
     this.animationDuration = const Duration(milliseconds: 300),
     this.restoreDisplayDuration = const Duration(seconds: 2),
     super.key,

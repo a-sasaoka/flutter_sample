@@ -12,9 +12,8 @@ void main() {
       addTearDown(container.dispose);
 
       // 💡 修正: Riverpodは内部エラーをProviderExceptionで包んで投げる仕様なので、それを検知する
-      check(
-        () => container.read(packageInfoProvider),
-      ).throws<ProviderException>();
+      check(() => container.read(packageInfoProvider))
+          .throws<ProviderException>();
     });
 
     test('【正常系】オーバーライドしたPackageInfoのモックデータが正しく取得できること', () {

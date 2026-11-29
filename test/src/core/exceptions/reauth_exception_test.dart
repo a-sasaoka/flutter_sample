@@ -53,23 +53,19 @@ void main() {
     });
 
     test('Freezed による値比較（等価性）が正しく動作すること', () {
-      check(
-        const ReauthException.wrongPassword(),
-      ).equals(const ReauthWrongPasswordException());
+      check(const ReauthException.wrongPassword())
+          .equals(const ReauthWrongPasswordException());
 
       // 値比較 (== / hashCode) を確認するため意図的に非constインスタンスを生成
       // ignore: prefer_const_constructors
       final nonConstWrongPassword = ReauthWrongPasswordException();
-      check<ReauthException>(
-        nonConstWrongPassword,
-      ).equals(const ReauthException.wrongPassword());
-      check(
-        nonConstWrongPassword.hashCode,
-      ).equals(const ReauthException.wrongPassword().hashCode);
+      check<ReauthException>(nonConstWrongPassword)
+          .equals(const ReauthException.wrongPassword());
+      check(nonConstWrongPassword.hashCode)
+          .equals(const ReauthException.wrongPassword().hashCode);
 
-      check(
-        const ReauthException.wrongPassword(),
-      ).not((it) => it.equals(const ReauthException.cancelled()));
+      check(const ReauthException.wrongPassword())
+          .not((it) => it.equals(const ReauthException.cancelled()));
     });
 
     test('switch式で全7種類を網羅的にパターンマッチできること', () {
@@ -85,25 +81,19 @@ void main() {
         };
       }
 
-      check(
-        describe(const ReauthRequiresRecentLoginException()),
-      ).equals('requires_recent_login');
-      check(
-        describe(const ReauthWrongPasswordException()),
-      ).equals('wrong_password');
-      check(
-        describe(const ReauthUserMismatchException()),
-      ).equals('user_mismatch');
+      check(describe(const ReauthRequiresRecentLoginException()))
+          .equals('requires_recent_login');
+      check(describe(const ReauthWrongPasswordException()))
+          .equals('wrong_password');
+      check(describe(const ReauthUserMismatchException()))
+          .equals('user_mismatch');
       check(describe(const ReauthCancelledException())).equals('cancelled');
-      check(
-        describe(const ReauthTooManyRequestsException()),
-      ).equals('too_many_requests');
-      check(
-        describe(const ReauthMissingEmailException()),
-      ).equals('missing_email');
-      check(
-        describe(const ReauthInvalidCredentialException()),
-      ).equals('invalid_credential');
+      check(describe(const ReauthTooManyRequestsException()))
+          .equals('too_many_requests');
+      check(describe(const ReauthMissingEmailException()))
+          .equals('missing_email');
+      check(describe(const ReauthInvalidCredentialException()))
+          .equals('invalid_credential');
     });
   });
 }

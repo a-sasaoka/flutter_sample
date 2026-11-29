@@ -15,13 +15,13 @@ import 'package:talker_dio_logger/talker_dio_logger.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 // モッククラス
-class MockDio extends Mock implements Dio {}
+class MockDio extends Mock implements Dio;
 
-class MockTokenInterceptor extends Mock implements InterceptorsWrapper {}
+class MockTokenInterceptor extends Mock implements InterceptorsWrapper;
 
-class MockDioInterceptor extends Mock implements InterceptorsWrapper {}
+class MockDioInterceptor extends Mock implements InterceptorsWrapper;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 void main() {
   late MockDio mockDio;
@@ -87,9 +87,8 @@ void main() {
         statusCode: 201,
       );
 
-      when(
-        () => mockDio.post<dynamic>(any(), data: any(named: 'data')),
-      ).thenAnswer((_) async => mockResponse);
+      when(() => mockDio.post<dynamic>(any(), data: any(named: 'data')))
+          .thenAnswer((_) async => mockResponse);
 
       final client = container.read(apiClientProvider);
 
@@ -102,11 +101,10 @@ void main() {
 
     test('put() が正しく呼び出されること', () async {
       const path = '/put-path';
-      when(
-        () => mockDio.put<dynamic>(any(), data: any(named: 'data')),
-      ).thenAnswer(
-        (_) async => Response(requestOptions: RequestOptions(path: path)),
-      );
+      when(() => mockDio.put<dynamic>(any(), data: any(named: 'data')))
+          .thenAnswer(
+            (_) async => Response(requestOptions: RequestOptions(path: path)),
+          );
 
       await container
           .read(apiClientProvider)
@@ -118,11 +116,10 @@ void main() {
     test('patch() が正しく呼び出されること', () async {
       const path = '/patch-path';
       final patchData = {'key': 'val'};
-      when(
-        () => mockDio.patch<dynamic>(any(), data: any(named: 'data')),
-      ).thenAnswer(
-        (_) async => Response(requestOptions: RequestOptions(path: path)),
-      );
+      when(() => mockDio.patch<dynamic>(any(), data: any(named: 'data')))
+          .thenAnswer(
+            (_) async => Response(requestOptions: RequestOptions(path: path)),
+          );
 
       await container
           .read(apiClientProvider)

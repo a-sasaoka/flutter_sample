@@ -6,9 +6,9 @@ import 'package:legacy_checks/legacy_checks.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
-class MockQueryExecutor extends Mock implements QueryExecutor {}
+class MockQueryExecutor extends Mock implements QueryExecutor;
 
 class FakeBatchedStatements extends Fake implements BatchedStatements {
   @override
@@ -97,9 +97,8 @@ void main() {
         {'id': 1},
       ];
 
-      when(
-        () => mockExecutor.runSelect(sql, args),
-      ).thenAnswer((_) async => expectedResult);
+      when(() => mockExecutor.runSelect(sql, args))
+          .thenAnswer((_) async => expectedResult);
 
       final result = await interceptor.runSelect(mockExecutor, sql, args);
 
@@ -130,9 +129,8 @@ void main() {
 
       when(() => mockExecutor.runSelect(sql, args)).thenThrow(exception);
 
-      await check(
-        interceptor.runSelect(mockExecutor, sql, args),
-      ).throws<Exception>();
+      await check(interceptor.runSelect(mockExecutor, sql, args))
+          .throws<Exception>();
 
       verify(
         () => mockTalker.handle(
@@ -149,9 +147,8 @@ void main() {
 
       when(() => mockExecutor.runBatched(statements)).thenThrow(exception);
 
-      check(
-        interceptor.runBatched(mockExecutor, statements),
-      ).legacyMatcher(throwsA(exception));
+      check(interceptor.runBatched(mockExecutor, statements))
+          .legacyMatcher(throwsA(exception));
 
       verify(
         () => mockTalker.handle(

@@ -3,10 +3,11 @@
 import 'dart:async';
 
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/services/lock_suppression_handler.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
@@ -20,12 +21,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 /// テスト用の MobileScannerPlatform 実装
 class FakeMobileScannerPlatform extends MobileScannerPlatform {
-  FakeMobileScannerPlatform({
+  new({
     this.shouldThrowPermissionDenied = false,
     this.shouldThrowUnsupported = false,
     this.shouldThrowOnToggleTorch = false,
@@ -125,15 +127,15 @@ class FakeMobileScannerPlatform extends MobileScannerPlatform {
 
 /// テスト用の QrScannerController
 class FakeQrScannerController extends QrScannerController {
-  FakeQrScannerController({
-    QrScannerState initialState = const QrScannerScanning(),
+  new({
+    this._initialState = const QrScannerScanning(),
     this.mockScanResult,
     this.mockPickResult = const QrImagePickResult.notFound(),
     this.throwUnsupportedOnPick = false,
     this.throwExceptionOnPick = false,
     this.throwErrorOnPick = false,
     this.pickCompleter,
-  }) : _initialState = initialState;
+  });
 
   final QrScannerState _initialState;
   final String? mockScanResult;

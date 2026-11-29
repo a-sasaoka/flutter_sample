@@ -1,12 +1,14 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/src/core/analytics/analytics_service.dart';
 import 'package:flutter_sample/src/core/config/app_theme.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_state_notifier.dart';
 import 'package:flutter_sample/src/features/auth/presentation/login_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../core/widgets/widgets_test_helper.dart';
@@ -36,18 +38,14 @@ void main() {
       when(() => mockL10n.semanticsLoginButton).thenReturn('ログイン実行ボタン');
 
       // バリデーションメッセージのスタブ設定
-      when(
-        () => mockL10n.validationEmailRequired,
-      ).thenReturn('メールアドレスを入力してください');
-      when(
-        () => mockL10n.validationNotOnlyWhitespace,
-      ).thenReturn('空白のみの入力はできません');
-      when(
-        () => mockL10n.validationEmailInvalid,
-      ).thenReturn('正しいメールアドレス形式で入力してください');
-      when(
-        () => mockL10n.validationPasswordRequired,
-      ).thenReturn('パスワードを入力してください');
+      when(() => mockL10n.validationEmailRequired)
+          .thenReturn('メールアドレスを入力してください');
+      when(() => mockL10n.validationNotOnlyWhitespace)
+          .thenReturn('空白のみの入力はできません');
+      when(() => mockL10n.validationEmailInvalid)
+          .thenReturn('正しいメールアドレス形式で入力してください');
+      when(() => mockL10n.validationPasswordRequired)
+          .thenReturn('パスワードを入力してください');
       when(() => mockL10n.validationPasswordMinLength(any())).thenAnswer(
         (invocation) =>
             'パスワードは${invocation.positionalArguments[0]}文字以上で入力してください',

@@ -5,7 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockGeolocatorPlatform extends Mock implements GeolocatorPlatform {}
+class MockGeolocatorPlatform extends Mock implements GeolocatorPlatform;
 
 void main() {
   late MockGeolocatorPlatform mockGeolocator;
@@ -18,9 +18,8 @@ void main() {
 
   group('LocationRepository Tests', () {
     test('isLocationServiceEnabled は Geolocator の結果を返すこと', () async {
-      when(
-        () => mockGeolocator.isLocationServiceEnabled(),
-      ).thenAnswer((_) async => true);
+      when(() => mockGeolocator.isLocationServiceEnabled())
+          .thenAnswer((_) async => true);
 
       final result = await repository.isLocationServiceEnabled();
 
@@ -29,9 +28,8 @@ void main() {
     });
 
     test('checkPermission は Geolocator のパーミッション状態を返すこと', () async {
-      when(
-        () => mockGeolocator.checkPermission(),
-      ).thenAnswer((_) async => LocationPermission.whileInUse);
+      when(() => mockGeolocator.checkPermission())
+          .thenAnswer((_) async => LocationPermission.whileInUse);
 
       final result = await repository.checkPermission();
 
@@ -40,9 +38,8 @@ void main() {
     });
 
     test('requestPermission は要求結果のパーミッション状態を返すこと', () async {
-      when(
-        () => mockGeolocator.requestPermission(),
-      ).thenAnswer((_) async => LocationPermission.always);
+      when(() => mockGeolocator.requestPermission())
+          .thenAnswer((_) async => LocationPermission.always);
 
       final result = await repository.requestPermission();
 
@@ -77,9 +74,8 @@ void main() {
     });
 
     test('openAppSettings は Geolocator の結果を返すこと', () async {
-      when(
-        () => mockGeolocator.openAppSettings(),
-      ).thenAnswer((_) async => true);
+      when(() => mockGeolocator.openAppSettings())
+          .thenAnswer((_) async => true);
 
       final result = await repository.openAppSettings();
 
@@ -88,9 +84,8 @@ void main() {
     });
 
     test('openLocationSettings は Geolocator の結果を返すこと', () async {
-      when(
-        () => mockGeolocator.openLocationSettings(),
-      ).thenAnswer((_) async => true);
+      when(() => mockGeolocator.openLocationSettings())
+          .thenAnswer((_) async => true);
 
       final result = await repository.openLocationSettings();
 

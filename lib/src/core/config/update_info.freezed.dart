@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'update_info.dart';
@@ -9,6 +9,7 @@ part of 'update_info.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -31,16 +32,21 @@ $UpdateInfoCopyWith<UpdateInfo> get copyWith => _$UpdateInfoCopyWithImpl<UpdateI
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateInfo&&(identical(other.requiredVersion, requiredVersion) || other.requiredVersion == requiredVersion)&&(identical(other.enabledAt, enabledAt) || other.enabledAt == enabledAt)&&(identical(other.canCancel, canCancel) || other.canCancel == canCancel));
+  final _this = this as UpdateInfo;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateInfo&&(identical(other.requiredVersion, _this.requiredVersion) || other.requiredVersion == _this.requiredVersion)&&(identical(other.enabledAt, _this.enabledAt) || other.enabledAt == _this.enabledAt)&&(identical(other.canCancel, _this.canCancel) || other.canCancel == _this.canCancel));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,requiredVersion,enabledAt,canCancel);
+int get hashCode {
+  final _this = this as UpdateInfo;
+  return Object.hash(runtimeType,_this.requiredVersion,_this.enabledAt,_this.canCancel);
+}
 
 @override
 String toString() {
-  return 'UpdateInfo(requiredVersion: $requiredVersion, enabledAt: $enabledAt, canCancel: $canCancel)';
+  final _this = this as UpdateInfo;
+  return 'UpdateInfo(requiredVersion: ${_this.requiredVersion}, enabledAt: ${_this.enabledAt}, canCancel: ${_this.canCancel})';
 }
 
 
@@ -69,7 +75,7 @@ class _$UpdateInfoCopyWithImpl<$Res>
 /// Create a copy of UpdateInfo
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? requiredVersion = null,Object? enabledAt = null,Object? canCancel = null,}) {
-  return _then(_self.copyWith(
+  return _then(UpdateInfo(
 requiredVersion: null == requiredVersion ? _self.requiredVersion : requiredVersion // ignore: cast_nullable_to_non_nullable
 as String,enabledAt: null == enabledAt ? _self.enabledAt : enabledAt // ignore: cast_nullable_to_non_nullable
 as DateTime,canCancel: null == canCancel ? _self.canCancel : canCancel // ignore: cast_nullable_to_non_nullable
@@ -231,16 +237,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateInfo&&(identical(other.requiredVersion, requiredVersion) || other.requiredVersion == requiredVersion)&&(identical(other.enabledAt, enabledAt) || other.enabledAt == enabledAt)&&(identical(other.canCancel, canCancel) || other.canCancel == canCancel));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateInfo&&(identical(other.requiredVersion, requiredVersion) || other.requiredVersion == requiredVersion)&&(identical(other.enabledAt, enabledAt) || other.enabledAt == enabledAt)&&(identical(other.canCancel, canCancel) || other.canCancel == canCancel));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,requiredVersion,enabledAt,canCancel);
+int get hashCode {
+    return Object.hash(runtimeType,requiredVersion,enabledAt,canCancel);
+}
 
 @override
 String toString() {
-  return 'UpdateInfo(requiredVersion: $requiredVersion, enabledAt: $enabledAt, canCancel: $canCancel)';
+    return 'UpdateInfo(requiredVersion: $requiredVersion, enabledAt: $enabledAt, canCancel: $canCancel)';
 }
 
 

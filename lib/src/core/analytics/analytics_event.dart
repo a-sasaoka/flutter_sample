@@ -19,7 +19,7 @@ enum AnalyticsEvent {
   /// エラー発生
   errorOccurred('error_occurred');
 
-  const AnalyticsEvent(this.name);
+  new(this.name);
 
   /// イベント名
   final String name;

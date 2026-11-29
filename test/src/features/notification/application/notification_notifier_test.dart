@@ -17,13 +17,13 @@ import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 class MockPushNotificationService extends Mock
-    implements PushNotificationService {}
+    implements PushNotificationService;
 
-class MockGoRouter extends Mock implements GoRouter {}
+class MockGoRouter extends Mock implements GoRouter;
 
-class MockNotificationSettings extends Mock implements NotificationSettings {}
+class MockNotificationSettings extends Mock implements NotificationSettings;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 class TestUserIdNotifier extends Notifier<String?> {
   @override
@@ -69,18 +69,14 @@ void main() {
           mockTalker.handle(any<Object>(), any<StackTrace?>(), any<dynamic>()),
     ).thenReturn(null);
     when(() => mockService.initialize()).thenAnswer((_) async {});
-    when(
-      () => mockService.getToken(),
-    ).thenAnswer((_) async => 'initial_test_token');
-    when(
-      () => mockService.getNotificationSettings(),
-    ).thenAnswer((_) async => null);
-    when(
-      () => mockService.getInitialNotification(),
-    ).thenAnswer((_) async => null);
-    when(
-      () => mockService.onTokenRefresh,
-    ).thenAnswer((_) => tokenRefreshController.stream);
+    when(() => mockService.getToken())
+        .thenAnswer((_) async => 'initial_test_token');
+    when(() => mockService.getNotificationSettings())
+        .thenAnswer((_) async => null);
+    when(() => mockService.getInitialNotification())
+        .thenAnswer((_) async => null);
+    when(() => mockService.onTokenRefresh)
+        .thenAnswer((_) => tokenRefreshController.stream);
     when(() => mockService.deleteToken()).thenAnswer((_) async {});
     when(() => mockService.cancelAllNotifications()).thenAnswer((_) async {});
   });
@@ -140,16 +136,14 @@ void main() {
       check(state).isA<NotificationStateData>();
       if (state case final NotificationStateData dataState) {
         check(dataState.fcmToken).equals('initial_test_token');
-        check(
-          dataState.authorizationStatus,
-        ).equals(AuthorizationStatus.authorized);
+        check(dataState.authorizationStatus)
+            .equals(AuthorizationStatus.authorized);
       }
     });
 
     test('初期化時に例外が発生した場合 NotificationState.error に遷移すること', () async {
-      when(
-        () => mockService.initialize(),
-      ).thenAnswer((_) async => throw Exception('Init failed'));
+      when(() => mockService.initialize())
+          .thenAnswer((_) async => throw Exception('Init failed'));
 
       final container = createContainer()..read(notificationProvider);
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -196,9 +190,8 @@ void main() {
           title: 'Initial Chat',
           body: 'Hello',
         );
-        when(
-          () => mockService.getInitialNotification(),
-        ).thenAnswer((_) async => initialPayload);
+        when(() => mockService.getInitialNotification())
+            .thenAnswer((_) async => initialPayload);
 
         final container = createContainer();
         await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -238,9 +231,8 @@ void main() {
     test('初期化中（getToken等の処理中）に onTokenRefresh が発生した場合、 '
         '更新されたトークンが反映されること', () async {
       final tokenCompleter = Completer<String?>();
-      when(
-        () => mockService.getToken(),
-      ).thenAnswer((_) => tokenCompleter.future);
+      when(() => mockService.getToken())
+          .thenAnswer((_) => tokenCompleter.future);
 
       final container = createContainer();
 
@@ -295,12 +287,10 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
       final mockSettings = MockNotificationSettings();
-      when(
-        () => mockSettings.authorizationStatus,
-      ).thenReturn(AuthorizationStatus.authorized);
-      when(
-        () => mockService.requestPermission(),
-      ).thenAnswer((_) async => mockSettings);
+      when(() => mockSettings.authorizationStatus)
+          .thenReturn(AuthorizationStatus.authorized);
+      when(() => mockService.requestPermission())
+          .thenAnswer((_) async => mockSettings);
 
       final notifier = container.read(notificationProvider.notifier);
       await notifier.requestPermission();
@@ -308,9 +298,8 @@ void main() {
       final state = container.read(notificationProvider);
       check(state).isA<NotificationStateData>();
       final dataState = state as NotificationStateData;
-      check(
-        dataState.authorizationStatus,
-      ).equals(AuthorizationStatus.authorized);
+      check(dataState.authorizationStatus)
+          .equals(AuthorizationStatus.authorized);
     });
 
     test('requestPermission で settings が null の場合ステータスは変化しないこと', () async {
@@ -331,9 +320,8 @@ void main() {
       final container = createContainer();
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
-      when(
-        () => mockService.showLocalNotification(any()),
-      ).thenAnswer((_) async {});
+      when(() => mockService.showLocalNotification(any()))
+          .thenAnswer((_) async {});
 
       const payload = NotificationPayload(
         path: '/chat',
@@ -382,16 +370,14 @@ void main() {
     test('初期化処理中（loading中）に handleNotificationTap が呼ばれた場合、 '
         '初期化完了時に latestPayload および lastReceivedPayload へ反映されること', () async {
       final initCompleter = Completer<String?>();
-      when(
-        () => mockService.getToken(),
-      ).thenAnswer((_) => initCompleter.future);
+      when(() => mockService.getToken())
+          .thenAnswer((_) => initCompleter.future);
 
       final container = createContainer();
 
       // 初期化中（loading中）であることを確認
-      check(
-        container.read(notificationProvider),
-      ).isA<NotificationStateLoading>();
+      check(container.read(notificationProvider))
+          .isA<NotificationStateLoading>();
 
       const pendingPayload = NotificationPayload(
         path: '/chat',
@@ -424,14 +410,12 @@ void main() {
           // 初期状態でトークンがセットされていることを確認
           final initialState = container.read(notificationProvider);
           check(initialState).isA<NotificationStateData>();
-          check(
-            (initialState as NotificationStateData).fcmToken,
-          ).equals('initial_test_token');
+          check((initialState as NotificationStateData).fcmToken)
+              .equals('initial_test_token');
 
           // 新しいトークンを返すようにモックを設定
-          when(
-            () => mockService.getToken(),
-          ).thenAnswer((_) async => 'new_account_token');
+          when(() => mockService.getToken())
+              .thenAnswer((_) async => 'new_account_token');
 
           // ユーザーIDを変更（アカウント切り替え）
           container.read(testUserIdProvider.notifier).userId = 'another_user';
@@ -444,9 +428,8 @@ void main() {
 
           final updatedState = container.read(notificationProvider);
           check(updatedState).isA<NotificationStateData>();
-          check(
-            (updatedState as NotificationStateData).fcmToken,
-          ).equals('new_account_token');
+          check((updatedState as NotificationStateData).fcmToken)
+              .equals('new_account_token');
         },
       );
 
@@ -519,9 +502,8 @@ void main() {
         await pumpEventQueue();
 
         // ログイン状態へ遷移
-        when(
-          () => mockService.getToken(),
-        ).thenAnswer((_) async => 'custom_auth_token');
+        when(() => mockService.getToken())
+            .thenAnswer((_) async => 'custom_auth_token');
         container.read(testAuthNotifierProvider.notifier).isAuthenticated =
             true;
         container.read(isAuthenticatedProvider);
@@ -555,9 +537,8 @@ void main() {
         await pumpEventQueue();
 
         // ログイン
-        when(
-          () => mockService.getToken(),
-        ).thenAnswer((_) async => 'firebase_login_token');
+        when(() => mockService.getToken())
+            .thenAnswer((_) async => 'firebase_login_token');
         container.read(testUserIdProvider.notifier).userId = 'logged_in_user';
         container.read(currentUserIdProvider);
 
@@ -565,9 +546,8 @@ void main() {
 
         final state = container.read(notificationProvider);
         check(state).isA<NotificationStateData>();
-        check(
-          (state as NotificationStateData).fcmToken,
-        ).equals('firebase_login_token');
+        check((state as NotificationStateData).fcmToken)
+            .equals('firebase_login_token');
       });
 
       test('アカウント切り替えや再ログインを経ても service.initialize は重複して呼び出されないこと', () async {
@@ -578,9 +558,8 @@ void main() {
         verify(() => mockService.initialize()).called(1);
 
         // アカウント切り替え
-        when(
-          () => mockService.getToken(),
-        ).thenAnswer((_) async => 'switched_token');
+        when(() => mockService.getToken())
+            .thenAnswer((_) async => 'switched_token');
         container.read(testUserIdProvider.notifier).userId = 'user_2';
         container.read(currentUserIdProvider);
         await pumpEventQueue();
@@ -591,9 +570,8 @@ void main() {
         await pumpEventQueue();
 
         // 再ログイン
-        when(
-          () => mockService.getToken(),
-        ).thenAnswer((_) async => 'relogin_token');
+        when(() => mockService.getToken())
+            .thenAnswer((_) async => 'relogin_token');
         container.read(testUserIdProvider.notifier).userId = 'user_3';
         container.read(currentUserIdProvider);
         await pumpEventQueue();
@@ -605,9 +583,8 @@ void main() {
       test('service.initialize() の待機中にユーザーIDが変更されても、 '
           '同じ初期化 Future が共有され initialize() の呼び出しが1回のみであること（並行実行の防止）', () async {
         final initCompleter = Completer<void>();
-        when(
-          () => mockService.initialize(),
-        ).thenAnswer((_) => initCompleter.future);
+        when(() => mockService.initialize())
+            .thenAnswer((_) => initCompleter.future);
 
         final container = createContainer();
 

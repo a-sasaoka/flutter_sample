@@ -1,20 +1,21 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
+import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/features/chart/presentation/controllers/sales_chart_controller.dart';
 import 'package:flutter_sample/src/features/chart/presentation/controllers/sales_chart_state.dart';
 import 'package:flutter_sample/src/features/chart/presentation/sales_chart_screen.dart';
 import 'package:flutter_sample/src/features/chart/presentation/widgets/animated_sales_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   Widget createWidgetUnderTest(ProviderContainer container) {
     return UncontrolledProviderScope(
       container: container,
       child: const MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: Locale('ja'),
         home: SalesChartScreen(),
@@ -71,9 +72,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // 状態が14日間に切り替わっていることを確認
-      check(
-        container.read(salesChartControllerProvider).period,
-      ).equals(SalesPeriod.days14);
+      check(container.read(salesChartControllerProvider).period)
+          .equals(SalesPeriod.days14);
 
       // サマリーカードの数値が14日分の合計・平均に更新されていることを確認
       check(find.text('¥265,300')).findsOne();
@@ -83,9 +83,8 @@ void main() {
       await tester.tap(find.text('7日間'));
       await tester.pumpAndSettle();
 
-      check(
-        container.read(salesChartControllerProvider).period,
-      ).equals(SalesPeriod.days7);
+      check(container.read(salesChartControllerProvider).period)
+          .equals(SalesPeriod.days7);
       check(find.text('¥151,900')).findsOne();
     });
   });

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'chat_message.dart';
@@ -9,6 +9,7 @@ part of 'chat_message.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $ChatMessageCopyWith<ChatMessage> get copyWith => _$ChatMessageCopyWithImpl<Chat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+  final _this = this as ChatMessage;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessage&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt);
+int get hashCode {
+  final _this = this as ChatMessage;
+  return Object.hash(runtimeType,_this.id,_this.createdAt);
+}
 
 @override
 String toString() {
-  return 'ChatMessage(id: $id, createdAt: $createdAt)';
+  final _this = this as ChatMessage;
+  return 'ChatMessage(id: ${_this.id}, createdAt: ${_this.createdAt})';
 }
 
 
@@ -243,16 +249,18 @@ $ChatMessageUserCopyWith<ChatMessageUser> get copyWith => _$ChatMessageUserCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessageUser&&(identical(other.id, id) || other.id == id)&&(identical(other.text, text) || other.text == text)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other.imageBytes, imageBytes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessageUser&&(identical(other.id, id) || other.id == id)&&(identical(other.text, text) || other.text == text)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other.imageBytes, imageBytes));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,text,createdAt,const DeepCollectionEquality().hash(imageBytes));
+int get hashCode {
+    return Object.hash(runtimeType,id,text,createdAt,const DeepCollectionEquality().hash(imageBytes));
+}
 
 @override
 String toString() {
-  return 'ChatMessage.user(id: $id, text: $text, createdAt: $createdAt, imageBytes: $imageBytes)';
+    return 'ChatMessage.user(id: $id, text: $text, createdAt: $createdAt, imageBytes: $imageBytes)';
 }
 
 
@@ -314,16 +322,18 @@ $ChatMessageAiCopyWith<ChatMessageAi> get copyWith => _$ChatMessageAiCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessageAi&&(identical(other.id, id) || other.id == id)&&(identical(other.text, text) || other.text == text)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessageAi&&(identical(other.id, id) || other.id == id)&&(identical(other.text, text) || other.text == text)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,text,createdAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,text,createdAt);
+}
 
 @override
 String toString() {
-  return 'ChatMessage.ai(id: $id, text: $text, createdAt: $createdAt)';
+    return 'ChatMessage.ai(id: $id, text: $text, createdAt: $createdAt)';
 }
 
 
@@ -383,16 +393,18 @@ $ChatMessageLoadingCopyWith<ChatMessageLoading> get copyWith => _$ChatMessageLoa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessageLoading&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessageLoading&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt);
+}
 
 @override
 String toString() {
-  return 'ChatMessage.loading(id: $id, createdAt: $createdAt)';
+    return 'ChatMessage.loading(id: $id, createdAt: $createdAt)';
 }
 
 
@@ -452,16 +464,18 @@ $ChatMessageErrorCopyWith<ChatMessageError> get copyWith => _$ChatMessageErrorCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessageError&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.error, error)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessageError&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.error, error)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,const DeepCollectionEquality().hash(error),createdAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,const DeepCollectionEquality().hash(error),createdAt);
+}
 
 @override
 String toString() {
-  return 'ChatMessage.error(id: $id, error: $error, createdAt: $createdAt)';
+    return 'ChatMessage.error(id: $id, error: $error, createdAt: $createdAt)';
 }
 
 
@@ -523,16 +537,18 @@ $ChatMessageActionCopyWith<ChatMessageAction> get copyWith => _$ChatMessageActio
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessageAction&&(identical(other.id, id) || other.id == id)&&(identical(other.actionType, actionType) || other.actionType == actionType)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.isError, isError) || other.isError == isError)&&(identical(other.detail, detail) || other.detail == detail));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessageAction&&(identical(other.id, id) || other.id == id)&&(identical(other.actionType, actionType) || other.actionType == actionType)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.isError, isError) || other.isError == isError)&&(identical(other.detail, detail) || other.detail == detail));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,actionType,createdAt,isError,detail);
+int get hashCode {
+    return Object.hash(runtimeType,id,actionType,createdAt,isError,detail);
+}
 
 @override
 String toString() {
-  return 'ChatMessage.action(id: $id, actionType: $actionType, createdAt: $createdAt, isError: $isError, detail: $detail)';
+    return 'ChatMessage.action(id: $id, actionType: $actionType, createdAt: $createdAt, isError: $isError, detail: $detail)';
 }
 
 

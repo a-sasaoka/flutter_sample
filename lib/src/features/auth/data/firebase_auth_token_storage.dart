@@ -4,7 +4,7 @@ import 'package:flutter_sample/src/features/auth/data/token_storage.dart';
 /// Firebase AuthenticationからIDトークンを取得する専用のストレージクラス
 class FirebaseAuthTokenStorage implements TokenStorage {
   /// コンストラクタ
-  FirebaseAuthTokenStorage(this._firebaseAuth);
+  new(this._firebaseAuth);
 
   final FirebaseAuth _firebaseAuth;
 

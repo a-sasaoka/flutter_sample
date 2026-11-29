@@ -1,13 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 🔐 パスコードの入力桁数をドットで表示するウィジェット
 class PinCodeField extends StatelessWidget {
   /// コンストラクタ
-  const PinCodeField({
-    required this.length,
-    required this.maxLength,
-    super.key,
-  });
+  const new({required this.length, required this.maxLength, super.key});
 
   /// 現在入力されている桁数
   final int length;

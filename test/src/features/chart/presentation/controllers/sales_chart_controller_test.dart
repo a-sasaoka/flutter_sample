@@ -63,9 +63,8 @@ void main() {
       container
           .read(salesChartControllerProvider.notifier)
           .switchPeriod(SalesPeriod.days14);
-      check(
-        container.read(salesChartControllerProvider).period,
-      ).equals(SalesPeriod.days14);
+      check(container.read(salesChartControllerProvider).period)
+          .equals(SalesPeriod.days14);
 
       container
           .read(salesChartControllerProvider.notifier)

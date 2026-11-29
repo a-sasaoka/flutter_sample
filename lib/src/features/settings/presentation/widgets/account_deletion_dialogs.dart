@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// アカウント削除 Step 1（影響範囲説明）ダイアログを表示するユーティリティ
 abstract final class AccountDeletionStep1Dialog {
@@ -18,7 +18,7 @@ abstract final class AccountDeletionStep1Dialog {
 /// ゴールデンテストで直接描画できるよう独立したウィジェットとして定義しています。
 class AccountDeletionStep1DialogContent extends StatelessWidget {
   /// コンストラクタ
-  const AccountDeletionStep1DialogContent({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +115,7 @@ abstract final class AccountDeletionStep2Dialog {
 /// アカウント削除 Step 2（最終確認）ダイアログの表示内容ウィジェット
 class AccountDeletionStep2DialogContent extends StatelessWidget {
   /// コンストラクタ
-  const AccountDeletionStep2DialogContent({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +153,7 @@ class AccountDeletionStep2DialogContent extends StatelessWidget {
 /// アカウント削除実行中のローディングダイアログ表示内容ウィジェット
 class AccountDeletionProcessingDialogContent extends StatelessWidget {
   /// コンストラクタ
-  const AccountDeletionProcessingDialogContent({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

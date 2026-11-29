@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 🗺️ 地図画面上部に表示される住所・ランドマーク検索バー
 class MapSearchBar extends StatelessWidget {
   /// コンストラクタ
-  const MapSearchBar({
+  const new({
     required this.controller,
     required this.focusNode,
     required this.isLoading,

@@ -29,15 +29,13 @@ void main() {
       test('ドットの数が異なる不正な形式の場合は null を返すこと', () {
         check(JwtUtils.decodePayload('')).isNull();
         check(JwtUtils.decodePayload('header.payload')).isNull();
-        check(
-          JwtUtils.decodePayload('header.payload.signature.extra'),
-        ).isNull();
+        check(JwtUtils.decodePayload('header.payload.signature.extra'))
+            .isNull();
       });
 
       test('ペイロードがBase64Urlでデコードできない不正な文字列の場合は null を返すこと', () {
-        check(
-          JwtUtils.decodePayload('header.???invalid???.signature'),
-        ).isNull();
+        check(JwtUtils.decodePayload('header.???invalid???.signature'))
+            .isNull();
       });
 
       test('ペイロードがJSON形式ではない場合は null を返すこと', () {

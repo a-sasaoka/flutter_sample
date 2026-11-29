@@ -46,7 +46,7 @@ final class QrScanHistoriesDaoProvider
         argument: null,
         retry: null,
         name: r'qrScanHistoriesDaoProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -75,4 +75,4 @@ final class QrScanHistoriesDaoProvider
 }
 
 String _$qrScanHistoriesDaoHash() =>
-    r'7eed214b64e0e7600b04a0db2f62fe4865a84cd3';
+    r'040c6a928a10b7c8f23490df061411c0d2897306';

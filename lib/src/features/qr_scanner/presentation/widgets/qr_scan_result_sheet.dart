@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_sample/src/core/services/url_launcher_service.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// QRコードスキャン結果を表示するボトムシート
 class QrScanResultSheet extends ConsumerWidget {
   /// コンストラクタ
-  const QrScanResultSheet({required this.rawValue, super.key});
+  const new({required this.rawValue, super.key});
 
   /// スキャンした文字列
   final String rawValue;
@@ -60,9 +60,8 @@ class QrScanResultSheet extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Text(
                   l10n.qrScannerResultTitle,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ],
             ),

@@ -10,23 +10,23 @@ import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 import 'package:uuid/uuid.dart';
 
-class MockUuid extends Mock implements Uuid {}
+class MockUuid extends Mock implements Uuid;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
-class MockDio extends Mock implements Dio {}
+class MockDio extends Mock implements Dio;
 
 class MockRequestInterceptorHandler extends Mock
-    implements RequestInterceptorHandler {}
+    implements RequestInterceptorHandler;
 
 class MockErrorInterceptorHandler extends Mock
-    implements ErrorInterceptorHandler {}
+    implements ErrorInterceptorHandler;
 
-class FakeRequestOptions extends Fake implements RequestOptions {}
+class FakeRequestOptions extends Fake implements RequestOptions;
 
-class FakeDioException extends Fake implements DioException {}
+class FakeDioException extends Fake implements DioException;
 
-class FakeResponse<T> extends Fake implements Response<T> {}
+class FakeResponse<T> extends Fake implements Response<T>;
 
 void main() {
   setUpAll(() {
@@ -81,9 +81,8 @@ void main() {
       final options = RequestOptions(path: '/checkout', method: 'POST');
       interceptor.onRequest(options, handler);
 
-      check(
-        options.headers[RetryInterceptor.idempotencyKeyHeader],
-      ).equals('test-uuid-1234');
+      check(options.headers[RetryInterceptor.idempotencyKeyHeader])
+          .equals('test-uuid-1234');
       verify(() => handler.next(options)).called(1);
     });
 
@@ -91,9 +90,8 @@ void main() {
       final options = RequestOptions(path: '/profile', method: 'PUT');
       interceptor.onRequest(options, handler);
 
-      check(
-        options.headers[RetryInterceptor.idempotencyKeyHeader],
-      ).equals('test-uuid-1234');
+      check(options.headers[RetryInterceptor.idempotencyKeyHeader])
+          .equals('test-uuid-1234');
       verify(() => handler.next(options)).called(1);
     });
 
@@ -101,9 +99,8 @@ void main() {
       final options = RequestOptions(path: '/memo/1', method: 'PATCH');
       interceptor.onRequest(options, handler);
 
-      check(
-        options.headers[RetryInterceptor.idempotencyKeyHeader],
-      ).equals('test-uuid-1234');
+      check(options.headers[RetryInterceptor.idempotencyKeyHeader])
+          .equals('test-uuid-1234');
       verify(() => handler.next(options)).called(1);
     });
 
@@ -115,9 +112,8 @@ void main() {
       );
       interceptor.onRequest(options, handler);
 
-      check(
-        options.headers[RetryInterceptor.idempotencyKeyHeader],
-      ).equals('existing-key-5678');
+      check(options.headers[RetryInterceptor.idempotencyKeyHeader])
+          .equals('existing-key-5678');
       verifyNever(() => mockUuid.v4());
       verify(() => handler.next(options)).called(1);
     });
@@ -126,9 +122,8 @@ void main() {
       final options = RequestOptions(path: '/feed', method: 'GET');
       interceptor.onRequest(options, handler);
 
-      check(
-        options.headers.containsKey(RetryInterceptor.idempotencyKeyHeader),
-      ).isFalse();
+      check(options.headers.containsKey(RetryInterceptor.idempotencyKeyHeader))
+          .isFalse();
       verifyNever(() => mockUuid.v4());
       verify(() => handler.next(options)).called(1);
     });
@@ -137,9 +132,8 @@ void main() {
       final options = RequestOptions(path: '/memo/1', method: 'DELETE');
       interceptor.onRequest(options, handler);
 
-      check(
-        options.headers.containsKey(RetryInterceptor.idempotencyKeyHeader),
-      ).isFalse();
+      check(options.headers.containsKey(RetryInterceptor.idempotencyKeyHeader))
+          .isFalse();
       verifyNever(() => mockUuid.v4());
       verify(() => handler.next(options)).called(1);
     });
@@ -177,9 +171,8 @@ void main() {
         data: {'status': 'ok'},
       );
 
-      when(
-        () => mockRetryDio.fetch<dynamic>(any()),
-      ).thenAnswer((_) async => successResponse);
+      when(() => mockRetryDio.fetch<dynamic>(any()))
+          .thenAnswer((_) async => successResponse);
 
       await interceptor.onError(error, handler);
 
@@ -209,9 +202,8 @@ void main() {
           statusCode: 200,
         );
 
-        when(
-          () => mockRetryDio.fetch<dynamic>(any()),
-        ).thenAnswer((_) async => successResponse);
+        when(() => mockRetryDio.fetch<dynamic>(any()))
+            .thenAnswer((_) async => successResponse);
 
         await delayInterceptor.onError(error, handler);
 
@@ -236,9 +228,8 @@ void main() {
         data: {'orderId': 123},
       );
 
-      when(
-        () => mockRetryDio.fetch<dynamic>(any()),
-      ).thenAnswer((_) async => successResponse);
+      when(() => mockRetryDio.fetch<dynamic>(any()))
+          .thenAnswer((_) async => successResponse);
 
       await interceptor.onError(error, handler);
 
@@ -262,9 +253,8 @@ void main() {
         requestOptions: options,
         statusCode: 200,
       );
-      when(
-        () => mockRetryDio.fetch<dynamic>(any()),
-      ).thenAnswer((_) async => successResponse);
+      when(() => mockRetryDio.fetch<dynamic>(any()))
+          .thenAnswer((_) async => successResponse);
 
       final sendTimeoutError = DioException(
         requestOptions: options,
@@ -280,9 +270,8 @@ void main() {
         requestOptions: options,
         statusCode: 200,
       );
-      when(
-        () => mockRetryDio.fetch<dynamic>(any()),
-      ).thenAnswer((_) async => successResponse);
+      when(() => mockRetryDio.fetch<dynamic>(any()))
+          .thenAnswer((_) async => successResponse);
 
       final receiveTimeoutError = DioException(
         requestOptions: options,
@@ -298,9 +287,8 @@ void main() {
         requestOptions: options,
         statusCode: 200,
       );
-      when(
-        () => mockRetryDio.fetch<dynamic>(any()),
-      ).thenAnswer((_) async => successResponse);
+      when(() => mockRetryDio.fetch<dynamic>(any()))
+          .thenAnswer((_) async => successResponse);
 
       for (final statusCode in [502, 503, 504]) {
         final serverError = DioException(
@@ -373,9 +361,8 @@ void main() {
       verifyNever(() => handler.resolve(any()));
       // 接続タイムアウト時：3回のリトライ試行時は warning、最後は handle が呼ばれること
       verify(() => mockTalker.warning(any<String>())).called(3); // 3回リトライ試行
-      verify(
-        () => mockTalker.handle(error, any<StackTrace>(), any<String>()),
-      ).called(1);
+      verify(() => mockTalker.handle(error, any<StackTrace>(), any<String>()))
+          .called(1);
     });
 
     test(
@@ -414,9 +401,8 @@ void main() {
       );
 
       // fetch が DioException 以外の例外をスローするように設定
-      when(
-        () => mockRetryDio.fetch<dynamic>(any()),
-      ).thenThrow(unexpectedException);
+      when(() => mockRetryDio.fetch<dynamic>(any()))
+          .thenThrow(unexpectedException);
 
       await interceptor.onError(error, handler);
 
@@ -467,16 +453,15 @@ void main() {
         data: {'status': 'uploaded'},
       );
 
-      when(
-        () => mockRetryDio.fetch<dynamic>(any()),
-      ).thenAnswer((_) async => successResponse);
+      when(() => mockRetryDio.fetch<dynamic>(any()))
+          .thenAnswer((_) async => successResponse);
 
       await interceptor.onError(error, handler);
 
       final captured =
-          verify(
-                () => mockRetryDio.fetch<dynamic>(captureAny()),
-              ).captured.single
+          verify(() => mockRetryDio.fetch<dynamic>(captureAny()))
+                  .captured
+                  .single
               as RequestOptions;
 
       check(captured.data).isA<FormData>();

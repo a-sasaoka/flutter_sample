@@ -14,12 +14,12 @@ part 'storage_service.g.dart';
 
 // coverage:ignore-start
 /// FirebaseStorage を提供するプロバイダー
-@riverpod
+@Riverpod(keepAlive: true)
 FirebaseStorage firebaseStorage(Ref ref) => FirebaseStorage.instance;
 // coverage:ignore-end
 
 /// StorageService を提供するプロバイダー
-@riverpod
+@Riverpod(keepAlive: true)
 StorageService storageService(Ref ref) {
   return StorageService(
     storage: ref.watch(firebaseStorageProvider),
@@ -30,19 +30,21 @@ StorageService storageService(Ref ref) {
 }
 
 /// 対象バケット用の FirebaseStorage インスタンスを取得する関数型
-typedef StorageForBucket =
-    FirebaseStorage Function(FirebaseStorage currentStorage, String bucket);
+typedef StorageForBucket = FirebaseStorage Function(
+  FirebaseStorage currentStorage,
+  String bucket,
+);
 
 /// Firebase Storage へのファイルアップロード・削除を管理するサービスクラス
 class StorageService {
   /// コンストラクタ
-  const StorageService({
+  const new({
     required this.storage,
     required this.talker,
     required this.uuid,
     required this.getCurrentDateTime,
-    StorageForBucket? storageForBucket,
-  }) : _storageForBucket = storageForBucket;
+    this._storageForBucket,
+  });
 
   /// FirebaseStorage インスタンス
   final FirebaseStorage storage;

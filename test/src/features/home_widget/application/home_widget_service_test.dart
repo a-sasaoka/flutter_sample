@@ -17,16 +17,16 @@ import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockHomeWidgetDataSource extends Mock implements HomeWidgetDataSource {}
+class MockHomeWidgetDataSource extends Mock implements HomeWidgetDataSource;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
-class MockAppLocalizations extends Mock implements AppLocalizations {}
+class MockAppLocalizations extends Mock implements AppLocalizations;
 
-class MockPackageInfo extends Mock implements PackageInfo {}
+class MockPackageInfo extends Mock implements PackageInfo;
 
 class _FakeLocaleNotifier extends LocaleNotifier {
-  _FakeLocaleNotifier(this.locale);
+  new(this.locale);
   final Locale? locale;
 
   @override
@@ -47,9 +47,8 @@ void main() {
       mockL10n = MockAppLocalizations();
 
       when(() => mockL10n.widgetMemoEmptyTitle).thenReturn('メモがありません');
-      when(
-        () => mockL10n.widgetMemoEmptyContent,
-      ).thenReturn('＋ボタンから最初のメモを作成しましょう！');
+      when(() => mockL10n.widgetMemoEmptyContent)
+          .thenReturn('＋ボタンから最初のメモを作成しましょう！');
 
       service = HomeWidgetService(
         dataSource: mockDataSource,
@@ -61,9 +60,8 @@ void main() {
 
     group('initialize', () {
       test('正常系: App Group IDが設定されログが出力されること', () async {
-        when(
-          () => mockDataSource.setAppGroupId(any()),
-        ).thenAnswer((_) async => true);
+        when(() => mockDataSource.setAppGroupId(any()))
+            .thenAnswer((_) async => true);
 
         await service.initialize();
 
@@ -95,12 +93,10 @@ void main() {
 
     group('updateMemoWidget', () {
       test('メモが0件のとき、空状態の多言語化データが保存されウィジェット更新がリクエストされること', () async {
-        when(
-          () => mockDataSource.saveWidgetData<int>(any(), any()),
-        ).thenAnswer((_) async => true);
-        when(
-          () => mockDataSource.saveWidgetData<String>(any(), any()),
-        ).thenAnswer((_) async => true);
+        when(() => mockDataSource.saveWidgetData<int>(any(), any()))
+            .thenAnswer((_) async => true);
+        when(() => mockDataSource.saveWidgetData<String>(any(), any()))
+            .thenAnswer((_) async => true);
         when(
           () => mockDataSource.updateWidget(
             name: any(named: 'name'),
@@ -177,12 +173,10 @@ void main() {
           isDeleted: true,
         );
 
-        when(
-          () => mockDataSource.saveWidgetData<int>(any(), any()),
-        ).thenAnswer((_) async => true);
-        when(
-          () => mockDataSource.saveWidgetData<String>(any(), any()),
-        ).thenAnswer((_) async => true);
+        when(() => mockDataSource.saveWidgetData<int>(any(), any()))
+            .thenAnswer((_) async => true);
+        when(() => mockDataSource.saveWidgetData<String>(any(), any()))
+            .thenAnswer((_) async => true);
         when(
           () => mockDataSource.updateWidget(
             name: any(named: 'name'),
@@ -245,12 +239,10 @@ void main() {
           isDeleted: true,
         );
 
-        when(
-          () => mockDataSource.saveWidgetData<int>(any(), any()),
-        ).thenAnswer((_) async => true);
-        when(
-          () => mockDataSource.saveWidgetData<String>(any(), any()),
-        ).thenAnswer((_) async => true);
+        when(() => mockDataSource.saveWidgetData<int>(any(), any()))
+            .thenAnswer((_) async => true);
+        when(() => mockDataSource.saveWidgetData<String>(any(), any()))
+            .thenAnswer((_) async => true);
         when(
           () => mockDataSource.updateWidget(
             name: any(named: 'name'),
@@ -278,9 +270,8 @@ void main() {
 
       test('例外発生時にクラッシュせずロガーにエラーが記録されること', () async {
         final exception = Exception('Widget update failure');
-        when(
-          () => mockDataSource.saveWidgetData<int>(any(), any()),
-        ).thenThrow(exception);
+        when(() => mockDataSource.saveWidgetData<int>(any(), any()))
+            .thenThrow(exception);
 
         await service.updateMemoWidget(memos: []);
 
@@ -296,12 +287,10 @@ void main() {
 
     group('clearWidgetData', () {
       test('空状態の多言語化データが保存されウィジェット更新がリクエストされること', () async {
-        when(
-          () => mockDataSource.saveWidgetData<int>(any(), any()),
-        ).thenAnswer((_) async => true);
-        when(
-          () => mockDataSource.saveWidgetData<String>(any(), any()),
-        ).thenAnswer((_) async => true);
+        when(() => mockDataSource.saveWidgetData<int>(any(), any()))
+            .thenAnswer((_) async => true);
+        when(() => mockDataSource.saveWidgetData<String>(any(), any()))
+            .thenAnswer((_) async => true);
         when(
           () => mockDataSource.updateWidget(
             name: any(named: 'name'),
@@ -358,9 +347,8 @@ void main() {
     group('getInitiallyLaunchedUri', () {
       test('正常系: 起動時URIを取得できること', () async {
         final testUri = Uri.parse('sampleapp://memos/create');
-        when(
-          () => mockDataSource.initiallyLaunchedFromHomeWidget(),
-        ).thenAnswer((_) async => testUri);
+        when(() => mockDataSource.initiallyLaunchedFromHomeWidget())
+            .thenAnswer((_) async => testUri);
 
         final result = await service.getInitiallyLaunchedUri();
 
@@ -369,9 +357,8 @@ void main() {
 
       test('異常系: 例外発生時はnullを返しロガーに記録されること', () async {
         final exception = Exception('Launch URI error');
-        when(
-          () => mockDataSource.initiallyLaunchedFromHomeWidget(),
-        ).thenThrow(exception);
+        when(() => mockDataSource.initiallyLaunchedFromHomeWidget())
+            .thenThrow(exception);
 
         final result = await service.getInitiallyLaunchedUri();
 
@@ -390,9 +377,8 @@ void main() {
       final controller = StreamController<Uri?>();
       addTearDown(controller.close);
 
-      when(
-        () => mockDataSource.widgetClicked,
-      ).thenAnswer((_) => controller.stream);
+      when(() => mockDataSource.widgetClicked)
+          .thenAnswer((_) => controller.stream);
 
       final stream = service.widgetClicked;
 
@@ -407,9 +393,8 @@ void main() {
     group('homeWidgetServiceProvider', () {
       test('ProviderContainer から正しくインスタンスが生成されること', () {
         final mockPackageInfo = MockPackageInfo();
-        when(
-          () => mockPackageInfo.packageName,
-        ).thenReturn('jp.example.sample.local');
+        when(() => mockPackageInfo.packageName)
+            .thenReturn('jp.example.sample.local');
 
         final container = ProviderContainer(
           overrides: [
@@ -428,15 +413,12 @@ void main() {
       test('ProviderContainer から取得したサービスで updateMemoWidget を実行した際、 '
           'getL10n が端末言語（またはデフォルト）で呼び出され多言語データが保存されること', () async {
         final mockPackageInfo = MockPackageInfo();
-        when(
-          () => mockPackageInfo.packageName,
-        ).thenReturn('jp.example.sample.local');
-        when(
-          () => mockDataSource.saveWidgetData<int>(any(), any()),
-        ).thenAnswer((_) async => true);
-        when(
-          () => mockDataSource.saveWidgetData<String>(any(), any()),
-        ).thenAnswer((_) async => true);
+        when(() => mockPackageInfo.packageName)
+            .thenReturn('jp.example.sample.local');
+        when(() => mockDataSource.saveWidgetData<int>(any(), any()))
+            .thenAnswer((_) async => true);
+        when(() => mockDataSource.saveWidgetData<String>(any(), any()))
+            .thenAnswer((_) async => true);
         when(
           () => mockDataSource.updateWidget(
             name: any(named: 'name'),
@@ -475,15 +457,12 @@ void main() {
 
       test('localeProvider に設定がある場合（日本語）、そのロケールで getL10n が動作すること', () async {
         final mockPackageInfo = MockPackageInfo();
-        when(
-          () => mockPackageInfo.packageName,
-        ).thenReturn('jp.example.sample.local');
-        when(
-          () => mockDataSource.saveWidgetData<int>(any(), any()),
-        ).thenAnswer((_) async => true);
-        when(
-          () => mockDataSource.saveWidgetData<String>(any(), any()),
-        ).thenAnswer((_) async => true);
+        when(() => mockPackageInfo.packageName)
+            .thenReturn('jp.example.sample.local');
+        when(() => mockDataSource.saveWidgetData<int>(any(), any()))
+            .thenAnswer((_) async => true);
+        when(() => mockDataSource.saveWidgetData<String>(any(), any()))
+            .thenAnswer((_) async => true);
         when(
           () => mockDataSource.updateWidget(
             name: any(named: 'name'),
@@ -524,15 +503,12 @@ void main() {
         'localeProvider にサポート対象外の言語（fr-FR）が指定されている場合、デフォルト言語（en）にフォールバックすること',
         () async {
           final mockPackageInfo = MockPackageInfo();
-          when(
-            () => mockPackageInfo.packageName,
-          ).thenReturn('jp.example.sample.local');
-          when(
-            () => mockDataSource.saveWidgetData<int>(any(), any()),
-          ).thenAnswer((_) async => true);
-          when(
-            () => mockDataSource.saveWidgetData<String>(any(), any()),
-          ).thenAnswer((_) async => true);
+          when(() => mockPackageInfo.packageName)
+              .thenReturn('jp.example.sample.local');
+          when(() => mockDataSource.saveWidgetData<int>(any(), any()))
+              .thenAnswer((_) async => true);
+          when(() => mockDataSource.saveWidgetData<String>(any(), any()))
+              .thenAnswer((_) async => true);
           when(
             () => mockDataSource.updateWidget(
               name: any(named: 'name'),

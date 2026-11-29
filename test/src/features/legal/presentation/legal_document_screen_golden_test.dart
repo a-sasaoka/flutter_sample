@@ -1,6 +1,7 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/config/app_theme.dart';
 import 'package:flutter_sample/src/features/legal/application/legal_document_provider.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_sample/src/features/legal/domain/legal_document_type.dar
 import 'package:flutter_sample/src/features/legal/presentation/legal_document_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('LegalDocumentScreen Golden Tests', () {
@@ -31,9 +33,8 @@ void main() {
     }) {
       return ProviderScope(
         overrides: [
-          legalDocumentProvider(
-            type,
-          ).overrideWith((ref) async => sampleMarkdown),
+          legalDocumentProvider(type)
+              .overrideWith((ref) async => sampleMarkdown),
         ],
         child: MaterialApp(
           theme: AppTheme.light().copyWith(

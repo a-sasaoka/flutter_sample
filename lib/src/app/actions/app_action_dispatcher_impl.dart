@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/actions/app_action_dispatcher.dart';
 import 'package:flutter_sample/src/core/config/theme_mode_provider.dart';
 import 'package:flutter_sample/src/core/services/web_search_service.dart';
@@ -9,11 +8,12 @@ import 'package:flutter_sample/src/features/chat/domain/chat_action_type.dart';
 import 'package:flutter_sample/src/features/memos/application/memo_notifier.dart';
 import 'package:flutter_sample/src/features/memos/data/memo_repository.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// アプリ機能（ツール）の実行ディスパッチャーの具象クラス
 class AppActionDispatcherImpl implements AppActionDispatcher {
   /// コンストラクタ
-  const AppActionDispatcherImpl(this._ref);
+  const new(this._ref);
 
   final Ref _ref;
 

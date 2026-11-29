@@ -14,17 +14,17 @@ import 'package:mocktail/mocktail.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockProfileRepository extends Mock implements ProfileRepository {}
+class MockProfileRepository extends Mock implements ProfileRepository;
 
-class MockAuthService extends Mock implements AuthService {}
+class MockAuthService extends Mock implements AuthService;
 
-class MockStorageService extends Mock implements StorageService {}
+class MockStorageService extends Mock implements StorageService;
 
-class MockFile extends Mock implements File {}
+class MockFile extends Mock implements File;
 
-class FakeFile extends Fake implements File {}
+class FakeFile extends Fake implements File;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 void main() {
   late MockProfileRepository mockProfileRepo;
@@ -61,9 +61,8 @@ void main() {
       () =>
           mockTalker.handle(any<Object>(), any<StackTrace?>(), any<dynamic>()),
     ).thenReturn(null);
-    when(
-      () => mockProfileRepo.fetchProfile(),
-    ).thenAnswer((_) async => testProfile);
+    when(() => mockProfileRepo.fetchProfile())
+        .thenAnswer((_) async => testProfile);
   });
 
   ProviderContainer createContainer({required bool useAuth, String? userId}) {
@@ -118,9 +117,8 @@ void main() {
         phone: '08012345678',
       );
 
-      when(
-        () => mockProfileRepo.updateProfile(updated),
-      ).thenAnswer((_) async => updated);
+      when(() => mockProfileRepo.updateProfile(updated))
+          .thenAnswer((_) async => updated);
 
       // Act
       await container.read(profileProvider.notifier).updateProfile(updated);
@@ -153,9 +151,8 @@ void main() {
         phone: '08012345678',
       );
 
-      when(
-        () => mockProfileRepo.updateProfile(updated),
-      ).thenAnswer((_) async => updated);
+      when(() => mockProfileRepo.updateProfile(updated))
+          .thenAnswer((_) async => updated);
       when(
         () => mockAuthService.updateAuthProfile(
           displayName: updated.displayName,
@@ -241,9 +238,8 @@ void main() {
         final exception = Exception('Auth Update failed');
 
         // mock setup
-        when(
-          () => mockProfileRepo.updateProfile(updated),
-        ).thenAnswer((_) async => updated);
+        when(() => mockProfileRepo.updateProfile(updated))
+            .thenAnswer((_) async => updated);
         when(
           () => mockAuthService.updateAuthProfile(
             displayName: updated.displayName,
@@ -252,9 +248,8 @@ void main() {
           ),
         ).thenThrow(exception);
         // ロールバック（古いプロフィールに戻す）用のモック
-        when(
-          () => mockProfileRepo.updateProfile(testProfile),
-        ).thenAnswer((_) async => testProfile);
+        when(() => mockProfileRepo.updateProfile(testProfile))
+            .thenAnswer((_) async => testProfile);
 
         // Act
         await container.read(profileProvider.notifier).updateProfile(updated);
@@ -285,9 +280,8 @@ void main() {
       final rollbackException = Exception('Rollback failed');
 
       // mock setup
-      when(
-        () => mockProfileRepo.updateProfile(updated),
-      ).thenAnswer((_) async => updated);
+      when(() => mockProfileRepo.updateProfile(updated))
+          .thenAnswer((_) async => updated);
       when(
         () => mockAuthService.updateAuthProfile(
           displayName: updated.displayName,
@@ -296,9 +290,8 @@ void main() {
         ),
       ).thenThrow(exception);
       // ロールバック自体も例外を投げて失敗するようにモック
-      when(
-        () => mockProfileRepo.updateProfile(testProfile),
-      ).thenThrow(rollbackException);
+      when(() => mockProfileRepo.updateProfile(testProfile))
+          .thenThrow(rollbackException);
 
       // Act
       await container.read(profileProvider.notifier).updateProfile(updated);
@@ -306,9 +299,8 @@ void main() {
       // Assert
       final state = container.read(profileProvider);
       check(state.hasError).isTrue();
-      check(
-        state.error,
-      ).equals(exception); // 元の Firebase Auth 側の例外が維持されて再スローされること
+      check(state.error)
+          .equals(exception); // 元の Firebase Auth 側の例外が維持されて再スローされること
 
       // 1回目の更新とロールバック（2回目の更新）が両方呼ばれたことを確認
       verify(() => mockProfileRepo.updateProfile(updated)).called(1);
@@ -360,9 +352,8 @@ void main() {
         () =>
             mockStorageService.uploadAvatar(userId: 'test_uid', file: mockFile),
       ).thenAnswer((_) async => uploadedUrl);
-      when(
-        () => mockProfileRepo.updateProfile(updated),
-      ).thenAnswer((_) async => updated);
+      when(() => mockProfileRepo.updateProfile(updated))
+          .thenAnswer((_) async => updated);
       when(
         () => mockAuthService.updateAuthProfile(
           displayName: updated.displayName,
@@ -404,9 +395,8 @@ void main() {
         phone: '09012345678',
         avatarUrl: 'https://storage.googleapis.com/old_avatar.jpg',
       );
-      when(
-        () => mockProfileRepo.fetchProfile(),
-      ).thenAnswer((_) async => initialProfile);
+      when(() => mockProfileRepo.fetchProfile())
+          .thenAnswer((_) async => initialProfile);
 
       final container = createContainer(useAuth: true);
       final subscription = container.listen(profileProvider, (prev, next) {});
@@ -420,9 +410,8 @@ void main() {
           avatarUrl: 'https://storage.googleapis.com/old_avatar.jpg',
         ),
       ).thenAnswer((_) async {});
-      when(
-        () => mockProfileRepo.updateProfile(updated),
-      ).thenAnswer((_) async => updated);
+      when(() => mockProfileRepo.updateProfile(updated))
+          .thenAnswer((_) async => updated);
       when(
         () => mockAuthService.updateAuthProfile(
           displayName: updated.displayName,
@@ -465,9 +454,8 @@ void main() {
         phone: '09012345678',
         avatarUrl: 'https://storage.googleapis.com/old_avatar.jpg',
       );
-      when(
-        () => mockProfileRepo.fetchProfile(),
-      ).thenAnswer((_) async => initialProfile);
+      when(() => mockProfileRepo.fetchProfile())
+          .thenAnswer((_) async => initialProfile);
 
       final container = createContainer(useAuth: true);
       final subscription = container.listen(profileProvider, (prev, next) {});
@@ -481,9 +469,8 @@ void main() {
         () =>
             mockStorageService.uploadAvatar(userId: 'test_uid', file: mockFile),
       ).thenAnswer((_) async => uploadedUrl);
-      when(
-        () => mockProfileRepo.updateProfile(updated),
-      ).thenAnswer((_) async => updated);
+      when(() => mockProfileRepo.updateProfile(updated))
+          .thenAnswer((_) async => updated);
       when(
         () => mockAuthService.updateAuthProfile(
           displayName: updated.displayName,
@@ -534,9 +521,8 @@ void main() {
         phone: '09012345678',
         avatarUrl: 'gs://bucket/old_avatar.jpg',
       );
-      when(
-        () => mockProfileRepo.fetchProfile(),
-      ).thenAnswer((_) async => initialProfile);
+      when(() => mockProfileRepo.fetchProfile())
+          .thenAnswer((_) async => initialProfile);
 
       final container = createContainer(useAuth: true);
       final subscription = container.listen(profileProvider, (prev, next) {});
@@ -549,9 +535,8 @@ void main() {
           avatarUrl: 'gs://bucket/old_avatar.jpg',
         ),
       ).thenAnswer((_) async {});
-      when(
-        () => mockProfileRepo.updateProfile(updated),
-      ).thenAnswer((_) async => updated);
+      when(() => mockProfileRepo.updateProfile(updated))
+          .thenAnswer((_) async => updated);
       when(
         () => mockAuthService.updateAuthProfile(
           displayName: updated.displayName,
@@ -587,9 +572,8 @@ void main() {
         avatarUrl: '/path/to/local/avatar.jpg',
       );
 
-      when(
-        () => mockProfileRepo.updateProfile(updated),
-      ).thenAnswer((_) async => updated);
+      when(() => mockProfileRepo.updateProfile(updated))
+          .thenAnswer((_) async => updated);
 
       // 実行：ローカルファイルを指定して更新
       await container
@@ -625,9 +609,8 @@ void main() {
       );
       final updated = initialProfile.copyWith(avatarUrl: '');
 
-      when(
-        () => mockProfileRepo.updateProfile(updated),
-      ).thenAnswer((_) async => updated);
+      when(() => mockProfileRepo.updateProfile(updated))
+          .thenAnswer((_) async => updated);
 
       // 実行：削除フラグを立てて更新
       await container
@@ -663,12 +646,10 @@ void main() {
         () =>
             mockStorageService.uploadAvatar(userId: 'test_uid', file: mockFile),
       ).thenAnswer((_) async => uploadedUrl);
-      when(
-        () => mockProfileRepo.updateProfile(updated),
-      ).thenThrow(serverException);
-      when(
-        () => mockStorageService.deleteAvatarByUrl(avatarUrl: uploadedUrl),
-      ).thenThrow(storageException);
+      when(() => mockProfileRepo.updateProfile(updated))
+          .thenThrow(serverException);
+      when(() => mockStorageService.deleteAvatarByUrl(avatarUrl: uploadedUrl))
+          .thenThrow(storageException);
 
       await container
           .read(profileProvider.notifier)
@@ -678,9 +659,8 @@ void main() {
       check(state.hasError).isTrue();
       check(state.error).equals(serverException);
 
-      verify(
-        () => mockStorageService.deleteAvatarByUrl(avatarUrl: uploadedUrl),
-      ).called(1);
+      verify(() => mockStorageService.deleteAvatarByUrl(avatarUrl: uploadedUrl))
+          .called(1);
       verify(
         () => mockTalker.handle(
           storageException,
@@ -708,12 +688,10 @@ void main() {
         () =>
             mockStorageService.uploadAvatar(userId: 'test_uid', file: mockFile),
       ).thenAnswer((_) async => uploadedUrl);
-      when(
-        () => mockProfileRepo.updateProfile(updated),
-      ).thenAnswer((_) async => updated);
-      when(
-        () => mockProfileRepo.updateProfile(testProfile),
-      ).thenAnswer((_) async => testProfile);
+      when(() => mockProfileRepo.updateProfile(updated))
+          .thenAnswer((_) async => updated);
+      when(() => mockProfileRepo.updateProfile(testProfile))
+          .thenAnswer((_) async => testProfile);
       when(
         () => mockAuthService.updateAuthProfile(
           displayName: updated.displayName,
@@ -721,9 +699,8 @@ void main() {
           photoUrl: uploadedUrl,
         ),
       ).thenThrow(authException);
-      when(
-        () => mockStorageService.deleteAvatarByUrl(avatarUrl: uploadedUrl),
-      ).thenThrow(storageException);
+      when(() => mockStorageService.deleteAvatarByUrl(avatarUrl: uploadedUrl))
+          .thenThrow(storageException);
 
       await container
           .read(profileProvider.notifier)
@@ -734,9 +711,8 @@ void main() {
       check(state.error).equals(authException);
 
       verify(() => mockProfileRepo.updateProfile(testProfile)).called(1);
-      verify(
-        () => mockStorageService.deleteAvatarByUrl(avatarUrl: uploadedUrl),
-      ).called(1);
+      verify(() => mockStorageService.deleteAvatarByUrl(avatarUrl: uploadedUrl))
+          .called(1);
       verify(
         () => mockTalker.handle(
           storageException,
@@ -764,9 +740,8 @@ void main() {
         () =>
             mockStorageService.uploadAvatar(userId: 'test_uid', file: mockFile),
       ).thenAnswer((_) async => uploadedUrl);
-      when(
-        () => mockProfileRepo.updateProfile(updated),
-      ).thenAnswer((_) async => updated);
+      when(() => mockProfileRepo.updateProfile(updated))
+          .thenAnswer((_) async => updated);
       when(
         () => mockAuthService.updateAuthProfile(
           displayName: updated.displayName,
@@ -774,9 +749,8 @@ void main() {
           photoUrl: uploadedUrl,
         ),
       ).thenThrow(authException);
-      when(
-        () => mockProfileRepo.updateProfile(testProfile),
-      ).thenThrow(serverRollbackException);
+      when(() => mockProfileRepo.updateProfile(testProfile))
+          .thenThrow(serverRollbackException);
 
       await container
           .read(profileProvider.notifier)
@@ -814,9 +788,8 @@ void main() {
         phone: '09012345678',
         avatarUrl: 'https://storage.googleapis.com/old_avatar.jpg',
       );
-      when(
-        () => mockProfileRepo.fetchProfile(),
-      ).thenAnswer((_) async => initialProfile);
+      when(() => mockProfileRepo.fetchProfile())
+          .thenAnswer((_) async => initialProfile);
 
       final container = createContainer(useAuth: true);
       final subscription = container.listen(profileProvider, (prev, next) {});
@@ -825,9 +798,8 @@ void main() {
       final updated = initialProfile.copyWith(avatarUrl: '');
       final storageException = Exception('Storage delete failed');
 
-      when(
-        () => mockProfileRepo.updateProfile(updated),
-      ).thenAnswer((_) async => updated);
+      when(() => mockProfileRepo.updateProfile(updated))
+          .thenAnswer((_) async => updated);
       when(
         () => mockAuthService.updateAuthProfile(
           displayName: updated.displayName,

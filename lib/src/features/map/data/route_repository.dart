@@ -23,12 +23,10 @@ abstract interface class RouteRepository {
 /// Google Routes API / プロキシサーバーを使用したルート計算リポジトリの実装クラス
 class RouteRepositoryImpl implements RouteRepository {
   /// コンストラクタ
-  const RouteRepositoryImpl({
-    required Dio dio,
-    String directionsApiUrl =
-        'http://localhost:5001/flutter-sample-local/us-central1/computeRoutesProxy',
-  }) : _dio = dio,
-       _directionsApiUrl = directionsApiUrl;
+  const new({
+    required this._dio,
+    this._directionsApiUrl = 'http://localhost:5001/flutter-sample-local/us-central1/computeRoutesProxy',
+  });
 
   final Dio _dio;
   final String _directionsApiUrl;
@@ -221,7 +219,7 @@ class MockRouteRepository implements RouteRepository {
 /// ルートAPI呼び出し時の例外クラス
 class RouteApiException implements Exception {
   /// コンストラクタ
-  const RouteApiException(this.message);
+  const new(this.message);
 
   /// エラーメッセージ
   final String message;

@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// メモ一覧の読み込み中に表示する骨組み（Shimmer）リスト
 class MemoListShimmer extends StatelessWidget {
   /// コンストラクタ
-  const MemoListShimmer({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +34,7 @@ class MemoListShimmer extends StatelessWidget {
 /// メモカードの形を模した1枚の骨組み（Shimmer）部品
 class MemoCardShimmer extends StatelessWidget {
   /// コンストラクタ
-  const MemoCardShimmer({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

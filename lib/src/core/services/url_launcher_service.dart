@@ -7,7 +7,7 @@ part 'url_launcher_service.g.dart';
 /// URL起動を担当するサービスクラス
 class UrlLauncherService {
   /// コンストラクタ
-  const UrlLauncherService({required this.lockSuppressionRunner});
+  const new({required this.lockSuppressionRunner});
 
   /// アプリ復帰時の誤ロック防止用ランナー
   final LockSuppressionRunner lockSuppressionRunner;

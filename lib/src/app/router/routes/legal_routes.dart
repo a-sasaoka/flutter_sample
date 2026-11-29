@@ -4,7 +4,7 @@ part of '../app_router.dart';
 @TypedGoRoute<TermsRoute>(path: '/terms')
 class TermsRoute extends GoRouteData with $TermsRoute {
   /// コンストラクタ
-  const TermsRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -16,7 +16,7 @@ class TermsRoute extends GoRouteData with $TermsRoute {
 @TypedGoRoute<PrivacyPolicyRoute>(path: '/privacy')
 class PrivacyPolicyRoute extends GoRouteData with $PrivacyPolicyRoute {
   /// コンストラクタ
-  const PrivacyPolicyRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {

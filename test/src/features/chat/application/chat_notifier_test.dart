@@ -199,14 +199,14 @@ class FakeUuid extends Fake implements Uuid {
 }
 
 class HandleCall {
-  const HandleCall({required this.exception, this.stackTrace});
+  const new({required this.exception, this.stackTrace});
 
   final Object exception;
   final StackTrace? stackTrace;
 }
 
 class SpyTalker extends Talker {
-  SpyTalker() : super(settings: TalkerSettings(enabled: false));
+  new() : super(settings: TalkerSettings(enabled: false));
 
   final List<HandleCall> handleCalls = [];
 
@@ -399,9 +399,8 @@ void main() {
         // 1回目を await せずに実行
         final future1 = notifier.sendMessageStream('1回目のStream');
 
-        check(
-          container.read(chatProvider).isGenerating,
-        ).equals(true); // 生成中になっていること
+        check(container.read(chatProvider).isGenerating)
+            .equals(true); // 生成中になっていること
 
         // 瞬時に2回目を実行（ブロックされるはず）
         final future2 = notifier.sendMessageStream('2回目のStream');
@@ -429,13 +428,11 @@ void main() {
 
           check(state.messages.length).equals(2);
           check(state.messages.last).isA<ChatMessageError>();
-          check(
-            state.messages.last.toString(),
-          ).contains('ChatEmptyResponseException');
+          check(state.messages.last.toString())
+              .contains('ChatEmptyResponseException');
           check(spyTalker.handleCalls).length.equals(1);
-          check(
-            spyTalker.handleCalls.first.exception,
-          ).isA<ChatEmptyResponseException>();
+          check(spyTalker.handleCalls.first.exception)
+              .isA<ChatEmptyResponseException>();
           check(spyTalker.handleCalls.first.stackTrace).isNotNull();
         },
       );
@@ -535,15 +532,13 @@ void main() {
 
             final aiMessage = state.messages[2];
             check(aiMessage).isA<ChatMessageAi>();
-            check(
-              (aiMessage as ChatMessageAi).text,
-            ).equals('メモに「牛乳を買う」を追加しました！');
+            check((aiMessage as ChatMessageAi).text)
+                .equals('メモに「牛乳を買う」を追加しました！');
 
             // リポジトリへの呼び出し検証
             check(fakeDispatcher.executeCallCount).equals(1);
-            check(
-              fakeDispatcher.lastExecutedName,
-            ).equals(ChatActionNames.createMemo);
+            check(fakeDispatcher.lastExecutedName)
+                .equals(ChatActionNames.createMemo);
             check(fakeRepo.sendFunctionResponseStreamCallCount).equals(1);
             check(fakeRepo.lastFunctionName).equals(ChatActionNames.createMemo);
             check(fakeRepo.lastFunctionId).equals('call-1');
@@ -823,9 +818,8 @@ void main() {
           check(state.messages.length).equals(2);
           check(state.messages[0]).isA<ChatMessageUser>();
           check(state.messages[1]).isA<ChatMessageAi>();
-          check(
-            (state.messages[1] as ChatMessageAi).text,
-          ).equals('未知のツールを実行しました');
+          check((state.messages[1] as ChatMessageAi).text)
+              .equals('未知のツールを実行しました');
         });
 
         test('異常系: ツール実行が失敗（status: error）した場合、isError: true となること', () async {
@@ -986,13 +980,11 @@ void main() {
           // 3. sendFunctionResponseStream に2つのレスポンスがまとめて渡されたこと
           check(fakeRepo.sendFunctionResponseStreamCallCount).equals(1);
           check(fakeRepo.lastFunctionResponses?.length).equals(2);
-          check(
-            fakeRepo.lastFunctionResponses?[0].name,
-          ).equals(ChatActionNames.createMemo);
+          check(fakeRepo.lastFunctionResponses?[0].name)
+              .equals(ChatActionNames.createMemo);
           check(fakeRepo.lastFunctionResponses?[0].id).equals('call_memo');
-          check(
-            fakeRepo.lastFunctionResponses?[1].name,
-          ).equals(ChatActionNames.changeThemeMode);
+          check(fakeRepo.lastFunctionResponses?[1].name)
+              .equals(ChatActionNames.changeThemeMode);
           check(fakeRepo.lastFunctionResponses?[1].id).equals('call_theme');
         });
 

@@ -3,7 +3,7 @@ part of '../app_router.dart';
 /// 📊 グラフ入力画面ルート
 class ChartInputRoute extends GoRouteData with $ChartInputRoute {
   /// コンストラクタ
-  const ChartInputRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -14,7 +14,7 @@ class ChartInputRoute extends GoRouteData with $ChartInputRoute {
 /// 📈 グラフ表示画面ルート
 class ChartDisplayRoute extends GoRouteData with $ChartDisplayRoute {
   /// コンストラクタ
-  const ChartDisplayRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -25,7 +25,7 @@ class ChartDisplayRoute extends GoRouteData with $ChartDisplayRoute {
 /// 📉 売上推移チャート画面ルート
 class SalesChartRoute extends GoRouteData with $SalesChartRoute {
   /// コンストラクタ
-  const SalesChartRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -36,7 +36,7 @@ class SalesChartRoute extends GoRouteData with $SalesChartRoute {
 /// 📊 グラフタブのブランチデータ
 class ChartBranch extends StatefulShellBranchData {
   /// コンストラクタ
-  const ChartBranch();
+  const new();
 }
 
 /// 📊 グラフタブのシェルブランチ定義

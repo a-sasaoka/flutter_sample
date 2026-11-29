@@ -10,8 +10,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // --- モッククラス ---
-class MockSharedPreferencesAsync extends Mock
-    implements SharedPreferencesAsync {}
+class MockSharedPreferencesAsync extends Mock implements SharedPreferencesAsync;
 
 void main() {
   late MockSharedPreferencesAsync mockPrefs;
@@ -56,9 +55,8 @@ void main() {
       // Arrange
       final tsMs = DateTime(2026, 5, 17, 9, 55).millisecondsSinceEpoch;
       final cacheData = jsonEncode({'timestamp': tsMs, 'data': testValue});
-      when(
-        () => mockPrefs.getString(testKey),
-      ).thenAnswer((_) async => cacheData);
+      when(() => mockPrefs.getString(testKey))
+          .thenAnswer((_) async => cacheData);
       final manager = container.read(cacheManagerProvider);
 
       // Act
@@ -73,9 +71,8 @@ void main() {
       // Arrange
       final tsMs = DateTime(2026, 5, 17, 9, 55).millisecondsSinceEpoch;
       final cacheData = jsonEncode({'timestamp': tsMs, 'data': testValue});
-      when(
-        () => mockPrefs.getString(testKey),
-      ).thenAnswer((_) async => cacheData);
+      when(() => mockPrefs.getString(testKey))
+          .thenAnswer((_) async => cacheData);
       final manager = container.read(cacheManagerProvider);
 
       // Act
@@ -90,9 +87,8 @@ void main() {
       // 10分以上前（現在 10:00 に対して 9:40）
       final tsMs = DateTime(2026, 5, 17, 9, 40).millisecondsSinceEpoch;
       final cacheData = jsonEncode({'timestamp': tsMs, 'data': testValue});
-      when(
-        () => mockPrefs.getString(testKey),
-      ).thenAnswer((_) async => cacheData);
+      when(() => mockPrefs.getString(testKey))
+          .thenAnswer((_) async => cacheData);
       when(() => mockPrefs.remove(testKey)).thenAnswer((_) async => {});
       final manager = container.read(cacheManagerProvider);
 
@@ -122,9 +118,8 @@ void main() {
       'getWithTimestamp: JSONパースエラーが発生した場合は削除して (null, null) を返すこと',
       () async {
         // Arrange
-        when(
-          () => mockPrefs.getString(testKey),
-        ).thenAnswer((_) async => '{ invalid }');
+        when(() => mockPrefs.getString(testKey))
+            .thenAnswer((_) async => '{ invalid }');
         when(() => mockPrefs.remove(testKey)).thenAnswer((_) async => {});
         final manager = container.read(cacheManagerProvider);
 

@@ -12,12 +12,12 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockPlacesRepository extends Mock implements PlacesRepository {}
+class MockPlacesRepository extends Mock implements PlacesRepository;
 
-class MockGeocodingRepository extends Mock implements GeocodingRepository {}
+class MockGeocodingRepository extends Mock implements GeocodingRepository;
 
 class HandleCall {
-  const HandleCall({required this.exception, this.stackTrace, this.msg});
+  const new({required this.exception, this.stackTrace, this.msg});
 
   final Object exception;
   final StackTrace? stackTrace;
@@ -25,7 +25,7 @@ class HandleCall {
 }
 
 class SpyTalker extends Talker {
-  SpyTalker() : super(settings: TalkerSettings(enabled: false));
+  new() : super(settings: TalkerSettings(enabled: false));
 
   final List<HandleCall> handleCalls = [];
   final List<String> infoLogs = [];
@@ -99,9 +99,8 @@ void main() {
         ),
       ];
 
-      when(
-        () => mockPlacesRepository.searchPlaces('東京駅'),
-      ).thenAnswer((_) async => sampleCandidates);
+      when(() => mockPlacesRepository.searchPlaces('東京駅'))
+          .thenAnswer((_) async => sampleCandidates);
 
       final container = createContainer()..listen(mapSearchProvider, (_, _) {});
 
@@ -121,9 +120,8 @@ void main() {
 
     test('Places API がエラーの時、GeocodingRepository に自動フォールバックして成功すること', () async {
       const placesError = PlacesApiException('Network Error', statusCode: 500);
-      when(
-        () => mockPlacesRepository.searchPlaces('東京タワー'),
-      ).thenThrow(placesError);
+      when(() => mockPlacesRepository.searchPlaces('東京タワー'))
+          .thenThrow(placesError);
 
       final fallbackCandidates = [
         const LocationCandidate(
@@ -132,9 +130,8 @@ void main() {
           name: '東京タワー',
         ),
       ];
-      when(
-        () => mockGeocodingRepository.locationCandidatesFromAddress('東京タワー'),
-      ).thenAnswer((_) async => fallbackCandidates);
+      when(() => mockGeocodingRepository.locationCandidatesFromAddress('東京タワー'))
+          .thenAnswer((_) async => fallbackCandidates);
 
       final container = createContainer()..listen(mapSearchProvider, (_, _) {});
 
@@ -151,15 +148,14 @@ void main() {
       check(spyTalker.handleCalls).length.equals(1);
       check(spyTalker.handleCalls.first.exception).equals(placesError);
       check(spyTalker.handleCalls.first.stackTrace).isNotNull();
-      check(
-        spyTalker.handleCalls.first.msg,
-      ).isNotNull().contains('Places API 検索でエラーが発生したため、 Geocoding にフォールバックします');
+      check(spyTalker.handleCalls.first.msg)
+          .isNotNull()
+          .contains('Places API 検索でエラーが発生したため、 Geocoding にフォールバックします');
     });
 
     test('Places API が空の時、GeocodingRepository にフォールバックして成功すること', () async {
-      when(
-        () => mockPlacesRepository.searchPlaces('東京タワー'),
-      ).thenAnswer((_) async => <LocationCandidate>[]);
+      when(() => mockPlacesRepository.searchPlaces('東京タワー'))
+          .thenAnswer((_) async => <LocationCandidate>[]);
 
       final fallbackCandidates = [
         const LocationCandidate(
@@ -168,9 +164,8 @@ void main() {
           name: '東京タワー',
         ),
       ];
-      when(
-        () => mockGeocodingRepository.locationCandidatesFromAddress('東京タワー'),
-      ).thenAnswer((_) async => fallbackCandidates);
+      when(() => mockGeocodingRepository.locationCandidatesFromAddress('東京タワー'))
+          .thenAnswer((_) async => fallbackCandidates);
 
       final container = createContainer()..listen(mapSearchProvider, (_, _) {});
 
@@ -190,9 +185,8 @@ void main() {
     });
 
     test('Places と Geocoding の両方で該当件数なしの場合、empty 状態に遷移すること', () async {
-      when(
-        () => mockPlacesRepository.searchPlaces('存在しない場所XYZ'),
-      ).thenAnswer((_) async => <LocationCandidate>[]);
+      when(() => mockPlacesRepository.searchPlaces('存在しない場所XYZ'))
+          .thenAnswer((_) async => <LocationCandidate>[]);
 
       when(
         () =>
@@ -211,9 +205,8 @@ void main() {
     });
 
     test('フォールバック先の Geocoding で例外発生時、error 状態に遷移すること', () async {
-      when(
-        () => mockPlacesRepository.searchPlaces('エラークエリ'),
-      ).thenAnswer((_) async => <LocationCandidate>[]);
+      when(() => mockPlacesRepository.searchPlaces('エラークエリ'))
+          .thenAnswer((_) async => <LocationCandidate>[]);
 
       final geocodingError = Exception('Geocoding Failed');
       when(
@@ -241,9 +234,8 @@ void main() {
         ),
       ];
 
-      when(
-        () => mockPlacesRepository.searchPlaces('東京駅'),
-      ).thenAnswer((_) async => sampleCandidates);
+      when(() => mockPlacesRepository.searchPlaces('東京駅'))
+          .thenAnswer((_) async => sampleCandidates);
 
       final container = createContainer()..listen(mapSearchProvider, (_, _) {});
 
@@ -275,13 +267,11 @@ void main() {
       final completer1 = Completer<List<LocationCandidate>>();
       final completer2 = Completer<List<LocationCandidate>>();
 
-      when(
-        () => mockPlacesRepository.searchPlaces('東京駅'),
-      ).thenAnswer((_) => completer1.future);
+      when(() => mockPlacesRepository.searchPlaces('東京駅'))
+          .thenAnswer((_) => completer1.future);
 
-      when(
-        () => mockPlacesRepository.searchPlaces('新宿駅'),
-      ).thenAnswer((_) => completer2.future);
+      when(() => mockPlacesRepository.searchPlaces('新宿駅'))
+          .thenAnswer((_) => completer2.future);
 
       final container = createContainer()..listen(mapSearchProvider, (_, _) {});
 
@@ -318,9 +308,8 @@ void main() {
 
       final completer = Completer<List<LocationCandidate>>();
 
-      when(
-        () => mockPlacesRepository.searchPlaces('東京駅'),
-      ).thenAnswer((_) => completer.future);
+      when(() => mockPlacesRepository.searchPlaces('東京駅'))
+          .thenAnswer((_) => completer.future);
 
       final container = createContainer()..listen(mapSearchProvider, (_, _) {});
 
@@ -340,9 +329,8 @@ void main() {
     test('Notifier が dispose された場合、非同期完了後の状態更新が行われないこと', () async {
       final completer = Completer<List<LocationCandidate>>();
 
-      when(
-        () => mockPlacesRepository.searchPlaces('東京駅'),
-      ).thenAnswer((_) => completer.future);
+      when(() => mockPlacesRepository.searchPlaces('東京駅'))
+          .thenAnswer((_) => completer.future);
 
       final container = ProviderContainer(
         overrides: [
@@ -375,9 +363,8 @@ void main() {
       () async {
         final completer = Completer<List<LocationCandidate>>();
 
-        when(
-          () => mockPlacesRepository.searchPlaces('東京駅'),
-        ).thenAnswer((_) => completer.future);
+        when(() => mockPlacesRepository.searchPlaces('東京駅'))
+            .thenAnswer((_) => completer.future);
 
         final container = ProviderContainer(
           overrides: [

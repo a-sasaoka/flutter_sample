@@ -1,7 +1,8 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/features/app_lock/application/app_lock_service.dart';
 import 'package:flutter_sample/src/features/app_lock/domain/app_lock_state.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_sample/src/features/app_lock/presentation/passcode_setup
 import 'package:flutter_sample/src/features/app_lock/presentation/widgets/pin_code_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   Widget createTestWidget({
@@ -64,16 +66,14 @@ void main() {
       await tester.pump();
       await tester.tap(find.widgetWithText(OutlinedButton, '2'));
       await tester.pump();
-      check(
-        tester.widget<PinCodeField>(find.byType(PinCodeField)).length,
-      ).equals(2);
+      check(tester.widget<PinCodeField>(find.byType(PinCodeField)).length)
+          .equals(2);
 
       // Backspaceを押す
       await tester.tap(find.byIcon(Icons.backspace_outlined));
       await tester.pump();
-      check(
-        tester.widget<PinCodeField>(find.byType(PinCodeField)).length,
-      ).equals(1);
+      check(tester.widget<PinCodeField>(find.byType(PinCodeField)).length)
+          .equals(1);
     });
 
     testWidgets('4桁テンキーを押すとドットが埋まり再確認表示へ切り替わり、Backspaceも動作する', (tester) async {
@@ -221,7 +221,7 @@ void main() {
 }
 
 class _TestAppLockService extends AppLockService {
-  _TestAppLockService(this._initialState, {this.canCheckBiometrics = true});
+  new(this._initialState, {this.canCheckBiometrics = true});
 
   final AppLockState _initialState;
   final bool canCheckBiometrics;

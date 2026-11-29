@@ -79,16 +79,13 @@ void main() {
         check(getCategory('bar')).equals(SpotCategory.restaurant);
 
         // sightseeing
-        check(
-          getCategory('tourist_attraction'),
-        ).equals(SpotCategory.sightseeing);
+        check(getCategory('tourist_attraction'))
+            .equals(SpotCategory.sightseeing);
         check(getCategory('museum')).equals(SpotCategory.sightseeing);
-        check(
-          getCategory('historical_landmark'),
-        ).equals(SpotCategory.sightseeing);
-        check(
-          getCategory('point_of_interest'),
-        ).equals(SpotCategory.sightseeing);
+        check(getCategory('historical_landmark'))
+            .equals(SpotCategory.sightseeing);
+        check(getCategory('point_of_interest'))
+            .equals(SpotCategory.sightseeing);
 
         // shopping
         check(getCategory('shopping_mall')).equals(SpotCategory.shopping);

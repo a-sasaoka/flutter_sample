@@ -98,7 +98,7 @@ String? detectImageMimeType(Uint8List bytes) {
 /// Gemini APIクライアントの実装
 class GeminiApiClient implements ChatApiClient {
   /// コンストラクタ
-  GeminiApiClient(this._session);
+  new(this._session);
   final ChatSession _session;
 
   /// テスト用にコンテンツ生成メソッドを公開

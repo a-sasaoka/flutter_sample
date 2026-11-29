@@ -1,16 +1,15 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/app/constants/storage_keys.dart';
 import 'package:flutter_sample/src/core/config/locale_provider.dart';
 import 'package:flutter_sample/src/core/storage/shared_preferences_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // SharedPreferencesAsyncのモック
-class MockSharedPreferencesAsync extends Mock
-    implements SharedPreferencesAsync {}
+class MockSharedPreferencesAsync extends Mock implements SharedPreferencesAsync;
 
 void main() {
   late MockSharedPreferencesAsync mockPrefs;
@@ -34,9 +33,8 @@ void main() {
   group('LocaleNotifier テスト', () {
     test('初期化時(build): 保存された言語がない場合は null を返すこと', () async {
       // Arrange: ストレージから取得した際に null が返るように設定
-      when(
-        () => mockPrefs.getString(SharedPrefKeys.localeCode),
-      ).thenAnswer((_) async => null);
+      when(() => mockPrefs.getString(SharedPrefKeys.localeCode))
+          .thenAnswer((_) async => null);
 
       final container = createContainer();
 
@@ -50,9 +48,8 @@ void main() {
 
     test('初期化時(build): "ja" が保存されている場合は Locale("ja") を返すこと', () async {
       // Arrange: ストレージに "ja" が保存されている状態をモック
-      when(
-        () => mockPrefs.getString(SharedPrefKeys.localeCode),
-      ).thenAnswer((_) async => 'ja');
+      when(() => mockPrefs.getString(SharedPrefKeys.localeCode))
+          .thenAnswer((_) async => 'ja');
 
       final container = createContainer();
 
@@ -66,13 +63,11 @@ void main() {
     test('setLocale("en"): 英語に変更するとストレージに保存され、状態が更新されること', () async {
       // Arrange
       // 1. build時の取得処理のモック（最初は未設定とする）
-      when(
-        () => mockPrefs.getString(SharedPrefKeys.localeCode),
-      ).thenAnswer((_) async => null);
+      when(() => mockPrefs.getString(SharedPrefKeys.localeCode))
+          .thenAnswer((_) async => null);
       // 2. 保存処理(setString)のモック（何もせずに完了する）
-      when(
-        () => mockPrefs.setString(SharedPrefKeys.localeCode, 'en'),
-      ).thenAnswer((_) async {});
+      when(() => mockPrefs.setString(SharedPrefKeys.localeCode, 'en'))
+          .thenAnswer((_) async {});
 
       final container = createContainer();
 
@@ -89,21 +84,18 @@ void main() {
       check(currentState).equals(const Locale('en'));
 
       // ストレージに保存するメソッドが正しく呼ばれたこと
-      verify(
-        () => mockPrefs.setString(SharedPrefKeys.localeCode, 'en'),
-      ).called(1);
+      verify(() => mockPrefs.setString(SharedPrefKeys.localeCode, 'en'))
+          .called(1);
     });
 
     test('setLocale(null): nullを渡すとストレージから削除され、状態がnullに戻ること', () async {
       // Arrange
       // 1. build時は "ja" が設定されていたとする
-      when(
-        () => mockPrefs.getString(SharedPrefKeys.localeCode),
-      ).thenAnswer((_) async => 'ja');
+      when(() => mockPrefs.getString(SharedPrefKeys.localeCode))
+          .thenAnswer((_) async => 'ja');
       // 2. 削除処理(remove)のモック
-      when(
-        () => mockPrefs.remove(SharedPrefKeys.localeCode),
-      ).thenAnswer((_) async {});
+      when(() => mockPrefs.remove(SharedPrefKeys.localeCode))
+          .thenAnswer((_) async {});
 
       final container = createContainer();
       await container.read(localeProvider.future);

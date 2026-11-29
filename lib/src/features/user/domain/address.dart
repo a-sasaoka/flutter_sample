@@ -7,13 +7,12 @@ part 'address.g.dart';
 @freezed
 sealed class Address with _$Address {
   /// 住所モデルのファクトリコンストラクタ
-  const factory Address({
+  const factory({
     required String city,
     required String street,
     required String suite,
   }) = _Address;
 
   /// JSONからAddressオブジェクトを生成するファクトリコンストラクタ
-  factory Address.fromJson(Map<String, dynamic> json) =>
-      _$AddressFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$AddressFromJson(json);
 }

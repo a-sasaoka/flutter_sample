@@ -2,11 +2,12 @@
 import 'dart:async';
 
 import 'package:checks/checks.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/src/app/router/app_router.dart';
 import 'package:flutter_sample/src/app/router/main_shell_screen.dart';
 import 'package:flutter_sample/src/core/analytics/analytics_service.dart';
@@ -61,20 +62,21 @@ import 'package:flutter_sample/src/features/user/presentation/user_list_screen.d
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 import '../../core/widgets/widgets_test_helper.dart';
 
-class MockFirebaseAnalytics extends Mock implements FirebaseAnalytics {}
+class MockFirebaseAnalytics extends Mock implements FirebaseAnalytics;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
-class MockGoRouterState extends Mock implements GoRouterState {}
+class MockGoRouterState extends Mock implements GoRouterState;
 
-class MockBuildContext extends Mock implements BuildContext {}
+class MockBuildContext extends Mock implements BuildContext;
 
-class MockUser extends Mock implements User {}
+class MockUser extends Mock implements User;
 
 class MockStatefulNavigationShell extends Mock
     implements StatefulNavigationShell {
@@ -83,15 +85,15 @@ class MockStatefulNavigationShell extends Mock
       super.toString();
 }
 
-class MockChatRepository extends Mock implements ChatRepository {}
+class MockChatRepository extends Mock implements ChatRepository;
 
-class MockMemoRepository extends Mock implements MemoRepository {}
+class MockMemoRepository extends Mock implements MemoRepository;
 
-class MockHomeWidgetService extends Mock implements HomeWidgetService {}
+class MockHomeWidgetService extends Mock implements HomeWidgetService;
 
 // --- SplashStateのフェイク定義 ---
 class FakeSplashState extends SplashState {
-  FakeSplashState({required this.initialValue});
+  new({required this.initialValue});
   final bool initialValue;
 
   @override
@@ -99,7 +101,7 @@ class FakeSplashState extends SplashState {
 }
 
 class _FakeAuthStateNotifier extends AuthStateNotifier {
-  _FakeAuthStateNotifier({required this.isLoggedIn});
+  new({required this.isLoggedIn});
   final bool isLoggedIn;
   @override
   Future<bool> build() async => isLoggedIn;
@@ -110,7 +112,7 @@ class _FakeAuthStateNotifier extends AuthStateNotifier {
 }
 
 class _FakeFirebaseAuthStateNotifier extends FirebaseAuthStateNotifier {
-  _FakeFirebaseAuthStateNotifier({required this.isLoggedIn, this.mockUser});
+  new({required this.isLoggedIn, this.mockUser});
   final bool isLoggedIn;
   final User? mockUser;
 
@@ -126,7 +128,7 @@ class _FakeFirebaseAuthStateNotifier extends FirebaseAuthStateNotifier {
 }
 
 class _FakeOnboardingNotifier extends OnboardingNotifier {
-  _FakeOnboardingNotifier({required this.completed});
+  new({required this.completed});
   final bool completed;
 
   @override
@@ -139,9 +141,7 @@ class _FakeOnboardingNotifier extends OnboardingNotifier {
 }
 
 class _FakeNotificationNotifier extends NotificationNotifier {
-  _FakeNotificationNotifier({
-    this.initialState = const NotificationState.data(),
-  });
+  new({this.initialState = const NotificationState.data()});
   final NotificationState initialState;
 
   @override
@@ -166,7 +166,7 @@ class _FakeNotificationNotifier extends NotificationNotifier {
 }
 
 class _FakeAppLockService extends AppLockService {
-  _FakeAppLockService([this._initialState = const AppLockState.disabled()]);
+  new([this._initialState = const AppLockState.disabled()]);
   final AppLockState _initialState;
 
   @override
@@ -192,12 +192,10 @@ void main() {
     mockMemoRepository = MockMemoRepository();
     mockHomeWidgetService = MockHomeWidgetService();
     widgetClickedController = StreamController<Uri?>.broadcast();
-    when(
-      () => mockHomeWidgetService.getInitiallyLaunchedUri(),
-    ).thenAnswer((_) async => null);
-    when(
-      () => mockHomeWidgetService.widgetClicked,
-    ).thenAnswer((_) => widgetClickedController.stream);
+    when(() => mockHomeWidgetService.getInitiallyLaunchedUri())
+        .thenAnswer((_) async => null);
+    when(() => mockHomeWidgetService.widgetClicked)
+        .thenAnswer((_) => widgetClickedController.stream);
     addTearDown(widgetClickedController.close);
     mockL10n = MockAppLocalizations();
 
@@ -214,9 +212,8 @@ void main() {
         syncUnsent: any(named: 'syncUnsent'),
       ),
     ).thenAnswer((_) async => <MemoModel>[]);
-    when(
-      () => mockMemoRepository.watchAllMemos(any()),
-    ).thenAnswer((_) => Stream.value(<MemoModel>[]));
+    when(() => mockMemoRepository.watchAllMemos(any()))
+        .thenAnswer((_) => Stream.value(<MemoModel>[]));
     when(
       () => mockMemoRepository.fetchAndMergeRemoteMemos(
         any(),
@@ -257,14 +254,12 @@ void main() {
     when(() => mockL10n.login).thenReturn('Login Button');
     when(() => mockL10n.loginButton).thenReturn('Login Button');
     // バリデーションメッセージのスタブ設定
-    when(
-      () => mockL10n.validationNotOnlyWhitespace,
-    ).thenReturn('Whitespace error');
+    when(() => mockL10n.validationNotOnlyWhitespace)
+        .thenReturn('Whitespace error');
     when(() => mockL10n.validationEmailRequired).thenReturn('Email required');
     when(() => mockL10n.validationEmailInvalid).thenReturn('Invalid email');
-    when(
-      () => mockL10n.validationPasswordRequired,
-    ).thenReturn('Password required');
+    when(() => mockL10n.validationPasswordRequired)
+        .thenReturn('Password required');
     when(() => mockL10n.validationPasswordMinLength(any())).thenAnswer(
       (invocation) =>
           'Password min length ${invocation.positionalArguments[0]}',
@@ -306,16 +301,13 @@ void main() {
     when(() => mockL10n.devRebuildTitle).thenReturn('Rebuild Demo');
     when(() => mockL10n.homeShareTitle).thenReturn('SNS Share');
     when(() => mockL10n.shareTitle).thenReturn('SNS Share');
-    when(
-      () => mockL10n.notificationBannerTitle,
-    ).thenReturn('Notification Banner Title');
-    when(
-      () => mockL10n.notificationBannerBody,
-    ).thenReturn('Notification Banner Body');
+    when(() => mockL10n.notificationBannerTitle)
+        .thenReturn('Notification Banner Title');
+    when(() => mockL10n.notificationBannerBody)
+        .thenReturn('Notification Banner Body');
     when(() => mockL10n.notificationBannerEnableButton).thenReturn('Enable');
-    when(
-      () => mockL10n.notificationBannerSettingsButton,
-    ).thenReturn('Settings');
+    when(() => mockL10n.notificationBannerSettingsButton)
+        .thenReturn('Settings');
     when(() => mockL10n.notificationBannerDismiss).thenReturn('Dismiss');
     when(() => mockL10n.chatTitle).thenReturn('Chat');
     when(() => mockL10n.memoTitle).thenReturn('Memo');
@@ -324,12 +316,10 @@ void main() {
     when(() => mockL10n.navMemos).thenReturn('Memo');
     when(() => mockL10n.navChart).thenReturn('Chart');
     when(() => mockL10n.navUsers).thenReturn('User');
-    when(
-      () => mockL10n.emailVerificationTitle,
-    ).thenReturn('Email Verification');
-    when(
-      () => mockL10n.emailVerificationDescription,
-    ).thenReturn('Verify Email');
+    when(() => mockL10n.emailVerificationTitle)
+        .thenReturn('Email Verification');
+    when(() => mockL10n.emailVerificationDescription)
+        .thenReturn('Verify Email');
     when(() => mockL10n.resendVerificationMail).thenReturn('Resend');
     when(() => mockL10n.emailVerificationWaiting).thenReturn('Waiting');
     when(() => mockL10n.checkVerificationStatus).thenReturn('Check Status');
@@ -342,9 +332,8 @@ void main() {
     when(() => mockL10n.chatCamera).thenReturn('Camera');
     when(() => mockL10n.chatGallery).thenReturn('Gallery');
     when(() => mockL10n.chatRemoveImage).thenReturn('Remove Image');
-    when(
-      () => mockL10n.chatDefaultPromptWithImage,
-    ).thenReturn('Please describe this image in detail');
+    when(() => mockL10n.chatDefaultPromptWithImage)
+        .thenReturn('Please describe this image in detail');
     when(() => mockL10n.memoSyncing).thenReturn('Syncing...');
     when(() => mockL10n.memoEmpty).thenReturn('No memos');
     when(() => mockL10n.memoSearchHint).thenReturn('Search memos');
@@ -359,9 +348,8 @@ void main() {
     when(() => mockL10n.memoSearchEmpty).thenReturn('No memos found');
     when(() => mockL10n.memoClearFilter).thenReturn('Clear Filter');
     when(() => mockL10n.userListTitle).thenReturn('User List');
-    when(
-      () => mockL10n.userListLastFetched(any()),
-    ).thenAnswer((inv) => 'Last Fetched: ${inv.positionalArguments[0]}');
+    when(() => mockL10n.userListLastFetched(any()))
+        .thenAnswer((inv) => 'Last Fetched: ${inv.positionalArguments[0]}');
     when(() => mockL10n.userListEmpty).thenReturn('No Users');
     when(() => mockL10n.userListFetchError).thenReturn('Fetch Error');
     when(() => mockL10n.userSearchHint).thenReturn('Search users...');
@@ -370,15 +358,13 @@ void main() {
     when(() => mockL10n.chartLine).thenReturn('Line Chart');
     when(() => mockL10n.chartBar).thenReturn('Bar Chart');
     when(() => mockL10n.chartPie).thenReturn('Pie Chart');
-    when(
-      () => mockL10n.chartDisplayTitle(any()),
-    ).thenAnswer((inv) => 'Display: ${inv.positionalArguments[0]}');
+    when(() => mockL10n.chartDisplayTitle(any()))
+        .thenAnswer((inv) => 'Display: ${inv.positionalArguments[0]}');
     when(() => mockL10n.chartNoData).thenReturn('No Chart Data');
     when(() => mockL10n.chartDataList).thenReturn('Chart Data List');
     when(() => mockL10n.notFoundTitle).thenReturn('Page Not Found');
-    when(
-      () => mockL10n.notFoundMessage,
-    ).thenReturn('The page could not be found.');
+    when(() => mockL10n.notFoundMessage)
+        .thenReturn('The page could not be found.');
     when(() => mockL10n.notFoundBackToHome).thenReturn('Back to Home');
     when(() => mockL10n.appTitle).thenReturn('Flutter Sample');
     when(() => mockL10n.memoAdd).thenReturn('Add Memo');
@@ -447,12 +433,10 @@ void main() {
               appLockState ?? const AppLockState.disabled(),
             ),
           ),
-        legalDocumentProvider(
-          LegalDocumentType.termsOfService,
-        ).overrideWith((ref) async => '# 利用規約'),
-        legalDocumentProvider(
-          LegalDocumentType.privacyPolicy,
-        ).overrideWith((ref) async => '# プライバシーポリシー'),
+        legalDocumentProvider(LegalDocumentType.termsOfService)
+            .overrideWith((ref) async => '# 利用規約'),
+        legalDocumentProvider(LegalDocumentType.privacyPolicy)
+            .overrideWith((ref) async => '# プライバシーポリシー'),
         featureFlagsProvider.overrideWithValue(const FeatureFlags()),
       ],
     )..listen(routerProvider, (_, _) {});
@@ -553,9 +537,9 @@ void main() {
       check(find.byType(FirebaseLoginScreen)).findsOne();
 
       // firebaseAuthStateProvider の状態を強制的に変更する
-      (container.read(firebaseAuthStateProvider.notifier)
-              as _FakeFirebaseAuthStateNotifier)
-          .changeState(mockUser);
+      (container.read(
+        firebaseAuthStateProvider.notifier,
+      ) as _FakeFirebaseAuthStateNotifier).changeState(mockUser);
 
       // 遷移が完了するまで待つ
       await tester.pumpAndSettle();
@@ -695,9 +679,8 @@ void main() {
     testWidgets('アプリ起動時にウィジェットタップ（コールドスタートURI）がある際、MemoScreenへ遷移すること', (
       tester,
     ) async {
-      when(
-        () => mockHomeWidgetService.getInitiallyLaunchedUri(),
-      ).thenAnswer((_) async => Uri.parse('sampleapp://memos'));
+      when(() => mockHomeWidgetService.getInitiallyLaunchedUri())
+          .thenAnswer((_) async => Uri.parse('sampleapp://memos'));
 
       final container = createContainer(isLoggedIn: true, useFirebase: false);
 
@@ -784,9 +767,8 @@ void main() {
     testWidgets(
       'アプリ起動時にスプラッシュ未完了かつウィジェットタップURIがある場合、スプラッシュ終了後にMemoScreenへ遷移すること',
       (tester) async {
-        when(
-          () => mockHomeWidgetService.getInitiallyLaunchedUri(),
-        ).thenAnswer((_) async => Uri.parse('sampleapp://memos'));
+        when(() => mockHomeWidgetService.getInitiallyLaunchedUri())
+            .thenAnswer((_) async => Uri.parse('sampleapp://memos'));
 
         final container = createContainer(
           isLoggedIn: true,
@@ -925,9 +907,9 @@ void main() {
       when(() => verifiedUser.tenantId).thenReturn(null);
       when(() => verifiedUser.refreshToken).thenReturn('dummy_token');
 
-      (container.read(firebaseAuthStateProvider.notifier)
-              as _FakeFirebaseAuthStateNotifier)
-          .changeState(verifiedUser);
+      (container.read(
+        firebaseAuthStateProvider.notifier,
+      ) as _FakeFirebaseAuthStateNotifier).changeState(verifiedUser);
 
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
@@ -947,9 +929,9 @@ void main() {
 
       check(find.byType(HomeScreen)).findsOne();
 
-      (container.read(firebaseAuthStateProvider.notifier)
-              as _FakeFirebaseAuthStateNotifier)
-          .changeState(null);
+      (container.read(
+        firebaseAuthStateProvider.notifier,
+      ) as _FakeFirebaseAuthStateNotifier).changeState(null);
 
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
@@ -1121,9 +1103,8 @@ void main() {
         MockGoRouterState(),
       );
       check(widget).isA<LegalDocumentScreen>();
-      check(
-        (widget as LegalDocumentScreen).type,
-      ).equals(LegalDocumentType.termsOfService);
+      check((widget as LegalDocumentScreen).type)
+          .equals(LegalDocumentType.termsOfService);
     });
 
     test(
@@ -1134,9 +1115,8 @@ void main() {
           MockGoRouterState(),
         );
         check(widget).isA<LegalDocumentScreen>();
-        check(
-          (widget as LegalDocumentScreen).type,
-        ).equals(LegalDocumentType.privacyPolicy);
+        check((widget as LegalDocumentScreen).type)
+            .equals(LegalDocumentType.privacyPolicy);
       },
     );
 
@@ -1367,21 +1347,16 @@ void main() {
       // 各タブが表示されていることの確認（NavigationBar内のテキストを検索）
       check(find.byType(NavigationBar)).findsOne();
       final navBar = find.byType(NavigationBar);
-      check(
-        find.descendant(of: navBar, matching: find.text(mockL10n.navHome)),
-      ).findsOne();
-      check(
-        find.descendant(of: navBar, matching: find.text(mockL10n.navChat)),
-      ).findsOne();
-      check(
-        find.descendant(of: navBar, matching: find.text(mockL10n.navMemos)),
-      ).findsOne();
-      check(
-        find.descendant(of: navBar, matching: find.text(mockL10n.navChart)),
-      ).findsOne();
-      check(
-        find.descendant(of: navBar, matching: find.text(mockL10n.navUsers)),
-      ).findsOne();
+      check(find.descendant(of: navBar, matching: find.text(mockL10n.navHome)))
+          .findsOne();
+      check(find.descendant(of: navBar, matching: find.text(mockL10n.navChat)))
+          .findsOne();
+      check(find.descendant(of: navBar, matching: find.text(mockL10n.navMemos)))
+          .findsOne();
+      check(find.descendant(of: navBar, matching: find.text(mockL10n.navChart)))
+          .findsOne();
+      check(find.descendant(of: navBar, matching: find.text(mockL10n.navUsers)))
+          .findsOne();
 
       // チャットタブ（インデックス1）をタップする
       await tester.tap(

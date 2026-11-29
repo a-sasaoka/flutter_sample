@@ -10,15 +10,12 @@ import 'package:version/version.dart';
 /// アップデートの要否判定を行うサービス
 class UpdateService {
   /// コンストラクタ
-  const UpdateService({
-    required FirebaseRemoteConfig remoteConfig,
-    required PackageInfo packageInfo,
-    required DateTime Function() getCurrentDateTime,
-    required Talker talker,
-  }) : _remoteConfig = remoteConfig,
-       _packageInfo = packageInfo,
-       _getCurrentDateTime = getCurrentDateTime,
-       _talker = talker;
+  const new({
+    required this._remoteConfig,
+    required this._packageInfo,
+    required this._getCurrentDateTime,
+    required this._talker,
+  });
 
   final FirebaseRemoteConfig _remoteConfig;
   final PackageInfo _packageInfo;

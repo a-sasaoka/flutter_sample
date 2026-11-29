@@ -227,14 +227,12 @@ void main() {
         ..registerActiveDeletion(entryId: 1, email: 'a@example.com')
         ..registerActiveDeletion(entryId: 2, userId: 'user-only');
 
-      check(
-        lock.hasOtherActiveDeletion(entryId: 1, email: 'a@example.com'),
-      ).equals(true);
+      check(lock.hasOtherActiveDeletion(entryId: 1, email: 'a@example.com'))
+          .equals(true);
 
       lock.unregisterActiveDeletion(2);
-      check(
-        lock.hasOtherActiveDeletion(entryId: 1, email: 'a@example.com'),
-      ).equals(false);
+      check(lock.hasOtherActiveDeletion(entryId: 1, email: 'a@example.com'))
+          .equals(false);
     });
 
     test('trackedEmailForAccessToken: 現在のアクセストークンと一致する場合のみ '
@@ -246,9 +244,8 @@ void main() {
         accessToken: 'opaque-a',
         email: 'a@example.com',
       );
-      check(
-        lock.trackedEmailForAccessToken('opaque-a'),
-      ).equals('a@example.com');
+      check(lock.trackedEmailForAccessToken('opaque-a'))
+          .equals('a@example.com');
       check(lock.trackedEmailForAccessToken('opaque-other')).isNull();
 
       lock.recordSignedOutSession();

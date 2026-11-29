@@ -7,7 +7,7 @@ part 'user_profile.g.dart';
 @freezed
 sealed class UserProfile with _$UserProfile {
   /// ファクトリコンストラクタ
-  const factory UserProfile({
+  const factory({
     /// 氏名
     required String name,
 
@@ -25,6 +25,5 @@ sealed class UserProfile with _$UserProfile {
   }) = _UserProfile;
 
   /// JSONからUserProfileオブジェクトを生成するファクトリコンストラクタ
-  factory UserProfile.fromJson(Map<String, dynamic> json) =>
-      _$UserProfileFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$UserProfileFromJson(json);
 }

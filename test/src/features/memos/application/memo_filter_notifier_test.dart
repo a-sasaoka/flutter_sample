@@ -40,9 +40,8 @@ void main() {
       container
           .read(memoFilterProvider.notifier)
           .toggleCategory(MemoCategory.work);
-      check(
-        container.read(memoFilterProvider).category,
-      ).equals(MemoCategory.work);
+      check(container.read(memoFilterProvider).category)
+          .equals(MemoCategory.work);
       check(container.read(memoFilterProvider).hasActiveFilter).equals(true);
 
       // 同じカテゴリを再度トグルすると選択解除（null）になること
@@ -56,9 +55,8 @@ void main() {
       container
           .read(memoFilterProvider.notifier)
           .setCategory(MemoCategory.idea);
-      check(
-        container.read(memoFilterProvider).category,
-      ).equals(MemoCategory.idea);
+      check(container.read(memoFilterProvider).category)
+          .equals(MemoCategory.idea);
     });
 
     test('toggleUnsyncedOnly と setUnsyncedOnly が正しく動作すること', () {
@@ -81,9 +79,8 @@ void main() {
       container
           .read(memoFilterProvider.notifier)
           .setSortOrder(MemoSortOrder.titleAsc);
-      check(
-        container.read(memoFilterProvider).sortOrder,
-      ).equals(MemoSortOrder.titleAsc);
+      check(container.read(memoFilterProvider).sortOrder)
+          .equals(MemoSortOrder.titleAsc);
     });
 
     test('resetFilter で全条件が初期値にリセットされること', () {

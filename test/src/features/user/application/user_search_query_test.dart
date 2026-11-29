@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockUserRepository extends Mock implements UserRepository {}
+class MockUserRepository extends Mock implements UserRepository;
 
 void main() {
   group('UserSearchQuery', () {
@@ -186,7 +186,7 @@ void main() {
 }
 
 class _AsyncUserNotifier extends UserNotifier {
-  _AsyncUserNotifier(this._future);
+  new(this._future);
   final Future<(List<UserModel>, DateTime?)> _future;
 
   @override
@@ -194,7 +194,7 @@ class _AsyncUserNotifier extends UserNotifier {
 }
 
 class _FakeUserNotifier extends UserNotifier {
-  _FakeUserNotifier(this._users, this._time);
+  new(this._users, this._time);
   final List<UserModel> _users;
   final DateTime _time;
 

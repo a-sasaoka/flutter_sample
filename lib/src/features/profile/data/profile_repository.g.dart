@@ -30,7 +30,7 @@ final class ProfileRepositoryProvider
         argument: null,
         retry: null,
         name: r'profileRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -58,4 +58,4 @@ final class ProfileRepositoryProvider
   }
 }
 
-String _$profileRepositoryHash() => r'bb04e984102c9f4379eb7de87fc6b3b293fc0153';
+String _$profileRepositoryHash() => r'2f4d362af1ae8add1f3ba129faa9319718295bc0';

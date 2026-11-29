@@ -1,8 +1,8 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/widgets/version_up_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../golden_test_helper.dart';
@@ -15,12 +15,10 @@ void main() {
     setUp(() {
       mockL10n = MockAppLocalizations();
       when(() => mockL10n.versionUpTitle).thenReturn('アップデートのお知らせ');
-      when(
-        () => mockL10n.versionUpMessageOptional,
-      ).thenReturn('新しいバージョンが利用可能です。アップデートしますか？');
-      when(
-        () => mockL10n.versionUpMessageMandatory,
-      ).thenReturn('アプリを利用するには最新バージョンへのアップデートが必要です。');
+      when(() => mockL10n.versionUpMessageOptional)
+          .thenReturn('新しいバージョンが利用可能です。アップデートしますか？');
+      when(() => mockL10n.versionUpMessageMandatory)
+          .thenReturn('アプリを利用するには最新バージョンへのアップデートが必要です。');
       when(() => mockL10n.versionUpCancel).thenReturn('後で');
       when(() => mockL10n.versionUpUpdate).thenReturn('更新');
     });

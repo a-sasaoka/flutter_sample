@@ -1,12 +1,14 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/src/core/config/app_theme.dart';
 import 'package:flutter_sample/src/features/auth/application/firebase_auth_state_notifier.dart';
 import 'package:flutter_sample/src/features/auth/data/firebase_auth_repository.dart';
 import 'package:flutter_sample/src/features/auth/presentation/firebase_email_verification_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'firebase_email_verification_screen_test.dart';
@@ -24,9 +26,8 @@ void main() {
 
       // 各翻訳テキストのダミー設定（モック）を定義します
       when(() => mockL10n.emailVerificationTitle).thenReturn('メール認証');
-      when(
-        () => mockL10n.emailVerificationDescription,
-      ).thenReturn('確認メールを送信しました。');
+      when(() => mockL10n.emailVerificationDescription)
+          .thenReturn('確認メールを送信しました。');
       when(() => mockL10n.resendVerificationMail).thenReturn('再送信する');
       when(() => mockL10n.emailVerificationWaiting).thenReturn('認証待ちです...');
       when(() => mockL10n.checkVerificationStatus).thenReturn('認証を完了したか確認する');
@@ -34,9 +35,8 @@ void main() {
       when(() => mockL10n.close).thenReturn('閉じる');
       when(() => mockL10n.login).thenReturn('ログイン');
       when(() => mockL10n.logout).thenReturn('ログアウトして戻る');
-      when(
-        () => mockL10n.resendVerificationMailSuccess,
-      ).thenReturn('確認メールを再送信しました');
+      when(() => mockL10n.resendVerificationMailSuccess)
+          .thenReturn('確認メールを再送信しました');
 
       when(() => mockUser.emailVerified).thenReturn(false);
       when(() => mockAuthRepo.sendEmailVerification()).thenAnswer((_) async {});

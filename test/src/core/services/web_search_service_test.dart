@@ -10,9 +10,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockDio extends Mock implements Dio {}
+class MockDio extends Mock implements Dio;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 void main() {
   late MockDio mockDio;
@@ -41,9 +41,8 @@ void main() {
 
       check(map[SearchWebActionKeys.title]).equals('Flutter');
       check(map[SearchWebActionKeys.snippet]).equals('Googleが開発したUI SDK');
-      check(
-        map[SearchWebActionKeys.url],
-      ).equals('https://ja.wikipedia.org/wiki/Flutter');
+      check(map[SearchWebActionKeys.url])
+          .equals('https://ja.wikipedia.org/wiki/Flutter');
     });
   });
 

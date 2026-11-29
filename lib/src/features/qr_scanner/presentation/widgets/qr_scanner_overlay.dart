@@ -1,13 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// QRコードスキャン用のオーバーレイ（枠外を暗くし、四角いガイドを描画）
 class QrScannerOverlay extends StatelessWidget {
   /// コンストラクタ
-  const QrScannerOverlay({
-    super.key,
-    this.scanWindowSize = const Size(260, 260),
-  });
+  const new({super.key, this.scanWindowSize = const Size(260, 260)});
 
   /// スキャン枠のサイズ
   final Size scanWindowSize;
@@ -59,10 +56,7 @@ class QrScannerOverlay extends StatelessWidget {
 }
 
 class _QrScannerOverlayPainter extends CustomPainter {
-  const _QrScannerOverlayPainter({
-    required this.scanWindowSize,
-    required this.borderColor,
-  });
+  const new({required this.scanWindowSize, required this.borderColor});
 
   final Size scanWindowSize;
   final Color borderColor;

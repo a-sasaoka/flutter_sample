@@ -3,7 +3,7 @@ part of '../app_router.dart';
 /// 🏠 ホーム画面ルート
 class HomeRoute extends GoRouteData with $HomeRoute {
   /// コンストラクタ
-  const HomeRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -14,7 +14,7 @@ class HomeRoute extends GoRouteData with $HomeRoute {
 /// ⚙️ 設定画面ルート
 class SettingsRoute extends GoRouteData with $SettingsRoute {
   /// コンストラクタ
-  const SettingsRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -25,7 +25,7 @@ class SettingsRoute extends GoRouteData with $SettingsRoute {
 /// 🔑 パスワードリセット画面ルート
 class ResetPasswordRoute extends GoRouteData with $ResetPasswordRoute {
   /// コンストラクタ
-  const ResetPasswordRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -36,7 +36,7 @@ class ResetPasswordRoute extends GoRouteData with $ResetPasswordRoute {
 /// 👤 プロフィール編集画面ルート
 class ProfileEditRoute extends GoRouteData with $ProfileEditRoute {
   /// コンストラクタ
-  const ProfileEditRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -47,7 +47,7 @@ class ProfileEditRoute extends GoRouteData with $ProfileEditRoute {
 /// 🗺️ 地図画面ルート
 class MapRoute extends GoRouteData with $MapRoute {
   /// コンストラクタ
-  const MapRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -58,7 +58,7 @@ class MapRoute extends GoRouteData with $MapRoute {
 /// 📷 QRコードリーダー画面ルート
 class QrScannerRoute extends GoRouteData with $QrScannerRoute {
   /// コンストラクタ
-  const QrScannerRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -69,7 +69,7 @@ class QrScannerRoute extends GoRouteData with $QrScannerRoute {
 /// 📜 QRコードスキャン履歴画面ルート
 class QrScannerHistoryRoute extends GoRouteData with $QrScannerHistoryRoute {
   /// コンストラクタ
-  const QrScannerHistoryRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -80,7 +80,7 @@ class QrScannerHistoryRoute extends GoRouteData with $QrScannerHistoryRoute {
 /// 🏠 ホームタブのブランチデータ
 class HomeBranch extends StatefulShellBranchData {
   /// コンストラクタ
-  const HomeBranch();
+  const new();
 }
 
 /// 🏠 ホームタブのシェルブランチ定義

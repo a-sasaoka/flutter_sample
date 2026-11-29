@@ -8,7 +8,7 @@ part 'memo_filter_state.freezed.dart';
 @freezed
 sealed class MemoFilterState with _$MemoFilterState {
   /// コンストラクタ
-  const factory MemoFilterState({
+  const factory({
     @Default('') String query,
     MemoCategory? category,
     @Default(false) bool unsyncedOnly,
@@ -16,7 +16,7 @@ sealed class MemoFilterState with _$MemoFilterState {
     @Default(0) int resetCount,
   }) = _MemoFilterState;
 
-  const MemoFilterState._();
+  const new _();
 
   /// 検索キーワードまたは絞り込み条件が適用されているかどうか
   bool get hasActiveFilter =>

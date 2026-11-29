@@ -12,11 +12,11 @@ part 'firebase_auth_repository.g.dart';
 
 // coverage:ignore-start
 /// Firebase Authenticationのインスタンスを返す
-@riverpod
+@Riverpod(keepAlive: true)
 FirebaseAuth firebaseAuth(Ref ref) => FirebaseAuth.instance;
 
 /// Google Sign Inのインスタンスを返す
-@riverpod
+@Riverpod(keepAlive: true)
 GoogleSignIn googleSignIn(Ref ref) => GoogleSignIn.instance;
 // coverage:ignore-end
 
@@ -29,7 +29,7 @@ Stream<User?> authStateChanges(Ref ref) {
 }
 
 /// Firebase Authenticationを使用した認証リポジトリ
-@riverpod
+@Riverpod(keepAlive: true)
 FirebaseAuthRepository firebaseAuthRepository(Ref ref) {
   return FirebaseAuthRepository(
     firebaseAuth: ref.watch(firebaseAuthProvider),
@@ -41,13 +41,11 @@ FirebaseAuthRepository firebaseAuthRepository(Ref ref) {
 /// Firebase Authenticationを使用した認証リポジトリの実装クラス
 class FirebaseAuthRepository {
   /// コンストラクタ
-  FirebaseAuthRepository({
-    required FirebaseAuth firebaseAuth,
-    required GoogleSignIn googleSignIn,
-    required Talker talker,
-  }) : _firebaseAuth = firebaseAuth,
-       _googleSignIn = googleSignIn,
-       _talker = talker;
+  new({
+    required this._firebaseAuth,
+    required this._googleSignIn,
+    required this._talker,
+  });
 
   final FirebaseAuth _firebaseAuth;
   final GoogleSignIn _googleSignIn;

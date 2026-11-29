@@ -2,8 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/config/app_theme.dart';
 import 'package:flutter_sample/src/features/profile/application/profile_notifier.dart';
@@ -11,11 +12,12 @@ import 'package:flutter_sample/src/features/profile/domain/user_profile.dart';
 import 'package:flutter_sample/src/features/profile/presentation/profile_edit_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 // 💡 画面の状態を直接制御するため、ゴールデンテスト用のモックNotifierを定義します。
 // これにより、Firebase Authや通信などの外部依存関係を完全にシャットアウトし、UIの検証に専念できます。
 class GoldenProfileNotifier extends Profile {
-  GoldenProfileNotifier(this._state);
+  new(this._state);
   final AsyncValue<UserProfile> _state;
 
   @override

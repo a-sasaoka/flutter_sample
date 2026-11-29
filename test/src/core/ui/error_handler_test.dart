@@ -1,7 +1,6 @@
 import 'package:checks/checks.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/exceptions/app_exception.dart';
@@ -10,14 +9,15 @@ import 'package:flutter_sample/src/core/exceptions/reauth_exception.dart';
 import 'package:flutter_sample/src/core/ui/error_handler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 // --- モックとデリゲートの定義 ---
-class MockAppLocalizations extends Mock implements AppLocalizations {}
+class MockAppLocalizations extends Mock implements AppLocalizations;
 
 class _MockLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {
-  const _MockLocalizationsDelegate(this.mock);
+  const new(this.mock);
   final MockAppLocalizations mock;
   @override
   bool isSupported(Locale locale) => true;
@@ -37,9 +37,8 @@ void main() {
     when(() => mockL10n.errorTimeout).thenReturn('errorTimeout');
     when(() => mockL10n.errorUnknown).thenReturn('errorUnknown');
     when(() => mockL10n.errorServer).thenReturn('errorServer');
-    when(
-      () => mockL10n.errorUnauthenticated,
-    ).thenReturn('errorUnauthenticated');
+    when(() => mockL10n.errorUnauthenticated)
+        .thenReturn('errorUnauthenticated');
     when(() => mockL10n.errorUnauthorized).thenReturn('errorUnauthorized');
     when(() => mockL10n.errorDataParse).thenReturn('errorDataParse');
     when(() => mockL10n.errorDatabase).thenReturn('errorDatabase');
@@ -48,24 +47,19 @@ void main() {
     when(() => mockL10n.errorInvalidEmail).thenReturn('errorInvalidEmail');
     when(() => mockL10n.errorUserDisabled).thenReturn('errorUserDisabled');
     when(() => mockL10n.errorLoginFailed).thenReturn('errorLoginFailed');
-    when(
-      () => mockL10n.errorEmailAlreadyInUse,
-    ).thenReturn('errorEmailAlreadyInUse');
+    when(() => mockL10n.errorEmailAlreadyInUse)
+        .thenReturn('errorEmailAlreadyInUse');
     when(() => mockL10n.errorWeakPassword).thenReturn('errorWeakPassword');
-    when(
-      () => mockL10n.errorRequiresRecentLogin,
-    ).thenReturn('errorRequiresRecentLogin');
+    when(() => mockL10n.errorRequiresRecentLogin)
+        .thenReturn('errorRequiresRecentLogin');
     when(() => mockL10n.errorUserMismatch).thenReturn('errorUserMismatch');
     when(() => mockL10n.errorWrongPassword).thenReturn('errorWrongPassword');
-    when(
-      () => mockL10n.errorReauthInvalidCredential,
-    ).thenReturn('errorReauthInvalidCredential');
-    when(
-      () => mockL10n.errorTooManyRequests,
-    ).thenReturn('errorTooManyRequests');
-    when(
-      () => mockL10n.errorReauthCancelled,
-    ).thenReturn('errorReauthCancelled');
+    when(() => mockL10n.errorReauthInvalidCredential)
+        .thenReturn('errorReauthInvalidCredential');
+    when(() => mockL10n.errorTooManyRequests)
+        .thenReturn('errorTooManyRequests');
+    when(() => mockL10n.errorReauthCancelled)
+        .thenReturn('errorReauthCancelled');
     when(() => mockL10n.errorMissingEmail).thenReturn('errorMissingEmail');
     when(() => mockL10n.ok).thenReturn('ok');
     when(() => mockL10n.close).thenReturn('close');
@@ -124,9 +118,8 @@ void main() {
         tester,
         onBuild: (context) {
           // それぞれの Enum (型) に応じて正しい多言語化キーが返るか検証
-          check(
-            ErrorHandler.message(context, const AppException.network()),
-          ).equals('errorNetwork');
+          check(ErrorHandler.message(context, const AppException.network()))
+              .equals('errorNetwork');
           check(
             ErrorHandler.message(
               context,
@@ -139,27 +132,22 @@ void main() {
           check(
             ErrorHandler.message(context, const AppException.unauthorized()),
           ).equals('errorUnauthorized');
-          check(
-            ErrorHandler.message(context, const AppException.dataParse()),
-          ).equals('errorDataParse');
-          check(
-            ErrorHandler.message(context, const AppException.database()),
-          ).equals('errorDatabase');
+          check(ErrorHandler.message(context, const AppException.dataParse()))
+              .equals('errorDataParse');
+          check(ErrorHandler.message(context, const AppException.database()))
+              .equals('errorDatabase');
           check(
             ErrorHandler.message(
               context,
               const AppException.badRequest(statusCode: 400),
             ),
           ).equals('errorBadRequest (400)');
-          check(
-            ErrorHandler.message(context, const AppException.timeout()),
-          ).equals('errorTimeout');
-          check(
-            ErrorHandler.message(context, const AppException.cancel()),
-          ).equals('errorUnknown');
-          check(
-            ErrorHandler.message(context, const AppException.unknown()),
-          ).equals('errorUnknown');
+          check(ErrorHandler.message(context, const AppException.timeout()))
+              .equals('errorTimeout');
+          check(ErrorHandler.message(context, const AppException.cancel()))
+              .equals('errorUnknown');
+          check(ErrorHandler.message(context, const AppException.unknown()))
+              .equals('errorUnknown');
         },
       );
     });
@@ -282,9 +270,8 @@ void main() {
           check(
             ErrorHandler.message(context, const ReauthUserMismatchException()),
           ).equals('errorUserMismatch');
-          check(
-            ErrorHandler.message(context, const ReauthCancelledException()),
-          ).equals('errorReauthCancelled');
+          check(ErrorHandler.message(context, const ReauthCancelledException()))
+              .equals('errorReauthCancelled');
           check(
             ErrorHandler.message(
               context,

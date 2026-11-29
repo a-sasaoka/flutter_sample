@@ -20,13 +20,11 @@ CacheManager cacheManager(Ref ref) {
 /// キャッシュマネージャー
 class CacheManager {
   /// コンストラクタ
-  const CacheManager({
-    required SharedPreferencesAsync prefs,
-    required DateTime Function() getCurrentDateTime,
-    Duration cacheDuration = const Duration(minutes: 10),
-  }) : _prefs = prefs,
-       _getCurrentDateTime = getCurrentDateTime,
-       _cacheDuration = cacheDuration;
+  const new({
+    required this._prefs,
+    required this._getCurrentDateTime,
+    this._cacheDuration = const Duration(minutes: 10),
+  });
 
   final SharedPreferencesAsync _prefs;
   final DateTime Function() _getCurrentDateTime;

@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockQrScanHistoriesDao extends Mock implements QrScanHistoriesDao {}
+class MockQrScanHistoriesDao extends Mock implements QrScanHistoriesDao;
 
 void main() {
   group('QrScannerHistoryController', () {
@@ -33,9 +33,8 @@ void main() {
           QrScanHistory(id: 1, rawValue: 'https://example.com', scannedAt: now),
         ];
 
-        when(
-          () => mockDao.watchAllHistories(),
-        ).thenAnswer((_) => Stream.value(rawHistories));
+        when(() => mockDao.watchAllHistories())
+            .thenAnswer((_) => Stream.value(rawHistories));
 
         final subscription = container.listen(
           qrScannerHistoryControllerProvider,
@@ -59,9 +58,8 @@ void main() {
 
     test('deleteHistory で DAO の deleteHistory が呼ばれること', () async {
       when(() => mockDao.deleteHistory(1)).thenAnswer((_) async => 1);
-      when(
-        () => mockDao.watchAllHistories(),
-      ).thenAnswer((_) => Stream.value([]));
+      when(() => mockDao.watchAllHistories())
+          .thenAnswer((_) => Stream.value([]));
 
       final notifier = container.read(
         qrScannerHistoryControllerProvider.notifier,
@@ -73,9 +71,8 @@ void main() {
 
     test('deleteAllHistories で DAO の deleteAllHistories が呼ばれること', () async {
       when(() => mockDao.deleteAllHistories()).thenAnswer((_) async => 5);
-      when(
-        () => mockDao.watchAllHistories(),
-      ).thenAnswer((_) => Stream.value([]));
+      when(() => mockDao.watchAllHistories())
+          .thenAnswer((_) => Stream.value([]));
 
       final notifier = container.read(
         qrScannerHistoryControllerProvider.notifier,

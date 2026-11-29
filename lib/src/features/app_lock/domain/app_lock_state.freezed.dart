@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'app_lock_state.dart';
@@ -9,6 +9,7 @@ part of 'app_lock_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$AppLockState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLockState);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLockState);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AppLockState()';
+    return 'AppLockState()';
 }
 
 
@@ -197,7 +198,7 @@ class AppLockStateDisabled implements AppLockState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLockStateDisabled);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLockStateDisabled);
 }
 
 
@@ -206,7 +207,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AppLockState.disabled()';
+    return 'AppLockState.disabled()';
 }
 
 
@@ -229,7 +230,7 @@ class AppLockStateSetupRequired implements AppLockState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLockStateSetupRequired);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLockStateSetupRequired);
 }
 
 
@@ -238,7 +239,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AppLockState.setupRequired()';
+    return 'AppLockState.setupRequired()';
 }
 
 
@@ -266,16 +267,18 @@ $AppLockStateLockedCopyWith<AppLockStateLocked> get copyWith => _$AppLockStateLo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLockStateLocked&&(identical(other.isBiometricEnabled, isBiometricEnabled) || other.isBiometricEnabled == isBiometricEnabled));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLockStateLocked&&(identical(other.isBiometricEnabled, isBiometricEnabled) || other.isBiometricEnabled == isBiometricEnabled));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isBiometricEnabled);
+int get hashCode {
+    return Object.hash(runtimeType,isBiometricEnabled);
+}
 
 @override
 String toString() {
-  return 'AppLockState.locked(isBiometricEnabled: $isBiometricEnabled)';
+    return 'AppLockState.locked(isBiometricEnabled: $isBiometricEnabled)';
 }
 
 
@@ -332,16 +335,18 @@ $AppLockStateUnlockedCopyWith<AppLockStateUnlocked> get copyWith => _$AppLockSta
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLockStateUnlocked&&(identical(other.isBiometricEnabled, isBiometricEnabled) || other.isBiometricEnabled == isBiometricEnabled));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLockStateUnlocked&&(identical(other.isBiometricEnabled, isBiometricEnabled) || other.isBiometricEnabled == isBiometricEnabled));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isBiometricEnabled);
+int get hashCode {
+    return Object.hash(runtimeType,isBiometricEnabled);
+}
 
 @override
 String toString() {
-  return 'AppLockState.unlocked(isBiometricEnabled: $isBiometricEnabled)';
+    return 'AppLockState.unlocked(isBiometricEnabled: $isBiometricEnabled)';
 }
 
 

@@ -1,7 +1,8 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/config/env_config.dart';
 import 'package:flutter_sample/src/core/storage/image_cache_service.dart';
@@ -9,14 +10,15 @@ import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/dev_tools/presentation/image_cache_demo_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
-class MockImageCacheService extends Mock implements ImageCacheService {}
+class MockImageCacheService extends Mock implements ImageCacheService;
 
-class MockBaseCacheManager extends Mock implements BaseCacheManager {}
+class MockBaseCacheManager extends Mock implements BaseCacheManager;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -92,9 +94,8 @@ void main() {
       await tester.pumpAndSettle();
 
       check(find.text('画像キャッシュデモ').evaluate()).isNotEmpty();
-      check(
-        find.byKey(const Key('clear_image_cache_button')).evaluate(),
-      ).isNotEmpty();
+      check(find.byKey(const Key('clear_image_cache_button')).evaluate())
+          .isNotEmpty();
       check(find.text('標準（四角形）').evaluate()).isNotEmpty();
 
       await tester.dragUntilVisible(
@@ -143,9 +144,8 @@ void main() {
     });
 
     testWidgets('キャッシュクリア失敗時にエラーログが出力されエラースナックバーが表示されること', (tester) async {
-      when(
-        () => mockImageCacheService.clearCache(),
-      ).thenThrow(Exception('Disk IO error'));
+      when(() => mockImageCacheService.clearCache())
+          .thenThrow(Exception('Disk IO error'));
 
       await tester.pumpWidget(createWidget());
       await tester.pumpAndSettle();
@@ -162,9 +162,8 @@ void main() {
           'Failed to clear image cache',
         ),
       ).called(1);
-      check(
-        find.text('キャッシュのクリアに失敗しました: Exception: Disk IO error').evaluate(),
-      ).isNotEmpty();
+      check(find.text('キャッシュのクリアに失敗しました: Exception: Disk IO error').evaluate())
+          .isNotEmpty();
     });
 
     testWidgets('imageBaseUrl が空文字（未設定環境）の場合でも例外なく正常に描画されること', (tester) async {

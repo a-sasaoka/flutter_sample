@@ -12,12 +12,12 @@ import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 import 'package:uuid/uuid.dart';
 
-class MockFirebaseStorage extends Mock implements FirebaseStorage {}
+class MockFirebaseStorage extends Mock implements FirebaseStorage;
 
-class MockReference extends Mock implements Reference {}
+class MockReference extends Mock implements Reference;
 
 class FakeUploadTask extends Fake implements UploadTask {
-  FakeUploadTask(this._snapshot);
+  new(this._snapshot);
   final TaskSnapshot _snapshot;
 
   @override
@@ -29,13 +29,13 @@ class FakeUploadTask extends Fake implements UploadTask {
   }
 }
 
-class MockTaskSnapshot extends Mock implements TaskSnapshot {}
+class MockTaskSnapshot extends Mock implements TaskSnapshot;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
-class MockFile extends Mock implements File {}
+class MockFile extends Mock implements File;
 
-class MockUuid extends Mock implements Uuid {}
+class MockUuid extends Mock implements Uuid;
 
 void main() {
   late MockFirebaseStorage mockStorage;
@@ -90,13 +90,11 @@ void main() {
     const downloadUrl = 'https://firebasestorage.googleapis.com/avatar.jpg';
 
     test('uploadAvatar: 正常系 - アップロードが成功してダウンロードURLが返ること', () async {
-      when(
-        () => mockFileRef.putFile(mockFile, any()),
-      ).thenAnswer((_) => FakeUploadTask(mockTaskSnapshot));
+      when(() => mockFileRef.putFile(mockFile, any()))
+          .thenAnswer((_) => FakeUploadTask(mockTaskSnapshot));
       when(() => mockTaskSnapshot.ref).thenReturn(mockFileRef);
-      when(
-        () => mockFileRef.getDownloadURL(),
-      ).thenAnswer((_) async => downloadUrl);
+      when(() => mockFileRef.getDownloadURL())
+          .thenAnswer((_) async => downloadUrl);
 
       final result = await service.uploadAvatar(userId: userId, file: mockFile);
 
@@ -116,13 +114,11 @@ void main() {
           message: 'Permission denied',
         );
 
-        when(
-          () => mockFileRef.putFile(mockFile, any()),
-        ).thenThrow(firebaseException);
+        when(() => mockFileRef.putFile(mockFile, any()))
+            .thenThrow(firebaseException);
 
-        await check(
-          service.uploadAvatar(userId: userId, file: mockFile),
-        ).throws<AppException>();
+        await check(service.uploadAvatar(userId: userId, file: mockFile))
+            .throws<AppException>();
 
         verify(
           () => mockTalker.handle(
@@ -139,13 +135,11 @@ void main() {
       () async {
         final genericException = Exception('Unexpected error');
 
-        when(
-          () => mockFileRef.putFile(mockFile, any()),
-        ).thenThrow(genericException);
+        when(() => mockFileRef.putFile(mockFile, any()))
+            .thenThrow(genericException);
 
-        await check(
-          service.uploadAvatar(userId: userId, file: mockFile),
-        ).throws<AppException>();
+        await check(service.uploadAvatar(userId: userId, file: mockFile))
+            .throws<AppException>();
 
         verify(
           () => mockTalker.handle(
@@ -174,15 +168,13 @@ void main() {
     test('deleteAvatarByUrl: 正常系 - 前後に空白があるURLでもトリムして削除すること', () async {
       when(() => mockFileRef.delete()).thenAnswer((_) async {});
 
-      await check(
-        service.deleteAvatarByUrl(avatarUrl: '  $avatarUrl \n'),
-      ).completes();
+      await check(service.deleteAvatarByUrl(avatarUrl: '  $avatarUrl \n'))
+          .completes();
 
       verify(() => mockStorage.refFromURL(avatarUrl)).called(1);
       verify(() => mockFileRef.delete()).called(1);
-      verify(
-        () => mockTalker.debug('Deleting avatar image by URL: $avatarUrl'),
-      ).called(1);
+      verify(() => mockTalker.debug('Deleting avatar image by URL: $avatarUrl'))
+          .called(1);
     });
 
     test(
@@ -195,9 +187,8 @@ void main() {
 
         when(() => mockFileRef.delete()).thenThrow(notFoundException);
 
-        await check(
-          service.deleteAvatarByUrl(avatarUrl: avatarUrl),
-        ).completes();
+        await check(service.deleteAvatarByUrl(avatarUrl: avatarUrl))
+            .completes();
 
         verify(
           () => mockTalker.debug(
@@ -218,9 +209,8 @@ void main() {
 
         when(() => mockFileRef.delete()).thenThrow(firebaseException);
 
-        await check(
-          service.deleteAvatarByUrl(avatarUrl: avatarUrl),
-        ).throws<AppException>();
+        await check(service.deleteAvatarByUrl(avatarUrl: avatarUrl))
+            .throws<AppException>();
 
         verify(
           () => mockTalker.handle(
@@ -239,9 +229,8 @@ void main() {
 
         when(() => mockFileRef.delete()).thenThrow(genericException);
 
-        await check(
-          service.deleteAvatarByUrl(avatarUrl: avatarUrl),
-        ).throws<AppException>();
+        await check(service.deleteAvatarByUrl(avatarUrl: avatarUrl))
+            .throws<AppException>();
 
         verify(
           () => mockTalker.handle(
@@ -280,9 +269,8 @@ void main() {
         'refFromURL に頼らずバケット・オブジェクトパスから解決して削除すること', () async {
       when(() => mockStorage.bucket).thenReturn('demo-bucket');
       when(() => mockStorage.ref('a.jpg')).thenReturn(mockFileRef);
-      when(
-        () => mockStorage.ref('avatars/localhost.jpg'),
-      ).thenReturn(mockFileRef);
+      when(() => mockStorage.ref('avatars/localhost.jpg'))
+          .thenReturn(mockFileRef);
       when(() => mockFileRef.delete()).thenAnswer((_) async {});
 
       await check(
@@ -292,8 +280,7 @@ void main() {
       ).completes();
       await check(
         service.deleteAvatarByUrl(
-          avatarUrl:
-              'https://storage.googleapis.com/demo-bucket/avatars/localhost.jpg',
+          avatarUrl: 'https://storage.googleapis.com/demo-bucket/avatars/localhost.jpg',
         ),
       ).completes();
 
@@ -307,9 +294,8 @@ void main() {
         '別バケットの Cloud Storage URL も解析済みバケットから参照を構築して削除すること', () async {
       final otherBucketStorage = MockFirebaseStorage();
       when(() => mockStorage.bucket).thenReturn('default-bucket');
-      when(
-        () => otherBucketStorage.ref('avatars/localhost.jpg'),
-      ).thenReturn(mockFileRef);
+      when(() => otherBucketStorage.ref('avatars/localhost.jpg'))
+          .thenReturn(mockFileRef);
       when(() => mockFileRef.delete()).thenAnswer((_) async {});
 
       String? requestedBucket;
@@ -326,8 +312,7 @@ void main() {
 
       await check(
         crossBucketService.deleteAvatarByUrl(
-          avatarUrl:
-              'https://storage.cloud.google.com/other-bucket/avatars/localhost.jpg',
+          avatarUrl: 'https://storage.cloud.google.com/other-bucket/avatars/localhost.jpg',
         ),
       ).completes();
 

@@ -4,7 +4,7 @@ part of '../app_router.dart';
 @TypedGoRoute<OnboardingRoute>(path: '/onboarding')
 class OnboardingRoute extends GoRouteData with $OnboardingRoute {
   /// コンストラクタ
-  const OnboardingRoute();
+  const new();
 
   @override
   Widget build(BuildContext context, GoRouterState state) {

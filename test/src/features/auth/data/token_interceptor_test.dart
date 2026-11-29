@@ -15,15 +15,15 @@ import 'package:mocktail/mocktail.dart';
 
 // --- モッククラス群 ---
 
-class MockTokenStorage extends Mock implements TokenStorage {}
+class MockTokenStorage extends Mock implements TokenStorage;
 
-class MockDio extends Mock implements Dio {}
+class MockDio extends Mock implements Dio;
 
 class MockRequestInterceptorHandler extends Mock
-    implements RequestInterceptorHandler {}
+    implements RequestInterceptorHandler;
 
 class MockErrorInterceptorHandler extends Mock
-    implements ErrorInterceptorHandler {}
+    implements ErrorInterceptorHandler;
 
 // 関数をモック化するための抽象クラスを定義
 abstract class _MockTokenRefreshCallable {
@@ -31,15 +31,15 @@ abstract class _MockTokenRefreshCallable {
 }
 
 class MockTokenRefreshCallback extends Mock
-    implements _MockTokenRefreshCallable {}
+    implements _MockTokenRefreshCallable;
 
 // --- Fake群 ---
 
-class FakeRequestOptions extends Fake implements RequestOptions {}
+class FakeRequestOptions extends Fake implements RequestOptions;
 
-class FakeDioException extends Fake implements DioException {}
+class FakeDioException extends Fake implements DioException;
 
-class FakeResponse<T> extends Fake implements Response<T> {}
+class FakeResponse<T> extends Fake implements Response<T>;
 
 void main() {
   late MockTokenStorage mockStorage;
@@ -74,9 +74,8 @@ void main() {
 
   group('TokenInterceptor', () {
     test('onRequest: トークンがある場合、Authorizationヘッダーが付与されること', () async {
-      when(
-        () => mockStorage.getAccessToken(),
-      ).thenAnswer((_) async => 'valid_token');
+      when(() => mockStorage.getAccessToken())
+          .thenAnswer((_) async => 'valid_token');
 
       final interceptor = container.read(tokenInterceptorProvider);
       final handler = MockRequestInterceptorHandler();
@@ -101,9 +100,8 @@ void main() {
       // モック関数の振る舞いを定義
       when(() => mockRefreshToken.call(any())).thenAnswer((_) async => true);
 
-      when(
-        () => mockStorage.getAccessToken(),
-      ).thenAnswer((_) async => 'new_token');
+      when(() => mockStorage.getAccessToken())
+          .thenAnswer((_) async => 'new_token');
 
       final mockResponse = Response<dynamic>(
         requestOptions: options,
@@ -111,9 +109,8 @@ void main() {
         statusCode: 200,
       );
 
-      when(
-        () => mockBaseDio.fetch<dynamic>(any()),
-      ).thenAnswer((_) async => mockResponse);
+      when(() => mockBaseDio.fetch<dynamic>(any()))
+          .thenAnswer((_) async => mockResponse);
 
       await (interceptor as dynamic).onError(error401, handler);
 
@@ -147,9 +144,8 @@ void main() {
       );
 
       // リフレッシュ処理で例外を投げるように設定
-      when(
-        () => mockRefreshToken.call(any()),
-      ).thenThrow(Exception('Network unstable'));
+      when(() => mockRefreshToken.call(any()))
+          .thenThrow(Exception('Network unstable'));
 
       await (interceptor as dynamic).onError(error401, handler);
 
@@ -173,9 +169,8 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 100));
         return true;
       });
-      when(
-        () => mockStorage.getAccessToken(),
-      ).thenAnswer((_) async => 'new_token');
+      when(() => mockStorage.getAccessToken())
+          .thenAnswer((_) async => 'new_token');
       when(() => mockBaseDio.fetch<dynamic>(any())).thenAnswer(
         (_) async => Response(requestOptions: options, statusCode: 200),
       );
@@ -232,9 +227,8 @@ void main() {
     );
 
     when(() => mockRefreshToken.call(any())).thenAnswer((_) async => true);
-    when(
-      () => mockStorage.getAccessToken(),
-    ).thenAnswer((_) async => 'new_token');
+    when(() => mockStorage.getAccessToken())
+        .thenAnswer((_) async => 'new_token');
 
     final retryError = DioException(
       requestOptions: options,
@@ -254,17 +248,16 @@ void main() {
 
       // Riverpodは内部のエラーを ProviderException で包んで投げる仕様があるため、
       // エラーの文字列表現 (toString) の中に目的のメッセージが含まれているかを検証します。
-      check(
-        () => emptyContainer.read(tokenRefreshCallbackProvider),
-      ).legacyMatcher(
-        throwsA(
-          predicate(
-            (e) => e.toString().contains(
-              'Please override it in the ProviderScope of the App layer',
+      check(() => emptyContainer.read(tokenRefreshCallbackProvider))
+          .legacyMatcher(
+            throwsA(
+              predicate(
+                (e) => e.toString().contains(
+                  'Please override it in the ProviderScope of the App layer',
+                ),
+              ),
             ),
-          ),
-        ),
-      );
+          );
 
       emptyContainer.dispose();
     },
@@ -300,9 +293,8 @@ void main() {
       'onRequest: getAccessToken待機中に別ユーザーへ切り替わった場合、Authorizationを設定せず拒否すること',
       () async {
         var currentUserId = 'user-a';
-        when(
-          () => mockStorage.getUserId(),
-        ).thenAnswer((_) async => currentUserId);
+        when(() => mockStorage.getUserId())
+            .thenAnswer((_) async => currentUserId);
         when(() => mockStorage.getAccessToken()).thenAnswer((_) async {
           // getAccessToken 完了前に別ユーザーへ切り替わった状況を再現
           currentUserId = 'user-b';
@@ -321,9 +313,8 @@ void main() {
 
         verifyNever(() => handler.next(any()));
         final captured = verify(() => handler.reject(captureAny())).captured;
-        check(
-          (captured.single as DioException).type,
-        ).equals(DioExceptionType.cancel);
+        check((captured.single as DioException).type)
+            .equals(DioExceptionType.cancel);
         check(options.headers.containsKey('Authorization')).isFalse();
         check(authPin.authorizationHeader).isNull();
       },
@@ -346,9 +337,8 @@ void main() {
 
       verifyNever(() => handler.next(any()));
       final captured = verify(() => handler.reject(captureAny())).captured;
-      check(
-        (captured.single as DioException).type,
-      ).equals(DioExceptionType.cancel);
+      check((captured.single as DioException).type)
+          .equals(DioExceptionType.cancel);
     });
 
     test('onRequest: JWT内のsubがexpectedUserIdと異なる場合は拒否すること', () async {
@@ -358,9 +348,8 @@ void main() {
           'eyJzdWIiOiJ1c2VyLWIifQ.'
           'signature';
       when(() => mockStorage.getUserId()).thenAnswer((_) async => 'user-a');
-      when(
-        () => mockStorage.getAccessToken(),
-      ).thenAnswer((_) async => jwtForUserB);
+      when(() => mockStorage.getAccessToken())
+          .thenAnswer((_) async => jwtForUserB);
 
       final interceptor = container.read(tokenInterceptorProvider);
       final handler = MockRequestInterceptorHandler();
@@ -382,9 +371,8 @@ void main() {
       'onRequest: 既にauthorizationHeaderが固定済みの場合はストレージを再参照せず維持すること',
       () async {
         when(() => mockStorage.getUserId()).thenAnswer((_) async => 'user-b');
-        when(
-          () => mockStorage.getAccessToken(),
-        ).thenAnswer((_) async => 'token-b');
+        when(() => mockStorage.getAccessToken())
+            .thenAnswer((_) async => 'token-b');
 
         final interceptor = container.read(tokenInterceptorProvider);
         final handler = MockRequestInterceptorHandler();
@@ -427,9 +415,8 @@ void main() {
         verifyNever(() => mockRefreshToken.call(any()));
         verifyNever(() => mockStorage.getAccessToken());
         verifyNever(() => mockBaseDio.fetch<dynamic>(any()));
-        check(
-          options.headers['Authorization'],
-        ).equals('Bearer expired-token-a');
+        check(options.headers['Authorization'])
+            .equals('Bearer expired-token-a');
         verify(() => handler.next(error401)).called(1);
       },
     );
@@ -439,12 +426,10 @@ void main() {
       () async {
         var currentUserId = 'user-a';
         var currentToken = 'expired-token-a';
-        when(
-          () => mockStorage.getUserId(),
-        ).thenAnswer((_) async => currentUserId);
-        when(
-          () => mockStorage.getAccessToken(),
-        ).thenAnswer((_) async => currentToken);
+        when(() => mockStorage.getUserId())
+            .thenAnswer((_) async => currentUserId);
+        when(() => mockStorage.getAccessToken())
+            .thenAnswer((_) async => currentToken);
         when(() => mockRefreshToken.call('user-a')).thenAnswer((_) async {
           // リフレッシュ中にアカウントBへ切り替わる
           currentUserId = 'user-b';
@@ -470,9 +455,8 @@ void main() {
 
         verify(() => mockRefreshToken.call('user-a')).called(1);
         verifyNever(() => mockBaseDio.fetch<dynamic>(any()));
-        check(
-          options.headers['Authorization'],
-        ).equals('Bearer expired-token-a');
+        check(options.headers['Authorization'])
+            .equals('Bearer expired-token-a');
         check(authPin.authorizationHeader).equals('Bearer expired-token-a');
         verify(() => handler.next(error401)).called(1);
       },
@@ -481,9 +465,8 @@ void main() {
     test('onError: 401リフレッシュ中も同一ユーザーのままであれば新トークンを固定更新して再試行すること', () async {
       when(() => mockStorage.getUserId()).thenAnswer((_) async => 'user-a');
       when(() => mockRefreshToken.call('user-a')).thenAnswer((_) async => true);
-      when(
-        () => mockStorage.getAccessToken(),
-      ).thenAnswer((_) async => 'new-token-a');
+      when(() => mockStorage.getAccessToken())
+          .thenAnswer((_) async => 'new-token-a');
 
       final interceptor = container.read(tokenInterceptorProvider);
       final handler = MockErrorInterceptorHandler();
@@ -502,9 +485,8 @@ void main() {
         requestOptions: options,
         statusCode: 200,
       );
-      when(
-        () => mockBaseDio.fetch<dynamic>(any()),
-      ).thenAnswer((_) async => mockResponse);
+      when(() => mockBaseDio.fetch<dynamic>(any()))
+          .thenAnswer((_) async => mockResponse);
 
       await (interceptor as dynamic).onError(error401, handler);
 
@@ -523,9 +505,8 @@ void main() {
         refreshStarted.complete();
         return refreshGate.future;
       });
-      when(
-        () => mockStorage.getAccessToken(),
-      ).thenAnswer((_) async => 'new-token-a');
+      when(() => mockStorage.getAccessToken())
+          .thenAnswer((_) async => 'new-token-a');
       when(() => mockBaseDio.fetch<dynamic>(any())).thenAnswer(
         (invocation) async => Response<dynamic>(
           requestOptions:
@@ -565,27 +546,27 @@ void main() {
         ),
       );
 
-      final pinnedFuture =
-          (interceptor as dynamic).onError(pinnedError401, pinnedHandler)
-              as Future<void>;
+      final pinnedFuture = (interceptor as dynamic).onError(
+        pinnedError401,
+        pinnedHandler,
+      ) as Future<void>;
       await refreshStarted.future;
 
-      final unpinnedFuture =
-          (interceptor as dynamic).onError(unpinnedError401, unpinnedHandler)
-              as Future<void>;
+      final unpinnedFuture = (interceptor as dynamic).onError(
+        unpinnedError401,
+        unpinnedHandler,
+      ) as Future<void>;
       await Future<void>.delayed(Duration.zero);
 
       refreshGate.complete(true);
       await Future.wait<void>([pinnedFuture, unpinnedFuture]);
 
       verify(() => mockRefreshToken.call('user-a')).called(1);
-      check(
-        pinnedOptions.headers['Authorization'],
-      ).equals('Bearer new-token-a');
+      check(pinnedOptions.headers['Authorization'])
+          .equals('Bearer new-token-a');
       check(authPin.authorizationHeader).equals('Bearer new-token-a');
-      check(
-        unpinnedOptions.headers['Authorization'],
-      ).equals('Bearer new-token-a');
+      check(unpinnedOptions.headers['Authorization'])
+          .equals('Bearer new-token-a');
       verify(() => mockBaseDio.fetch<dynamic>(pinnedOptions)).called(1);
       verify(() => mockBaseDio.fetch<dynamic>(unpinnedOptions)).called(1);
       verify(() => pinnedHandler.resolve(any())).called(1);
@@ -601,9 +582,8 @@ void main() {
         refreshStarted.complete();
         return refreshGate.future;
       });
-      when(
-        () => mockStorage.getAccessToken(),
-      ).thenAnswer((_) async => 'new-token-a');
+      when(() => mockStorage.getAccessToken())
+          .thenAnswer((_) async => 'new-token-a');
       when(() => mockBaseDio.fetch<dynamic>(any())).thenAnswer(
         (invocation) async => Response<dynamic>(
           requestOptions:
@@ -643,26 +623,26 @@ void main() {
         ),
       );
 
-      final unpinnedFuture =
-          (interceptor as dynamic).onError(unpinnedError401, unpinnedHandler)
-              as Future<void>;
+      final unpinnedFuture = (interceptor as dynamic).onError(
+        unpinnedError401,
+        unpinnedHandler,
+      ) as Future<void>;
       await refreshStarted.future;
 
-      final pinnedFuture =
-          (interceptor as dynamic).onError(pinnedError401, pinnedHandler)
-              as Future<void>;
+      final pinnedFuture = (interceptor as dynamic).onError(
+        pinnedError401,
+        pinnedHandler,
+      ) as Future<void>;
       await Future<void>.delayed(Duration.zero);
 
       refreshGate.complete(true);
       await Future.wait<void>([unpinnedFuture, pinnedFuture]);
 
       verify(() => mockRefreshToken.call('user-a')).called(1);
-      check(
-        unpinnedOptions.headers['Authorization'],
-      ).equals('Bearer new-token-a');
-      check(
-        pinnedOptions.headers['Authorization'],
-      ).equals('Bearer new-token-a');
+      check(unpinnedOptions.headers['Authorization'])
+          .equals('Bearer new-token-a');
+      check(pinnedOptions.headers['Authorization'])
+          .equals('Bearer new-token-a');
       check(authPin.authorizationHeader).equals('Bearer new-token-a');
       verify(() => unpinnedHandler.resolve(any())).called(1);
       verify(() => pinnedHandler.resolve(any())).called(1);

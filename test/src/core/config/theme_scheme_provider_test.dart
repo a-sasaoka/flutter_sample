@@ -11,8 +11,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // SharedPreferencesAsyncのモック
-class MockSharedPreferencesAsync extends Mock
-    implements SharedPreferencesAsync {}
+class MockSharedPreferencesAsync extends Mock implements SharedPreferencesAsync;
 
 void main() {
   late MockSharedPreferencesAsync mockPrefs;
@@ -35,9 +34,8 @@ void main() {
       '初期化時(build): 保存されたスキームがない場合は defaultScheme (indigoM3) を返すこと',
       () async {
         // Arrange
-        when(
-          () => mockPrefs.getString(SharedPrefKeys.themeScheme),
-        ).thenAnswer((_) async => null);
+        when(() => mockPrefs.getString(SharedPrefKeys.themeScheme))
+            .thenAnswer((_) async => null);
 
         final container = createContainer();
 
@@ -52,9 +50,8 @@ void main() {
 
     test('初期化時(build): "tealM3" が保存されている場合は FlexScheme.tealM3 を返すこと', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString(SharedPrefKeys.themeScheme),
-      ).thenAnswer((_) async => 'tealM3');
+      when(() => mockPrefs.getString(SharedPrefKeys.themeScheme))
+          .thenAnswer((_) async => 'tealM3');
 
       final container = createContainer();
 
@@ -67,9 +64,8 @@ void main() {
 
     test('初期化時(build): 無効な文字列が保存されていた場合は defaultScheme を返すこと', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString(SharedPrefKeys.themeScheme),
-      ).thenAnswer((_) async => 'invalid_scheme');
+      when(() => mockPrefs.getString(SharedPrefKeys.themeScheme))
+          .thenAnswer((_) async => 'invalid_scheme');
 
       final container = createContainer();
 
@@ -82,12 +78,10 @@ void main() {
 
     test('setScheme(): 任意のカラースキームを渡すと状態が更新され、ストレージに保存されること', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString(SharedPrefKeys.themeScheme),
-      ).thenAnswer((_) async => null);
-      when(
-        () => mockPrefs.setString(SharedPrefKeys.themeScheme, 'orangeM3'),
-      ).thenAnswer((_) async {});
+      when(() => mockPrefs.getString(SharedPrefKeys.themeScheme))
+          .thenAnswer((_) async => null);
+      when(() => mockPrefs.setString(SharedPrefKeys.themeScheme, 'orangeM3'))
+          .thenAnswer((_) async {});
 
       final container = createContainer();
       await container.read(themeSchemeProvider.future);
@@ -97,40 +91,35 @@ void main() {
       await notifier.setScheme(FlexScheme.orangeM3);
 
       // Assert
-      check(
-        container.read(themeSchemeProvider).value,
-      ).equals(FlexScheme.orangeM3);
-      verify(
-        () => mockPrefs.setString(SharedPrefKeys.themeScheme, 'orangeM3'),
-      ).called(1);
+      check(container.read(themeSchemeProvider).value)
+          .equals(FlexScheme.orangeM3);
+      verify(() => mockPrefs.setString(SharedPrefKeys.themeScheme, 'orangeM3'))
+          .called(1);
     });
 
     test('setScheme(): 連続して呼び出された場合、 '
         'SharedPreferencesAsyncの完了が逆順になっても呼び出し順(FIFO)で状態と保存が確定すること', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString(SharedPrefKeys.themeScheme),
-      ).thenAnswer((_) async => null);
+      when(() => mockPrefs.getString(SharedPrefKeys.themeScheme))
+          .thenAnswer((_) async => null);
 
       final firstCompleter = Completer<void>();
       final secondCompleter = Completer<void>();
       final saveOrder = <String>[];
 
-      when(
-        () => mockPrefs.setString(SharedPrefKeys.themeScheme, 'tealM3'),
-      ).thenAnswer((_) async {
-        saveOrder.add('tealM3_start');
-        await firstCompleter.future;
-        saveOrder.add('tealM3_end');
-      });
+      when(() => mockPrefs.setString(SharedPrefKeys.themeScheme, 'tealM3'))
+          .thenAnswer((_) async {
+            saveOrder.add('tealM3_start');
+            await firstCompleter.future;
+            saveOrder.add('tealM3_end');
+          });
 
-      when(
-        () => mockPrefs.setString(SharedPrefKeys.themeScheme, 'sakura'),
-      ).thenAnswer((_) async {
-        saveOrder.add('sakura_start');
-        await secondCompleter.future;
-        saveOrder.add('sakura_end');
-      });
+      when(() => mockPrefs.setString(SharedPrefKeys.themeScheme, 'sakura'))
+          .thenAnswer((_) async {
+            saveOrder.add('sakura_start');
+            await secondCompleter.future;
+            saveOrder.add('sakura_end');
+          });
 
       final container = createContainer();
       await container.read(themeSchemeProvider.future);
@@ -160,22 +149,18 @@ void main() {
         'sakura_start',
         'sakura_end',
       ]);
-      check(
-        container.read(themeSchemeProvider).value,
-      ).equals(FlexScheme.sakura);
+      check(container.read(themeSchemeProvider).value)
+          .equals(FlexScheme.sakura);
     });
 
     test('setScheme(): 直前の保存処理で例外が発生しても、後続の保存処理が中断されずに実行されること', () async {
       // Arrange
-      when(
-        () => mockPrefs.getString(SharedPrefKeys.themeScheme),
-      ).thenAnswer((_) async => null);
-      when(
-        () => mockPrefs.setString(SharedPrefKeys.themeScheme, 'tealM3'),
-      ).thenThrow(Exception('ストレージ保存エラー'));
-      when(
-        () => mockPrefs.setString(SharedPrefKeys.themeScheme, 'sakura'),
-      ).thenAnswer((_) async {});
+      when(() => mockPrefs.getString(SharedPrefKeys.themeScheme))
+          .thenAnswer((_) async => null);
+      when(() => mockPrefs.setString(SharedPrefKeys.themeScheme, 'tealM3'))
+          .thenThrow(Exception('ストレージ保存エラー'));
+      when(() => mockPrefs.setString(SharedPrefKeys.themeScheme, 'sakura'))
+          .thenAnswer((_) async {});
 
       final container = createContainer();
       await container.read(themeSchemeProvider.future);
@@ -188,9 +173,8 @@ void main() {
       await notifier.setScheme(FlexScheme.sakura);
 
       // Assert: 2回目は正常に保存・更新される
-      check(
-        container.read(themeSchemeProvider).value,
-      ).equals(FlexScheme.sakura);
+      check(container.read(themeSchemeProvider).value)
+          .equals(FlexScheme.sakura);
     });
   });
 }

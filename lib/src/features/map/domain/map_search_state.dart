@@ -7,21 +7,20 @@ part 'map_search_state.freezed.dart';
 @freezed
 sealed class MapSearchState with _$MapSearchState {
   /// 初期状態
-  const factory MapSearchState.initial() = MapSearchStateInitial;
+  const factory initial() = MapSearchStateInitial;
 
   /// 検索中
-  const factory MapSearchState.loading() = MapSearchStateLoading;
+  const factory loading() = MapSearchStateLoading;
 
   /// 検索成功 (1件または複数件の候補地リスト)
-  const factory MapSearchState.success({
+  const factory success({
     required List<LocationCandidate> locations,
     required String query,
   }) = MapSearchStateSuccess;
 
   /// 該当なし
-  const factory MapSearchState.empty({required String query}) =
-      MapSearchStateEmpty;
+  const factory empty({required String query}) = MapSearchStateEmpty;
 
   /// 検索エラー
-  const factory MapSearchState.error(String message) = MapSearchStateError;
+  const factory error(String message) = MapSearchStateError;
 }

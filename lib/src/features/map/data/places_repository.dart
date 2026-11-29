@@ -19,9 +19,7 @@ abstract interface class PlacesRepository {
 /// Google Places API (Text Search) プロキシサーバーと通信する実装クラス
 class PlacesRepositoryImpl implements PlacesRepository {
   /// コンストラクタ
-  const PlacesRepositoryImpl({required Dio dio, required String placesApiUrl})
-    : _dio = dio,
-      _placesApiUrl = placesApiUrl;
+  const new({required this._dio, required this._placesApiUrl});
 
   final Dio _dio;
   final String _placesApiUrl;
@@ -128,7 +126,7 @@ class PlacesRepositoryImpl implements PlacesRepository {
 /// テスト・オフライン用のモックリポジトリ
 class MockPlacesRepositoryImpl implements PlacesRepository {
   /// コンストラクタ
-  const MockPlacesRepositoryImpl({
+  const new({
     this.mockCandidates = const <LocationCandidate>[],
     this.delay = Duration.zero,
     this.shouldThrow = false,
@@ -186,7 +184,7 @@ class MockPlacesRepositoryImpl implements PlacesRepository {
 /// Places API 呼び出し時の例外クラス
 class PlacesApiException implements Exception {
   /// コンストラクタ
-  const PlacesApiException(this.message, {this.statusCode});
+  const new(this.message, {this.statusCode});
 
   /// エラーメッセージ
   final String message;

@@ -15,17 +15,17 @@ import 'package:talker_flutter/talker_flutter.dart';
 
 class MockPermissionHandlerPlatform extends Mock
     with MockPlatformInterfaceMixin
-    implements PermissionHandlerPlatform {}
+    implements PermissionHandlerPlatform;
 
-class MockImagePicker extends Mock implements ImagePicker {}
+class MockImagePicker extends Mock implements ImagePicker;
 
-class MockImageCropper extends Mock implements ImageCropper {}
+class MockImageCropper extends Mock implements ImageCropper;
 
-class MockCroppedFile extends Mock implements CroppedFile {}
+class MockCroppedFile extends Mock implements CroppedFile;
 
-class MockXFile extends Mock implements XFile {}
+class MockXFile extends Mock implements XFile;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -73,93 +73,78 @@ void main() {
 
   group('ImagePickerService checkAndRequestPermission Tests', () {
     test('checkAndRequestPermission: 既に許可(granted)されている場合は正常終了すること', () async {
-      when(
-        () => mockPlatform.checkPermissionStatus(Permission.camera),
-      ).thenAnswer((_) async => PermissionStatus.granted);
+      when(() => mockPlatform.checkPermissionStatus(Permission.camera))
+          .thenAnswer((_) async => PermissionStatus.granted);
 
-      await check(
-        service.checkAndRequestPermission(AvatarPickSource.camera),
-      ).completes();
+      await check(service.checkAndRequestPermission(AvatarPickSource.camera))
+          .completes();
 
-      verify(
-        () => mockPlatform.checkPermissionStatus(Permission.camera),
-      ).called(1);
+      verify(() => mockPlatform.checkPermissionStatus(Permission.camera))
+          .called(1);
     });
 
     test(
       'checkAndRequestPermission: 制限付き許可(limited)されている場合も正常終了すること',
       () async {
-        when(
-          () => mockPlatform.checkPermissionStatus(Permission.photos),
-        ).thenAnswer((_) async => PermissionStatus.limited);
+        when(() => mockPlatform.checkPermissionStatus(Permission.photos))
+            .thenAnswer((_) async => PermissionStatus.limited);
 
-        await check(
-          service.checkAndRequestPermission(AvatarPickSource.gallery),
-        ).completes();
+        await check(service.checkAndRequestPermission(AvatarPickSource.gallery))
+            .completes();
 
-        verify(
-          () => mockPlatform.checkPermissionStatus(Permission.photos),
-        ).called(1);
+        verify(() => mockPlatform.checkPermissionStatus(Permission.photos))
+            .called(1);
       },
     );
 
     test(
       'checkAndRequestPermission: 最初から永久拒否(permanentlyDenied)されている場合は例外を投げること',
       () async {
-        when(
-          () => mockPlatform.checkPermissionStatus(Permission.camera),
-        ).thenAnswer((_) async => PermissionStatus.permanentlyDenied);
+        when(() => mockPlatform.checkPermissionStatus(Permission.camera))
+            .thenAnswer((_) async => PermissionStatus.permanentlyDenied);
 
-        await check(
-          service.checkAndRequestPermission(AvatarPickSource.camera),
-        ).throws<AvatarPermissionDeniedException>();
+        await check(service.checkAndRequestPermission(AvatarPickSource.camera))
+            .throws<AvatarPermissionDeniedException>();
       },
     );
 
     test('checkAndRequestPermission: 未許可でリクエスト後に許可された場合は正常終了すること', () async {
-      when(
-        () => mockPlatform.checkPermissionStatus(Permission.camera),
-      ).thenAnswer((_) async => PermissionStatus.denied);
+      when(() => mockPlatform.checkPermissionStatus(Permission.camera))
+          .thenAnswer((_) async => PermissionStatus.denied);
       when(
         () => mockPlatform.requestPermissions([Permission.camera]),
       ).thenAnswer((_) async => {Permission.camera: PermissionStatus.granted});
 
-      await check(
-        service.checkAndRequestPermission(AvatarPickSource.camera),
-      ).completes();
+      await check(service.checkAndRequestPermission(AvatarPickSource.camera))
+          .completes();
 
-      verify(
-        () => mockPlatform.requestPermissions([Permission.camera]),
-      ).called(1);
+      verify(() => mockPlatform.requestPermissions([Permission.camera]))
+          .called(1);
     });
 
     test('checkAndRequestPermission: '
         'リクエスト後に永久拒否された場合は isPermanentlyDenied: true で例外を投げること', () async {
-      when(
-        () => mockPlatform.checkPermissionStatus(Permission.camera),
-      ).thenAnswer((_) async => PermissionStatus.denied);
+      when(() => mockPlatform.checkPermissionStatus(Permission.camera))
+          .thenAnswer((_) async => PermissionStatus.denied);
       when(
         () => mockPlatform.requestPermissions([Permission.camera]),
       ).thenAnswer(
         (_) async => {Permission.camera: PermissionStatus.permanentlyDenied},
       );
 
-      await check(
-        service.checkAndRequestPermission(AvatarPickSource.camera),
-      ).throws<AvatarPermissionDeniedException>();
+      await check(service.checkAndRequestPermission(AvatarPickSource.camera))
+          .throws<AvatarPermissionDeniedException>();
     });
 
     test('checkAndRequestPermission: リクエスト後に拒否された場合は例外を投げること', () async {
-      when(
-        () => mockPlatform.checkPermissionStatus(Permission.photos),
-      ).thenAnswer((_) async => PermissionStatus.denied);
+      when(() => mockPlatform.checkPermissionStatus(Permission.photos))
+          .thenAnswer((_) async => PermissionStatus.denied);
       when(
         () => mockPlatform.requestPermissions([Permission.photos]),
       ).thenAnswer((_) async => {Permission.photos: PermissionStatus.denied});
 
-      await check(
-        service.checkAndRequestPermission(AvatarPickSource.gallery),
-      ).throws<AvatarPermissionDeniedException>();
+      await check(service.checkAndRequestPermission(AvatarPickSource.gallery))
+          .throws<AvatarPermissionDeniedException>();
     });
   });
 
@@ -177,9 +162,8 @@ void main() {
     const cropperTitle = 'トリミング';
 
     test('pickAndCropAvatar: 正常系 - 写真選択と切り抜きが成功してファイルパスが返ること', () async {
-      when(
-        () => mockPlatform.checkPermissionStatus(Permission.camera),
-      ).thenAnswer((_) async => PermissionStatus.granted);
+      when(() => mockPlatform.checkPermissionStatus(Permission.camera))
+          .thenAnswer((_) async => PermissionStatus.granted);
 
       final xFile = XFile('/tmp/picked.jpg');
       when(
@@ -219,9 +203,8 @@ void main() {
     });
 
     test('pickAndCropAvatar: 写真選択をキャンセルした場合は null を返すこと', () async {
-      when(
-        () => mockPlatform.checkPermissionStatus(Permission.photos),
-      ).thenAnswer((_) async => PermissionStatus.granted);
+      when(() => mockPlatform.checkPermissionStatus(Permission.photos))
+          .thenAnswer((_) async => PermissionStatus.granted);
 
       when(
         () => mockPicker.pickImage(
@@ -248,9 +231,8 @@ void main() {
     });
 
     test('pickAndCropAvatar: 切り抜きをキャンセルした場合は null を返すこと', () async {
-      when(
-        () => mockPlatform.checkPermissionStatus(Permission.photos),
-      ).thenAnswer((_) async => PermissionStatus.granted);
+      when(() => mockPlatform.checkPermissionStatus(Permission.photos))
+          .thenAnswer((_) async => PermissionStatus.granted);
 
       final xFile = XFile('/tmp/picked.jpg');
       when(
@@ -279,9 +261,8 @@ void main() {
     });
 
     test('pickAndCropAvatar: lockSuppressionRunner を通して実行されること', () async {
-      when(
-        () => mockPlatform.checkPermissionStatus(Permission.photos),
-      ).thenAnswer((_) async => PermissionStatus.granted);
+      when(() => mockPlatform.checkPermissionStatus(Permission.photos))
+          .thenAnswer((_) async => PermissionStatus.granted);
       when(
         () => mockPicker.pickImage(
           source: ImageSource.gallery,
@@ -313,9 +294,8 @@ void main() {
 
   group('ImagePickerService pickImage Tests', () {
     test('pickImage: ユーザーがキャンセルした場合は null を返すこと', () async {
-      when(
-        () => mockPlatform.checkPermissionStatus(Permission.photos),
-      ).thenAnswer((_) async => PermissionStatus.granted);
+      when(() => mockPlatform.checkPermissionStatus(Permission.photos))
+          .thenAnswer((_) async => PermissionStatus.granted);
 
       when(
         () => mockPicker.pickImage(
@@ -336,9 +316,8 @@ void main() {
       final mockFile = MockXFile();
       when(() => mockFile.path).thenReturn('/path/to/picked.jpg');
 
-      when(
-        () => mockPlatform.checkPermissionStatus(Permission.camera),
-      ).thenAnswer((_) async => PermissionStatus.granted);
+      when(() => mockPlatform.checkPermissionStatus(Permission.camera))
+          .thenAnswer((_) async => PermissionStatus.granted);
 
       when(
         () => mockPicker.pickImage(
@@ -376,9 +355,8 @@ void main() {
 
       check(container.read(imagePickerProvider)).isA<ImagePicker>();
       check(container.read(imageCropperProvider)).isA<ImageCropper>();
-      check(
-        container.read(imagePickerServiceProvider),
-      ).isA<ImagePickerService>();
+      check(container.read(imagePickerServiceProvider))
+          .isA<ImagePickerService>();
     });
   });
 }

@@ -25,7 +25,7 @@ final class FirebaseAuthProvider
         argument: null,
         retry: null,
         name: r'firebaseAuthProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -52,7 +52,7 @@ final class FirebaseAuthProvider
   }
 }
 
-String _$firebaseAuthHash() => r'8f84097cccd00af817397c1715c5f537399ba780';
+String _$firebaseAuthHash() => r'8c3e9d11b27110ca96130356b5ef4d5d34a5ffc2';
 
 /// Google Sign Inのインスタンスを返す
 
@@ -71,7 +71,7 @@ final class GoogleSignInProvider
         argument: null,
         retry: null,
         name: r'googleSignInProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -98,7 +98,7 @@ final class GoogleSignInProvider
   }
 }
 
-String _$googleSignInHash() => r'16cf38da6ba66b02462d5ad518f809a45382089f';
+String _$googleSignInHash() => r'be6e657edfb1790d127cff1d3820a50c34e65011';
 
 /// Firebase Authenticationの認証状態（ユーザー変更含む）を監視するプロバイダー
 
@@ -160,7 +160,7 @@ final class FirebaseAuthRepositoryProvider
         argument: null,
         retry: null,
         name: r'firebaseAuthRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -189,4 +189,4 @@ final class FirebaseAuthRepositoryProvider
 }
 
 String _$firebaseAuthRepositoryHash() =>
-    r'9f4f6ff2fd244e66420f68e05eea3b5101b7dec2';
+    r'a73710d7ded31dc848dc8c929e409e14dd47dfe3';

@@ -7,7 +7,7 @@ part 'chat_state.freezed.dart';
 @freezed
 sealed class ChatState with _$ChatState {
   /// コンストラクタ
-  const factory ChatState({
+  const factory({
     @Default([]) List<ChatMessage> messages,
     @Default(false) bool isGenerating,
   }) = _ChatState;

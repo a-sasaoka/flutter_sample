@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 🚀 画面遷移（Push/Pop/Replace）を検知して、表示中のスナックバーを自動で消去するオブザーバー。
 class SnackBarNavigationObserver extends NavigatorObserver {
   /// [ScaffoldMessengerState] にアクセスするためのキーをコンストラクタで受け取る。
-  SnackBarNavigationObserver(this._messengerKey);
+  new(this._messengerKey);
 
   final GlobalKey<ScaffoldMessengerState> _messengerKey;
 

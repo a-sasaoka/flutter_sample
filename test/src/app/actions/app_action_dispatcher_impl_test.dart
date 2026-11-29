@@ -16,14 +16,13 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
-class MockMemoRepository extends Mock implements MemoRepository {}
+class MockMemoRepository extends Mock implements MemoRepository;
 
-class MockSharedPreferencesAsync extends Mock
-    implements SharedPreferencesAsync {}
+class MockSharedPreferencesAsync extends Mock implements SharedPreferencesAsync;
 
-class MockWebSearchService extends Mock implements WebSearchService {}
+class MockWebSearchService extends Mock implements WebSearchService;
 
 void main() {
   late MockTalker mockTalker;
@@ -37,16 +36,13 @@ void main() {
     mockPrefs = MockSharedPreferencesAsync();
     mockWebSearchService = MockWebSearchService();
 
-    when(
-      () => mockPrefs.getString('theme_mode'),
-    ).thenAnswer((_) async => 'system');
+    when(() => mockPrefs.getString('theme_mode'))
+        .thenAnswer((_) async => 'system');
     when(() => mockPrefs.setString(any(), any())).thenAnswer((_) async {});
-    when(
-      () => mockMemoRepository.fetchAndMergeRemoteMemos(any()),
-    ).thenAnswer((_) async {});
-    when(
-      () => mockMemoRepository.watchAllMemos(any()),
-    ).thenAnswer((_) => Stream.value([]));
+    when(() => mockMemoRepository.fetchAndMergeRemoteMemos(any()))
+        .thenAnswer((_) async {});
+    when(() => mockMemoRepository.watchAllMemos(any()))
+        .thenAnswer((_) => Stream.value([]));
   });
 
   ProviderContainer createContainer({String? userId = 'test_user'}) {
@@ -109,9 +105,8 @@ void main() {
       });
 
       test('正常系: メモが追加され、成功結果を返すこと', () async {
-        when(
-          () => mockMemoRepository.addMemo(any(), any(), any()),
-        ).thenAnswer((_) async {});
+        when(() => mockMemoRepository.addMemo(any(), any(), any()))
+            .thenAnswer((_) async {});
 
         final container = createContainer();
         final subscription = container.listen(memoProvider, (_, _) {});
@@ -126,15 +121,13 @@ void main() {
 
         check(result['status']).equals('success');
         check(result['title']).equals('買い物');
-        verify(
-          () => mockMemoRepository.addMemo('買い物', '牛乳', 'test_user'),
-        ).called(1);
+        verify(() => mockMemoRepository.addMemo('買い物', '牛乳', 'test_user'))
+            .called(1);
       });
 
       test('例外発生時: ロガーにエラーが送信され、エラー結果を返すこと', () async {
-        when(
-          () => mockMemoRepository.addMemo(any(), any(), any()),
-        ).thenThrow(Exception('DB Error'));
+        when(() => mockMemoRepository.addMemo(any(), any(), any()))
+            .thenThrow(Exception('DB Error'));
 
         final container = createContainer();
         final subscription = container.listen(memoProvider, (_, _) {});
@@ -190,9 +183,8 @@ void main() {
       });
 
       test('クエリなし: 全メモを取得して返すこと', () async {
-        when(
-          () => mockMemoRepository.getAllMemos('test_user'),
-        ).thenAnswer((_) async => dummyMemos);
+        when(() => mockMemoRepository.getAllMemos('test_user'))
+            .thenAnswer((_) async => dummyMemos);
 
         final container = createContainer();
         final dispatcher = AppActionDispatcherImpl(container.read(refProvider));
@@ -208,9 +200,8 @@ void main() {
       });
 
       test('クエリあり: 部分一致するメモのみに絞り込まれること', () async {
-        when(
-          () => mockMemoRepository.getAllMemos('test_user'),
-        ).thenAnswer((_) async => dummyMemos);
+        when(() => mockMemoRepository.getAllMemos('test_user'))
+            .thenAnswer((_) async => dummyMemos);
 
         final container = createContainer();
         final dispatcher = AppActionDispatcherImpl(container.read(refProvider));
@@ -228,9 +219,8 @@ void main() {
       });
 
       test('例外発生時: ロガーにエラーが送信され、エラー結果を返すこと', () async {
-        when(
-          () => mockMemoRepository.getAllMemos('test_user'),
-        ).thenThrow(Exception('Network timeout'));
+        when(() => mockMemoRepository.getAllMemos('test_user'))
+            .thenThrow(Exception('Network timeout'));
 
         final container = createContainer();
         final dispatcher = AppActionDispatcherImpl(container.read(refProvider));
@@ -293,9 +283,8 @@ void main() {
       });
 
       test('例外発生時: ロガーにエラーが送信され、エラー結果を返すこと', () async {
-        when(
-          () => mockPrefs.setString('theme_mode', 'dark'),
-        ).thenThrow(Exception('Prefs error'));
+        when(() => mockPrefs.setString('theme_mode', 'dark'))
+            .thenThrow(Exception('Prefs error'));
 
         final container = createContainer();
         final dispatcher = AppActionDispatcherImpl(container.read(refProvider));
@@ -368,9 +357,8 @@ void main() {
       });
 
       test('正常系: 記事が見つからなかった（0件）場合は空リストとメッセージを返すこと', () async {
-        when(
-          () => mockWebSearchService.search('Unknown'),
-        ).thenAnswer((_) async => []);
+        when(() => mockWebSearchService.search('Unknown'))
+            .thenAnswer((_) async => []);
 
         final container = createContainer();
         final dispatcher = AppActionDispatcherImpl(container.read(refProvider));
@@ -389,9 +377,8 @@ void main() {
       });
 
       test('異常系: 検索サービスが例外をスローした場合はエラー結果を返すこと', () async {
-        when(
-          () => mockWebSearchService.search(any()),
-        ).thenThrow(Exception('Network error'));
+        when(() => mockWebSearchService.search(any()))
+            .thenThrow(Exception('Network error'));
 
         final container = createContainer();
         final dispatcher = AppActionDispatcherImpl(container.read(refProvider));

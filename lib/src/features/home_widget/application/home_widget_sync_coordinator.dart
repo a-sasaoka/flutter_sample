@@ -60,6 +60,8 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
     }
 
     // 2. メモ一覧の状態（AsyncValue）を監視し、現在の認証ユーザーのメモと確認できている場合のみウィジェットへ反映
+    // memoProvider は認証セッション単位の一覧状態を監視する目的で意図的に購読しているため抑止
+    // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
     ref.listen(memoProvider, (previous, next) {
       final isAuthenticated = ref.read(isAuthenticatedProvider);
       final currentUserId = ref.read(currentUserIdProvider);

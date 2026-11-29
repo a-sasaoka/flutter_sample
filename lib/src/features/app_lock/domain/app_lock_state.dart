@@ -6,16 +6,15 @@ part 'app_lock_state.freezed.dart';
 @freezed
 sealed class AppLockState with _$AppLockState {
   /// 未ログイン等、アプリロックが無効な状態
-  const factory AppLockState.disabled() = AppLockStateDisabled;
+  const factory disabled() = AppLockStateDisabled;
 
   /// パスコード未設定のため、初期設定画面への誘導が必要な状態
-  const factory AppLockState.setupRequired() = AppLockStateSetupRequired;
+  const factory setupRequired() = AppLockStateSetupRequired;
 
   /// ロック中（最前面シールド＋生体認証/PIN入力待機中）
-  const factory AppLockState.locked({required bool isBiometricEnabled}) =
-      AppLockStateLocked;
+  const factory locked({required bool isBiometricEnabled}) = AppLockStateLocked;
 
   /// ロック解除済み（通常のアプリ利用可能状態）
-  const factory AppLockState.unlocked({required bool isBiometricEnabled}) =
+  const factory unlocked({required bool isBiometricEnabled}) =
       AppLockStateUnlocked;
 }

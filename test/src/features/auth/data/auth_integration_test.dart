@@ -18,13 +18,13 @@ import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 // --- モッククラスの定義 ---
-class MockFirebaseAuth extends Mock implements FirebaseAuth {}
+class MockFirebaseAuth extends Mock implements FirebaseAuth;
 
-class MockUser extends Mock implements User {}
+class MockUser extends Mock implements User;
 
-class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
+class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage;
 
-class MockAuthRepository extends Mock implements AuthRepository {}
+class MockAuthRepository extends Mock implements AuthRepository;
 
 void main() {
   late Talker talker;
@@ -43,9 +43,8 @@ void main() {
 
       when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
       when(mockUser.getIdToken).thenAnswer((_) async => 'mock_id_token');
-      when(
-        () => mockUser.getIdToken(true),
-      ).thenAnswer((_) async => 'new_mock_id_token');
+      when(() => mockUser.getIdToken(true))
+          .thenAnswer((_) async => 'new_mock_id_token');
 
       // main.dart 相当の上書き設定を持ったコンテナを作成
       final container = ProviderContainer(
@@ -74,9 +73,8 @@ void main() {
       // --- authInterceptors の検証 ---
       final authInterceptors = container.read(authInterceptorsProvider);
       check(authInterceptors.length).equals(1);
-      check(
-        authInterceptors.first,
-      ).equals(container.read(tokenInterceptorProvider));
+      check(authInterceptors.first)
+          .equals(container.read(tokenInterceptorProvider));
 
       // --- 認証ヘッダー付与の検証 ---
       final interceptor = container.read(tokenInterceptorProvider);
@@ -102,12 +100,10 @@ void main() {
       final mockSecureStorage = MockFlutterSecureStorage();
       final mockAuthRepository = MockAuthRepository();
 
-      when(
-        () => mockSecureStorage.read(key: SecureStorageKeys.accessToken),
-      ).thenAnswer((_) async => 'mock_access_token');
-      when(
-        () => mockAuthRepository.refreshToken(any()),
-      ).thenAnswer((_) async => true);
+      when(() => mockSecureStorage.read(key: SecureStorageKeys.accessToken))
+          .thenAnswer((_) async => 'mock_access_token');
+      when(() => mockAuthRepository.refreshToken(any()))
+          .thenAnswer((_) async => true);
 
       // main.dart 相当の上書き設定を持ったコンテナを作成
       final container = ProviderContainer(
@@ -143,9 +139,8 @@ void main() {
       await (interceptor as dynamic).onRequest(options, handler);
 
       // SecureStorageから取得したアクセストークンがセットされていること
-      check(
-        options.headers['Authorization'],
-      ).equals('Bearer mock_access_token');
+      check(options.headers['Authorization'])
+          .equals('Bearer mock_access_token');
 
       // --- リフレッシュ処理の検証 ---
       final refreshCallback = container.read(tokenRefreshCallbackProvider);
@@ -162,9 +157,8 @@ void main() {
       final mockUser = MockUser();
 
       when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
-      when(
-        () => mockUser.getIdToken(true),
-      ).thenThrow(FirebaseAuthException(code: 'test-error'));
+      when(() => mockUser.getIdToken(true))
+          .thenThrow(FirebaseAuthException(code: 'test-error'));
 
       final container = ProviderContainer(
         overrides: [

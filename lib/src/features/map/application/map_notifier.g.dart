@@ -52,7 +52,7 @@ abstract class _$MapNotifier extends $Notifier<LocationState> {
   LocationState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<LocationState, LocationState>;
     final element =
         ref.element
@@ -62,6 +62,6 @@ abstract class _$MapNotifier extends $Notifier<LocationState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

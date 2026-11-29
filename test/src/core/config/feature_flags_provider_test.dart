@@ -10,9 +10,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-class MockFirebaseRemoteConfig extends Mock implements FirebaseRemoteConfig {}
+class MockFirebaseRemoteConfig extends Mock implements FirebaseRemoteConfig;
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
 void main() {
   setUpAll(() {
@@ -30,19 +30,15 @@ void main() {
       configUpdateController = StreamController<RemoteConfigUpdate>.broadcast();
 
       when(() => mockRemoteConfig.setDefaults(any())).thenAnswer((_) async {});
-      when(
-        () => mockRemoteConfig.onConfigUpdated,
-      ).thenAnswer((_) => configUpdateController.stream);
-      when(
-        () => mockRemoteConfig.fetchAndActivate(),
-      ).thenAnswer((_) async => false);
+      when(() => mockRemoteConfig.onConfigUpdated)
+          .thenAnswer((_) => configUpdateController.stream);
+      when(() => mockRemoteConfig.fetchAndActivate())
+          .thenAnswer((_) async => false);
       when(() => mockRemoteConfig.activate()).thenAnswer((_) async => true);
-      when(
-        () => mockRemoteConfig.getBool('enable_qr_scanner'),
-      ).thenReturn(true);
-      when(
-        () => mockRemoteConfig.getString('announcement_banner_text'),
-      ).thenReturn('');
+      when(() => mockRemoteConfig.getBool('enable_qr_scanner'))
+          .thenReturn(true);
+      when(() => mockRemoteConfig.getString('announcement_banner_text'))
+          .thenReturn('');
     });
 
     tearDown(() async {
@@ -80,9 +76,8 @@ void main() {
       when(() => mockRemoteConfig.setDefaults(any())).thenThrow(exception);
 
       final container = createContainer();
-      check(
-        container.read(featureFlagsProvider).isQrScannerEnabled,
-      ).equals(true);
+      check(container.read(featureFlagsProvider).isQrScannerEnabled)
+          .equals(true);
 
       await pumpEventQueue();
 
@@ -96,21 +91,17 @@ void main() {
     });
 
     test('fetchAndActivateで更新があった場合、新しい設定値に状態が更新されること', () async {
-      when(
-        () => mockRemoteConfig.fetchAndActivate(),
-      ).thenAnswer((_) async => true);
+      when(() => mockRemoteConfig.fetchAndActivate())
+          .thenAnswer((_) async => true);
 
       final container = createContainer();
-      check(
-        container.read(featureFlagsProvider).announcementMessage,
-      ).equals('');
+      check(container.read(featureFlagsProvider).announcementMessage)
+          .equals('');
 
-      when(
-        () => mockRemoteConfig.getString('announcement_banner_text'),
-      ).thenReturn('メンテナンス中');
-      when(
-        () => mockRemoteConfig.getBool('enable_qr_scanner'),
-      ).thenReturn(false);
+      when(() => mockRemoteConfig.getString('announcement_banner_text'))
+          .thenReturn('メンテナンス中');
+      when(() => mockRemoteConfig.getBool('enable_qr_scanner'))
+          .thenReturn(false);
 
       await pumpEventQueue();
 
@@ -124,15 +115,13 @@ void main() {
       when(() => mockRemoteConfig.fetchAndActivate()).thenThrow(exception);
 
       final container = createContainer();
-      check(
-        container.read(featureFlagsProvider).announcementMessage,
-      ).equals('');
+      check(container.read(featureFlagsProvider).announcementMessage)
+          .equals('');
 
       await pumpEventQueue();
 
-      check(
-        container.read(featureFlagsProvider).isQrScannerEnabled,
-      ).equals(true);
+      check(container.read(featureFlagsProvider).isQrScannerEnabled)
+          .equals(true);
       verify(
         () => mockTalker.handle(
           exception,
@@ -145,13 +134,11 @@ void main() {
     test('onConfigUpdatedでリアルタイム更新が届いた場合、即座に状態が更新されること', () async {
       final container = createContainer();
 
-      check(
-        container.read(featureFlagsProvider).announcementMessage,
-      ).equals('');
+      check(container.read(featureFlagsProvider).announcementMessage)
+          .equals('');
 
-      when(
-        () => mockRemoteConfig.getString('announcement_banner_text'),
-      ).thenReturn('重要なお知らせ');
+      when(() => mockRemoteConfig.getString('announcement_banner_text'))
+          .thenReturn('重要なお知らせ');
 
       configUpdateController.add(
         RemoteConfigUpdate({'announcement_banner_text'}),
@@ -159,9 +146,8 @@ void main() {
       await pumpEventQueue();
 
       verify(() => mockRemoteConfig.activate()).called(1);
-      check(
-        container.read(featureFlagsProvider).announcementMessage,
-      ).equals('重要なお知らせ');
+      check(container.read(featureFlagsProvider).announcementMessage)
+          .equals('重要なお知らせ');
     });
 
     test('onConfigUpdatedでactivateに失敗した際、talker.handleが呼ばれること', () async {

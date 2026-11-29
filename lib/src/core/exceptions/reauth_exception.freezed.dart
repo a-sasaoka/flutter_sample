@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'reauth_exception.dart';
@@ -9,6 +9,7 @@ part of 'reauth_exception.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$ReauthException {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthException);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthException);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ReauthException()';
+    return 'ReauthException()';
 }
 
 
@@ -215,7 +216,7 @@ class ReauthRequiresRecentLoginException implements ReauthException {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthRequiresRecentLoginException);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthRequiresRecentLoginException);
 }
 
 
@@ -224,7 +225,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ReauthException.requiresRecentLogin()';
+    return 'ReauthException.requiresRecentLogin()';
 }
 
 
@@ -247,7 +248,7 @@ class ReauthWrongPasswordException implements ReauthException {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthWrongPasswordException);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthWrongPasswordException);
 }
 
 
@@ -256,7 +257,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ReauthException.wrongPassword()';
+    return 'ReauthException.wrongPassword()';
 }
 
 
@@ -279,7 +280,7 @@ class ReauthUserMismatchException implements ReauthException {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthUserMismatchException);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthUserMismatchException);
 }
 
 
@@ -288,7 +289,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ReauthException.userMismatch()';
+    return 'ReauthException.userMismatch()';
 }
 
 
@@ -311,7 +312,7 @@ class ReauthCancelledException implements ReauthException {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthCancelledException);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthCancelledException);
 }
 
 
@@ -320,7 +321,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ReauthException.cancelled()';
+    return 'ReauthException.cancelled()';
 }
 
 
@@ -343,7 +344,7 @@ class ReauthTooManyRequestsException implements ReauthException {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthTooManyRequestsException);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthTooManyRequestsException);
 }
 
 
@@ -352,7 +353,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ReauthException.tooManyRequests()';
+    return 'ReauthException.tooManyRequests()';
 }
 
 
@@ -375,7 +376,7 @@ class ReauthMissingEmailException implements ReauthException {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthMissingEmailException);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthMissingEmailException);
 }
 
 
@@ -384,7 +385,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ReauthException.missingEmail()';
+    return 'ReauthException.missingEmail()';
 }
 
 
@@ -407,7 +408,7 @@ class ReauthInvalidCredentialException implements ReauthException {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthInvalidCredentialException);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReauthInvalidCredentialException);
 }
 
 
@@ -416,7 +417,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ReauthException.invalidCredential()';
+    return 'ReauthException.invalidCredential()';
 }
 
 

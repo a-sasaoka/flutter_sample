@@ -13,7 +13,7 @@ part 'qr_scanner_controller.g.dart';
 /// 画像解析機能がプラットフォーム（iOSシミュレーター等）でサポートされていない場合の例外
 class QrScannerUnsupportedPlatformException implements Exception {
   /// コンストラクタ
-  const QrScannerUnsupportedPlatformException([this.message]);
+  const new([this.message]);
 
   /// エラーメッセージ
   final String? message;

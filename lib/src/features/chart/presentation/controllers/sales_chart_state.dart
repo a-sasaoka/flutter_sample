@@ -16,7 +16,7 @@ enum SalesPeriod {
 @freezed
 sealed class SalesChartState with _$SalesChartState {
   /// コンストラクタ
-  const factory SalesChartState({
+  const factory({
     /// 選択中の表示期間
     required SalesPeriod period,
 

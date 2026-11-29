@@ -1,7 +1,8 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/widgets/app_lottie_widget.dart';
 import 'package:flutter_sample/src/features/dev_tools/presentation/lottie_demo_screen.dart';
@@ -9,9 +10,10 @@ import 'package:flutter_sample/src/features/ui_effects/presentation/widgets/inte
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lottie/lottie.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockLottieComposition extends Mock implements LottieComposition {}
+class MockLottieComposition extends Mock implements LottieComposition;
 
 void main() {
   group('LottieDemoScreen', () {
@@ -182,9 +184,8 @@ void main() {
 
       final lottieWidget = tester.widget<AppLottieWidget>(lottieFinder.first);
       final mockComposition = MockLottieComposition();
-      when(
-        () => mockComposition.duration,
-      ).thenReturn(const Duration(seconds: 2));
+      when(() => mockComposition.duration)
+          .thenReturn(const Duration(seconds: 2));
       lottieWidget.onLoaded?.call(mockComposition);
       await tester.pump();
 
@@ -222,9 +223,8 @@ void main() {
       check(find.text('データの送信が完了しました！')).findsOne();
 
       // スナックバーを閉じてボタンとの重なりを解消
-      ScaffoldMessenger.of(
-        tester.element(find.byType(Scaffold)),
-      ).hideCurrentSnackBar();
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold)))
+          .hideCurrentSnackBar();
       await tester.pumpAndSettle();
 
       final resetButtonFinder = find.widgetWithText(TextButton, '状態をリセット');

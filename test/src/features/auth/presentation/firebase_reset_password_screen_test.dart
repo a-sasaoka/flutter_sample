@@ -1,19 +1,19 @@
 // ignore_for_file: prefer_const_constructors, document_ignores
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_sample/src/features/auth/data/firebase_auth_repository.dart';
 import 'package:flutter_sample/src/features/auth/presentation/firebase_reset_password_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+
 import '../../../core/widgets/widgets_test_helper.dart';
 
 // --- モッククラスの定義 ---
 
-class MockFirebaseAuthRepository extends Mock
-    implements FirebaseAuthRepository {}
+class MockFirebaseAuthRepository extends Mock implements FirebaseAuthRepository;
 
 void main() {
   late MockFirebaseAuthRepository mockAuthRepo;
@@ -123,9 +123,8 @@ void main() {
     });
 
     testWidgets('送信成功時、SnackBarが表示され、前の画面に pop() されること', (tester) async {
-      when(
-        () => mockAuthRepo.sendPasswordResetEmail('test@example.com'),
-      ).thenAnswer((_) async {});
+      when(() => mockAuthRepo.sendPasswordResetEmail('test@example.com'))
+          .thenAnswer((_) async {});
 
       await navigateToResetScreen(tester);
 
@@ -136,9 +135,8 @@ void main() {
       await tester.pump();
 
       // Repositoryが呼ばれたか検証
-      verify(
-        () => mockAuthRepo.sendPasswordResetEmail('test@example.com'),
-      ).called(1);
+      verify(() => mockAuthRepo.sendPasswordResetEmail('test@example.com'))
+          .called(1);
 
       // SnackBar が表示されているか検証
       check(find.byType(SnackBar)).findsAny();
@@ -153,9 +151,8 @@ void main() {
     });
 
     testWidgets('送信失敗時(Exception発生時)、汎用のエラーSnackBarが表示されること', (tester) async {
-      when(
-        () => mockAuthRepo.sendPasswordResetEmail(any()),
-      ).thenThrow(Exception('Send Error'));
+      when(() => mockAuthRepo.sendPasswordResetEmail(any()))
+          .thenThrow(Exception('Send Error'));
 
       await navigateToResetScreen(tester);
 

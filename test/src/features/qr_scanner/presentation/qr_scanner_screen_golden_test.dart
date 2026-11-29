@@ -1,17 +1,17 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_sample/src/features/qr_scanner/application/qr_scanner_controller.dart';
 import 'package:flutter_sample/src/features/qr_scanner/domain/qr_scanner_state.dart';
 import 'package:flutter_sample/src/features/qr_scanner/presentation/qr_scanner_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../../golden_test_helper.dart';
 
 class GoldenFakeMobileScannerPlatform extends MobileScannerPlatform {
-  GoldenFakeMobileScannerPlatform({
+  new({
     this.shouldThrowPermissionDenied = false,
     this.shouldThrowUnsupported = false,
   });
@@ -75,9 +75,7 @@ class GoldenFakeMobileScannerPlatform extends MobileScannerPlatform {
 }
 
 class GoldenFakeQrScannerController extends QrScannerController {
-  GoldenFakeQrScannerController({
-    QrScannerState initialState = const QrScannerScanning(),
-  }) : _initialState = initialState;
+  new({this._initialState = const QrScannerScanning()});
 
   final QrScannerState _initialState;
 

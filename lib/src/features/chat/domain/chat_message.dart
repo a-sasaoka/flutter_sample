@@ -8,10 +8,10 @@ part 'chat_message.freezed.dart';
 /// チャットメッセージのクラス
 @freezed
 sealed class ChatMessage with _$ChatMessage {
-  const ChatMessage._();
+  const new _();
 
   /// ユーザーの送信メッセージ
-  const factory ChatMessage.user({
+  const factory user({
     required String id,
     required String text,
     required DateTime createdAt,
@@ -19,27 +19,25 @@ sealed class ChatMessage with _$ChatMessage {
   }) = ChatMessageUser;
 
   /// AIからの返答メッセージ
-  const factory ChatMessage.ai({
+  const factory ai({
     required String id,
     required String text,
     required DateTime createdAt,
   }) = ChatMessageAi;
 
   /// AIの返答待ち（ローディング）
-  const factory ChatMessage.loading({
-    required String id,
-    required DateTime createdAt,
-  }) = ChatMessageLoading;
+  const factory loading({required String id, required DateTime createdAt}) =
+      ChatMessageLoading;
 
   /// エラー発生時のメッセージ
-  const factory ChatMessage.error({
+  const factory error({
     required String id,
     required Object error,
     required DateTime createdAt,
   }) = ChatMessageError;
 
   /// アプリ機能（ツール）の実行履歴メッセージ
-  const factory ChatMessage.action({
+  const factory action({
     required String id,
     required ChatActionType actionType,
     required DateTime createdAt,

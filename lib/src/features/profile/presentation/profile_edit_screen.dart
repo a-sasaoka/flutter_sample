@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/services/image_picker_service.dart';
@@ -15,11 +14,12 @@ import 'package:flutter_sample/src/features/profile/domain/user_profile.dart';
 import 'package:flutter_sample/src/features/profile/presentation/widgets/avatar_action_bottom_sheet.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 厳格に半角数字のみを許可し、非半角数字が1文字でも含まれるペーストや入力を完全に拒否するFormatter
 class StrictDigitsTextInputFormatter extends TextInputFormatter {
   /// コンストラクタ
-  const StrictDigitsTextInputFormatter();
+  const new();
 
   @override
   TextEditingValue formatEditUpdate(
@@ -45,7 +45,7 @@ class StrictDigitsTextInputFormatter extends TextInputFormatter {
 /// 会員情報登録・変更画面
 class ProfileEditScreen extends ConsumerWidget {
   /// コンストラクタ
-  const ProfileEditScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -89,7 +89,7 @@ class ProfileEditScreen extends ConsumerWidget {
 
 /// 会員情報入力フォーム部分のウィジェット
 class _ProfileEditForm extends HookConsumerWidget {
-  const _ProfileEditForm({required this.profile});
+  const new({required this.profile});
 
   final UserProfile profile;
 
@@ -311,9 +311,8 @@ class _ProfileEditForm extends HookConsumerWidget {
               l10n.profileCurrentValue(
                 profile.name.isEmpty ? l10n.profileValueNotSet : profile.name,
               ),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.outline,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.outline),
             ),
             const SizedBox(height: 8),
             TextFormField(
@@ -346,9 +345,8 @@ class _ProfileEditForm extends HookConsumerWidget {
               l10n.profileCurrentValue(
                 profile.email.isEmpty ? l10n.profileValueNotSet : profile.email,
               ),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.outline,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.outline),
             ),
             const SizedBox(height: 8),
             TextFormField(
@@ -384,9 +382,8 @@ class _ProfileEditForm extends HookConsumerWidget {
                     ? l10n.profileValueNotSet
                     : profile.displayName,
               ),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.outline,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.outline),
             ),
             const SizedBox(height: 8),
             TextFormField(
@@ -413,9 +410,8 @@ class _ProfileEditForm extends HookConsumerWidget {
               l10n.profileCurrentValue(
                 profile.phone.isEmpty ? l10n.profileValueNotSet : profile.phone,
               ),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.outline,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.outline),
             ),
             const SizedBox(height: 8),
             TextFormField(

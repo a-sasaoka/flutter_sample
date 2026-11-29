@@ -1,8 +1,9 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/map/application/map_notifier.dart';
@@ -26,6 +27,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:talker_flutter/talker_flutter.dart';
@@ -98,10 +100,9 @@ class MockGoogleMapsPlatform extends Mock
   }
 }
 
-class MockTalker extends Mock implements Talker {}
+class MockTalker extends Mock implements Talker;
 
-class MockTransitLauncherService extends Mock
-    implements TransitLauncherService {}
+class MockTransitLauncherService extends Mock implements TransitLauncherService;
 
 class FakeSpotRepository implements SpotRepository {
   @override
@@ -1213,9 +1214,8 @@ void main() {
 
       check(find.byType(SpotDetailBottomSheet)).findsNothing();
       check(testRouteNotifier.searchDestinationName).equals('東京タワー');
-      check(
-        testRouteNotifier.searchOrigin,
-      ).equals(const LatLng(35.658034, 139.701636));
+      check(testRouteNotifier.searchOrigin)
+          .equals(const LatLng(35.658034, 139.701636));
     });
 
     testWidgets('現在地未取得時に SpotDetailBottomSheet のルート案内ボタンをタップすると初期位置を出発地として '
@@ -1267,9 +1267,8 @@ void main() {
 
       check(find.byType(SpotDetailBottomSheet)).findsNothing();
       check(testRouteNotifier.searchDestinationName).equals('東京タワー');
-      check(
-        testRouteNotifier.searchOrigin,
-      ).equals(const LatLng(35.681236, 139.767125));
+      check(testRouteNotifier.searchOrigin)
+          .equals(const LatLng(35.681236, 139.767125));
     });
 
     testWidgets('RouteNavigationCard の移動手段ボタンをタップすると '
@@ -1677,9 +1676,8 @@ void main() {
       check(googleMapFinder).findsOne();
       final googleMap = tester.widget<GoogleMap>(googleMapFinder);
       check(googleMap.initialCameraPosition.target.latitude).equals(35.658034);
-      check(
-        googleMap.initialCameraPosition.target.longitude,
-      ).equals(139.701636);
+      check(googleMap.initialCameraPosition.target.longitude)
+          .equals(139.701636);
       check(googleMap.initialCameraPosition.zoom).equals(16);
     });
 
@@ -2030,7 +2028,7 @@ void main() {
 }
 
 class _TestMapNotifier extends MapNotifier {
-  _TestMapNotifier(this._initialState);
+  new(this._initialState);
 
   final LocationState _initialState;
 
@@ -2066,7 +2064,7 @@ class _TestMapNotifier extends MapNotifier {
 }
 
 class _TestMapSearchNotifier extends MapSearchNotifier {
-  _TestMapSearchNotifier(this._initialState);
+  new(this._initialState);
 
   final MapSearchState _initialState;
   String? searchLocationQuery;
@@ -2094,7 +2092,7 @@ class _TestMapSearchNotifier extends MapSearchNotifier {
 }
 
 class _TestMapRouteNotifier extends MapRouteNotifier {
-  _TestMapRouteNotifier(this._initialState);
+  new(this._initialState);
 
   final MapRouteState _initialState;
   bool clearRouteCalled = false;
