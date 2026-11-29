@@ -73,8 +73,7 @@ class NotificationNotifier extends _$NotificationNotifier {
           } else if (ref.read(currentUserIdProvider) == null) {
             // 自前認証ログイン（currentUserIdProvider は null だが
             // isAuthenticated が true に遷移）
-            _hasPendingSignOutCleanup = false;
-            unawaited(_initIfActiveUser(null));
+            unawaited(_resumeCleanupOrInit(null));
           }
         }
       });
@@ -186,6 +185,7 @@ class NotificationNotifier extends _$NotificationNotifier {
               if (retryAttempt < _maxCleanupRetries) {
                 final delay = ref.read(notificationRetryDelayProvider);
                 _cleanupRetryTimer = Timer(delay, () {
+                  _cleanupRetryTimer = null;
                   if (ref.mounted) {
                     unawaited(
                       _enqueueCleanup(
@@ -220,6 +220,17 @@ class NotificationNotifier extends _$NotificationNotifier {
     await _init();
   }
 
+  /// ログイン時に未完了クリーンアップが残っていれば再開し、完了後に通知初期化する
+  Future<void> _resumeCleanupOrInit(String? expectedUserId) async {
+    _hasPendingSignOutCleanup = false;
+    if (_hasUnfinishedCleanup &&
+        _pendingCleanupCount == 0 &&
+        !(_cleanupRetryTimer?.isActive ?? false)) {
+      await _enqueueCleanup(isSignOut: false);
+    }
+    await _initIfActiveUser(expectedUserId);
+  }
+
   /// サインアウト時のクリーンアップ処理（トークン破棄・通知バナー消去・状態リセット）
   Future<void> _handleSignOut() => _enqueueCleanup(isSignOut: true);
 
@@ -235,9 +246,8 @@ class NotificationNotifier extends _$NotificationNotifier {
       await _enqueueCleanup(isSignOut: false);
       await _initIfActiveUser(next);
     } else if (previous == null) {
-      // ログイン時: 進行中クリーンアップ完了後にトークン再取得・初期化
-      _hasPendingSignOutCleanup = false;
-      await _initIfActiveUser(next);
+      // ログイン時: 未完了・進行中クリーンアップ完了後にトークン再取得・初期化
+      await _resumeCleanupOrInit(next);
     }
   }
 

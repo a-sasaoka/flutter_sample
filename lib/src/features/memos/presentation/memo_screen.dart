@@ -40,6 +40,7 @@ class MemoScreen extends HookConsumerWidget {
     final isCalendarView = useState(false);
     final selectedCalendarDate = useState<DateTime?>(null);
     final handledMemoIdRef = useRef<String?>(null);
+    final deepLinkRequestSeqRef = useRef(0);
 
     // 📱 新規追加アクションが指定されている場合のみ、アプリロック解除を待機して入力シートを開く
     final isCreateAction = action == 'create';
@@ -73,8 +74,10 @@ class MemoScreen extends HookConsumerWidget {
       if (memosAsyncValue case AsyncData(value: final memos)) {
         handledMemoIdRef.value = targetMemoId;
         final targetId = targetMemoId;
+        final requestSeq = ++deepLinkRequestSeqRef.value;
+        final logger = ref.read(loggerProvider);
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!context.mounted) {
+          if (!context.mounted || deepLinkRequestSeqRef.value != requestSeq) {
             return;
           }
           context.replace('/memos');
@@ -87,17 +90,18 @@ class MemoScreen extends HookConsumerWidget {
                   final allLocal = await ref
                       .read(memoRepositoryProvider)
                       .getLocalMemos(userId);
-                  if (ref.read(currentUserIdProvider) != userId) {
+                  if (!context.mounted ||
+                      deepLinkRequestSeqRef.value != requestSeq ||
+                      ref.read(currentUserIdProvider) != userId) {
                     return;
                   }
                   targetMemo = allLocal
                       .where((m) => m.id == targetId)
                       .firstOrNull;
                 } on Exception catch (e, st) {
-                  ref
-                      .read(loggerProvider)
-                      .handle(e, st, '通知対象メモのローカル取得に失敗しました');
-                  if (context.mounted) {
+                  logger.handle(e, st, '通知対象メモのローカル取得に失敗しました');
+                  if (context.mounted &&
+                      deepLinkRequestSeqRef.value == requestSeq) {
                     context.showSnackBar(
                       ErrorHandler.message(context, e),
                       type: SnackBarType.error,
@@ -107,7 +111,8 @@ class MemoScreen extends HookConsumerWidget {
                             .colorScheme
                             .onErrorContainer,
                         onPressed: () {
-                          if (context.mounted) {
+                          if (context.mounted &&
+                              deepLinkRequestSeqRef.value == requestSeq) {
                             unawaited(openTargetMemo());
                           }
                         },
@@ -117,9 +122,6 @@ class MemoScreen extends HookConsumerWidget {
                   return;
                 }
               }
-            }
-            if (!context.mounted) {
-              return;
             }
             if (targetMemo != null) {
               await showMemoFormBottomSheet(context, memo: targetMemo);

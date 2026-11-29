@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 // table_calendar 内部の InkWell 用に Flutter 標準の Material を参照
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart'
@@ -41,6 +43,12 @@ class MemoCalendarView extends HookConsumerWidget {
   /// メモ削除時のコールバック
   final Future<bool> Function(MemoModel memo) onMemoDismiss;
 
+  /// カレンダーとリマインダーピッカーで共通利用する選択可能な上限日（現在年+10年の年末、最低2035年）
+  static DateTime maxScheduleLocalDate(DateTime reference) {
+    final local = reference.toLocal();
+    return DateTime(math.max(2035, local.year + 10), 12, 31);
+  }
+
   static DateTime _normalizeUtcDay(DateTime dateTime) {
     final local = dateTime.toLocal();
     return DateTime.utc(local.year, local.month, local.day);
@@ -77,7 +85,13 @@ class MemoCalendarView extends HookConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final now = ref.watch(clockProvider)();
     final firstDay = DateTime.utc(2020);
-    final lastDay = DateTime.utc(2035, 12, 31);
+    final maxLocalDate = maxScheduleLocalDate(now);
+    final lastDay = DateTime.utc(
+      maxLocalDate.year,
+      maxLocalDate.month,
+      maxLocalDate.day,
+    );
+    final currentDay = _normalizeUtcDay(now);
     final effectiveSelectedDay = _clampDay(
       _normalizeUtcDay(selectedDate ?? now),
       firstDay,
@@ -117,6 +131,7 @@ class MemoCalendarView extends HookConsumerWidget {
                   firstDay: firstDay,
                   lastDay: lastDay,
                   focusedDay: _clampDay(focusedDay.value, firstDay, lastDay),
+                  currentDay: currentDay,
                   calendarFormat: calendarFormat.value,
                   availableCalendarFormats: {
                     CalendarFormat.month: l10n.memoCalendarFormatMonth,

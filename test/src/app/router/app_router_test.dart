@@ -748,18 +748,20 @@ void main() {
 
         check(find.byType(MemoScreen)).findsOne();
         check(find.text('Edit Memo')).findsOne();
-        final formEditableTexts = tester
-            .widgetList<EditableText>(
-              find.descendant(
-                of: find.byType(MemoFormBottomSheet),
-                matching: find.byType(EditableText),
-              ),
-            )
-            .map((widget) => widget.controller.text)
-            .toList();
-        check(formEditableTexts)
-          ..contains('通知対象メモ')
-          ..contains('通知から開く本文');
+        final titleField = tester.widget<TextField>(
+          find.descendant(
+            of: find.byType(MemoFormBottomSheet),
+            matching: find.widgetWithText(TextField, 'Title'),
+          ),
+        );
+        final contentField = tester.widget<TextField>(
+          find.descendant(
+            of: find.byType(MemoFormBottomSheet),
+            matching: find.widgetWithText(TextField, 'Content'),
+          ),
+        );
+        check(titleField.controller?.text).equals('通知対象メモ');
+        check(contentField.controller?.text).equals('通知から開く本文');
 
         await teardownWidget(tester, container);
       },

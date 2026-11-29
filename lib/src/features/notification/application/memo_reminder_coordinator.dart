@@ -32,18 +32,28 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
   static const int _maxSyncRetries = 3;
 
   int _syncGeneration = 0;
+  int _memoListRevision = 0;
   String? _lastUserId;
   bool _lastIsAuthenticated = false;
   bool _awaitingCleanup = false;
   String? _subscribedUserId;
+  List<MemoModel>? _latestMemos;
   StreamSubscription<List<MemoModel>>? _memoSubscription;
   Future<void> _syncQueue = Future<void>.value();
   Timer? _retryTimer;
   int _retryAttempt = 0;
+  final Set<int> _pendingLeakedCancelIds = <int>{};
+  Timer? _leakedCancelTimer;
+  int _leakedCancelAttempt = 0;
 
   void _cancelRetryTimer() {
     _retryTimer?.cancel();
     _retryTimer = null;
+  }
+
+  void _cancelLeakedCancelTimer() {
+    _leakedCancelTimer?.cancel();
+    _leakedCancelTimer = null;
   }
 
   void _resetSyncRetryState() {
@@ -54,9 +64,14 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
   void _scheduleSyncRetry(
     String userId,
     int expectedGeneration,
+    int expectedRevision,
     List<MemoModel> memos,
   ) {
-    if (!_canRunForUser(userId, expectedGeneration)) {
+    if (!_canRunForUser(
+      userId,
+      expectedGeneration,
+      expectedRevision: expectedRevision,
+    )) {
       return;
     }
     if (_retryAttempt >= _maxSyncRetries) {
@@ -67,18 +82,102 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
     _cancelRetryTimer();
     final delay = ref.read(notificationRetryDelayProvider);
     _retryTimer = Timer(delay, () {
-      if (!_canRunForUser(userId, expectedGeneration)) {
+      if (!_canRunForUser(
+        userId,
+        expectedGeneration,
+        expectedRevision: expectedRevision,
+      )) {
         return;
       }
-      unawaited(
-        _enqueueSync(() async {
-          if (!_canRunForUser(userId, expectedGeneration)) {
-            return;
-          }
-          await _syncReminders(userId, expectedGeneration, memos);
-        }),
-      );
+      _enqueueUserSync(userId, expectedGeneration, expectedRevision, memos);
     });
+  }
+
+  void _enqueueUserSync(
+    String userId,
+    int expectedGeneration,
+    int expectedRevision,
+    List<MemoModel> memos,
+  ) {
+    unawaited(
+      _enqueueSync(() async {
+        if (!_canRunForUser(
+          userId,
+          expectedGeneration,
+          expectedRevision: expectedRevision,
+        )) {
+          return;
+        }
+        await _syncReminders(
+          userId,
+          expectedGeneration,
+          expectedRevision,
+          memos,
+        );
+      }),
+    );
+  }
+
+  Future<void> _cancelLeakedNotification(int notificationId) async {
+    final service = ref.read(pushNotificationServiceProvider);
+    final cancelled = await service.cancelNotification(notificationId);
+    if (cancelled || !ref.mounted) {
+      return;
+    }
+    _pendingLeakedCancelIds.add(notificationId);
+    _scheduleLeakedCancelRetry();
+  }
+
+  void _scheduleLeakedCancelRetry() {
+    if (_leakedCancelAttempt >= _maxSyncRetries) {
+      ref.read(loggerProvider).warning('前ユーザー通知の取り消しリトライ上限に達しました');
+      _pendingLeakedCancelIds.clear();
+      _leakedCancelAttempt = 0;
+      _triggerResyncIfSubscribed();
+      return;
+    }
+    _leakedCancelAttempt++;
+    _cancelLeakedCancelTimer();
+    final delay = ref.read(notificationRetryDelayProvider);
+    _leakedCancelTimer = Timer(delay, () {
+      _leakedCancelTimer = null;
+      if (ref.mounted) {
+        unawaited(_enqueueSync(_retryLeakedCancellations));
+      }
+    });
+  }
+
+  Future<void> _retryLeakedCancellations() async {
+    if (ref.mounted && _pendingLeakedCancelIds.isNotEmpty) {
+      final service = ref.read(pushNotificationServiceProvider);
+      final targetIds = _pendingLeakedCancelIds.toList();
+      for (final id in targetIds) {
+        if (ref.mounted) {
+          final cancelled = await service.cancelNotification(id);
+          if (cancelled) {
+            _pendingLeakedCancelIds.remove(id);
+          }
+        }
+      }
+      if (ref.mounted) {
+        if (_pendingLeakedCancelIds.isEmpty) {
+          _leakedCancelAttempt = 0;
+          _triggerResyncIfSubscribed();
+        } else {
+          _scheduleLeakedCancelRetry();
+        }
+      }
+    }
+  }
+
+  void _triggerResyncIfSubscribed() {
+    final userId = _subscribedUserId;
+    final memos = _latestMemos;
+    if (userId != null &&
+        memos != null &&
+        _canRunForUser(userId, _syncGeneration)) {
+      _enqueueUserSync(userId, _syncGeneration, _memoListRevision, memos);
+    }
   }
 
   Future<void> _enqueueSync(Future<void> Function() action) {
@@ -101,9 +200,12 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
   void build() {
     ref.onDispose(() {
       _cancelRetryTimer();
+      _cancelLeakedCancelTimer();
+      _pendingLeakedCancelIds.clear();
       unawaited(_memoSubscription?.cancel());
       _memoSubscription = null;
       _subscribedUserId = null;
+      _latestMemos = null;
     });
     // デフォルトのリトライ遅延プロバイダー参照を維持し、失敗時は同じ経路で待機する
     ref.read(notificationRetryDelayProvider);
@@ -150,6 +252,7 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
       unawaited(_memoSubscription?.cancel());
       _memoSubscription = null;
       _subscribedUserId = null;
+      _latestMemos = null;
       _awaitingCleanup = true;
       return;
     }
@@ -181,21 +284,21 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
     // フィルタ適用中も他メモのリマインダー通知が消えないよう保護する
     _memoSubscription = repository.watchAllMemos(userId).listen((memos) {
       final taskGen = _syncGeneration;
+      final listRevision = ++_memoListRevision;
+      _latestMemos = memos;
       _resetSyncRetryState();
-      unawaited(
-        _enqueueSync(() async {
-          if (!_canRunForUser(userId, taskGen)) {
-            return;
-          }
-          await _syncReminders(userId, taskGen, memos);
-        }),
-      );
+      _enqueueUserSync(userId, taskGen, listRevision, memos);
     });
   }
 
-  bool _canRunForUser(String userId, int expectedGeneration) {
+  bool _canRunForUser(
+    String userId,
+    int expectedGeneration, {
+    int? expectedRevision,
+  }) {
     return ref.mounted &&
         expectedGeneration == _syncGeneration &&
+        (expectedRevision == null || expectedRevision == _memoListRevision) &&
         !_awaitingCleanup &&
         ref.read(isAuthenticatedProvider) &&
         ref.read(currentUserIdProvider) == userId;
@@ -204,8 +307,12 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
   Future<void> _syncReminders(
     String userId,
     int expectedGeneration,
+    int expectedRevision,
     List<MemoModel> memos,
   ) async {
+    if (_pendingLeakedCancelIds.isNotEmpty) {
+      return;
+    }
     final clock = ref.read(clockProvider);
     final service = ref.read(pushNotificationServiceProvider);
     final timezoneInitializer = ref.read(timezoneInitializerProvider);
@@ -237,7 +344,7 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
     try {
       pendingRequests = await service.getPendingNotifications();
     } on Object {
-      _scheduleSyncRetry(userId, expectedGeneration, memos);
+      _scheduleSyncRetry(userId, expectedGeneration, expectedRevision, memos);
       rethrow;
     }
     if (!_canRunForUser(userId, expectedGeneration)) {
@@ -330,17 +437,25 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
       );
       if (!_canRunForUser(userId, expectedGeneration)) {
         if (scheduled) {
-          await service.cancelNotification(desired.id);
+          await _cancelLeakedNotification(desired.id);
         }
         return;
       }
-      if (!scheduled && desired.reminderAt.isAfter(clock())) {
-        hasOperationFailure = true;
+      if (!scheduled) {
+        if (desired.reminderAt.isAfter(clock())) {
+          hasOperationFailure = true;
+        } else {
+          // 待機中に新リマインダー日時が過去化したため、旧未来予約を確実に解除する
+          final cancelled = await service.cancelNotification(desired.id);
+          if (!cancelled) {
+            hasOperationFailure = true;
+          }
+        }
       }
     }
 
     if (hasOperationFailure) {
-      _scheduleSyncRetry(userId, expectedGeneration, memos);
+      _scheduleSyncRetry(userId, expectedGeneration, expectedRevision, memos);
     } else {
       _resetSyncRetryState();
     }

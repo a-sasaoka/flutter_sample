@@ -11,6 +11,7 @@ import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/memos/application/memo_notifier.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_category.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_model.dart';
+import 'package:flutter_sample/src/features/memos/presentation/widgets/memo_calendar_view.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_state.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -101,7 +102,6 @@ class MemoFormBottomSheet extends HookConsumerWidget {
     final isReminderEnabled = useState<bool>(memo?.reminderAt != null);
     final selectedReminderAt = useState<DateTime?>(memo?.reminderAt?.toLocal());
     final validationError = useState<String?>(null);
-    final isPermissionDenied = useState<bool>(false);
     final isLoading = useState<bool>(false);
 
     final isNotificationDeniedFromState = switch (notificationState) {
@@ -110,38 +110,27 @@ class MemoFormBottomSheet extends HookConsumerWidget {
       _ => false,
     };
     final shouldShowPermissionDenied =
-        isReminderEnabled.value &&
-        (isPermissionDenied.value || isNotificationDeniedFromState);
+        isReminderEnabled.value && isNotificationDeniedFromState;
 
     Future<void> ensureNotificationPermission() async {
       final currentState = ref.read(notificationProvider);
       if (currentState case final NotificationStateData data) {
         final status = data.authorizationStatus;
         if (status == AuthorizationStatus.authorized ||
-            status == AuthorizationStatus.provisional) {
-          isPermissionDenied.value = false;
-          return;
-        }
-        if (status == AuthorizationStatus.denied) {
-          isPermissionDenied.value = true;
+            status == AuthorizationStatus.provisional ||
+            status == AuthorizationStatus.denied) {
           return;
         }
       }
 
       await ref.read(notificationProvider.notifier).requestPermission();
-      if (!context.mounted) return;
-
-      final updatedState = ref.read(notificationProvider);
-      if (updatedState case final NotificationStateData data) {
-        isPermissionDenied.value =
-            data.authorizationStatus == AuthorizationStatus.denied;
-      }
     }
 
     Future<void> pickDate() async {
       final now = clock();
-      final firstDate = DateTime(now.year, now.month, now.day);
-      final lastDate = DateTime(firstDate.year + 10, 12, 31);
+      final localNow = now.toLocal();
+      final firstDate = DateTime(localNow.year, localNow.month, localNow.day);
+      final lastDate = MemoCalendarView.maxScheduleLocalDate(now);
       final current =
           selectedReminderAt.value ?? _buildDefaultReminderDateTime(now);
       final normalizedCurrent = DateTime(
@@ -300,8 +289,6 @@ class MemoFormBottomSheet extends HookConsumerWidget {
                                 selectedReminderAt.value ??=
                                     _buildDefaultReminderDateTime(clock());
                                 await ensureNotificationPermission();
-                              } else {
-                                isPermissionDenied.value = false;
                               }
                             },
                     ),
@@ -341,7 +328,6 @@ class MemoFormBottomSheet extends HookConsumerWidget {
                                   isReminderEnabled.value = false;
                                   selectedReminderAt.value = null;
                                   validationError.value = null;
-                                  isPermissionDenied.value = false;
                                 },
                           icon: const Icon(Icons.clear, size: 16),
                           label: Text(l10n.memoReminderClear),
@@ -417,14 +403,18 @@ class MemoFormBottomSheet extends HookConsumerWidget {
                       final reminderToSave = isReminderEnabled.value
                           ? selectedReminderAt.value
                           : null;
+                      final isReminderUpdated =
+                          reminderToSave?.toUtc() != memo?.reminderAt?.toUtc();
 
-                      if (reminderToSave != null &&
+                      if (isReminderUpdated &&
+                          reminderToSave != null &&
                           !reminderToSave.isAfter(clock())) {
                         validationError.value = l10n.memoReminderPastError;
                         return;
                       }
 
                       final sheetRoute = ModalRoute.of(context);
+                      final logger = ref.read(loggerProvider);
                       isLoading.value = true;
                       validationError.value = null;
                       unawaited(HapticFeedback.lightImpact());
@@ -454,7 +444,7 @@ class MemoFormBottomSheet extends HookConsumerWidget {
                           Navigator.pop(context);
                         }
                       } on Object catch (e, st) {
-                        ref.read(loggerProvider).handle(e, st, 'メモの保存に失敗しました');
+                        logger.handle(e, st, 'メモの保存に失敗しました');
                         if (context.mounted) {
                           validationError.value = ErrorHandler.message(
                             context,

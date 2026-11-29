@@ -75,7 +75,7 @@ class MemoCard extends HookConsumerWidget {
         }
       });
       return timer.cancel;
-    }, [reminderAt, clock, resumedEpoch.value]);
+    }, [reminderAt, clock, resumedEpoch.value, timerTick.value]);
 
     // timerTick.value の更新に伴う再描画でも常に最新時刻を取得して判定する
     final now = clock();

@@ -800,8 +800,85 @@ void main() {
           verify(() => mockService.cancelAllNotifications()).called(4);
           check(container.read(notificationCleanupEpochProvider)).equals(0);
           verify(() => mockTalker.warning('ローカル通知の一括消去リトライ上限に達しました')).called(1);
+
+          // リトライ上限後にサインアウト -> 再ログインしたときは未完了クリーンアップを再開すること
+          clearInteractions(mockService);
+          container.read(testAuthNotifierProvider.notifier).isAuthenticated =
+              false;
+          container.read(testUserIdProvider.notifier).userId = null;
+          container
+            ..read(isAuthenticatedProvider)
+            ..read(currentUserIdProvider);
+          await Future<void>.delayed(const Duration(milliseconds: 80));
+          await pumpEventQueue();
+          verify(() => mockService.cancelAllNotifications()).called(4);
+
+          clearInteractions(mockService);
+          when(() => mockService.cancelAllNotifications())
+              .thenAnswer((_) async => true);
+          when(() => mockService.getToken())
+              .thenAnswer((_) async => 'recovered_after_relogin');
+
+          container.read(testAuthNotifierProvider.notifier).isAuthenticated =
+              true;
+          container.read(testUserIdProvider.notifier).userId = 'user_relogin';
+          container
+            ..read(isAuthenticatedProvider)
+            ..read(currentUserIdProvider);
+          await pumpEventQueue();
+
+          verify(() => mockService.cancelAllNotifications()).called(1);
+          check(container.read(notificationCleanupEpochProvider)).equals(1);
+          verify(() => mockService.getToken()).called(1);
         },
       );
+
+      test('自前認証で未完了クリーンアップ停止後に再ログインした際もクリーンアップと初期化を再開すること', () async {
+        final container = ProviderContainer(
+          overrides: [
+            pushNotificationServiceProvider.overrideWithValue(mockService),
+            timezoneInitializerProvider.overrideWithValue(
+              mockTimezoneInitializer,
+            ),
+            routerProvider.overrideWithValue(mockRouter),
+            loggerProvider.overrideWithValue(mockTalker),
+            notificationRetryDelayProvider.overrideWithValue(
+              const Duration(milliseconds: 5),
+            ),
+            currentUserIdProvider.overrideWithValue(null),
+            isAuthenticatedProvider.overrideWith(
+              (ref) => ref.watch(testAuthNotifierProvider),
+            ),
+          ],
+        )..listen(notificationProvider, (_, _) {});
+        addTearDown(container.dispose);
+        await pumpEventQueue();
+        clearInteractions(mockService);
+
+        when(() => mockService.cancelAllNotifications())
+            .thenAnswer((_) async => false);
+        container.read(testAuthNotifierProvider.notifier).isAuthenticated =
+            false;
+        container.read(isAuthenticatedProvider);
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        await pumpEventQueue();
+        verify(() => mockService.cancelAllNotifications()).called(4);
+
+        clearInteractions(mockService);
+        when(() => mockService.cancelAllNotifications())
+            .thenAnswer((_) async => true);
+        when(() => mockService.getToken())
+            .thenAnswer((_) async => 'custom_auth_relogin');
+
+        container.read(testAuthNotifierProvider.notifier).isAuthenticated =
+            true;
+        container.read(isAuthenticatedProvider);
+        await pumpEventQueue();
+
+        verify(() => mockService.cancelAllNotifications()).called(1);
+        check(container.read(notificationCleanupEpochProvider)).equals(1);
+        verify(() => mockService.getToken()).called(1);
+      });
     });
 
     group('スケジュール通知メソッド', () {
