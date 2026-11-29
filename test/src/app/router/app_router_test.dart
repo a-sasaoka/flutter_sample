@@ -701,6 +701,58 @@ void main() {
       await teardownWidget(tester, container);
     });
 
+    testWidgets(
+      'アプリ表示中に memoId 付き通知タップ（/memos?memoId=...）が発生した際、MemoScreen で編集シートが開くこと',
+      (tester) async {
+        final targetMemo = MemoModel(
+          id: 'memo-1',
+          userId: 'dummy_uid_123',
+          title: '通知対象メモ',
+          content: '通知から開く本文',
+          createdAt: DateTime(2026, 6, 15, 9),
+          updatedAt: DateTime(2026, 6, 15, 9),
+        );
+        when(
+          () => mockMemoRepository.watchFilteredMemos(
+            any(),
+            query: any(named: 'query'),
+            category: any(named: 'category'),
+            unsyncedOnly: any(named: 'unsyncedOnly'),
+          ),
+        ).thenAnswer((_) => Stream.value([targetMemo]));
+        when(() => mockMemoRepository.getLocalMemos(any()))
+            .thenAnswer((_) async => [targetMemo]);
+
+        final fakeNotifier = _FakeNotificationNotifier();
+        final container = createContainer(
+          isLoggedIn: true,
+          useFirebase: true,
+          disableAppLock: true,
+          fakeNotificationNotifier: fakeNotifier,
+        );
+
+        await tester.pumpWidget(createTestWidget(tester, container));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+
+        check(find.byType(HomeScreen)).findsOne();
+
+        fakeNotifier.notificationState = const NotificationState.data(
+          latestPayload: NotificationPayload(
+            path: '/memos?memoId=memo-1',
+            title: 'Reminder',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        check(find.byType(MemoScreen)).findsOne();
+        check(find.text('Edit Memo')).findsOne();
+        check(find.text('通知対象メモ')).findsAny();
+
+        await teardownWidget(tester, container);
+      },
+    );
+
     testWidgets('アプリ起動時にウィジェットタップ（コールドスタートURI）がある際、MemoScreenへ遷移すること', (
       tester,
     ) async {
@@ -1109,9 +1161,22 @@ void main() {
 
     test('MemosRoute.build: MemoScreen を返すこと', () {
       final mockState = MockGoRouterState();
-      when(() => mockState.uri).thenReturn(Uri.parse('/memos'));
+      when(() => mockState.uri)
+          .thenReturn(Uri.parse('/memos?action=create&memoId=memo-42'));
       final widget = const MemosRoute().build(MockBuildContext(), mockState);
       check(widget).isA<MemoScreen>();
+      final memoScreen = widget as MemoScreen;
+      check(memoScreen.action).equals('create');
+      check(memoScreen.initialMemoId).equals('memo-42');
+
+      final fallbackWidget = const MemosRoute().build(
+        MockBuildContext(),
+        MockGoRouterState(),
+      );
+      check(fallbackWidget).isA<MemoScreen>();
+      final fallbackScreen = fallbackWidget as MemoScreen;
+      check(fallbackScreen.action).isNull();
+      check(fallbackScreen.initialMemoId).isNull();
     });
 
     test('SplashRoute.build: SplashScreen を返すこと', () {

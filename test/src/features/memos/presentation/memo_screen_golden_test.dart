@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/src/core/config/app_theme.dart';
 import 'package:flutter_sample/src/core/utils/connectivity_provider.dart';
+import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
 import 'package:flutter_sample/src/features/memos/application/memo_filter_notifier.dart';
 import 'package:flutter_sample/src/features/memos/data/memo_repository.dart';
@@ -120,6 +121,7 @@ void main() {
           currentUserIdProvider.overrideWithValue('test_user_id'),
           memoRepositoryProvider.overrideWithValue(repository),
           isOnlineProvider.overrideWithValue(true),
+          clockProvider.overrideWithValue(() => DateTime(2026, 6, 15, 10)),
           if (initialFilter != null)
             memoFilterProvider.overrideWith(
               () => _TestMemoFilterNotifier(initialFilter),
@@ -151,6 +153,8 @@ void main() {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
+          supportedLocales: const [Locale('ja')],
+          locale: const Locale('ja'),
           home: const MemoScreen(),
           debugShowCheckedModeBanner: false,
         ),
@@ -297,6 +301,80 @@ void main() {
                 memos: [],
                 themeMode: ThemeMode.light,
                 initialFilter: const MemoFilterState(query: '存在しないメモ'),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final calendarMemos = [
+      MemoModel(
+        id: 'cal-1',
+        userId: 'test_user_id',
+        title: '定例ミーティング',
+        content: '進捗資料の共有',
+        category: MemoCategory.work,
+        createdAt: DateTime(2026, 6, 10, 9),
+        updatedAt: DateTime(2026, 6, 10, 9),
+        reminderAt: DateTime(2026, 6, 15, 14),
+        isSynced: true,
+      ),
+      MemoModel(
+        id: 'cal-2',
+        userId: 'test_user_id',
+        title: '日用品メモ',
+        content: 'コーヒー豆を買う',
+        category: MemoCategory.personal,
+        createdAt: DateTime(2026, 6, 15, 9),
+        updatedAt: DateTime(2026, 6, 15, 9),
+      ),
+      MemoModel(
+        id: 'cal-3',
+        userId: 'test_user_id',
+        title: '期限切れタスク',
+        content: '書類提出の確認',
+        category: MemoCategory.work,
+        createdAt: DateTime(2026, 6, 11, 9),
+        updatedAt: DateTime(2026, 6, 11, 9),
+        reminderAt: DateTime(2026, 6, 12, 9),
+      ),
+    ];
+
+    // ignore: discarded_futures, testing framework registers tests synchronously
+    goldenTest(
+      'MemoScreen カレンダー表示の描画 (ライト/ダークモード)',
+      fileName: 'memo_screen_calendar',
+      pumpBeforeTest: (tester) async {
+        await tester.pumpAndSettle();
+        final buttons = find.byIcon(Icons.calendar_month);
+        final count = buttons.evaluate().length;
+        for (var i = 0; i < count; i++) {
+          await tester.tap(buttons.at(i));
+        }
+        await tester.pumpAndSettle();
+      },
+      builder: () => GoldenTestGroup(
+        children: [
+          GoldenTestScenario(
+            name: 'Calendar View - Light Mode',
+            child: SizedBox(
+              width: 390,
+              height: 844,
+              child: buildMemoForGolden(
+                memos: calendarMemos,
+                themeMode: ThemeMode.light,
+              ),
+            ),
+          ),
+          GoldenTestScenario(
+            name: 'Calendar View - Dark Mode',
+            child: SizedBox(
+              width: 390,
+              height: 844,
+              child: buildMemoForGolden(
+                memos: calendarMemos,
+                themeMode: ThemeMode.dark,
               ),
             ),
           ),

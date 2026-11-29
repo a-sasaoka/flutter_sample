@@ -51,7 +51,7 @@ void main() {
             name: 'Light Mode',
             child: SizedBox(
               width: 390,
-              height: 1000,
+              height: 1340,
               child: buildScreen(themeMode: ThemeMode.light),
             ),
           ),
@@ -59,7 +59,7 @@ void main() {
             name: 'Dark Mode',
             child: SizedBox(
               width: 390,
-              height: 1000,
+              height: 1340,
               child: buildScreen(themeMode: ThemeMode.dark),
             ),
           ),
@@ -79,6 +79,13 @@ class _FakeNotificationNotifier extends NotificationNotifier {
 
   @override
   Future<List<PendingNotificationRequest>> getPendingNotifications() async {
-    return const [];
+    return const [
+      PendingNotificationRequest(
+        1001,
+        'メモのリマインダー通知',
+        '明日の定例ミーティング資料を確認する',
+        '/memos?memoId=memo-1',
+      ),
+    ];
   }
 }

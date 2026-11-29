@@ -1,3 +1,8 @@
+// table_calendar 内部の InkWell 用に Flutter 標準の Material を参照
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart'
+    as flutter_material
+    show Material, MaterialType;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
@@ -105,93 +110,137 @@ class MemoCalendarView extends HookConsumerWidget {
             margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: TableCalendar<MemoModel>(
-                firstDay: firstDay,
-                lastDay: lastDay,
-                focusedDay: _clampDay(focusedDay.value, firstDay, lastDay),
-                calendarFormat: calendarFormat.value,
-                availableCalendarFormats: {
-                  CalendarFormat.month: l10n.memoCalendarFormatMonth,
-                  CalendarFormat.twoWeeks: l10n.memoCalendarFormatTwoWeeks,
-                  CalendarFormat.week: l10n.memoCalendarFormatWeek,
-                },
-                locale: _resolveCalendarLocale(context),
-                selectedDayPredicate: (day) =>
-                    isSameDay(effectiveSelectedDay, day),
-                eventLoader: (day) =>
-                    eventsByDay[_normalizeUtcDay(day)] ?? const [],
-                onDaySelected: (selected, focused) {
-                  focusedDay.value = _clampDay(focused, firstDay, lastDay);
-                  onDateSelected(selected);
-                },
-                onFormatChanged: (format) {
-                  calendarFormat.value = format;
-                },
-                onPageChanged: (focused) {
-                  focusedDay.value = _clampDay(focused, firstDay, lastDay);
-                },
-                headerStyle: HeaderStyle(
-                  titleCentered: true,
-                  formatButtonShowsNext: false,
-                  formatButtonDecoration: BoxDecoration(
-                    border: Border.all(color: colorScheme.outlineVariant),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                calendarStyle: CalendarStyle(
-                  todayDecoration: BoxDecoration(
-                    color: colorScheme.primaryContainer,
-                    shape: BoxShape.circle,
-                  ),
-                  todayTextStyle: TextStyle(
-                    color: colorScheme.onPrimaryContainer,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  selectedDecoration: BoxDecoration(
-                    color: colorScheme.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  selectedTextStyle: TextStyle(
-                    color: colorScheme.onPrimary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                calendarBuilders: CalendarBuilders<MemoModel>(
-                  markerBuilder: (context, day, events) {
-                    if (events.isEmpty) {
-                      return null;
-                    }
-                    final hasReminder = events.any((m) => m.reminderAt != null);
-                    final hasRegular = events.any((m) => m.reminderAt == null);
-                    return Positioned(
-                      bottom: 4,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (hasReminder)
-                            Container(
-                              width: 6,
-                              height: 6,
-                              margin: const EdgeInsets.symmetric(horizontal: 1),
-                              decoration: BoxDecoration(
-                                color: colorScheme.primary,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          if (hasRegular)
-                            Container(
-                              width: 6,
-                              height: 6,
-                              margin: const EdgeInsets.symmetric(horizontal: 1),
-                              decoration: BoxDecoration(
-                                color: colorScheme.tertiary,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                        ],
-                      ),
-                    );
+              child: flutter_material.Material(
+                type: flutter_material.MaterialType.transparency,
+                textStyle: DefaultTextStyle.of(context).style,
+                child: TableCalendar<MemoModel>(
+                  firstDay: firstDay,
+                  lastDay: lastDay,
+                  focusedDay: _clampDay(focusedDay.value, firstDay, lastDay),
+                  calendarFormat: calendarFormat.value,
+                  availableCalendarFormats: {
+                    CalendarFormat.month: l10n.memoCalendarFormatMonth,
+                    CalendarFormat.twoWeeks: l10n.memoCalendarFormatTwoWeeks,
+                    CalendarFormat.week: l10n.memoCalendarFormatWeek,
                   },
+                  locale: _resolveCalendarLocale(context),
+                  selectedDayPredicate: (day) =>
+                      isSameDay(effectiveSelectedDay, day),
+                  eventLoader: (day) =>
+                      eventsByDay[_normalizeUtcDay(day)] ?? const [],
+                  onDaySelected: (selected, focused) {
+                    focusedDay.value = _clampDay(focused, firstDay, lastDay);
+                    onDateSelected(selected);
+                  },
+                  onFormatChanged: (format) {
+                    calendarFormat.value = format;
+                  },
+                  onPageChanged: (focused) {
+                    focusedDay.value = _clampDay(focused, firstDay, lastDay);
+                  },
+                  headerStyle: HeaderStyle(
+                    titleCentered: true,
+                    formatButtonShowsNext: false,
+                    titleTextStyle: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: colorScheme.onSurface,
+                    ),
+                    formatButtonTextStyle: TextStyle(
+                      fontSize: 13,
+                      color: colorScheme.onSurface,
+                    ),
+                    leftChevronIcon: Icon(
+                      Icons.chevron_left,
+                      color: colorScheme.onSurface,
+                    ),
+                    rightChevronIcon: Icon(
+                      Icons.chevron_right,
+                      color: colorScheme.onSurface,
+                    ),
+                    formatButtonDecoration: BoxDecoration(
+                      border: Border.all(color: colorScheme.outlineVariant),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  daysOfWeekStyle: DaysOfWeekStyle(
+                    weekdayStyle: TextStyle(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    weekendStyle: TextStyle(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  calendarStyle: CalendarStyle(
+                    defaultTextStyle: TextStyle(color: colorScheme.onSurface),
+                    weekendTextStyle: TextStyle(color: colorScheme.onSurface),
+                    outsideTextStyle: TextStyle(
+                      color: colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.5,
+                      ),
+                    ),
+                    todayDecoration: BoxDecoration(
+                      color: colorScheme.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    todayTextStyle: TextStyle(
+                      color: colorScheme.onPrimaryContainer,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    selectedDecoration: BoxDecoration(
+                      color: colorScheme.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    selectedTextStyle: TextStyle(
+                      color: colorScheme.onPrimary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  calendarBuilders: CalendarBuilders<MemoModel>(
+                    markerBuilder: (context, day, events) {
+                      if (events.isEmpty) {
+                        return null;
+                      }
+                      final hasReminder = events.any(
+                        (m) => m.reminderAt != null,
+                      );
+                      final hasRegular = events.any(
+                        (m) => m.reminderAt == null,
+                      );
+                      return Positioned(
+                        bottom: 4,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (hasReminder)
+                              Container(
+                                width: 6,
+                                height: 6,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 1,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colorScheme.primary,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            if (hasRegular)
+                              Container(
+                                width: 6,
+                                height: 6,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 1,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colorScheme.tertiary,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
