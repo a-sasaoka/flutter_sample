@@ -1,0 +1,271 @@
+import 'dart:async';
+
+import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
+import 'package:flutter_sample/src/core/utils/logger_provider.dart';
+import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
+import 'package:flutter_sample/src/features/memos/data/memo_repository.dart';
+import 'package:flutter_sample/src/features/memos/domain/memo_model.dart';
+import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
+import 'package:flutter_sample/src/features/notification/data/push_notification_service_provider.dart';
+import 'package:flutter_sample/src/features/notification/data/timezone_initializer.dart';
+import 'package:flutter_sample/src/features/notification/domain/notification_id_helper.dart';
+import 'package:flutter_sample/src/features/notification/domain/notification_payload.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'memo_reminder_coordinator.g.dart';
+
+typedef _DesiredReminder = ({
+  int id,
+  MemoModel memo,
+  DateTime reminderAt,
+  String title,
+  String body,
+  String path,
+  String scheduledAtIso,
+});
+
+/// 🔔 ログイン中ユーザーのメモ（未来の reminderAt）と OS 側の予約ローカル通知を同期するコーディネーター
+@Riverpod(keepAlive: true)
+class MemoReminderCoordinator extends _$MemoReminderCoordinator {
+  int _syncGeneration = 0;
+  String? _lastUserId;
+  bool _lastIsAuthenticated = false;
+  bool _awaitingCleanup = false;
+  String? _subscribedUserId;
+  StreamSubscription<List<MemoModel>>? _memoSubscription;
+  Future<void> _syncQueue = Future<void>.value();
+
+  Future<void> _enqueueSync(Future<void> Function() action) {
+    final nextTask = _syncQueue
+        .then((_) async {
+          await action();
+        })
+        .catchError((Object e, StackTrace st) {
+          if (ref.mounted) {
+            ref
+                .read(loggerProvider)
+                .handle(e, st, 'メモリマインダー同期中に予期せぬエラーが発生しました');
+          }
+        });
+    _syncQueue = nextTask;
+    return nextTask;
+  }
+
+  @override
+  void build() {
+    ref.onDispose(() {
+      unawaited(_memoSubscription?.cancel());
+      _memoSubscription = null;
+      _subscribedUserId = null;
+    });
+
+    _lastUserId = ref.read(currentUserIdProvider);
+    _lastIsAuthenticated = ref.read(isAuthenticatedProvider);
+
+    if (_lastIsAuthenticated && _lastUserId != null) {
+      _subscribeToUserMemos(_lastUserId!);
+    }
+
+    ref
+      ..listen<String?>(currentUserIdProvider, (_, _) => _handleAuthChange())
+      ..listen<bool>(isAuthenticatedProvider, (_, _) => _handleAuthChange())
+      ..listen<int>(
+        notificationCleanupEpochProvider,
+        (_, _) => _handleCleanupCompleted(),
+      );
+  }
+
+  void _handleAuthChange() {
+    final nextUserId = ref.read(currentUserIdProvider);
+    final nextAuth = ref.read(isAuthenticatedProvider);
+    if (_lastUserId == nextUserId && _lastIsAuthenticated == nextAuth) {
+      return;
+    }
+
+    final prevUserId = _lastUserId;
+    final prevAuth = _lastIsAuthenticated;
+    _lastUserId = nextUserId;
+    _lastIsAuthenticated = nextAuth;
+
+    final isSignOut = !nextAuth || (prevUserId != null && nextUserId == null);
+    final isUserSwitch =
+        prevUserId != null && nextUserId != null && prevUserId != nextUserId;
+    final needsCleanupWait =
+        isSignOut || isUserSwitch || (prevAuth && !nextAuth);
+
+    if (needsCleanupWait) {
+      // ログアウトまたは別アカウント切替時は、NotificationNotifier による
+      // cancelAllNotifications() の完了を待ってから新ユーザーの再予約を開始する
+      _syncGeneration++;
+      unawaited(_memoSubscription?.cancel());
+      _memoSubscription = null;
+      _subscribedUserId = null;
+      _awaitingCleanup = true;
+      return;
+    }
+
+    if (!_awaitingCleanup && nextAuth && nextUserId != null) {
+      _subscribeToUserMemos(nextUserId);
+    }
+  }
+
+  void _handleCleanupCompleted() {
+    _awaitingCleanup = false;
+    final currentUserId = ref.read(currentUserIdProvider);
+    final isAuthenticated = ref.read(isAuthenticatedProvider);
+    if (isAuthenticated && currentUserId != null) {
+      _subscribeToUserMemos(currentUserId);
+    }
+  }
+
+  void _subscribeToUserMemos(String userId) {
+    if (_subscribedUserId == userId && _memoSubscription != null) {
+      return;
+    }
+
+    unawaited(_memoSubscription?.cancel());
+    _subscribedUserId = userId;
+    final repository = ref.read(memoRepositoryProvider);
+
+    // 検索・カテゴリ絞り込みに影響されない全有効メモを直接購読し、
+    // フィルタ適用中も他メモのリマインダー通知が消えないよう保護する
+    _memoSubscription = repository.watchAllMemos(userId).listen((memos) {
+      final taskGen = _syncGeneration;
+      unawaited(
+        _enqueueSync(() async {
+          if (!_canRunForUser(userId, taskGen)) {
+            return;
+          }
+          await _syncReminders(userId, taskGen, memos);
+        }),
+      );
+    });
+  }
+
+  bool _canRunForUser(String userId, int expectedGeneration) {
+    return ref.mounted &&
+        expectedGeneration == _syncGeneration &&
+        !_awaitingCleanup &&
+        ref.read(isAuthenticatedProvider) &&
+        ref.read(currentUserIdProvider) == userId;
+  }
+
+  Future<void> _syncReminders(
+    String userId,
+    int expectedGeneration,
+    List<MemoModel> memos,
+  ) async {
+    final clock = ref.read(clockProvider);
+    final service = ref.read(pushNotificationServiceProvider);
+    final timezoneInitializer = ref.read(timezoneInitializerProvider);
+    final now = clock();
+
+    final desiredById = <int, _DesiredReminder>{};
+    for (final memo in memos) {
+      final reminderAt = memo.reminderAt;
+      if (memo.isDeleted || reminderAt == null || !reminderAt.isAfter(now)) {
+        continue;
+      }
+      final notificationId = NotificationIdHelper.memoNotificationId(memo.id);
+      final title = memo.title.trim().isNotEmpty
+          ? memo.title.trim()
+          : service.defaultTitle;
+      final path = '/memos?memoId=${Uri.encodeQueryComponent(memo.id)}';
+      desiredById[notificationId] = (
+        id: notificationId,
+        memo: memo,
+        reminderAt: reminderAt,
+        title: title,
+        body: memo.content,
+        path: path,
+        scheduledAtIso: reminderAt.toUtc().toIso8601String(),
+      );
+    }
+
+    final pendingRequests = await service.getPendingNotifications();
+    if (!_canRunForUser(userId, expectedGeneration)) {
+      return;
+    }
+
+    final existingMemoPendingById =
+        <
+          int,
+          ({
+            int id,
+            String? title,
+            String? body,
+            String memoId,
+            String? path,
+            String? scheduledAt,
+          })
+        >{};
+
+    for (final request in pendingRequests) {
+      final details = NotificationIdHelper.extractMemoReminderDetails(
+        request.payload,
+      );
+      if (details != null) {
+        existingMemoPendingById[request.id] = (
+          id: request.id,
+          title: request.title,
+          body: request.body,
+          memoId: details.memoId,
+          path: details.path,
+          scheduledAt: details.scheduledAt,
+        );
+      }
+    }
+
+    // 1. 削除・リマインダー解除・過去化したメモ由来通知をキャンセル
+    for (final existing in existingMemoPendingById.values) {
+      if (!_canRunForUser(userId, expectedGeneration)) {
+        return;
+      }
+      if (!desiredById.containsKey(existing.id)) {
+        await service.cancelNotification(existing.id);
+      }
+    }
+
+    // 2. 新規追加・日時変更・再ログインで未登録の未来リマインダーを予約
+    var isTimezoneReady = false;
+    for (final desired in desiredById.values) {
+      if (!_canRunForUser(userId, expectedGeneration)) {
+        return;
+      }
+      final existing = existingMemoPendingById[desired.id];
+      final isAlreadySynced =
+          existing != null &&
+          existing.memoId == desired.memo.id &&
+          existing.title == desired.title &&
+          existing.body == desired.body &&
+          existing.path == desired.path &&
+          existing.scheduledAt == desired.scheduledAtIso;
+      if (isAlreadySynced) {
+        continue;
+      }
+
+      if (!isTimezoneReady) {
+        await timezoneInitializer.initialize();
+        isTimezoneReady = true;
+        if (!_canRunForUser(userId, expectedGeneration)) {
+          return;
+        }
+      }
+
+      await service.scheduleNotification(
+        id: desired.id,
+        payload: NotificationPayload(
+          path: desired.path,
+          title: desired.title,
+          body: desired.body,
+          data: {
+            NotificationIdHelper.typeKey: NotificationIdHelper.memoReminderType,
+            NotificationIdHelper.memoIdKey: desired.memo.id,
+            NotificationIdHelper.scheduledAtKey: desired.scheduledAtIso,
+          },
+        ),
+        scheduledAt: desired.reminderAt,
+      );
+    }
+  }
+}

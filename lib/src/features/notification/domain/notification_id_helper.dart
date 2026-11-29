@@ -19,6 +19,9 @@ abstract final class NotificationIdHelper {
   /// メモリマインダー通知を表す種別値
   static const String memoReminderType = 'memo_reminder';
 
+  /// 通知ペイロードの予定日時キー
+  static const String scheduledAtKey = 'scheduledAt';
+
   /// メモID（UUID等）から決定的かつ衝突しにくい通知ID（1000〜2147483647）を生成する
   ///
   /// Dart の `String.hashCode` はプロセス再起動ごとに変わる可能性があるため、
@@ -42,10 +45,11 @@ abstract final class NotificationIdHelper {
         memoId.trim().isNotEmpty;
   }
 
-  /// 予約通知に保存された JSON ペイロード文字列から `memoId` を抽出する
+  /// 予約通知に保存された JSON ペイロード文字列からメモリマインダー情報を抽出する
   ///
   /// メモリマインダー以外の通知（テスト通知等）または不正なJSONの場合は `null` を返します。
-  static String? extractMemoIdFromRawPayload(String? rawPayload) {
+  static ({String memoId, String? path, String? scheduledAt})?
+  extractMemoReminderDetails(String? rawPayload) {
     if (rawPayload == null || !rawPayload.trimLeft().startsWith('{')) {
       return null;
     }
@@ -58,9 +62,21 @@ abstract final class NotificationIdHelper {
       if (!isMemoReminderData(payload.data)) {
         return null;
       }
-      return (payload.data[memoIdKey] as String).trim();
+      final scheduledAt = payload.data[scheduledAtKey];
+      return (
+        memoId: (payload.data[memoIdKey] as String).trim(),
+        path: payload.path,
+        scheduledAt: scheduledAt is String ? scheduledAt : null,
+      );
     } on Object {
       return null;
     }
+  }
+
+  /// 予約通知に保存された JSON ペイロード文字列から `memoId` を抽出する
+  ///
+  /// メモリマインダー以外の通知（テスト通知等）または不正なJSONの場合は `null` を返します。
+  static String? extractMemoIdFromRawPayload(String? rawPayload) {
+    return extractMemoReminderDetails(rawPayload)?.memoId;
   }
 }

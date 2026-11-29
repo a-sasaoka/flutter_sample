@@ -57,6 +57,14 @@ void main() {
         ),
       ).equals('m1');
 
+      final details = NotificationIdHelper.extractMemoReminderDetails(
+        '{"path":"/memos?memoId=m1","data":{"type":"memo_reminder","memoId":"m1","scheduledAt":"2026-11-30T00:00:00.000Z"}}',
+      );
+      check(details).isNotNull();
+      check(details?.memoId).equals('m1');
+      check(details?.path).equals('/memos?memoId=m1');
+      check(details?.scheduledAt).equals('2026-11-30T00:00:00.000Z');
+
       check(NotificationIdHelper.extractMemoIdFromRawPayload(null)).isNull();
       check(NotificationIdHelper.extractMemoIdFromRawPayload('/memos'))
           .isNull();

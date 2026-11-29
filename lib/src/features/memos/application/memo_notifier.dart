@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' as drift;
 import 'package:flutter_sample/src/core/utils/connectivity_provider.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
@@ -174,13 +175,49 @@ class MemoNotifier extends _$MemoNotifier {
     String title,
     String content, {
     MemoCategory? category,
+    DateTime? reminderAt,
   }) async {
     final userId = ref.read(currentUserIdProvider);
     if (userId == null) {
       return;
     }
     final repository = ref.read(memoRepositoryProvider);
-    await repository.addMemo(title, content, userId, category: category);
+    await repository.addMemo(
+      title,
+      content,
+      userId,
+      category: category,
+      reminderAt: reminderAt,
+    );
+  }
+
+  /// 既存のメモを更新する
+  Future<void> updateMemo(
+    String id,
+    String title,
+    String content, {
+    MemoCategory? category,
+    bool updateCategory = false,
+    DateTime? reminderAt,
+    bool updateReminderAt = false,
+  }) async {
+    final userId = ref.read(currentUserIdProvider);
+    if (userId == null) {
+      return;
+    }
+    final repository = ref.read(memoRepositoryProvider);
+    await repository.updateMemo(
+      id,
+      title,
+      content,
+      userId,
+      category: updateCategory
+          ? drift.Value(category)
+          : const drift.Value.absent(),
+      reminderAt: updateReminderAt
+          ? drift.Value(reminderAt)
+          : const drift.Value.absent(),
+    );
   }
 
   /// Undo通知の表示中などに画面遷移しても復元できるよう、Notifierを一時保持する
