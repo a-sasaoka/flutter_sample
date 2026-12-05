@@ -456,6 +456,21 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
         }
         return;
       }
+      final latestMemos = _latestMemos;
+      if (scheduled &&
+          expectedRevision != _memoListRevision &&
+          latestMemos != null) {
+        final stillRequired = latestMemos.any(
+          (memo) =>
+              memo.id == desired.memo.id &&
+              !memo.isDeleted &&
+              memo.reminderAt?.isAtSameMomentAs(desired.reminderAt) == true,
+        );
+        if (!stillRequired) {
+          await _cancelLeakedNotification(service, desired.id);
+          return;
+        }
+      }
       if (!scheduled) {
         if (desired.reminderAt.isAfter(clock())) {
           hasOperationFailure = true;

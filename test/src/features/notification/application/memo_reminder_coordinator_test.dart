@@ -1250,6 +1250,129 @@ void main() {
         ),
       );
 
+      // 2.8 scheduleNotification 完了時にも一覧版を確認し、不要予約は即取り消して必要予約は維持すること
+      clearInteractions(mockService);
+      mutableNow = fixedNow;
+      final postCancelId = NotificationIdHelper.memoNotificationId(
+        'post-sched-cancel',
+      );
+      final postSchedFutureTime = fixedNow.add(const Duration(hours: 2));
+      final postSchedCompleter = Completer<bool>();
+      when(() => mockService.getPendingNotifications())
+          .thenAnswer((_) async => const []);
+      when(
+        () => mockService.scheduleNotification(
+          id: postCancelId,
+          payload: any(named: 'payload'),
+          scheduledAt: postSchedFutureTime,
+        ),
+      ).thenAnswer((_) => postSchedCompleter.future);
+
+      controllerA.add([
+        MemoModel(
+          id: 'post-sched-cancel',
+          userId: 'user-a',
+          title: '完了後取消テスト',
+          content: '内容',
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+          reminderAt: postSchedFutureTime,
+        ),
+      ]);
+      await pumpEventQueue();
+      verify(
+        () => mockService.scheduleNotification(
+          id: postCancelId,
+          payload: any(named: 'payload'),
+          scheduledAt: postSchedFutureTime,
+        ),
+      ).called(1);
+
+      // 後続の一覧取得が失敗しても、schedule 完了時の版変化検知で不要予約が即取り消されること
+      when(() => mockService.getPendingNotifications())
+          .thenThrow(StateError('next sync failed'));
+      controllerA.add([
+        MemoModel(
+          id: 'post-sched-cancel',
+          userId: 'user-a',
+          title: '完了後取消テスト（削除済）',
+          content: '内容',
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+          reminderAt: postSchedFutureTime,
+          isDeleted: true,
+        ),
+      ]);
+      postSchedCompleter.complete(true);
+      await pumpEventQueue();
+      verify(() => mockService.cancelNotification(postCancelId)).called(1);
+
+      // 最新一覧で同じメモ・同じ時刻の予約が引き続き必要なら取り消さず維持すること
+      clearInteractions(mockService);
+      final keepSchedId = NotificationIdHelper.memoNotificationId(
+        'post-sched-keep',
+      );
+      final keepCompleter = Completer<bool>();
+      final keepPending = PendingNotificationRequest(
+        keepSchedId,
+        '維持テスト',
+        '内容',
+        memoPayloadJson(
+          'post-sched-keep',
+          postSchedFutureTime,
+          title: '維持テスト',
+          body: '内容',
+        ),
+      );
+      var keepGetPendingCount = 0;
+      when(() => mockService.getPendingNotifications()).thenAnswer((_) async {
+        keepGetPendingCount++;
+        return keepGetPendingCount == 1 ? const [] : [keepPending];
+      });
+      when(
+        () => mockService.scheduleNotification(
+          id: keepSchedId,
+          payload: any(named: 'payload'),
+          scheduledAt: postSchedFutureTime,
+        ),
+      ).thenAnswer((_) => keepCompleter.future);
+
+      controllerA.add([
+        MemoModel(
+          id: 'post-sched-keep',
+          userId: 'user-a',
+          title: '維持テスト',
+          content: '内容',
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+          reminderAt: postSchedFutureTime,
+        ),
+      ]);
+      await pumpEventQueue();
+
+      controllerA.add([
+        MemoModel(
+          id: 'other-memo',
+          userId: 'user-a',
+          title: '別メモ',
+          content: '内容',
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+        ),
+        MemoModel(
+          id: 'post-sched-keep',
+          userId: 'user-a',
+          title: '維持テスト',
+          content: '内容',
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+          reminderAt: postSchedFutureTime,
+        ),
+      ]);
+      keepCompleter.complete(true);
+      await pumpEventQueue();
+      verifyNever(() => mockService.cancelNotification(keepSchedId));
+
       // 3. 切替直後に前ユーザー通知のキャンセルに失敗しても再試行し、成功後に新ユーザー同期を開始する
       clearInteractions(mockService);
       mutableNow = fixedNow;
