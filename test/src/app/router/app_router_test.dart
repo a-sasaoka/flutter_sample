@@ -46,6 +46,7 @@ import 'package:flutter_sample/src/features/map/presentation/map_screen.dart';
 import 'package:flutter_sample/src/features/memos/data/memo_repository.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_model.dart';
 import 'package:flutter_sample/src/features/memos/presentation/memo_screen.dart';
+import 'package:flutter_sample/src/features/memos/presentation/widgets/memo_form_bottom_sheet.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_state.dart';
 import 'package:flutter_sample/src/features/notification/domain/notification_payload.dart';
@@ -368,9 +369,33 @@ void main() {
     when(() => mockL10n.notFoundBackToHome).thenReturn('Back to Home');
     when(() => mockL10n.appTitle).thenReturn('Flutter Sample');
     when(() => mockL10n.memoAdd).thenReturn('Add Memo');
+    when(() => mockL10n.memoEdit).thenReturn('Edit Memo');
     when(() => mockL10n.memoInputTitleHint).thenReturn('Title');
     when(() => mockL10n.memoInputContentHint).thenReturn('Content');
     when(() => mockL10n.memoSave).thenReturn('Save');
+    when(() => mockL10n.memoViewList).thenReturn('List View');
+    when(() => mockL10n.memoViewCalendar).thenReturn('Calendar View');
+    when(() => mockL10n.memoCalendarFormatMonth).thenReturn('Month');
+    when(() => mockL10n.memoCalendarFormatTwoWeeks).thenReturn('2 Weeks');
+    when(() => mockL10n.memoCalendarFormatWeek).thenReturn('Week');
+    when(() => mockL10n.memoCalendarSelectedDateCount(any()))
+        .thenAnswer((inv) => '${inv.positionalArguments[0]} memo(s)');
+    when(() => mockL10n.memoCalendarDayEmpty)
+        .thenReturn('No memos for this date.');
+    when(() => mockL10n.memoReminderSection).thenReturn('Reminder');
+    when(() => mockL10n.memoReminderEnable)
+        .thenReturn('Notify at scheduled time');
+    when(() => mockL10n.memoReminderDateLabel).thenReturn('Date');
+    when(() => mockL10n.memoReminderTimeLabel).thenReturn('Time');
+    when(() => mockL10n.memoReminderClear).thenReturn('Clear');
+    when(() => mockL10n.memoReminderPastError)
+        .thenReturn('Please select a future date and time.');
+    when(() => mockL10n.memoReminderExpired).thenReturn('Expired');
+    when(() => mockL10n.memoReminderPermissionDenied)
+        .thenReturn('Notification permission is required.');
+    when(() => mockL10n.memoReminderOpenSettings).thenReturn('Open Settings');
+    when(() => mockL10n.memoNotFound)
+        .thenReturn('The specified memo could not be found.');
     when(() => mockL10n.semanticsEmailInput).thenReturn('メールアドレス入力欄');
     when(() => mockL10n.semanticsPasswordInput).thenReturn('パスワード入力欄');
     when(() => mockL10n.semanticsLoginButton).thenReturn('ログイン実行ボタン');
@@ -425,8 +450,9 @@ void main() {
         onboardingProvider.overrideWith(
           () => _FakeOnboardingNotifier(completed: isOnboardingCompleted),
         ),
-        if (fakeNotificationNotifier != null)
-          notificationProvider.overrideWith(() => fakeNotificationNotifier),
+        notificationProvider.overrideWith(
+          () => fakeNotificationNotifier ?? _FakeNotificationNotifier(),
+        ),
         if (disableAppLock || appLockState != null)
           appLockServiceProvider.overrideWith(
             () => _FakeAppLockService(
@@ -675,6 +701,71 @@ void main() {
 
       await teardownWidget(tester, container);
     });
+
+    testWidgets(
+      'アプリ表示中に memoId 付き通知タップ（/memos?memoId=...）が発生した際、MemoScreen で編集シートが開くこと',
+      (tester) async {
+        final targetMemo = MemoModel(
+          id: 'memo-1',
+          userId: 'dummy_uid_123',
+          title: '通知対象メモ',
+          content: '通知から開く本文',
+          createdAt: DateTime(2026, 6, 15, 9),
+          updatedAt: DateTime(2026, 6, 15, 9),
+        );
+        when(
+          () => mockMemoRepository.watchFilteredMemos(
+            any(),
+            query: any(named: 'query'),
+            category: any(named: 'category'),
+            unsyncedOnly: any(named: 'unsyncedOnly'),
+          ),
+        ).thenAnswer((_) => Stream.value([targetMemo]));
+        when(() => mockMemoRepository.getLocalMemos(any()))
+            .thenAnswer((_) async => [targetMemo]);
+
+        final fakeNotifier = _FakeNotificationNotifier();
+        final container = createContainer(
+          isLoggedIn: true,
+          useFirebase: true,
+          disableAppLock: true,
+          fakeNotificationNotifier: fakeNotifier,
+        );
+
+        await tester.pumpWidget(createTestWidget(tester, container));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+
+        check(find.byType(HomeScreen)).findsOne();
+
+        fakeNotifier.notificationState = const NotificationState.data(
+          latestPayload: NotificationPayload(
+            path: '/memos?memoId=memo-1',
+            title: 'Reminder',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        check(find.byType(MemoScreen)).findsOne();
+        check(find.text('Edit Memo')).findsOne();
+        final titleField = tester.widget<TextField>(
+          find.descendant(
+            of: find.byType(MemoFormBottomSheet),
+            matching: find.widgetWithText(TextField, 'Title'),
+          ),
+        );
+        final contentField = tester.widget<TextField>(
+          find.descendant(
+            of: find.byType(MemoFormBottomSheet),
+            matching: find.widgetWithText(TextField, 'Content'),
+          ),
+        );
+        check(titleField.controller?.text).equals('通知対象メモ');
+        check(contentField.controller?.text).equals('通知から開く本文');
+
+        await teardownWidget(tester, container);
+      },
+    );
 
     testWidgets('アプリ起動時にウィジェットタップ（コールドスタートURI）がある際、MemoScreenへ遷移すること', (
       tester,
@@ -1084,9 +1175,22 @@ void main() {
 
     test('MemosRoute.build: MemoScreen を返すこと', () {
       final mockState = MockGoRouterState();
-      when(() => mockState.uri).thenReturn(Uri.parse('/memos'));
+      when(() => mockState.uri)
+          .thenReturn(Uri.parse('/memos?action=create&memoId=memo-42'));
       final widget = const MemosRoute().build(MockBuildContext(), mockState);
       check(widget).isA<MemoScreen>();
+      final memoScreen = widget as MemoScreen;
+      check(memoScreen.action).equals('create');
+      check(memoScreen.initialMemoId).equals('memo-42');
+
+      final fallbackWidget = const MemosRoute().build(
+        MockBuildContext(),
+        MockGoRouterState(),
+      );
+      check(fallbackWidget).isA<MemoScreen>();
+      final fallbackScreen = fallbackWidget as MemoScreen;
+      check(fallbackScreen.action).isNull();
+      check(fallbackScreen.initialMemoId).isNull();
     });
 
     test('SplashRoute.build: SplashScreen を返すこと', () {

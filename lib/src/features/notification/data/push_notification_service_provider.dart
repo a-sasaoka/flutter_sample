@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/core/config/locale_provider.dart';
+import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
 import 'package:flutter_sample/src/features/notification/data/push_notification_service.dart';
@@ -58,6 +59,7 @@ PushNotificationService pushNotificationService(Ref ref) {
     channelDescription:
         initialL10n.notificationChannelHighImportanceDescription,
     defaultTitle: initialL10n.notificationDefaultTitle,
+    clock: ref.watch(clockProvider),
     onNotificationTap: (payload) {
       container
           .read(notificationProvider.notifier)

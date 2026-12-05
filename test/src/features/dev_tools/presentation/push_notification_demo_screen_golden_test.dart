@@ -1,5 +1,6 @@
 import 'package:alchemist/alchemist.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_sample/src/features/dev_tools/presentation/push_notification_demo_screen.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_state.dart';
@@ -50,7 +51,7 @@ void main() {
             name: 'Light Mode',
             child: SizedBox(
               width: 390,
-              height: 1000,
+              height: 1340,
               child: buildScreen(themeMode: ThemeMode.light),
             ),
           ),
@@ -58,7 +59,7 @@ void main() {
             name: 'Dark Mode',
             child: SizedBox(
               width: 390,
-              height: 1000,
+              height: 1340,
               child: buildScreen(themeMode: ThemeMode.dark),
             ),
           ),
@@ -75,4 +76,16 @@ class _FakeNotificationNotifier extends NotificationNotifier {
 
   @override
   NotificationState build() => _initialState;
+
+  @override
+  Future<List<PendingNotificationRequest>> getPendingNotifications() async {
+    return const [
+      PendingNotificationRequest(
+        1001,
+        'メモのリマインダー通知',
+        '明日の定例ミーティング資料を確認する',
+        '/memos?memoId=memo-1',
+      ),
+    ];
+  }
 }

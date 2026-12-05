@@ -19,7 +19,7 @@ class AppDatabase extends _$AppDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -90,6 +90,17 @@ class AppDatabase extends _$AppDatabase {
         );
         if (!hasUpdatedAtMicros) {
           await m.addColumn(memos, memos.updatedAtMicros);
+        }
+      }
+      if (from < 7) {
+        // メモのリマインダー通知予定日時対応:
+        // 冪等性確保: reminder_at カラムが存在しない場合のみ追加
+        final columns = await customSelect('PRAGMA table_info(memos);').get();
+        final hasReminderAt = columns.any(
+          (row) => row.read<String>('name') == 'reminder_at',
+        );
+        if (!hasReminderAt) {
+          await m.addColumn(memos, memos.reminderAt);
         }
       }
     },

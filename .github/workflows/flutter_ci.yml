@@ -92,7 +92,10 @@ jobs:
 
       # 7. 全テストの実行とカバレッジデータの生成
       #    カバレッジ100%のテスト群がすべてパスすることを確認します
+      #    UTC以外のタイムゾーン（Asia/Tokyo）を指定し、.toLocal() 等の時差依存退行も検知できるようにします
       - name: Run tests with coverage
+        env:
+          TZ: Asia/Tokyo
         run: flutter test --coverage
 
       # 7.5. lcovのインストール（カバレッジレポート生成ツール genhtml に必要）

@@ -10,6 +10,8 @@ import 'package:flutter_sample/src/features/notification/domain/notification_pay
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
+import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
 
 class MockFirebaseMessaging extends Mock implements FirebaseMessaging;
 
@@ -105,6 +107,60 @@ class FakeFlutterLocalNotificationsPlugin extends Fake
     }
     cancelAllCallCount++;
   }
+
+  int zonedScheduleCallCount = 0;
+  int? lastScheduledId;
+  String? lastScheduledTitle;
+  String? lastScheduledBody;
+  tz.TZDateTime? lastScheduledDate;
+  AndroidScheduleMode? lastAndroidScheduleMode;
+  String? lastScheduledPayload;
+  bool throwOnZonedSchedule = false;
+
+  @override
+  Future<void> zonedSchedule({
+    required int id,
+    required tz.TZDateTime scheduledDate,
+    required NotificationDetails notificationDetails,
+    required AndroidScheduleMode androidScheduleMode,
+    String? title,
+    String? body,
+    String? payload,
+    DateTimeComponents? matchDateTimeComponents,
+  }) async {
+    if (throwOnZonedSchedule) {
+      throw Exception('Schedule error');
+    }
+    zonedScheduleCallCount++;
+    lastScheduledId = id;
+    lastScheduledTitle = title;
+    lastScheduledBody = body;
+    lastScheduledDate = scheduledDate;
+    lastAndroidScheduleMode = androidScheduleMode;
+    lastScheduledPayload = payload;
+  }
+
+  final cancelledIds = <int>[];
+  bool throwOnCancel = false;
+
+  @override
+  Future<void> cancel({required int id, String? tag}) async {
+    if (throwOnCancel) {
+      throw Exception('Cancel error');
+    }
+    cancelledIds.add(id);
+  }
+
+  List<PendingNotificationRequest> pendingRequests = [];
+  bool throwOnPendingRequests = false;
+
+  @override
+  Future<List<PendingNotificationRequest>> pendingNotificationRequests() async {
+    if (throwOnPendingRequests) {
+      throw Exception('Pending requests error');
+    }
+    return pendingRequests;
+  }
 }
 
 class FakeAndroidNotificationChannel extends Fake
@@ -117,6 +173,7 @@ void main() {
   late MockIOSFlutterLocalNotificationsPlugin mockIOSPlugin;
   late MockTalker mockTalker;
   late PushNotificationService service;
+  final fixedNow = DateTime(2026, 11, 29, 10);
 
   const dummySettings = NotificationSettings(
     alert: AppleNotificationSetting.enabled,
@@ -135,6 +192,8 @@ void main() {
 
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
+    tz_data.initializeTimeZones();
+    tz.setLocalLocation(tz.getLocation('Asia/Tokyo'));
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('plugins.flutter.io/firebase_messaging'),
@@ -174,6 +233,8 @@ void main() {
 
     when(() => mockAndroidPlugin.requestNotificationsPermission())
         .thenAnswer((_) async => true);
+    when(() => mockAndroidPlugin.canScheduleExactNotifications())
+        .thenAnswer((_) async => false);
 
     when(() => mockMessaging.requestPermission())
         .thenAnswer((_) async => dummySettings);
@@ -204,6 +265,7 @@ void main() {
       channelName: 'Test Channel',
       channelDescription: 'Test Description',
       defaultTitle: 'Test Title',
+      clock: () => fixedNow,
     );
   });
 
@@ -840,23 +902,178 @@ void main() {
     });
 
     group('cancelAllNotifications', () {
-      test('正常系: localNotifications.cancelAll が呼ばれログが出力されること', () async {
-        await service.cancelAllNotifications();
+      test(
+        '正常系: localNotifications.cancelAll が呼ばれログが出力され true を返すこと',
+        () async {
+          final result = await service.cancelAllNotifications();
 
-        check(fakeLocalNotifications.cancelAllCallCount).equals(1);
-        verify(() => mockTalker.info('🔔 全てのローカル通知を消去しました')).called(1);
-      });
+          check(result).isTrue();
+          check(fakeLocalNotifications.cancelAllCallCount).equals(1);
+          verify(() => mockTalker.info('🔔 全てのローカル通知を消去しました')).called(1);
+        },
+      );
 
-      test('異常系: 例外発生時に talker.handle が呼ばれクラッシュしないこと', () async {
+      test('異常系: 例外発生時に talker.handle が呼ばれ false を返すこと', () async {
         fakeLocalNotifications.throwOnCancelAll = true;
 
-        await service.cancelAllNotifications();
+        final result = await service.cancelAllNotifications();
 
+        check(result).isFalse();
         verify(
           () => mockTalker.handle(
             any<Object>(),
             any<StackTrace>(),
             'ローカル通知の消去に失敗しました',
+          ),
+        ).called(1);
+      });
+    });
+
+    group('scheduleNotification', () {
+      test(
+        '正常系: Exact Alarm が許可されている場合は exactAllowWhileIdle で予約されること',
+        () async {
+          when(() => mockAndroidPlugin.canScheduleExactNotifications())
+              .thenAnswer((_) async => true);
+          final scheduledAt = fixedNow.add(const Duration(minutes: 30));
+
+          final result = await service.scheduleNotification(
+            id: 1001,
+            payload: const NotificationPayload(
+              path: '/memos?memoId=m1',
+              title: 'リマインダー',
+              body: '買い物に行く',
+              data: {'type': 'memo_reminder', 'memoId': 'm1'},
+            ),
+            scheduledAt: scheduledAt,
+          );
+
+          check(result).isTrue();
+          check(fakeLocalNotifications.zonedScheduleCallCount).equals(1);
+          check(fakeLocalNotifications.lastScheduledId).equals(1001);
+          check(fakeLocalNotifications.lastScheduledTitle).equals('リマインダー');
+          check(fakeLocalNotifications.lastScheduledBody).equals('買い物に行く');
+          check(fakeLocalNotifications.lastAndroidScheduleMode)
+              .equals(AndroidScheduleMode.exactAllowWhileIdle);
+          check(fakeLocalNotifications.lastScheduledDate)
+              .equals(tz.TZDateTime.from(scheduledAt, tz.local));
+        },
+      );
+
+      test(
+        'フォールバック: Exact Alarm 未許可時および権限確認失敗時は inexactAllowWhileIdle で予約されること',
+        () async {
+          when(
+            () => mockAndroidPlugin.canScheduleExactNotifications(),
+          ).thenAnswer((_) async => throw Exception('Permission check failed'));
+          final scheduledAt = fixedNow.add(const Duration(hours: 1));
+
+          final result = await service.scheduleNotification(
+            id: 1002,
+            payload: const NotificationPayload(path: '/memos'),
+            scheduledAt: scheduledAt,
+          );
+
+          check(result).isTrue();
+          check(fakeLocalNotifications.lastAndroidScheduleMode)
+              .equals(AndroidScheduleMode.inexactAllowWhileIdle);
+          check(fakeLocalNotifications.lastScheduledTitle).equals('Test Title');
+          verify(
+            () => mockTalker.handle(
+              any<Object>(),
+              any<StackTrace>(),
+              '正確なアラーム権限の確認に失敗したため省電力モードにフォールバックします',
+            ),
+          ).called(1);
+        },
+      );
+
+      test('過去または現在時刻が指定された場合はスキップし false を返すこと', () async {
+        final pastResult = await service.scheduleNotification(
+          id: 1003,
+          payload: const NotificationPayload(path: '/memos'),
+          scheduledAt: fixedNow.subtract(const Duration(minutes: 1)),
+        );
+        final equalResult = await service.scheduleNotification(
+          id: 1004,
+          payload: const NotificationPayload(path: '/memos'),
+          scheduledAt: fixedNow,
+        );
+
+        check(pastResult).isFalse();
+        check(equalResult).isFalse();
+        check(fakeLocalNotifications.zonedScheduleCallCount).equals(0);
+        verify(() => mockTalker.warning(any<dynamic>())).called(2);
+      });
+
+      test(
+        '異常系: zonedSchedule で例外発生時に talker.handle が呼ばれ false を返すこと',
+        () async {
+          fakeLocalNotifications.throwOnZonedSchedule = true;
+
+          final result = await service.scheduleNotification(
+            id: 1005,
+            payload: const NotificationPayload(path: '/memos'),
+            scheduledAt: fixedNow.add(const Duration(minutes: 10)),
+          );
+
+          check(result).isFalse();
+          verify(
+            () => mockTalker.handle(
+              any<Object>(),
+              any<StackTrace>(),
+              'ローカル通知の予約に失敗しました (id: 1005)',
+            ),
+          ).called(1);
+        },
+      );
+    });
+
+    group('cancelNotification', () {
+      test('正常系: 指定IDで cancel が呼ばれ true を返すこと', () async {
+        final result = await service.cancelNotification(1001);
+
+        check(result).isTrue();
+        check(fakeLocalNotifications.cancelledIds).deepEquals([1001]);
+      });
+
+      test('異常系: 例外発生時に talker.handle が呼ばれ false を返すこと', () async {
+        fakeLocalNotifications.throwOnCancel = true;
+
+        final result = await service.cancelNotification(1001);
+
+        check(result).isFalse();
+        verify(
+          () => mockTalker.handle(
+            any<Object>(),
+            any<StackTrace>(),
+            '予約通知のキャンセルに失敗しました (id: 1001)',
+          ),
+        ).called(1);
+      });
+    });
+
+    group('getPendingNotifications', () {
+      test('正常系: pendingNotificationRequests の結果を返すこと', () async {
+        const expected = [
+          PendingNotificationRequest(1001, 'タイトル', '本文', '{"memoId":"m1"}'),
+        ];
+        fakeLocalNotifications.pendingRequests = expected;
+
+        final result = await service.getPendingNotifications();
+
+        check(result).deepEquals(expected);
+      });
+
+      test('異常系: 例外発生時に talker.handle が呼ばれ例外が伝播されること', () async {
+        fakeLocalNotifications.throwOnPendingRequests = true;
+
+        await check(service.getPendingNotifications()).throws<Exception>();
+        verify(
+          () => mockTalker.handle(
+            any<Object>(),
+            any<StackTrace>(),
+            '予約済みローカル通知の一覧取得に失敗しました',
           ),
         ).called(1);
       });

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_sample/src/features/notification/domain/notification_payload.dart';
 import 'package:talker_flutter/talker_flutter.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 /// 🔔 Push通知およびローカル通知の統合管理サービス
 class PushNotificationService {
@@ -18,11 +19,13 @@ class PushNotificationService {
     required this._messaging,
     required this._localNotifications,
     this.onNotificationTap,
-  });
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   final FirebaseMessaging? _messaging;
   final FlutterLocalNotificationsPlugin _localNotifications;
   final Talker _talker;
+  final DateTime Function() _clock;
   bool _isLocalNotificationsInitialized = false;
   String _channelName;
   String _channelDescription;
@@ -288,13 +291,37 @@ class PushNotificationService {
     }
   }
 
-  /// 全ての表示中ローカル通知・通知バナーを消去
-  Future<void> cancelAllNotifications() async {
+  /// 全ての表示中ローカル通知・通知バナー・スケジュール済み通知を消去
+  Future<bool> cancelAllNotifications() async {
     try {
       await _localNotifications.cancelAll();
       _talker.info('🔔 全てのローカル通知を消去しました');
+      return true;
     } on Object catch (e, st) {
       _talker.handle(e, st, 'ローカル通知の消去に失敗しました');
+      return false;
+    }
+  }
+
+  /// 指定した ID の予約済みローカル通知をキャンセル
+  Future<bool> cancelNotification(int id) async {
+    try {
+      await _localNotifications.cancel(id: id);
+      _talker.info('🔔 予約通知をキャンセルしました (id: $id)');
+      return true;
+    } on Object catch (e, st) {
+      _talker.handle(e, st, '予約通知のキャンセルに失敗しました (id: $id)');
+      return false;
+    }
+  }
+
+  /// 現在 OS に登録されている予約済みローカル通知の一覧を取得
+  Future<List<PendingNotificationRequest>> getPendingNotifications() async {
+    try {
+      return await _localNotifications.pendingNotificationRequests();
+    } on Object catch (e, st) {
+      _talker.handle(e, st, '予約済みローカル通知の一覧取得に失敗しました');
+      rethrow;
     }
   }
 
@@ -348,11 +375,7 @@ class PushNotificationService {
     onNotificationTap?.call(payload);
   }
 
-  /// ローカル通知（バナー）の表示（テスト発火にも使用）
-  Future<void> showLocalNotification(
-    NotificationPayload payload, {
-    int id = 0,
-  }) async {
+  NotificationDetails _buildNotificationDetails() {
     final androidDetails = AndroidNotificationDetails(
       highImportanceChannel.id,
       highImportanceChannel.name,
@@ -368,12 +391,72 @@ class PushNotificationService {
       presentBanner: true,
       presentList: true,
     );
-    final details = NotificationDetails(
+    return NotificationDetails(
       android: androidDetails,
       iOS: darwinDetails,
       macOS: darwinDetails,
     );
+  }
 
+  /// 指定した日時にローカル通知を予約（スケジュール登録）する
+  Future<bool> scheduleNotification({
+    required int id,
+    required NotificationPayload payload,
+    required DateTime scheduledAt,
+  }) async {
+    final now = _clock();
+    if (!scheduledAt.isAfter(now)) {
+      _talker.warning(
+        '🔔 過去または現在時刻のため通知予約をスキップしました (id: $id, scheduledAt: $scheduledAt)',
+      );
+      return false;
+    }
+
+    var androidScheduleMode = AndroidScheduleMode.inexactAllowWhileIdle;
+    try {
+      final androidPlugin = _localNotifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      final canScheduleExact = await androidPlugin
+          ?.canScheduleExactNotifications();
+      if (canScheduleExact ?? false) {
+        androidScheduleMode = AndroidScheduleMode.exactAllowWhileIdle;
+      }
+    } on Object catch (e, st) {
+      _talker.handle(e, st, '正確なアラーム権限の確認に失敗したため省電力モードにフォールバックします');
+    }
+
+    try {
+      final tzScheduledDate = tz.TZDateTime.from(scheduledAt, tz.local);
+      final details = _buildNotificationDetails();
+      final payloadString = jsonEncode(payload.toJson());
+      await _localNotifications.zonedSchedule(
+        id: id,
+        title: payload.title ?? defaultTitle,
+        body: payload.body ?? '',
+        scheduledDate: tzScheduledDate,
+        notificationDetails: details,
+        androidScheduleMode: androidScheduleMode,
+        payload: payloadString,
+      );
+      _talker.info(
+        '🔔 ローカル通知を予約しました '
+        '(id: $id, scheduledAt: $tzScheduledDate, mode: $androidScheduleMode)',
+      );
+      return true;
+    } on Object catch (e, st) {
+      _talker.handle(e, st, 'ローカル通知の予約に失敗しました (id: $id)');
+      return false;
+    }
+  }
+
+  /// ローカル通知（バナー）の表示（テスト発火にも使用）
+  Future<void> showLocalNotification(
+    NotificationPayload payload, {
+    int id = 0,
+  }) async {
+    final details = _buildNotificationDetails();
     final payloadString = jsonEncode(payload.toJson());
     await _localNotifications.show(
       id: id,

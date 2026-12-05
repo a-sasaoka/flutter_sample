@@ -1,10 +1,12 @@
 // ignore_for_file: prefer_const_constructors, document_ignores
 import 'dart:async';
+import 'dart:io';
 
 import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide Column;
 import 'package:drift/native.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
@@ -25,11 +27,17 @@ import 'package:flutter_sample/src/features/memos/domain/memo_category.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_model.dart';
 import 'package:flutter_sample/src/features/memos/presentation/memo_list_shimmer.dart';
 import 'package:flutter_sample/src/features/memos/presentation/memo_screen.dart';
+import 'package:flutter_sample/src/features/memos/presentation/widgets/memo_calendar_view.dart';
+import 'package:flutter_sample/src/features/memos/presentation/widgets/memo_card.dart';
+import 'package:flutter_sample/src/features/memos/presentation/widgets/memo_form_bottom_sheet.dart';
+import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
+import 'package:flutter_sample/src/features/notification/application/notification_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:table_calendar/table_calendar.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 class _MockMemoRemoteService extends Mock implements MemoRemoteService;
@@ -58,10 +66,81 @@ class MockLocalizationsDelegate
       false;
 }
 
+class _TestNotificationNotifier extends NotificationNotifier {
+  new(
+    this._initialState, {
+    this.statusAfterRequest = AuthorizationStatus.authorized,
+    this.statusAfterRefresh,
+  });
+
+  final NotificationState _initialState;
+  final AuthorizationStatus statusAfterRequest;
+  final AuthorizationStatus? statusAfterRefresh;
+  int requestPermissionCallCount = 0;
+  int refreshPermissionCallCount = 0;
+
+  @override
+  NotificationState build() => _initialState;
+
+  void setAuthorizationStatus(AuthorizationStatus status) {
+    state = NotificationState.data(authorizationStatus: status);
+  }
+
+  @override
+  Future<void> requestPermission() async {
+    requestPermissionCallCount++;
+    state = NotificationState.data(authorizationStatus: statusAfterRequest);
+  }
+
+  @override
+  Future<void> refreshPermissionStatus() async {
+    refreshPermissionCallCount++;
+    if (statusAfterRefresh case final AuthorizationStatus nextStatus) {
+      state = NotificationState.data(authorizationStatus: nextStatus);
+    }
+  }
+}
+
+class _TestUnlockedNotifier extends Notifier<bool> {
+  new([this._initial = false]);
+  final bool _initial;
+
+  @override
+  bool build() => _initial;
+
+  void lock() => state = false;
+  void unlock() => state = true;
+}
+
+class _TestUserIdNotifier extends Notifier<String?> {
+  new([this._initial = 'test_user_id']);
+  final String? _initial;
+
+  @override
+  String? build() => _initial;
+
+  String? get userId => state;
+  set userId(String? value) => state = value;
+}
+
+void setFixedCalendarViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 1920);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+}
+
 void main() {
   late MockMemoRepository mockMemoRepository;
   late MockAppLocalizations mockL10n;
   late MockTalker mockTalker;
+
+  setUpAll(() {
+    registerFallbackValue(const Value<MemoCategory?>.absent());
+    registerFallbackValue(const Value<DateTime?>.absent());
+  });
 
   setUp(() {
     mockMemoRepository = MockMemoRepository();
@@ -101,6 +180,26 @@ void main() {
     when(() => mockL10n.memoDeleted).thenReturn('メモを削除しました');
     when(() => mockL10n.memoUndo).thenReturn('元に戻す');
     when(() => mockL10n.retry).thenReturn('再試行');
+    when(() => mockL10n.memoEdit).thenReturn('メモを編集');
+    when(() => mockL10n.memoViewList).thenReturn('リスト表示');
+    when(() => mockL10n.memoViewCalendar).thenReturn('カレンダー表示');
+    when(() => mockL10n.memoCalendarFormatMonth).thenReturn('月');
+    when(() => mockL10n.memoCalendarFormatTwoWeeks).thenReturn('2週間');
+    when(() => mockL10n.memoCalendarFormatWeek).thenReturn('週');
+    when(() => mockL10n.memoCalendarSelectedDateCount(any()))
+        .thenAnswer((inv) => '${inv.positionalArguments[0]}件のメモ');
+    when(() => mockL10n.memoCalendarDayEmpty).thenReturn('この日のメモはありません');
+    when(() => mockL10n.memoReminderSection).thenReturn('リマインダー');
+    when(() => mockL10n.memoReminderEnable).thenReturn('指定日時に通知する');
+    when(() => mockL10n.memoReminderDateLabel).thenReturn('日付');
+    when(() => mockL10n.memoReminderTimeLabel).thenReturn('時刻');
+    when(() => mockL10n.memoReminderClear).thenReturn('解除');
+    when(() => mockL10n.memoReminderPastError).thenReturn('現在より後の日時を選択してください');
+    when(() => mockL10n.memoReminderExpired).thenReturn('期限切れ');
+    when(() => mockL10n.memoReminderPermissionDenied)
+        .thenReturn('リマインダー通知を使うには通知の許可が必要です');
+    when(() => mockL10n.memoReminderOpenSettings).thenReturn('設定を開く');
+    when(() => mockL10n.memoNotFound).thenReturn('対象のメモが見つかりませんでした');
 
     // デフォルトのスタブ設定
     when(() => mockMemoRepository.fetchAndMergeRemoteMemos(any()))
@@ -2250,5 +2349,1884 @@ void main() {
       check(find.byType(SnackBar)).findsNothing();
       check(find.text('エラーが発生しました')).findsNothing();
     });
+
+    testWidgets('カレンダー表示切替・日付選択・フォーマット切替・ページ移動・期限切れバッジが動作すること', (tester) async {
+      setFixedCalendarViewport(tester);
+      final fixedNow = DateTime(2026, 6, 15, 10);
+      final memoTodayRegular = MemoModel(
+        id: 'm1',
+        userId: 'test_user_id',
+        title: '通常メモ15日',
+        content: '通常内容',
+        createdAt: DateTime(2026, 6, 15, 9),
+        updatedAt: DateTime(2026, 6, 15, 9),
+      );
+      final memoTodayReminder = MemoModel(
+        id: 'm2',
+        userId: 'test_user_id',
+        title: 'リマインダー15日',
+        content: '午後の予定',
+        createdAt: DateTime(2026, 6, 10, 9),
+        updatedAt: DateTime(2026, 6, 10, 9),
+        reminderAt: DateTime(2026, 6, 15, 14),
+      );
+      final memoPastReminder = MemoModel(
+        id: 'm3',
+        userId: 'test_user_id',
+        title: '期限切れ12日',
+        content: '期限切れ内容',
+        createdAt: DateTime(2026, 6, 11, 9),
+        updatedAt: DateTime(2026, 6, 11, 9),
+        reminderAt: DateTime(2026, 6, 12, 8),
+      );
+
+      when(() => mockMemoRepository.watchAllMemos(any())).thenAnswer(
+        (_) => Stream.value([
+          memoTodayRegular,
+          memoTodayReminder,
+          memoPastReminder,
+        ]),
+      );
+      when(
+        () => mockMemoRepository.watchFilteredMemos(
+          any(),
+          query: any(named: 'query'),
+          category: any(named: 'category'),
+          unsyncedOnly: any(named: 'unsyncedOnly'),
+        ),
+      ).thenAnswer(
+        (_) => Stream.value([
+          memoTodayRegular,
+          memoTodayReminder,
+          memoPastReminder,
+        ]),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserIdProvider.overrideWithValue('test_user_id'),
+            memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+            isOnlineProvider.overrideWithValue(true),
+            loggerProvider.overrideWithValue(mockTalker),
+            isAppUnlockedProvider.overrideWithValue(true),
+            clockProvider.overrideWithValue(() => fixedNow),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            locale: const Locale('ja'),
+            home: MemoScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // リスト表示でアクティブと期限切れのリマインダーバッジが表示されていること
+      check(find.text('2026/6/15 14:00')).findsOne();
+      check(find.text('2026/6/12 08:00 (期限切れ)')).findsOne();
+
+      // カレンダー表示へ切り替え
+      await tester.tap(find.byIcon(Icons.calendar_month));
+      await tester.pumpAndSettle();
+
+      check(find.byIcon(Icons.view_list)).findsOne();
+      check(find.byType(MemoCalendarView)).findsOne();
+      check(find.text('2026/6/15')).findsOne();
+      check(find.text('2件のメモ')).findsOne();
+      check(find.text('通常メモ15日')).findsOne();
+      await tester.dragUntilVisible(
+        find.text('リマインダー15日'),
+        find.byType(CustomScrollView),
+        const Offset(0, -100),
+      );
+      check(find.text('リマインダー15日')).findsOne();
+      check(find.text('期限切れ12日')).findsNothing();
+
+      // カレンダー表示中のメモカードタップで編集シートが開くことを確認
+      await tester.tap(find.text('リマインダー15日'));
+      await tester.pumpAndSettle();
+      check(find.text('メモを編集')).findsOne();
+      Navigator.of(tester.element(find.text('メモを編集'))).pop();
+      await tester.pumpAndSettle();
+
+      // カレンダー先頭が見える位置まで戻してから12日をタップして選択日を更新
+      await tester.dragUntilVisible(
+        find.byIcon(Icons.chevron_right),
+        find.byType(CustomScrollView),
+        const Offset(0, 100),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('12').first);
+      await tester.pumpAndSettle();
+      check(find.text('2026/6/12')).findsOne();
+      check(find.text('1件のメモ')).findsOne();
+      await tester.dragUntilVisible(
+        find.text('期限切れ12日'),
+        find.byType(CustomScrollView),
+        const Offset(0, -100),
+      );
+      check(find.text('期限切れ12日')).findsOne();
+
+      // メモがない20日をタップして空表示を確認
+      await tester.dragUntilVisible(
+        find.text('20').first,
+        find.byType(CustomScrollView),
+        const Offset(0, 100),
+      );
+      await tester.tap(find.text('20').first);
+      await tester.pumpAndSettle();
+      check(find.text('0件のメモ')).findsOne();
+      await tester.dragUntilVisible(
+        find.text('この日のメモはありません'),
+        find.byType(CustomScrollView),
+        const Offset(0, -100),
+      );
+      check(find.text('この日のメモはありません')).findsOne();
+
+      // フォーマット切替（月 -> 2週間 -> 週）
+      await tester.dragUntilVisible(
+        find.text('月'),
+        find.byType(CustomScrollView),
+        const Offset(0, 100),
+      );
+      await tester.tap(find.text('月'));
+      await tester.pumpAndSettle();
+      check(find.text('2週間')).findsOne();
+
+      await tester.tap(find.text('2週間'));
+      await tester.pumpAndSettle();
+      check(find.text('週')).findsOne();
+
+      // ページ切り替え（onPageChanged）
+      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.pumpAndSettle();
+
+      // リスト表示へ戻る
+      await tester.tap(find.byIcon(Icons.view_list));
+      await tester.pumpAndSettle();
+      check(find.byType(MemoCalendarView)).findsNothing();
+      check(find.byType(ReorderableListView)).findsOne();
+    });
+
+    testWidgets('カレンダー上の範囲外日付クランプ・地域コードフォールバック・カードタップと削除が動作すること', (
+      tester,
+    ) async {
+      final memo1 = MemoModel(
+        id: 'cal-1',
+        userId: 'test_user_id',
+        title: 'カレンダーメモ',
+        content: '内容',
+        createdAt: DateTime(2019, 12, 31, 9),
+        updatedAt: DateTime(2019, 12, 31, 9),
+      );
+      final dismissedIds = <String>[];
+      MemoModel? tappedMemo;
+
+      // 1. 2020年未満の日付クランプ + locale の言語コードフォールバック (en_ZZ -> en)
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            clockProvider.overrideWithValue(() => DateTime(2019, 12, 31, 10)),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [Locale('en', 'ZZ'), Locale('en', 'US')],
+            locale: const Locale('en', 'ZZ'),
+            home: Scaffold(
+              body: MemoCalendarView(
+                memos: [memo1],
+                selectedDate: DateTime(2019, 12, 31),
+                onDateSelected: (_) {},
+                onMemoTap: (m) => tappedMemo = m,
+                onMemoDismiss: (m) async {
+                  dismissedIds.add(m.id);
+                  return true;
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      check(
+        Localizations.localeOf(tester.element(find.byType(MemoCalendarView))),
+      ).equals(const Locale('en', 'ZZ'));
+      final enFallbackCalendar = tester.widget<TableCalendar<MemoModel>>(
+        find.byType(TableCalendar<MemoModel>),
+      );
+      check(enFallbackCalendar.locale).equals('en');
+
+      // 2. 2046年超過の日付クランプ + currentDay + 未対応ロケール時の null フォールバック + タップ/削除操作
+      final futureMemo = MemoModel(
+        id: 'cal-2',
+        userId: 'test_user_id',
+        title: '未来メモ',
+        content: '未来内容',
+        createdAt: DateTime(2046, 12, 31, 9),
+        updatedAt: DateTime(2046, 12, 31, 9),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            clockProvider.overrideWithValue(() => DateTime(2036, 1, 5, 10)),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Builder(
+              builder: (context) => Localizations.override(
+                context: context,
+                locale: const Locale('zz'),
+                child: Scaffold(
+                  body: MemoCalendarView(
+                    memos: [futureMemo],
+                    selectedDate: DateTime(2047, 1, 5),
+                    onDateSelected: (_) {},
+                    onMemoTap: (m) => tappedMemo = m,
+                    onMemoDismiss: (m) async {
+                      dismissedIds.add(m.id);
+                      return true;
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final zzCalendar = tester.widget<TableCalendar<MemoModel>>(
+        find.byType(TableCalendar<MemoModel>),
+      );
+      check(zzCalendar.locale).isNull();
+      check(zzCalendar.currentDay).equals(DateTime.utc(2036, 1, 5));
+
+      // カードが画面内に見えるまでスクロールしてからタップ・削除
+      final cardFinder = find.text('未来メモ');
+      await tester.dragUntilVisible(
+        cardFinder,
+        find.byType(CustomScrollView),
+        const Offset(0, -100),
+      );
+      await tester.tap(cardFinder);
+      await tester.pumpAndSettle();
+      check(tappedMemo?.id).equals('cal-2');
+
+      final deleteIcon = find.byIcon(Icons.delete_outline).first;
+      await tester.dragUntilVisible(
+        deleteIcon,
+        find.byType(CustomScrollView),
+        const Offset(0, -100),
+      );
+      await tester.tap(deleteIcon);
+      await tester.pumpAndSettle();
+      check(dismissedIds).deepEquals(['cal-2']);
+
+      // 2.5 共通上限より先のリマインダー日時が保存済みの場合はカレンダー上限が自動拡張されること
+      final beyondLimitMemo = MemoModel(
+        id: 'cal-beyond',
+        userId: 'test_user_id',
+        title: '上限超過リマインダーメモ',
+        content: '2050年の予定',
+        createdAt: DateTime(2026, 6, 15, 9),
+        updatedAt: DateTime(2026, 6, 15, 9),
+        reminderAt: DateTime(2050, 3, 15, 9),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          key: const ValueKey('calendar-beyond-limit'),
+          overrides: [
+            clockProvider.overrideWithValue(() => DateTime(2026, 6, 15, 10)),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Scaffold(
+              body: MemoCalendarView(
+                memos: [beyondLimitMemo],
+                selectedDate: DateTime(2050, 3, 15),
+                onDateSelected: (_) {},
+                onMemoTap: (_) {},
+                onMemoDismiss: (_) async => true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final extendedCalendar = tester.widget<TableCalendar<MemoModel>>(
+        find.byType(TableCalendar<MemoModel>),
+      );
+      check(extendedCalendar.lastDay).equals(DateTime.utc(2050, 3, 15));
+      check(find.text('上限超過リマインダーメモ')).findsOne();
+
+      // 3. eventLoader は UTC 日キーを .toLocal() でズラさず参照し、onDateSelected は端末暦日を返すこと
+      final june10Memo = MemoModel(
+        id: 'cal-10',
+        userId: 'test_user_id',
+        title: '6月10日メモ',
+        content: '内容10',
+        createdAt: DateTime(2026, 6, 10, 9),
+        updatedAt: DateTime(2026, 6, 10, 9),
+        reminderAt: DateTime(2026, 6, 10, 14),
+      );
+      final selectedDates = <DateTime>[];
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            clockProvider.overrideWithValue(() => DateTime(2026, 6, 15, 10)),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            locale: const Locale('ja'),
+            home: Scaffold(
+              body: MemoCalendarView(
+                memos: [june10Memo],
+                selectedDate: DateTime(2026, 6, 15),
+                onDateSelected: selectedDates.add,
+                onMemoTap: (_) {},
+                onMemoDismiss: (_) async => true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final calendar = tester.widget<TableCalendar<MemoModel>>(
+        find.byType(TableCalendar<MemoModel>),
+      );
+      // .toLocal() が掛かると JST では翌日にズレる 20:00Z を渡しても 6月10日のキーで引けること
+      final utcDay = DateTime.utc(2026, 6, 10, 20);
+      final expectedLocalDay = Platform.environment['TZ'] == 'Asia/Tokyo'
+          ? DateTime(2026, 6, 11, 5)
+          : utcDay.toLocal();
+      check(utcDay.toLocal()).equals(expectedLocalDay);
+      final loadedMemos = calendar.eventLoader?.call(utcDay);
+      check(loadedMemos)
+          .isNotNull()
+          .has((memos) => memos.map((memo) => memo.id).toList(), 'メモIDリスト')
+          .deepEquals(['cal-10']);
+
+      await tester.tap(find.text('10').first);
+      await tester.pumpAndSettle();
+      check(selectedDates.length).equals(1);
+      check(selectedDates.single.isUtc).isFalse();
+      check(selectedDates.single).equals(DateTime(2026, 6, 10));
+    });
+
+    testWidgets('ボトムシートでリマインダー新規設定（日付/時刻ピッカー、クリア、初期日付候補、保存）ができること', (
+      tester,
+    ) async {
+      final fixedNow = DateTime(2026, 6, 15, 10);
+      final fakeNotifier = _TestNotificationNotifier(
+        const NotificationState.data(
+          authorizationStatus: AuthorizationStatus.authorized,
+        ),
+      );
+
+      when(
+        () => mockMemoRepository.addMemo(
+          any(),
+          any(),
+          any(),
+          category: any(named: 'category'),
+          reminderAt: any(named: 'reminderAt'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([]));
+      when(
+        () => mockMemoRepository.watchFilteredMemos(
+          any(),
+          query: any(named: 'query'),
+          category: any(named: 'category'),
+          unsyncedOnly: any(named: 'unsyncedOnly'),
+        ),
+      ).thenAnswer((_) => Stream.value([]));
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserIdProvider.overrideWithValue('test_user_id'),
+            memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+            isOnlineProvider.overrideWithValue(true),
+            loggerProvider.overrideWithValue(mockTalker),
+            isAppUnlockedProvider.overrideWithValue(true),
+            clockProvider.overrideWithValue(() => fixedNow),
+            notificationProvider.overrideWith(() => fakeNotifier),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: MemoScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // カレンダー表示に切り替えて20日を選択してからFABを押す（initialReminderDate = 6/20 の 9:00 候補）
+      await tester.tap(find.byIcon(Icons.calendar_month));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('20').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+
+      // タイトル未入力で保存しても addMemo は呼ばれないこと
+      final saveButton = find.text('保存');
+      await tester.dragUntilVisible(
+        saveButton,
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, -100),
+      );
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+      verifyNever(
+        () => mockMemoRepository.addMemo(
+          any(),
+          any(),
+          any(),
+          category: any(named: 'category'),
+          reminderAt: any(named: 'reminderAt'),
+        ),
+      );
+
+      // タイトルと内容を入力
+      final titleField = find.widgetWithText(TextField, 'タイトル');
+      await tester.dragUntilVisible(
+        titleField,
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, 100),
+      );
+      await tester.enterText(titleField, 'リマインダー付き新規');
+      await tester.enterText(find.widgetWithText(TextField, '内容'), '予約内容');
+
+      // リマインダーを有効化 -> カレンダー選択日 2026/06/20 09:00 が設定されること
+      final reminderSwitch = find.byType(SwitchListTile);
+      await tester.dragUntilVisible(
+        reminderSwitch,
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, -100),
+      );
+      await tester.tap(reminderSwitch);
+      await tester.pumpAndSettle();
+      check(find.text('日付: 2026/06/20')).findsOne();
+      check(find.text('時刻: 09:00')).findsOne();
+      check(fakeNotifier.requestPermissionCallCount).equals(0);
+
+      // 解除ボタンで一度クリアできること
+      final clearButton = find.text('解除');
+      await tester.dragUntilVisible(
+        clearButton,
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, -100),
+      );
+      await tester.tap(clearButton);
+      await tester.pumpAndSettle();
+      check(find.text('日付: 2026/06/20')).findsNothing();
+
+      // 再度有効化し、日付ピッカーと時刻ピッカーを開く
+      await tester.dragUntilVisible(
+        reminderSwitch,
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, 100),
+      );
+      await tester.tap(reminderSwitch);
+      await tester.pumpAndSettle();
+
+      final dateButton = find.textContaining('日付:');
+      await tester.dragUntilVisible(
+        dateButton,
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, -100),
+      );
+      await tester.tap(dateButton);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(DatePickerDialog),
+          matching: find.text('22'),
+        ),
+      );
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      check(find.text('日付: 2026/06/22')).findsOne();
+
+      final timeButton = find.textContaining('時刻:');
+      await tester.dragUntilVisible(
+        timeButton,
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, -100),
+      );
+      await tester.tap(timeButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.keyboard_outlined));
+      await tester.pumpAndSettle();
+      final timeFields = find.descendant(
+        of: find.byType(TimePickerDialog),
+        matching: find.byType(TextFormField),
+      );
+      await tester.enterText(timeFields.at(0), '10');
+      await tester.enterText(timeFields.at(1), '30');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      check(find.text('時刻: 10:30')).findsOne();
+
+      // 保存実行で reminderAt 付きで addMemo が呼ばれること
+      await tester.dragUntilVisible(
+        saveButton,
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, -100),
+      );
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+
+      final captured = verify(
+        () => mockMemoRepository.addMemo(
+          'リマインダー付き新規',
+          '予約内容',
+          'test_user_id',
+          reminderAt: captureAny(named: 'reminderAt'),
+        ),
+      ).captured;
+      check(captured.single).equals(DateTime(2026, 6, 22, 10, 30));
+    });
+
+    testWidgets('既存メモ編集時に過去日時バリデーション・ピッカー下限補正・更新保存が動作すること', (tester) async {
+      final fixedNow = DateTime(2026, 6, 15, 10);
+      final expiredMemo = MemoModel(
+        id: 'edit-1',
+        userId: 'test_user_id',
+        title: '既存メモ',
+        content: '古い内容',
+        category: MemoCategory.work,
+        createdAt: DateTime(2026, 6, 10, 9),
+        updatedAt: DateTime(2026, 6, 10, 9),
+        reminderAt: DateTime(2026, 6, 14, 9),
+      );
+
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([expiredMemo]));
+      when(
+        () => mockMemoRepository.watchFilteredMemos(
+          any(),
+          query: any(named: 'query'),
+          category: any(named: 'category'),
+          unsyncedOnly: any(named: 'unsyncedOnly'),
+        ),
+      ).thenAnswer((_) => Stream.value([expiredMemo]));
+      when(
+        () => mockMemoRepository.updateMemo(
+          any(),
+          any(),
+          any(),
+          any(),
+          category: any(named: 'category'),
+          reminderAt: any(named: 'reminderAt'),
+        ),
+      ).thenAnswer((_) async {});
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserIdProvider.overrideWithValue('test_user_id'),
+            memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+            isOnlineProvider.overrideWithValue(true),
+            loggerProvider.overrideWithValue(mockTalker),
+            isAppUnlockedProvider.overrideWithValue(true),
+            clockProvider.overrideWithValue(() => fixedNow),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: MemoScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // メモカードをタップして編集シートを開く
+      await tester.tap(find.text('既存メモ'));
+      await tester.pumpAndSettle();
+      check(find.text('メモを編集')).findsOne();
+
+      // 1. 既存の期限切れリマインダーを変えずにタイトルだけ編集したときは保存できること
+      final titleField = find.widgetWithText(TextField, 'タイトル');
+      await tester.enterText(titleField, 'タイトルのみ更新');
+      final saveButton = find.text('保存');
+      await tester.dragUntilVisible(
+        saveButton,
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, -150),
+      );
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+
+      verify(
+        () => mockMemoRepository.updateMemo(
+          'edit-1',
+          'タイトルのみ更新',
+          '古い内容',
+          'test_user_id',
+          category: const Value(MemoCategory.work),
+          reminderAt: Value<DateTime?>(DateTime(2026, 6, 14, 9)),
+        ),
+      ).called(1);
+      clearInteractions(mockMemoRepository);
+
+      // 2. 再度編集を開き、リマインダー時刻を別の過去時刻へ変更して保存するとエラーになり更新されないこと
+      await tester.tap(find.text('既存メモ'));
+      await tester.pumpAndSettle();
+      final timeButton = find.textContaining('時刻:');
+      await tester.dragUntilVisible(
+        timeButton,
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, -100),
+      );
+      await tester.tap(timeButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.keyboard_outlined));
+      await tester.pumpAndSettle();
+      final timeFields = find.descendant(
+        of: find.byType(TimePickerDialog),
+        matching: find.byType(TextFormField),
+      );
+      await tester.enterText(timeFields.at(0), '08');
+      await tester.enterText(timeFields.at(1), '30');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      await tester.dragUntilVisible(
+        saveButton,
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, -150),
+      );
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+      check(find.text('現在より後の日時を選択してください')).findsOne();
+      verifyNever(
+        () => mockMemoRepository.updateMemo(
+          any(),
+          any(),
+          any(),
+          any(),
+          category: any(named: 'category'),
+          reminderAt: any(named: 'reminderAt'),
+        ),
+      );
+
+      // 3. 過去日時でも日付ピッカーが安全に今日以降に補正されて開き、未来日に変えると更新保存できること
+      final dateButton = find.textContaining('日付:');
+      await tester.dragUntilVisible(
+        dateButton,
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, 100),
+      );
+      await tester.tap(dateButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('16'));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      await tester.dragUntilVisible(
+        titleField,
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, 150),
+      );
+      await tester.enterText(titleField, '更新後タイトル');
+
+      await tester.dragUntilVisible(
+        saveButton,
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, -150),
+      );
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+
+      verify(
+        () => mockMemoRepository.updateMemo(
+          'edit-1',
+          '更新後タイトル',
+          '古い内容',
+          'test_user_id',
+          category: const Value(MemoCategory.work),
+          reminderAt: Value<DateTime?>(DateTime(2026, 6, 16, 8, 30)),
+        ),
+      ).called(1);
+    });
+
+    testWidgets('リマインダー有効時の通知権限リクエスト・拒否時バナー・設定アプリ遷移・初期候補計算が動作すること', (
+      tester,
+    ) async {
+      final methodCalls = <MethodCall>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('com.spencerccf.app_settings/methods'),
+            (methodCall) async {
+              methodCalls.add(methodCall);
+              return null;
+            },
+          );
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+              const MethodChannel('com.spencerccf.app_settings/methods'),
+              null,
+            );
+      });
+
+      // 1. notDetermined -> requestPermission後にdenied -> 設定を開くボタンタップ
+      final requestToDeniedNotifier = _TestNotificationNotifier(
+        const NotificationState.data(
+          authorizationStatus: AuthorizationStatus.notDetermined,
+        ),
+        statusAfterRequest: AuthorizationStatus.denied,
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            clockProvider.overrideWithValue(() => DateTime(2026, 6, 15, 14)),
+            notificationProvider.overrideWith(() => requestToDeniedNotifier),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Scaffold(
+              body: MemoFormBottomSheet(
+                initialReminderDate: DateTime(2026, 6, 15),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.dragUntilVisible(
+        find.byType(SwitchListTile),
+        find.byType(SingleChildScrollView),
+        const Offset(0, -100),
+      );
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+
+      check(requestToDeniedNotifier.requestPermissionCallCount).equals(1);
+      // 当日14時でinitialReminderDateが同日の場合、15:00(+1時間)が選ばれること
+      check(find.text('時刻: 15:00')).findsOne();
+      check(find.text('リマインダー通知を使うには通知の許可が必要です')).findsOne();
+
+      final openSettingsButton = find.text('設定を開く');
+      await tester.dragUntilVisible(
+        openSettingsButton,
+        find.byType(SingleChildScrollView),
+        const Offset(0, -100),
+      );
+      await tester.tap(openSettingsButton);
+      await tester.pumpAndSettle();
+      check(methodCalls.isNotEmpty).isTrue();
+
+      // 2. 既に denied 状態の場合は requestPermission を再呼び出しせず警告表示、OFFにすると消える
+      final alreadyDeniedNotifier = _TestNotificationNotifier(
+        const NotificationState.data(
+          authorizationStatus: AuthorizationStatus.denied,
+        ),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          key: const ValueKey('already-denied-scope'),
+          overrides: [
+            clockProvider.overrideWithValue(() => DateTime(2026, 6, 15, 14)),
+            notificationProvider.overrideWith(() => alreadyDeniedNotifier),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Scaffold(
+              body: MemoFormBottomSheet(
+                key: const ValueKey('denied-sheet'),
+                initialReminderDate: DateTime(2026, 6, 10),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.dragUntilVisible(
+        find.byType(SwitchListTile),
+        find.byType(SingleChildScrollView),
+        const Offset(0, -100),
+      );
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+      check(alreadyDeniedNotifier.requestPermissionCallCount).equals(0);
+      check(find.text('リマインダー通知を使うには通知の許可が必要です')).findsOne();
+
+      // 権限状態が許可へ更新された場合は即座に拒否バナーが消えること
+      alreadyDeniedNotifier.setAuthorizationStatus(
+        AuthorizationStatus.authorized,
+      );
+      await tester.pumpAndSettle();
+      check(find.text('リマインダー通知を使うには通知の許可が必要です')).findsNothing();
+
+      // スイッチOFFでスイッチ自体の値が false になること
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+      check(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value)
+          .isFalse();
+      check(find.text('リマインダー通知を使うには通知の許可が必要です')).findsNothing();
+    });
+
+    testWidgets('memoId ディープリンク: ロック解除後に編集シートが開き、絞り込み外検索と未存在エラーも動作すること', (
+      tester,
+    ) async {
+      final memo1 = MemoModel(
+        id: 'deep-1',
+        userId: 'test_user_id',
+        title: 'ディープリンクメモ',
+        content: '詳細テキスト',
+        createdAt: DateTime(2026, 6, 15, 9),
+        updatedAt: DateTime(2026, 6, 15, 9),
+      );
+      final unlockedProvider = NotifierProvider<_TestUnlockedNotifier, bool>(
+        _TestUnlockedNotifier.new,
+      );
+
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([memo1]));
+      when(
+        () => mockMemoRepository.watchFilteredMemos(
+          any(),
+          query: any(named: 'query'),
+          category: any(named: 'category'),
+          unsyncedOnly: any(named: 'unsyncedOnly'),
+        ),
+      ).thenAnswer((_) => Stream.value([memo1]));
+
+      final router1 = GoRouter(
+        initialLocation: '/memos?memoId=deep-1',
+        routes: [
+          GoRoute(
+            path: '/memos',
+            builder: (context, state) =>
+                MemoScreen(initialMemoId: state.uri.queryParameters['memoId']),
+          ),
+        ],
+      );
+      addTearDown(router1.dispose);
+
+      late WidgetRef capturedRef;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserIdProvider.overrideWithValue('test_user_id'),
+            memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+            loggerProvider.overrideWithValue(mockTalker),
+            isAppUnlockedProvider.overrideWith(
+              (ref) => ref.watch(unlockedProvider),
+            ),
+          ],
+          child: Consumer(
+            builder: (context, ref, child) {
+              capturedRef = ref;
+              return MaterialApp.router(
+                localizationsDelegates: [
+                  MockLocalizationsDelegate(mockL10n),
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                routerConfig: router1,
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // ロック中は編集シートが開かないこと
+      check(find.text('メモを編集')).findsNothing();
+
+      // ロック解除後に対象メモの編集シートが開くこと
+      capturedRef.read(unlockedProvider.notifier).unlock();
+      await tester.pumpAndSettle();
+      check(find.text('メモを編集')).findsOne();
+      check(find.text('ディープリンクメモ')).findsAny();
+
+      // 2. フィルター結果に含まれないがローカルDBには存在する場合のフォールバック取得
+      final hiddenMemo = MemoModel(
+        id: 'hidden-2',
+        userId: 'test_user_id',
+        title: '隠しメモ',
+        content: 'ローカル検索ヒット',
+        createdAt: DateTime(2026, 6, 15, 9),
+        updatedAt: DateTime(2026, 6, 15, 9),
+      );
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([]));
+      when(
+        () => mockMemoRepository.watchFilteredMemos(
+          any(),
+          query: any(named: 'query'),
+          category: any(named: 'category'),
+          unsyncedOnly: any(named: 'unsyncedOnly'),
+        ),
+      ).thenAnswer((_) => Stream.value([]));
+      when(() => mockMemoRepository.getLocalMemos('test_user_id'))
+          .thenAnswer((_) async => [hiddenMemo]);
+
+      final router2 = GoRouter(
+        initialLocation: '/memos?memoId=hidden-2',
+        routes: [
+          GoRoute(
+            path: '/memos',
+            builder: (context, state) =>
+                MemoScreen(initialMemoId: state.uri.queryParameters['memoId']),
+          ),
+        ],
+      );
+      addTearDown(router2.dispose);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserIdProvider.overrideWithValue('test_user_id'),
+            memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+            loggerProvider.overrideWithValue(mockTalker),
+            isAppUnlockedProvider.overrideWithValue(true),
+          ],
+          child: MaterialApp.router(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            routerConfig: router2,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      check(find.text('メモを編集')).findsOne();
+      check(find.text('隠しメモ')).findsOne();
+
+      // 3. 存在しない memoId の場合はエラーSnackBarを表示すること
+      when(() => mockMemoRepository.getLocalMemos('test_user_id'))
+          .thenAnswer((_) async => []);
+      final router3 = GoRouter(
+        initialLocation: '/memos?memoId=missing-999',
+        routes: [
+          GoRoute(
+            path: '/memos',
+            builder: (context, state) =>
+                MemoScreen(initialMemoId: state.uri.queryParameters['memoId']),
+          ),
+        ],
+      );
+      addTearDown(router3.dispose);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserIdProvider.overrideWithValue('test_user_id'),
+            memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+            loggerProvider.overrideWithValue(mockTalker),
+            isAppUnlockedProvider.overrideWithValue(true),
+          ],
+          child: MaterialApp.router(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            routerConfig: router3,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      check(find.text('メモを編集')).findsNothing();
+      check(find.text('対象のメモが見つかりませんでした')).findsOne();
+    });
+
+    testWidgets('memoId ディープリンク: 同一メモの再通知タップ、getLocalMemos 失敗時の再試行、 '
+        'および取得中のユーザー切替抑止が動作すること', (tester) async {
+      final targetMemo = MemoModel(
+        id: 'deep-reuse',
+        userId: 'test_user_id',
+        title: '再タップ対象メモ',
+        content: '再通知本文',
+        createdAt: DateTime(2026, 6, 10, 9),
+        updatedAt: DateTime(2026, 6, 10, 9),
+      );
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([]));
+      when(
+        () => mockMemoRepository.watchFilteredMemos(
+          any(),
+          query: any(named: 'query'),
+          category: any(named: 'category'),
+          unsyncedOnly: any(named: 'unsyncedOnly'),
+        ),
+      ).thenAnswer((_) => Stream.value([]));
+
+      var getLocalCallCount = 0;
+      when(() => mockMemoRepository.getLocalMemos('test_user_id'))
+          .thenAnswer((_) async {
+            getLocalCallCount++;
+            if (getLocalCallCount == 1) {
+              throw Exception('DB read failed');
+            }
+            return [targetMemo];
+          });
+
+      final router = GoRouter(
+        initialLocation: '/memos?memoId=deep-reuse',
+        routes: [
+          GoRoute(
+            path: '/memos',
+            builder: (context, state) =>
+                MemoScreen(initialMemoId: state.uri.queryParameters['memoId']),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserIdProvider.overrideWith(
+              (ref) => ref.watch(_testUserIdProvider),
+            ),
+            memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+            loggerProvider.overrideWithValue(mockTalker),
+            isAppUnlockedProvider.overrideWithValue(true),
+          ],
+          child: MaterialApp.router(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // 1. getLocalMemos 失敗時はエラー SnackBar + 再試行ボタンが表示され、再試行で編集シートが開くこと
+      check(find.text('メモを編集')).findsNothing();
+      check(find.text('エラーが発生しました')).findsOne();
+      verify(
+        () => mockTalker.handle(
+          any<Object>(),
+          any<StackTrace?>(),
+          '通知対象メモのローカル取得に失敗しました',
+        ),
+      ).called(1);
+
+      await tester.tap(find.text('再試行'));
+      await tester.pumpAndSettle();
+      check(find.text('メモを編集')).findsOne();
+      Navigator.of(tester.element(find.text('メモを編集'))).pop();
+      await tester.pumpAndSettle();
+
+      // 2. クエリが消えた状態で同一 memoId を再遷移しても handledMemoIdRef がリセットされ再び開けること
+      router.go('/memos?memoId=deep-reuse');
+      await tester.pumpAndSettle();
+      check(find.text('メモを編集')).findsOne();
+      Navigator.of(tester.element(find.text('メモを編集'))).pop();
+      await tester.pumpAndSettle();
+
+      // 3. getLocalMemos 待機中に別ユーザーへ切り替わったら編集シートを開かないこと
+      clearInteractions(mockMemoRepository);
+      final slowCompleter = Completer<List<MemoModel>>();
+      when(() => mockMemoRepository.getLocalMemos('test_user_id'))
+          .thenAnswer((_) => slowCompleter.future);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MemoScreen)),
+      );
+      router.go('/memos?memoId=deep-reuse');
+      await tester.pumpAndSettle();
+      verify(() => mockMemoRepository.getLocalMemos('test_user_id')).called(1);
+
+      container.read(_testUserIdProvider.notifier).userId = 'other_user';
+      slowCompleter.complete([targetMemo]);
+      await tester.pumpAndSettle();
+      check(find.text('メモを編集')).findsNothing();
+
+      // 4. 通知Aの取得待機中に通知Bが来た場合、通知Aのシートが通知Bの上に後から開かないこと
+      container.read(_testUserIdProvider.notifier).userId = 'test_user_id';
+      await tester.pumpAndSettle();
+      final memoA = MemoModel(
+        id: 'deep-a',
+        userId: 'test_user_id',
+        title: '通知メモA',
+        content: '本文A',
+        createdAt: DateTime(2026, 6, 10, 9),
+        updatedAt: DateTime(2026, 6, 10, 9),
+      );
+      final memoB = MemoModel(
+        id: 'deep-b',
+        userId: 'test_user_id',
+        title: '通知メモB',
+        content: '本文B',
+        createdAt: DateTime(2026, 6, 10, 10),
+        updatedAt: DateTime(2026, 6, 10, 10),
+      );
+      final completerA = Completer<List<MemoModel>>();
+      var multiCallCount = 0;
+      when(() => mockMemoRepository.getLocalMemos('test_user_id')).thenAnswer((
+        _,
+      ) {
+        multiCallCount++;
+        return multiCallCount == 1 ? completerA.future : Future.value([memoB]);
+      });
+
+      router.go('/memos?memoId=deep-a');
+      await tester.pumpAndSettle();
+      verify(() => mockMemoRepository.getLocalMemos('test_user_id')).called(1);
+
+      router.go('/memos?memoId=deep-b');
+      await tester.pumpAndSettle();
+      check(find.text('通知メモB')).findsOne();
+
+      completerA.complete([memoA]);
+      await tester.pumpAndSettle();
+      check(find.text('通知メモA')).findsNothing();
+      check(find.text('通知メモB')).findsOne();
+      check(find.byType(MemoFormBottomSheet)).findsOne();
+
+      // 5. 通知Aの取得中に一覧が読み込み状態（AsyncLoading）のまま通知Bへ遷移した場合でもAで開かないこと
+      Navigator.of(tester.element(find.text('通知メモB'))).pop();
+      await tester.pumpAndSettle();
+
+      final completerA2 = Completer<List<MemoModel>>();
+      final loadingMemosController = StreamController<List<MemoModel>>();
+      addTearDown(loadingMemosController.close);
+      when(() => mockMemoRepository.getLocalMemos('test_user_id'))
+          .thenAnswer((_) {
+            return completerA2.future;
+          });
+      clearInteractions(mockMemoRepository);
+      router.go('/memos?memoId=deep-a');
+      await tester.pumpAndSettle();
+      verify(() => mockMemoRepository.getLocalMemos('test_user_id')).called(1);
+
+      // 一覧を AsyncLoading へ切り替えた状態で通知Bを受信し、完了した通知Aは無視され、ロード完了後にBが開くこと
+      when(() => mockMemoRepository.watchAllMemos('test_user_id'))
+          .thenAnswer((_) => loadingMemosController.stream);
+      container.invalidate(memoProvider);
+      await tester.pump();
+
+      router.go('/memos?memoId=deep-b');
+      await tester.pump();
+
+      completerA2.complete([memoA]);
+      await tester.pump();
+      check(find.text('通知メモA')).findsNothing();
+      check(find.byType(MemoFormBottomSheet)).findsNothing();
+
+      loadingMemosController.add([memoB]);
+      await tester.pumpAndSettle();
+      check(find.byType(MemoFormBottomSheet)).findsOne();
+      final sheetTitleField = tester.widget<TextField>(
+        find.descendant(
+          of: find.byType(MemoFormBottomSheet),
+          matching: find.widgetWithText(TextField, 'タイトル'),
+        ),
+      );
+      check(sheetTitleField.controller?.text).equals('通知メモB');
+    });
+
+    testWidgets('取得中の再ロック後再開・失敗後のユーザー切替時再試行抑止・カレンダー絞り込み後のFAB候補日補正が動作すること', (
+      tester,
+    ) async {
+      setFixedCalendarViewport(tester);
+
+      // 1. getLocalMemos 待機中に再ロックされた場合は保留し、再解除後に編集シートを開くこと（別ユーザーへ切替済みなら開かないこと）
+      final unlockNotifier = _TestUnlockedNotifier(true);
+      final unlockProvider = NotifierProvider<_TestUnlockedNotifier, bool>(
+        () => unlockNotifier,
+      );
+      final lockMemo = MemoModel(
+        id: 'lock-target',
+        userId: 'test_user_id',
+        title: 'ロック復帰メモ',
+        content: '復帰後本文',
+        createdAt: DateTime(2026, 6, 10, 9),
+        updatedAt: DateTime(2026, 6, 10, 9),
+      );
+      final lockCompleter1 = Completer<List<MemoModel>>();
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([]));
+      when(() => mockMemoRepository.getLocalMemos('test_user_id'))
+          .thenAnswer((_) => lockCompleter1.future);
+
+      final router = GoRouter(
+        initialLocation: '/memos?memoId=lock-target',
+        routes: [
+          GoRoute(
+            path: '/memos',
+            builder: (context, state) =>
+                MemoScreen(initialMemoId: state.uri.queryParameters['memoId']),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserIdProvider.overrideWith(
+              (ref) => ref.watch(_testUserIdProvider),
+            ),
+            memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+            loggerProvider.overrideWithValue(mockTalker),
+            isAppUnlockedProvider.overrideWith(
+              (ref) => ref.watch(unlockProvider),
+            ),
+          ],
+          child: MaterialApp.router(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      verify(() => mockMemoRepository.getLocalMemos('test_user_id')).called(1);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MemoScreen)),
+      );
+      container.read(unlockProvider.notifier).lock();
+      await tester.pump();
+      lockCompleter1.complete([lockMemo]);
+      await tester.pumpAndSettle();
+      // 再ロック中は編集シートが開かないこと
+      check(find.byType(MemoFormBottomSheet)).findsNothing();
+
+      // ロック解除した瞬間に保留されていた編集シートが開くこと
+      container.read(unlockProvider.notifier).unlock();
+      await tester.pumpAndSettle();
+      check(find.byType(MemoFormBottomSheet)).findsOne();
+      check(find.text('ロック復帰メモ')).findsOne();
+      Navigator.of(tester.element(find.text('ロック復帰メモ'))).pop();
+      await tester.pumpAndSettle();
+
+      // 再ロック中に別ユーザーへ切り替わってから再解除した場合は開かないこと
+      final lockCompleter2 = Completer<List<MemoModel>>();
+      when(() => mockMemoRepository.getLocalMemos('test_user_id'))
+          .thenAnswer((_) => lockCompleter2.future);
+      clearInteractions(mockMemoRepository);
+      router.go('/memos?memoId=lock-target');
+      await tester.pumpAndSettle();
+      verify(() => mockMemoRepository.getLocalMemos('test_user_id')).called(1);
+
+      container.read(unlockProvider.notifier).lock();
+      await tester.pump();
+      lockCompleter2.complete([lockMemo]);
+      await tester.pumpAndSettle();
+      container.read(_testUserIdProvider.notifier).userId = 'other_user';
+      await tester.pump();
+      container.read(unlockProvider.notifier).unlock();
+      await tester.pumpAndSettle();
+      check(find.byType(MemoFormBottomSheet)).findsNothing();
+
+      // 解除直後からポストフレーム実行前までに再ロックされた場合も保留を維持し、次の解除で開くこと
+      container.read(_testUserIdProvider.notifier).userId = 'test_user_id';
+      await tester.pumpAndSettle();
+      final lockCompleter3 = Completer<List<MemoModel>>();
+      when(() => mockMemoRepository.getLocalMemos('test_user_id'))
+          .thenAnswer((_) => lockCompleter3.future);
+      clearInteractions(mockMemoRepository);
+      router.go('/memos?memoId=lock-target');
+      await tester.pumpAndSettle();
+      verify(() => mockMemoRepository.getLocalMemos('test_user_id')).called(1);
+
+      container.read(unlockProvider.notifier).lock();
+      await tester.pump();
+      lockCompleter3.complete([lockMemo]);
+      await tester.pumpAndSettle();
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        container.read(unlockProvider.notifier).lock();
+      });
+      container.read(unlockProvider.notifier).unlock();
+      await tester.pumpAndSettle();
+      check(find.byType(MemoFormBottomSheet)).findsNothing();
+
+      container.read(unlockProvider.notifier).unlock();
+      await tester.pumpAndSettle();
+      check(find.byType(MemoFormBottomSheet)).findsOne();
+      check(find.text('ロック復帰メモ')).findsOne();
+      Navigator.of(tester.element(find.text('ロック復帰メモ'))).pop();
+      await tester.pumpAndSettle();
+
+      // 解除直後からポストフレーム実行前までに別ユーザーへ切り替わった場合は古い保留のみ破棄されること
+      final lockCompleter4 = Completer<List<MemoModel>>();
+      when(() => mockMemoRepository.getLocalMemos('test_user_id'))
+          .thenAnswer((_) => lockCompleter4.future);
+      clearInteractions(mockMemoRepository);
+      router.go('/memos?memoId=lock-target');
+      await tester.pumpAndSettle();
+      verify(() => mockMemoRepository.getLocalMemos('test_user_id')).called(1);
+
+      container.read(unlockProvider.notifier).lock();
+      await tester.pump();
+      lockCompleter4.complete([lockMemo]);
+      await tester.pumpAndSettle();
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        container.read(_testUserIdProvider.notifier).userId = 'other_user';
+      });
+      container.read(unlockProvider.notifier).unlock();
+      await tester.pumpAndSettle();
+      check(find.byType(MemoFormBottomSheet)).findsNothing();
+
+      container.read(_testUserIdProvider.notifier).userId = 'test_user_id';
+      container.read(unlockProvider.notifier).lock();
+      await tester.pump();
+      container.read(unlockProvider.notifier).unlock();
+      await tester.pumpAndSettle();
+      check(find.byType(MemoFormBottomSheet)).findsNothing();
+
+      // 2. 取得失敗後に別ユーザーへ切り替えた状態で「再試行」を押しても、旧ユーザーの再取得を実行しないこと
+      container.read(_testUserIdProvider.notifier).userId = 'test_user_id';
+      await tester.pumpAndSettle();
+      clearInteractions(mockMemoRepository);
+      when(() => mockMemoRepository.getLocalMemos('test_user_id'))
+          .thenThrow(Exception('temporary local error'));
+      router.go('/memos?memoId=retry-guard');
+      await tester.pumpAndSettle();
+      check(find.text('再試行')).findsOne();
+
+      container.read(_testUserIdProvider.notifier).userId = 'other_user';
+      await tester.pump();
+      check(find.text('再試行').hitTestable()).findsOne();
+      await tester.tap(find.text('再試行'));
+      await tester.pumpAndSettle();
+      verifyNever(() => mockMemoRepository.getLocalMemos('other_user'));
+      verify(() => mockMemoRepository.getLocalMemos('test_user_id')).called(1);
+
+      // 3. カレンダーで2050年を選択後に検索でそのメモが除外された場合、FABの初期候補日が2036/12/31に補正されること
+      final calendarFutureMemo = MemoModel(
+        id: 'cal-2050',
+        userId: 'test_user_id',
+        title: '遠い予定メモ',
+        content: '内容',
+        createdAt: DateTime(2026, 6, 15, 9),
+        updatedAt: DateTime(2026, 6, 15, 9),
+        reminderAt: DateTime(2050, 3, 15, 9),
+      );
+      when(() => mockMemoRepository.watchAllMemos(any()))
+          .thenAnswer((_) => Stream.value([calendarFutureMemo]));
+      when(
+        () => mockMemoRepository.watchFilteredMemos(
+          any(),
+          query: any(named: 'query'),
+          category: any(named: 'category'),
+          unsyncedOnly: any(named: 'unsyncedOnly'),
+        ),
+      ).thenAnswer((_) => Stream.value([]));
+
+      await tester.pumpWidget(
+        ProviderScope(
+          key: const ValueKey('calendar-fab-clamp'),
+          overrides: [
+            currentUserIdProvider.overrideWithValue('test_user_id'),
+            memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+            loggerProvider.overrideWithValue(mockTalker),
+            isAppUnlockedProvider.overrideWithValue(true),
+            clockProvider.overrideWithValue(() => DateTime(2026, 6, 15, 10)),
+            notificationProvider.overrideWith(
+              () => _TestNotificationNotifier(
+                const NotificationState.data(
+                  authorizationStatus: AuthorizationStatus.authorized,
+                ),
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [Locale('ja')],
+            locale: const Locale('ja'),
+            home: MemoScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.calendar_month));
+      await tester.pumpAndSettle();
+      final futureCalendar = tester.widget<TableCalendar<MemoModel>>(
+        find.byType(TableCalendar<MemoModel>),
+      );
+      check(futureCalendar.lastDay).equals(DateTime.utc(2050, 3, 15));
+      futureCalendar.onDaySelected?.call(
+        DateTime.utc(2050, 3, 15),
+        DateTime.utc(2050, 3, 15),
+      );
+      await tester.pumpAndSettle();
+      check(find.text('2050/3/15')).findsOne();
+
+      // 検索で遠い予定メモを除外し、カレンダー上限が基準上限（2036/12/31）に戻った状態でFABをタップ
+      await tester.enterText(find.widgetWithText(TextField, '検索...'), '存在しない');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('メモを追加'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+      check(find.text('日付: 2036/12/31')).findsOne();
+    });
+
+    testWidgets(
+      'ボトムシート: 既存リマインダー時の権限拒否警告、年末/上限日付補正、保存失敗表示、外タップ退場時の誤pop防止が動作すること',
+      (tester) async {
+        setFixedCalendarViewport(tester);
+
+        // 1. 既存リマインダー付きメモで既に denied ならスイッチ操作前から警告が表示され、日付上限もクランプされる
+        final farFutureMemo = MemoModel(
+          id: 'far-1',
+          userId: 'test_user_id',
+          title: '遠未来メモ',
+          content: '内容',
+          createdAt: DateTime(2026, 6, 15, 9),
+          updatedAt: DateTime(2026, 6, 15, 9),
+          reminderAt: DateTime(2050, 1, 1, 9),
+        );
+        final deniedNotifier = _TestNotificationNotifier(
+          const NotificationState.data(
+            authorizationStatus: AuthorizationStatus.denied,
+          ),
+          statusAfterRefresh: AuthorizationStatus.authorized,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            key: const ValueKey('sheet-denied'),
+            overrides: [
+              clockProvider.overrideWithValue(
+                () => DateTime(2035, 12, 31, 23, 30),
+              ),
+              notificationProvider.overrideWith(() => deniedNotifier),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: [
+                MockLocalizationsDelegate(mockL10n),
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: const [Locale('ja')],
+              locale: const Locale('ja'),
+              home: Scaffold(body: MemoFormBottomSheet(memo: farFutureMemo)),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        check(find.text('リマインダー通知を使うには通知の許可が必要です')).findsOne();
+        check(deniedNotifier.requestPermissionCallCount).equals(0);
+
+        // 既存の上限超えリマインダー日（2050/01/01）は保持され、ピッカーを開いてOKしても上書きされないこと
+        await tester.tap(find.textContaining('日付:'));
+        await tester.pumpAndSettle();
+        final preservedDialog = tester.widget<DatePickerDialog>(
+          find.byType(DatePickerDialog),
+        );
+        check(preservedDialog.initialDate).equals(DateTime(2050));
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        check(find.text('日付: 2050/01/01')).findsOne();
+        check(find.text('時刻: 09:00')).findsOne();
+
+        // アプリ復帰（設定で通知許可後）に権限再取得が走り、拒否バナーが消えること
+        for (final lifecycleState in const [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(lifecycleState);
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+        check(deniedNotifier.refreshPermissionCallCount).equals(0);
+
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+        check(deniedNotifier.refreshPermissionCallCount).equals(1);
+        check(find.text('リマインダー通知を使うには通知の許可が必要です')).findsNothing();
+
+        // カレンダーから引き継いだ上限超え候補日（2050/01/01）は新規ピッカーでも保持され、候補日なしの新規作成時は共通上限日（2045/12/31）になること
+        await tester.pumpWidget(
+          ProviderScope(
+            key: const ValueKey('sheet-new-calendar-future'),
+            overrides: [
+              clockProvider.overrideWithValue(
+                () => DateTime(2035, 12, 31, 23, 30),
+              ),
+              notificationProvider.overrideWith(
+                () => _TestNotificationNotifier(
+                  const NotificationState.data(
+                    authorizationStatus: AuthorizationStatus.authorized,
+                  ),
+                ),
+              ),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: [
+                MockLocalizationsDelegate(mockL10n),
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: const [Locale('ja')],
+              locale: const Locale('ja'),
+              home: Scaffold(
+                body: MemoFormBottomSheet(initialReminderDate: DateTime(2050)),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(SwitchListTile));
+        await tester.pumpAndSettle();
+        await tester.tap(find.textContaining('日付:'));
+        await tester.pumpAndSettle();
+        final calendarFutureDialog = tester.widget<DatePickerDialog>(
+          find.byType(DatePickerDialog),
+        );
+        check(calendarFutureDialog.initialDate).equals(DateTime(2050));
+        check(calendarFutureDialog.lastDate).equals(DateTime(2050));
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        check(find.text('日付: 2050/01/01')).findsOne();
+
+        await tester.pumpWidget(
+          ProviderScope(
+            key: const ValueKey('sheet-new-default-limit'),
+            overrides: [
+              clockProvider.overrideWithValue(
+                () => DateTime(2035, 12, 31, 23, 30),
+              ),
+              notificationProvider.overrideWith(
+                () => _TestNotificationNotifier(
+                  const NotificationState.data(
+                    authorizationStatus: AuthorizationStatus.authorized,
+                  ),
+                ),
+              ),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: [
+                MockLocalizationsDelegate(mockL10n),
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: const [Locale('ja')],
+              locale: const Locale('ja'),
+              home: Scaffold(body: MemoFormBottomSheet()),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(SwitchListTile));
+        await tester.pumpAndSettle();
+        await tester.tap(find.textContaining('日付:'));
+        await tester.pumpAndSettle();
+        final newDefaultDialog = tester.widget<DatePickerDialog>(
+          find.byType(DatePickerDialog),
+        );
+        check(newDefaultDialog.initialDate).equals(DateTime(2036));
+        check(newDefaultDialog.lastDate).equals(DateTime(2045, 12, 31));
+        await tester.tap(find.text('キャンセル'));
+        await tester.pumpAndSettle();
+
+        // 2. 保存例外時は入力を保持したままフォーム内にエラーを表示し閉じないこと
+        when(
+          () => mockMemoRepository.addMemo(
+            any(),
+            any(),
+            any(),
+            category: any(named: 'category'),
+            reminderAt: any(named: 'reminderAt'),
+          ),
+        ).thenThrow(Exception('Save DB failed'));
+
+        await tester.pumpWidget(
+          ProviderScope(
+            key: const ValueKey('sheet-error'),
+            overrides: [
+              currentUserIdProvider.overrideWithValue('test_user_id'),
+              memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+              loggerProvider.overrideWithValue(mockTalker),
+              clockProvider.overrideWithValue(() => DateTime(2026, 6, 15, 10)),
+              notificationProvider.overrideWith(
+                () => _TestNotificationNotifier(
+                  const NotificationState.data(
+                    authorizationStatus: AuthorizationStatus.authorized,
+                  ),
+                ),
+              ),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: [
+                MockLocalizationsDelegate(mockL10n),
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              home: Scaffold(body: MemoFormBottomSheet()),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.enterText(find.widgetWithText(TextField, 'タイトル'), '残る入力');
+        await tester.tap(find.text('保存'));
+        await tester.pumpAndSettle();
+
+        check(find.text('エラーが発生しました')).findsOne();
+        check(find.text('残る入力')).findsOne();
+        verify(
+          () => mockTalker.handle(
+            any<Object>(),
+            any<StackTrace?>(),
+            'メモの保存に失敗しました',
+          ),
+        ).called(1);
+
+        // 3. 保存待機中にモーダル外タップでシートを閉じた場合、完了時に下のルートを誤って pop しないこと
+        final saveCompleter = Completer<void>();
+        when(
+          () => mockMemoRepository.addMemo(
+            any(),
+            any(),
+            any(),
+            category: any(named: 'category'),
+            reminderAt: any(named: 'reminderAt'),
+          ),
+        ).thenAnswer((_) => saveCompleter.future);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            key: const ValueKey('sheet-pop'),
+            overrides: [
+              currentUserIdProvider.overrideWithValue('test_user_id'),
+              memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+              loggerProvider.overrideWithValue(mockTalker),
+              clockProvider.overrideWithValue(() => DateTime(2026, 6, 15, 10)),
+              notificationProvider.overrideWith(
+                () => _TestNotificationNotifier(
+                  const NotificationState.data(
+                    authorizationStatus: AuthorizationStatus.authorized,
+                  ),
+                ),
+              ),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: [
+                MockLocalizationsDelegate(mockL10n),
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => Column(
+                    children: [
+                      const Text('下層画面タイトル'),
+                      ElevatedButton(
+                        onPressed: () =>
+                            unawaited(showMemoFormBottomSheet(context)),
+                        child: const Text('開く'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('開く'));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.widgetWithText(TextField, 'タイトル'),
+          '非同期保存テスト',
+        );
+        await tester.tap(find.text('保存'));
+        await tester.pump();
+        verify(() => mockMemoRepository.addMemo('非同期保存テスト', '', 'test_user_id'))
+            .called(1);
+
+        // 保存中にシートをポップさせてから保存完了させる
+        Navigator.of(tester.element(find.byType(MemoFormBottomSheet))).pop();
+        await tester.pump();
+        saveCompleter.complete();
+        await tester.pumpAndSettle();
+
+        check(find.text('下層画面タイトル')).findsOne();
+      },
+    );
+
+    testWidgets('MemoCard: 期限到達時のタイマー再描画およびアプリ復帰時に期限切れ表示へ更新されること', (
+      tester,
+    ) async {
+      // 1. タイマー到達前の早期発火時は残り時間で再設定され、期限到来時に自動更新されること
+      var currentNow = DateTime(2026, 6, 15, 10);
+      final timerMemo = MemoModel(
+        id: 'timer-card',
+        userId: 'test_user_id',
+        title: 'タイマー更新カード',
+        content: '本文',
+        createdAt: DateTime(2026, 6, 15, 9),
+        updatedAt: DateTime(2026, 6, 15, 9),
+        reminderAt: DateTime(2026, 6, 15, 10, 0, 5),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [clockProvider.overrideWithValue(() => currentNow)],
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Scaffold(
+              body: MemoCard(
+                index: 0,
+                memo: timerMemo,
+                canReorder: false,
+                onDismiss: () async => true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      check(find.text('2026/6/15 10:00')).findsOne();
+
+      // 初回タイマー発火時点でもまだ期限前（10:00:03）なら残り時間で再設定されること
+      currentNow = DateTime(2026, 6, 15, 10, 0, 3);
+      await tester.pump(const Duration(seconds: 6));
+      check(find.text('2026/6/15 10:00')).findsOne();
+      check(find.text('2026/6/15 10:00 (期限切れ)')).findsNothing();
+
+      currentNow = DateTime(2026, 6, 15, 10, 0, 6);
+      await tester.pump(const Duration(seconds: 3));
+      check(find.text('2026/6/15 10:00 (期限切れ)')).findsOne();
+
+      // 2. バックグラウンドからの復帰（AppLifecycleState.resumed）で再判定されること
+      var lifecycleNow = DateTime(2026, 6, 15, 10);
+      final resumeMemo = MemoModel(
+        id: 'resume-card',
+        userId: 'test_user_id',
+        title: '復帰更新カード',
+        content: '本文',
+        createdAt: DateTime(2026, 6, 15, 9),
+        updatedAt: DateTime(2026, 6, 15, 9),
+        reminderAt: DateTime(2026, 6, 15, 12),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [clockProvider.overrideWithValue(() => lifecycleNow)],
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Scaffold(
+              body: MemoCard(
+                index: 0,
+                memo: resumeMemo,
+                canReorder: false,
+                onDismiss: () async => true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      check(find.text('2026/6/15 12:00')).findsOne();
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      lifecycleNow = DateTime(2026, 6, 15, 12, 5);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+
+      check(find.text('2026/6/15 12:00 (期限切れ)')).findsOne();
+    });
   });
 }
+
+final _testUserIdProvider = NotifierProvider<_TestUserIdNotifier, String?>(
+  _TestUserIdNotifier.new,
+);

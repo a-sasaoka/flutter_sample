@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:checks/checks.dart';
+import 'package:drift/drift.dart' as drift;
 import 'package:flutter_sample/src/core/utils/connectivity_provider.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
@@ -32,6 +33,11 @@ void main() {
   group('MemoNotifier', () {
     late MockMemoRepository mockMemoRepository;
     late ProviderContainer container;
+
+    setUpAll(() {
+      registerFallbackValue(const drift.Value<MemoCategory?>.absent());
+      registerFallbackValue(const drift.Value<DateTime?>.absent());
+    });
 
     setUp(() {
       mockMemoRepository = MockMemoRepository();
@@ -1462,6 +1468,144 @@ void main() {
         release();
         await container.pump();
       });
+    });
+
+    group('reminderAt 対応の addMemo / updateMemo', () {
+      test('addMemo に reminderAt を渡すと repository.addMemo へ引き渡されること', () async {
+        final controller = StreamController<List<MemoModel>>();
+        addTearDown(controller.close);
+        final reminderAt = DateTime(2026, 12, 1, 9, 30);
+
+        when(() => mockMemoRepository.watchAllMemos(any()))
+            .thenAnswer((_) => controller.stream);
+        when(
+          () => mockMemoRepository.addMemo(
+            any(),
+            any(),
+            any(),
+            category: any(named: 'category'),
+            reminderAt: any(named: 'reminderAt'),
+          ),
+        ).thenAnswer((_) async {});
+
+        final subscription = container.listen(memoProvider, (_, _) {});
+        addTearDown(subscription.close);
+        controller.add([]);
+        await container.read(memoProvider.future);
+
+        await container
+            .read(memoProvider.notifier)
+            .addMemo(
+              '予定メモ',
+              '持ち物確認',
+              category: MemoCategory.work,
+              reminderAt: reminderAt,
+            );
+
+        verify(
+          () => mockMemoRepository.addMemo(
+            '予定メモ',
+            '持ち物確認',
+            'test_user_id',
+            category: MemoCategory.work,
+            reminderAt: reminderAt,
+          ),
+        ).called(1);
+      });
+
+      test(
+        'updateMemo でカテゴリと reminderAt の更新・解除・維持ができ、未ログイン時は何もしないこと',
+        () async {
+          final controller = StreamController<List<MemoModel>>();
+          addTearDown(controller.close);
+          final reminderAt = DateTime(2026, 12, 2, 14);
+
+          when(() => mockMemoRepository.watchAllMemos(any()))
+              .thenAnswer((_) => controller.stream);
+          when(
+            () => mockMemoRepository.updateMemo(
+              any(),
+              any(),
+              any(),
+              any(),
+              category: any(named: 'category'),
+              reminderAt: any(named: 'reminderAt'),
+            ),
+          ).thenAnswer((_) async {});
+
+          final subscription = container.listen(memoProvider, (_, _) {});
+          addTearDown(subscription.close);
+          controller.add([]);
+          await container.read(memoProvider.future);
+
+          final notifier = container.read(memoProvider.notifier);
+
+          // 1. カテゴリと reminderAt を更新
+          await notifier.updateMemo(
+            'memo-1',
+            '更新タイトル',
+            '更新本文',
+            category: MemoCategory.personal,
+            updateCategory: true,
+            reminderAt: reminderAt,
+            updateReminderAt: true,
+          );
+
+          verify(
+            () => mockMemoRepository.updateMemo(
+              'memo-1',
+              '更新タイトル',
+              '更新本文',
+              'test_user_id',
+              category: const drift.Value<MemoCategory?>(MemoCategory.personal),
+              reminderAt: drift.Value<DateTime?>(reminderAt),
+            ),
+          ).called(1);
+
+          // 2. フラグ未指定時は Value.absent()、updateReminderAt: true & null で解除
+          await notifier.updateMemo(
+            'memo-1',
+            '再更新',
+            '本文',
+            updateReminderAt: true,
+          );
+
+          verify(
+            () => mockMemoRepository.updateMemo(
+              'memo-1',
+              '再更新',
+              '本文',
+              'test_user_id',
+              reminderAt: const drift.Value<DateTime?>(null),
+            ),
+          ).called(1);
+
+          // 3. 未ログイン時は何もしない
+          final loggedOutContainer = ProviderContainer(
+            overrides: [
+              currentUserIdProvider.overrideWithValue(null),
+              memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+              isOnlineProvider.overrideWithValue(false),
+            ],
+          );
+          addTearDown(loggedOutContainer.dispose);
+
+          await loggedOutContainer
+              .read(memoProvider.notifier)
+              .updateMemo('memo-1', 'タイトル', '本文');
+
+          verifyNever(
+            () => mockMemoRepository.updateMemo(
+              any(),
+              any(),
+              any(),
+              any(),
+              category: any(named: 'category'),
+              reminderAt: any(named: 'reminderAt'),
+            ),
+          );
+        },
+      );
     });
   });
 }

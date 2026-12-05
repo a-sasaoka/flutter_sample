@@ -3663,5 +3663,188 @@ void main() {
         ).isEmpty();
       });
     });
+
+    group('reminderAt', () {
+      test('addMemo / updateMemo で reminderAt の設定・変更・維持・解除ができること', () async {
+        final container = createContainer(isOnline: false);
+        addTearDown(container.dispose);
+        final subscription = container.listen(
+          memoRepositoryProvider,
+          (_, _) {},
+        );
+        addTearDown(subscription.close);
+        final repository = subscription.read();
+
+        final initialReminder = DateTime(2026, 5, 2, 9, 30);
+        final updatedReminder = DateTime(2026, 5, 3, 18);
+
+        // 1. reminderAt 付きで追加し MemoModel へ変換されること
+        await repository.addMemo(
+          '予定メモ',
+          '持ち物を準備する',
+          testUserId,
+          reminderAt: initialReminder,
+        );
+
+        var localMemos = await repository.getLocalMemos(testUserId);
+        check(localMemos.length).equals(1);
+        final memoId = localMemos.first.id;
+        check(localMemos.first.reminderAt).equals(initialReminder);
+
+        // 2. reminderAt を変更できること
+        await repository.updateMemo(
+          memoId,
+          '予定メモ更新',
+          '持ち物を準備する',
+          testUserId,
+          reminderAt: drift.Value(updatedReminder),
+        );
+        localMemos = await repository.getLocalMemos(testUserId);
+        check(localMemos.first.reminderAt).equals(updatedReminder);
+
+        // 3. reminderAt を指定しない（absent）更新では既存値が維持されること
+        await repository.updateMemo(memoId, 'タイトルのみ変更', '持ち物を準備する', testUserId);
+        localMemos = await repository.getLocalMemos(testUserId);
+        check(localMemos.first.title).equals('タイトルのみ変更');
+        check(localMemos.first.reminderAt).equals(updatedReminder);
+
+        // 4. Value(null) でリマインダーを解除できること
+        await repository.updateMemo(
+          memoId,
+          'タイトルのみ変更',
+          '持ち物を準備する',
+          testUserId,
+          reminderAt: const drift.Value(null),
+        );
+        localMemos = await repository.getLocalMemos(testUserId);
+        check(localMemos.first.reminderAt).isNull();
+      });
+
+      test(
+        'fetchAndMergeRemoteMemos: リモート更新マージ時に既存のローカル reminderAt が維持されること',
+        () async {
+          final container = createContainer();
+          addTearDown(container.dispose);
+          final subscription = container.listen(
+            memoRepositoryProvider,
+            (_, _) {},
+          );
+          addTearDown(subscription.close);
+          final repository = subscription.read();
+
+          final localReminder = DateTime(2026, 5, 10, 8, 15);
+          await repository.addMemo(
+            '既存タイトル',
+            '既存本文',
+            testUserId,
+            reminderAt: localReminder,
+          );
+          final localMemos = await database.select(database.memos).get();
+          final memoId = localMemos.first.id;
+
+          when(
+            () => mockRemoteService.fetchMemos(
+              expectedUserId: any(named: 'expectedUserId'),
+              cancelToken: any(named: 'cancelToken'),
+            ),
+          ).thenAnswer(
+            (_) async => [
+              {
+                'id': memoId,
+                'title': 'リモート更新タイトル',
+                'content': 'リモート更新本文',
+                'createdAt': now,
+                'updatedAt': now.add(const Duration(minutes: 5)),
+                'isDeleted': false,
+              },
+            ],
+          );
+
+          await repository.fetchAndMergeRemoteMemos(testUserId);
+
+          final mergedMemos = await repository.getLocalMemos(testUserId);
+          check(mergedMemos.length).equals(1);
+          check(mergedMemos.first.title).equals('リモート更新タイトル');
+          check(mergedMemos.first.reminderAt).equals(localReminder);
+        },
+      );
+
+      test('updateMemo: オンライン状態で本文・タイトルを変えず reminderAt や '
+          'category のみ更新した場合、updatedAt と isSynced を維持しサーバー送信しないこと', () async {
+        var currentClock = now;
+        final container = ProviderContainer(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(database),
+            memoRemoteServiceProvider.overrideWithValue(mockRemoteService),
+            clockProvider.overrideWithValue(() => currentClock),
+            isOnlineProvider.overrideWithValue(true),
+            loggerProvider.overrideWithValue(spyTalker),
+            currentUserIdProvider.overrideWith(
+              (ref) => ref.watch(_testUserIdProvider),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        final subscription = container.listen(
+          memoRepositoryProvider,
+          (_, _) {},
+        );
+        addTearDown(subscription.close);
+        final repository = subscription.read();
+
+        const memoId = 'local-only-memo';
+        final initialUpdatedAt = DateTime(2026, 5, 1, 9);
+        await database
+            .into(database.memos)
+            .insert(
+              MemosCompanion.insert(
+                id: memoId,
+                userId: testUserId,
+                title: '共有タイトル',
+                content: '共有本文',
+                createdAt: initialUpdatedAt,
+                updatedAt: initialUpdatedAt,
+                updatedAtMicros: drift.Value(
+                  initialUpdatedAt.microsecondsSinceEpoch,
+                ),
+                isSynced: const drift.Value(true),
+              ),
+            );
+
+        currentClock = DateTime(2026, 5, 2, 12);
+        final reminderAt = DateTime(2026, 5, 10, 8);
+        await repository.updateMemo(
+          memoId,
+          '共有タイトル',
+          '共有本文',
+          testUserId,
+          category: const drift.Value(MemoCategory.work),
+          reminderAt: drift.Value(reminderAt),
+        );
+
+        // 変更なし保存でも不要な DB 更新・サーバー送信が走らないこと
+        await repository.updateMemo(memoId, '共有タイトル', '共有本文', testUserId);
+
+        verifyNever(
+          () => mockRemoteService.uploadMemo(
+            id: any(named: 'id'),
+            title: any(named: 'title'),
+            content: any(named: 'content'),
+            createdAt: any(named: 'createdAt'),
+            updatedAt: any(named: 'updatedAt'),
+            isDeleted: any(named: 'isDeleted'),
+            expectedUserId: any(named: 'expectedUserId'),
+          ),
+        );
+
+        final saved = await database.memosDao.getMemoById(memoId, testUserId);
+        check(saved.category).equals(MemoCategory.work);
+        check(saved.reminderAt).equals(reminderAt);
+        check(saved.isSynced).isTrue();
+        check(saved.updatedAt).equals(initialUpdatedAt);
+        check(saved.updatedAtMicros)
+            .equals(initialUpdatedAt.microsecondsSinceEpoch);
+      });
+    });
   });
 }

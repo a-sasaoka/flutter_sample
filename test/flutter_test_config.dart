@@ -4,10 +4,14 @@ import 'dart:io';
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 /// すべてのテスト実行前に自動で呼び出される設定関数
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   setUpAll(() async {
+    // TableCalendar 等が使用する intl のロケール日付データを初期化する
+    await initializeDateFormatting();
+
     // 日本語フォント (Noto Sans JP) をロードする
     final fontFile = File('test/assets/fonts/NotoSansJP-Regular.ttf');
     if (fontFile.existsSync()) {

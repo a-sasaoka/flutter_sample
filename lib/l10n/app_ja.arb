@@ -677,6 +677,51 @@
   "reauthGoogleTab": "Google",
   "reauthPasswordSubmit": "パスワードで確認して続行",
   "reauthGoogleSubmit": "Googleアカウントで再認証",
-  "reauthUnavailableProvider": "再認証に利用できる認証方法が見つかりませんでした。一度ログアウトして再度ログイン後にお試しください。"
+  "reauthUnavailableProvider": "再認証に利用できる認証方法が見つかりませんでした。一度ログアウトして再度ログイン後にお試しください。",
+
+  "@_MEMO_CALENDAR_REMINDER": {},
+  "memoEdit": "メモを編集",
+  "memoViewList": "リスト表示",
+  "memoViewCalendar": "カレンダー表示",
+  "memoCalendarFormatMonth": "月",
+  "memoCalendarFormatTwoWeeks": "2週間",
+  "memoCalendarFormatWeek": "週",
+  "memoCalendarSelectedDateCount": "{count}件のメモ",
+  "@memoCalendarSelectedDateCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoCalendarDayEmpty": "選択した日のメモはありません",
+  "memoReminderSection": "リマインダー通知",
+  "memoReminderEnable": "指定日時に通知する",
+  "memoReminderDateLabel": "日付",
+  "memoReminderTimeLabel": "時刻",
+  "memoReminderClear": "解除",
+  "memoReminderPastError": "現在より未来の日時を指定してください",
+  "memoReminderExpired": "期限切れ",
+  "memoReminderPermissionDenied": "リマインダー通知を予約するには通知権限の許可が必要です",
+  "memoReminderOpenSettings": "設定を開く",
+  "memoNotFound": "指定されたメモが見つかりませんでした",
+
+  "@_DEV_NOTIFICATION_SCHEDULE": {},
+  "devNotificationScheduleTestTitle": "10秒後スケジュール通知テスト",
+  "devNotificationScheduleTestBody": "10秒後に届く予約通知です。タップしてメモ画面を開きます。",
+  "devNotificationScheduleReserved": "10秒後の通知を予約しました",
+  "devNotificationPendingSection": "予約済み通知一覧",
+  "devNotificationPendingEmpty": "予約済みの通知はありません",
+  "devNotificationPendingId": "通知ID: {id}",
+  "@devNotificationPendingId": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "devNotificationRefresh": "再読込",
+  "devNotificationCancel": "キャンセル",
+  "devNotificationCancelled": "予約通知をキャンセルしました"
 }
 

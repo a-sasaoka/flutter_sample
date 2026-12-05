@@ -130,6 +130,17 @@ class $MemosTable extends Memos with TableInfo<$MemosTable, Memo> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _reminderAtMeta = const VerificationMeta(
+    'reminderAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> reminderAt = GeneratedColumn<DateTime>(
+    'reminder_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -143,6 +154,7 @@ class $MemosTable extends Memos with TableInfo<$MemosTable, Memo> {
     isSynced,
     category,
     sortOrder,
+    reminderAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -228,6 +240,12 @@ class $MemosTable extends Memos with TableInfo<$MemosTable, Memo> {
         sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
       );
     }
+    if (data.containsKey('reminder_at')) {
+      context.handle(
+        _reminderAtMeta,
+        reminderAt.isAcceptableOrUnknown(data['reminder_at']!, _reminderAtMeta),
+      );
+    }
     return context;
   }
 
@@ -283,6 +301,10 @@ class $MemosTable extends Memos with TableInfo<$MemosTable, Memo> {
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
       )!,
+      reminderAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reminder_at'],
+      ),
     );
   }
 
@@ -330,6 +352,9 @@ class Memo extends DataClass implements Insertable<Memo> {
 
   /// メモの並び順（0が一番上。昇順でソートする）
   final int sortOrder;
+
+  /// メモのリマインダー通知予定日時（未設定はnull）
+  final DateTime? reminderAt;
   const Memo({
     required this.id,
     required this.userId,
@@ -342,6 +367,7 @@ class Memo extends DataClass implements Insertable<Memo> {
     required this.isSynced,
     this.category,
     required this.sortOrder,
+    this.reminderAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -363,6 +389,9 @@ class Memo extends DataClass implements Insertable<Memo> {
       );
     }
     map['sort_order'] = Variable<int>(sortOrder);
+    if (!nullToAbsent || reminderAt != null) {
+      map['reminder_at'] = Variable<DateTime>(reminderAt);
+    }
     return map;
   }
 
@@ -383,6 +412,9 @@ class Memo extends DataClass implements Insertable<Memo> {
           ? const Value.absent()
           : Value(category),
       sortOrder: Value(sortOrder),
+      reminderAt: reminderAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderAt),
     );
   }
 
@@ -405,6 +437,7 @@ class Memo extends DataClass implements Insertable<Memo> {
         serializer.fromJson<String?>(json['category']),
       ),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      reminderAt: serializer.fromJson<DateTime?>(json['reminderAt']),
     );
   }
   @override
@@ -424,6 +457,7 @@ class Memo extends DataClass implements Insertable<Memo> {
         $MemosTable.$convertercategoryn.toJson(category),
       ),
       'sortOrder': serializer.toJson<int>(sortOrder),
+      'reminderAt': serializer.toJson<DateTime?>(reminderAt),
     };
   }
 
@@ -439,6 +473,7 @@ class Memo extends DataClass implements Insertable<Memo> {
     bool? isSynced,
     Value<MemoCategory?> category = const Value.absent(),
     int? sortOrder,
+    Value<DateTime?> reminderAt = const Value.absent(),
   }) => Memo(
     id: id ?? this.id,
     userId: userId ?? this.userId,
@@ -453,6 +488,7 @@ class Memo extends DataClass implements Insertable<Memo> {
     isSynced: isSynced ?? this.isSynced,
     category: category.present ? category.value : this.category,
     sortOrder: sortOrder ?? this.sortOrder,
+    reminderAt: reminderAt.present ? reminderAt.value : this.reminderAt,
   );
   Memo copyWithCompanion(MemosCompanion data) {
     return Memo(
@@ -469,6 +505,9 @@ class Memo extends DataClass implements Insertable<Memo> {
       isSynced: data.isSynced.present ? data.isSynced.value : this.isSynced,
       category: data.category.present ? data.category.value : this.category,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      reminderAt: data.reminderAt.present
+          ? data.reminderAt.value
+          : this.reminderAt,
     );
   }
 
@@ -485,7 +524,8 @@ class Memo extends DataClass implements Insertable<Memo> {
           ..write('isDeleted: $isDeleted, ')
           ..write('isSynced: $isSynced, ')
           ..write('category: $category, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('reminderAt: $reminderAt')
           ..write(')'))
         .toString();
   }
@@ -503,6 +543,7 @@ class Memo extends DataClass implements Insertable<Memo> {
     isSynced,
     category,
     sortOrder,
+    reminderAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -518,7 +559,8 @@ class Memo extends DataClass implements Insertable<Memo> {
           other.isDeleted == this.isDeleted &&
           other.isSynced == this.isSynced &&
           other.category == this.category &&
-          other.sortOrder == this.sortOrder);
+          other.sortOrder == this.sortOrder &&
+          other.reminderAt == this.reminderAt);
 }
 
 class MemosCompanion extends UpdateCompanion<Memo> {
@@ -533,6 +575,7 @@ class MemosCompanion extends UpdateCompanion<Memo> {
   final Value<bool> isSynced;
   final Value<MemoCategory?> category;
   final Value<int> sortOrder;
+  final Value<DateTime?> reminderAt;
   final Value<int> rowid;
   const MemosCompanion({
     this.id = const Value.absent(),
@@ -546,6 +589,7 @@ class MemosCompanion extends UpdateCompanion<Memo> {
     this.isSynced = const Value.absent(),
     this.category = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.reminderAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MemosCompanion.insert({
@@ -560,6 +604,7 @@ class MemosCompanion extends UpdateCompanion<Memo> {
     this.isSynced = const Value.absent(),
     this.category = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.reminderAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        userId = Value(userId),
@@ -579,6 +624,7 @@ class MemosCompanion extends UpdateCompanion<Memo> {
     Expression<bool>? isSynced,
     Expression<String>? category,
     Expression<int>? sortOrder,
+    Expression<DateTime>? reminderAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -593,6 +639,7 @@ class MemosCompanion extends UpdateCompanion<Memo> {
       if (isSynced != null) 'is_synced': isSynced,
       if (category != null) 'category': category,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (reminderAt != null) 'reminder_at': reminderAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -609,6 +656,7 @@ class MemosCompanion extends UpdateCompanion<Memo> {
     Value<bool>? isSynced,
     Value<MemoCategory?>? category,
     Value<int>? sortOrder,
+    Value<DateTime?>? reminderAt,
     Value<int>? rowid,
   }) {
     return MemosCompanion(
@@ -623,6 +671,7 @@ class MemosCompanion extends UpdateCompanion<Memo> {
       isSynced: isSynced ?? this.isSynced,
       category: category ?? this.category,
       sortOrder: sortOrder ?? this.sortOrder,
+      reminderAt: reminderAt ?? this.reminderAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -665,6 +714,9 @@ class MemosCompanion extends UpdateCompanion<Memo> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
+    if (reminderAt.present) {
+      map['reminder_at'] = Variable<DateTime>(reminderAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -685,6 +737,7 @@ class MemosCompanion extends UpdateCompanion<Memo> {
           ..write('isSynced: $isSynced, ')
           ..write('category: $category, ')
           ..write('sortOrder: $sortOrder, ')
+          ..write('reminderAt: $reminderAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -978,6 +1031,7 @@ typedef $$MemosTableCreateCompanionBuilder = MemosCompanion Function({
   Value<bool> isSynced,
   Value<MemoCategory?> category,
   Value<int> sortOrder,
+  Value<DateTime?> reminderAt,
   Value<int> rowid,
 });
 typedef $$MemosTableUpdateCompanionBuilder = MemosCompanion Function({
@@ -992,6 +1046,7 @@ typedef $$MemosTableUpdateCompanionBuilder = MemosCompanion Function({
   Value<bool> isSynced,
   Value<MemoCategory?> category,
   Value<int> sortOrder,
+  Value<DateTime?> reminderAt,
   Value<int> rowid,
 });
 
@@ -1056,6 +1111,11 @@ class $$MemosTableFilterComposer extends Composer<_$AppDatabase, $MemosTable> {
 
   ColumnFilters<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get reminderAt => $composableBuilder(
+    column: $table.reminderAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1123,6 +1183,11 @@ class $$MemosTableOrderingComposer
     column: $table.sortOrder,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get reminderAt => $composableBuilder(
+    column: $table.reminderAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MemosTableAnnotationComposer
@@ -1168,6 +1233,11 @@ class $$MemosTableAnnotationComposer
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get reminderAt => $composableBuilder(
+    column: $table.reminderAt,
+    builder: (column) => column,
+  );
 }
 
 class $$MemosTableTableManager
@@ -1209,6 +1279,7 @@ class $$MemosTableTableManager
                 Value<bool> isSynced = const Value.absent(),
                 Value<MemoCategory?> category = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<DateTime?> reminderAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MemosCompanion(
                 id: id,
@@ -1222,6 +1293,7 @@ class $$MemosTableTableManager
                 isSynced: isSynced,
                 category: category,
                 sortOrder: sortOrder,
+                reminderAt: reminderAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1237,6 +1309,7 @@ class $$MemosTableTableManager
                 Value<bool> isSynced = const Value.absent(),
                 Value<MemoCategory?> category = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<DateTime?> reminderAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MemosCompanion.insert(
                 id: id,
@@ -1250,6 +1323,7 @@ class $$MemosTableTableManager
                 isSynced: isSynced,
                 category: category,
                 sortOrder: sortOrder,
+                reminderAt: reminderAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

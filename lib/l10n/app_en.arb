@@ -677,6 +677,51 @@
   "reauthGoogleTab": "Google",
   "reauthPasswordSubmit": "Verify and Continue",
   "reauthGoogleSubmit": "Re-authenticate with Google",
-  "reauthUnavailableProvider": "No supported re-authentication method was found. Please sign out, sign in again, and try again."
+  "reauthUnavailableProvider": "No supported re-authentication method was found. Please sign out, sign in again, and try again.",
+
+  "@_MEMO_CALENDAR_REMINDER": {},
+  "memoEdit": "Edit Memo",
+  "memoViewList": "List View",
+  "memoViewCalendar": "Calendar View",
+  "memoCalendarFormatMonth": "Month",
+  "memoCalendarFormatTwoWeeks": "2 Weeks",
+  "memoCalendarFormatWeek": "Week",
+  "memoCalendarSelectedDateCount": "{count} memo(s)",
+  "@memoCalendarSelectedDateCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoCalendarDayEmpty": "No memos for this date.",
+  "memoReminderSection": "Reminder",
+  "memoReminderEnable": "Notify at scheduled time",
+  "memoReminderDateLabel": "Date",
+  "memoReminderTimeLabel": "Time",
+  "memoReminderClear": "Clear",
+  "memoReminderPastError": "Please select a future date and time.",
+  "memoReminderExpired": "Expired",
+  "memoReminderPermissionDenied": "Notification permission is required to schedule reminders.",
+  "memoReminderOpenSettings": "Open Settings",
+  "memoNotFound": "The specified memo could not be found.",
+
+  "@_DEV_NOTIFICATION_SCHEDULE": {},
+  "devNotificationScheduleTestTitle": "Scheduled Test (10s later)",
+  "devNotificationScheduleTestBody": "Scheduled local notification. Tap to open memos.",
+  "devNotificationScheduleReserved": "Scheduled a test notification for 10 seconds later.",
+  "devNotificationPendingSection": "Pending Scheduled Notifications",
+  "devNotificationPendingEmpty": "No pending scheduled notifications.",
+  "devNotificationPendingId": "ID: {id}",
+  "@devNotificationPendingId": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "devNotificationRefresh": "Refresh",
+  "devNotificationCancel": "Cancel",
+  "devNotificationCancelled": "Cancelled the scheduled notification."
 }
 

@@ -126,6 +126,7 @@ class MemoRepository {
     String content,
     String userId, {
     MemoCategory? category,
+    DateTime? reminderAt,
   }) async {
     final now = _clock();
 
@@ -145,6 +146,7 @@ class MemoRepository {
         updatedAtMicros: drift.Value(now.microsecondsSinceEpoch),
         category: drift.Value(category),
         sortOrder: const drift.Value(0),
+        reminderAt: drift.Value(reminderAt),
       ),
     );
 
@@ -171,7 +173,28 @@ class MemoRepository {
     String content,
     String userId, {
     drift.Value<MemoCategory?> category = const drift.Value.absent(),
+    drift.Value<DateTime?> reminderAt = const drift.Value.absent(),
   }) async {
+    final existing = (await _dao.getMemosByIds([id], userId)).firstOrNull;
+    if (existing == null) {
+      return;
+    }
+
+    final isSharedContentChanged =
+        existing.title != title || existing.content != content;
+    if (!isSharedContentChanged) {
+      // title/content が未変更で端末ローカル専用列（category / reminderAt）のみ更新する場合は、
+      // 共有データの updatedAt / isSynced やサーバー再送信を発生させずローカル列のみ更新する
+      if (category.present || reminderAt.present) {
+        await _dao.updateMemo(
+          id,
+          userId,
+          MemosCompanion(category: category, reminderAt: reminderAt),
+        );
+      }
+      return;
+    }
+
     final now = _clock();
 
     // まずはスマホ側のデータを更新し、未送信状態に戻す
@@ -185,6 +208,7 @@ class MemoRepository {
         updatedAtMicros: drift.Value(now.microsecondsSinceEpoch),
         isSynced: const drift.Value(false),
         category: category,
+        reminderAt: reminderAt,
       ),
     );
 
@@ -512,6 +536,7 @@ class MemoRepository {
       isSynced: memo.isSynced,
       category: memo.category,
       sortOrder: memo.sortOrder,
+      reminderAt: memo.reminderAt,
     );
   }
 

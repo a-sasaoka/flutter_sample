@@ -8,12 +8,15 @@ class MemosRoute extends GoRouteData with $MemosRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     String? action;
+    String? memoId;
     try {
       action = state.uri.queryParameters['action'];
+      memoId = state.uri.queryParameters['memoId'];
     } on Object catch (_) {
       action = null;
+      memoId = null;
     }
-    return MemoScreen(action: action);
+    return MemoScreen(action: action, initialMemoId: memoId);
   }
 }
 

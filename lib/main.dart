@@ -23,9 +23,11 @@ import 'package:flutter_sample/src/features/app_lock/data/app_lock_overrides.dar
 import 'package:flutter_sample/src/features/app_lock/presentation/app_lock_wrapper.dart';
 import 'package:flutter_sample/src/features/auth/data/auth_overrides.dart';
 import 'package:flutter_sample/src/features/home_widget/application/home_widget_sync_coordinator.dart';
+import 'package:flutter_sample/src/features/notification/application/memo_reminder_coordinator.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
 import 'package:flutter_sample/src/features/notification/data/firebase_messaging_background_handler.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart' show Override;
@@ -38,6 +40,7 @@ Future<void> mainCommon(
   List<Override> additionalOverrides = const [],
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting();
 
   // 1. Flavorの設定
   final isProd = flavor == Flavor.prod;
@@ -136,9 +139,10 @@ Future<void> mainCommon(
     parameters: {'env': flavor.name},
   );
 
-  // 12. Push通知基盤およびホーム画面ウィジェット自動同期の初期化（バックグラウンドで開始）
+  // 12. Push通知基盤、メモリマインダー同期、およびホーム画面ウィジェット自動同期の初期化（バックグラウンドで開始）
   container
     ..read(notificationProvider)
+    ..read(memoReminderCoordinatorProvider)
     ..read(homeWidgetSyncCoordinatorProvider);
 
   // 13. コンテナは破棄 (dispose) せず、そのままアプリに渡して起動
