@@ -1373,6 +1373,232 @@ void main() {
       await pumpEventQueue();
       verifyNever(() => mockService.cancelNotification(keepSchedId));
 
+      // 2.9 予約完了後の取消失敗中に同一ユーザー・同一世代で同じメモと同一時刻が復元された場合、再試行でキャンセルせず予約を維持すること
+      clearInteractions(mockService);
+      mutableNow = fixedNow;
+      final restoreId = NotificationIdHelper.memoNotificationId(
+        'post-sched-restore',
+      );
+      final restoreTime = fixedNow.add(const Duration(hours: 3));
+      final restoreSchedCompleter = Completer<bool>();
+      final restoreFirstCancelStarted = Completer<void>();
+      final restoreFirstCancelGate = Completer<bool>();
+      final restoreResyncStarted = Completer<void>();
+      var restoreCancelCount = 0;
+      var restorePendingList = <PendingNotificationRequest>[];
+      var awaitRestoreResync = false;
+
+      when(() => mockService.getPendingNotifications()).thenAnswer((_) async {
+        if (awaitRestoreResync && !restoreResyncStarted.isCompleted) {
+          restoreResyncStarted.complete();
+        }
+        return [...restorePendingList];
+      });
+      when(
+        () => mockService.scheduleNotification(
+          id: restoreId,
+          payload: any(named: 'payload'),
+          scheduledAt: restoreTime,
+        ),
+      ).thenAnswer((_) async {
+        final scheduled = await restoreSchedCompleter.future;
+        if (scheduled) {
+          restorePendingList = [
+            PendingNotificationRequest(
+              restoreId,
+              '復元メモ',
+              '内容',
+              memoPayloadJson(
+                'post-sched-restore',
+                restoreTime,
+                title: '復元メモ',
+                body: '内容',
+              ),
+            ),
+          ];
+        }
+        return scheduled;
+      });
+      when(() => mockService.cancelNotification(restoreId)).thenAnswer((
+        _,
+      ) async {
+        restoreCancelCount++;
+        if (restoreCancelCount == 1 && !restoreFirstCancelStarted.isCompleted) {
+          restoreFirstCancelStarted.complete();
+        }
+        return await restoreFirstCancelGate.future;
+      });
+
+      final restoreMemo = MemoModel(
+        id: 'post-sched-restore',
+        userId: 'user-a',
+        title: '復元メモ',
+        content: '内容',
+        createdAt: fixedNow,
+        updatedAt: fixedNow,
+        reminderAt: restoreTime,
+      );
+      controllerA.add([restoreMemo]);
+      await pumpEventQueue();
+
+      // scheduleNotification の完了前に一度削除する
+      controllerA.add(const []);
+      await pumpEventQueue();
+
+      // scheduleNotification 完了後に初回キャンセルが始まるまで待機する
+      restoreSchedCompleter.complete(true);
+      await restoreFirstCancelStarted.future.timeout(
+        const Duration(seconds: 2),
+      );
+      check(restoreCancelCount).equals(1);
+
+      // 初回キャンセルを失敗させて保留状態にした上で、リトライ前に同一メモ・同一時刻を復元する
+      awaitRestoreResync = true;
+      restoreFirstCancelGate.complete(false);
+      controllerA.add([restoreMemo]);
+      await restoreResyncStarted.future.timeout(const Duration(seconds: 2));
+      await pumpEventQueue();
+
+      // 再試行時はキャンセルを再実行せず、既存の予約がそのまま維持されること
+      check(restoreCancelCount).equals(1);
+      verify(() => mockService.cancelNotification(restoreId)).called(1);
+      verify(
+        () => mockService.scheduleNotification(
+          id: restoreId,
+          payload: any(named: 'payload'),
+          scheduledAt: restoreTime,
+        ),
+      ).called(1);
+
+      // 2.10 予約完了後の取消失敗中に別時刻へ変更された場合、再試行で旧予約をキャンセルしてから新時刻を予約すること
+      clearInteractions(mockService);
+      final staleId = NotificationIdHelper.memoNotificationId(
+        'post-sched-stale',
+      );
+      final staleTime = fixedNow.add(const Duration(hours: 3));
+      final updatedStaleTime = fixedNow.add(const Duration(hours: 4));
+      final staleSchedCompleter = Completer<bool>();
+      final staleFirstCancelStarted = Completer<void>();
+      final staleFirstCancelGate = Completer<bool>();
+      final staleSecondCancelStarted = Completer<void>();
+      final staleUpdatedSchedDone = Completer<void>();
+      var staleCancelCount = 0;
+      final stalePendingList = <PendingNotificationRequest>[];
+
+      when(() => mockService.getPendingNotifications())
+          .thenAnswer((_) async => [...stalePendingList]);
+      when(
+        () => mockService.scheduleNotification(
+          id: staleId,
+          payload: any(named: 'payload'),
+          scheduledAt: staleTime,
+        ),
+      ).thenAnswer((_) async {
+        final scheduled = await staleSchedCompleter.future;
+        if (scheduled) {
+          stalePendingList.add(
+            PendingNotificationRequest(
+              staleId,
+              '別時刻更新メモ',
+              '内容',
+              memoPayloadJson(
+                'post-sched-stale',
+                staleTime,
+                title: '別時刻更新メモ',
+                body: '内容',
+              ),
+            ),
+          );
+        }
+        return scheduled;
+      });
+      when(
+        () => mockService.scheduleNotification(
+          id: staleId,
+          payload: any(named: 'payload'),
+          scheduledAt: updatedStaleTime,
+        ),
+      ).thenAnswer((_) async {
+        stalePendingList
+          ..clear()
+          ..add(
+            PendingNotificationRequest(
+              staleId,
+              '別時刻更新メモ',
+              '内容',
+              memoPayloadJson(
+                'post-sched-stale',
+                updatedStaleTime,
+                title: '別時刻更新メモ',
+                body: '内容',
+              ),
+            ),
+          );
+        if (!staleUpdatedSchedDone.isCompleted) {
+          staleUpdatedSchedDone.complete();
+        }
+        return true;
+      });
+      when(() => mockService.cancelNotification(staleId)).thenAnswer((_) async {
+        staleCancelCount++;
+        if (staleCancelCount == 1) {
+          if (!staleFirstCancelStarted.isCompleted) {
+            staleFirstCancelStarted.complete();
+          }
+          return await staleFirstCancelGate.future;
+        }
+        stalePendingList.clear();
+        if (!staleSecondCancelStarted.isCompleted) {
+          staleSecondCancelStarted.complete();
+        }
+        return true;
+      });
+
+      controllerA.add([
+        MemoModel(
+          id: 'post-sched-stale',
+          userId: 'user-a',
+          title: '別時刻更新メモ',
+          content: '内容',
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+          reminderAt: staleTime,
+        ),
+      ]);
+      await pumpEventQueue();
+
+      controllerA.add(const []);
+      await pumpEventQueue();
+
+      staleSchedCompleter.complete(true);
+      await staleFirstCancelStarted.future.timeout(const Duration(seconds: 2));
+      check(staleCancelCount).equals(1);
+
+      staleFirstCancelGate.complete(false);
+      controllerA.add([
+        MemoModel(
+          id: 'post-sched-stale',
+          userId: 'user-a',
+          title: '別時刻更新メモ',
+          content: '内容',
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+          reminderAt: updatedStaleTime,
+        ),
+      ]);
+      await staleSecondCancelStarted.future.timeout(const Duration(seconds: 2));
+      await staleUpdatedSchedDone.future.timeout(const Duration(seconds: 2));
+      await pumpEventQueue();
+
+      check(staleCancelCount).equals(2);
+      verify(
+        () => mockService.scheduleNotification(
+          id: staleId,
+          payload: any(named: 'payload'),
+          scheduledAt: updatedStaleTime,
+        ),
+      ).called(1);
+
       // 3. 切替直後に前ユーザー通知のキャンセルに失敗しても再試行し、成功後に新ユーザー同期を開始する
       clearInteractions(mockService);
       mutableNow = fixedNow;

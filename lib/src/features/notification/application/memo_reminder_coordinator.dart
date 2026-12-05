@@ -27,6 +27,14 @@ typedef _DesiredReminder = ({
   String scheduledAtIso,
 });
 
+typedef _PendingCancel = ({
+  int id,
+  String userId,
+  int generation,
+  String memoId,
+  DateTime reminderAt,
+});
+
 /// 🔔 ログイン中ユーザーのメモ（未来の reminderAt）と OS 側の予約ローカル通知を同期するコーディネーター
 @Riverpod(keepAlive: true)
 class MemoReminderCoordinator extends _$MemoReminderCoordinator {
@@ -43,7 +51,8 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
   Future<void> _syncQueue = Future<void>.value();
   Timer? _retryTimer;
   int _retryAttempt = 0;
-  final Set<int> _pendingLeakedCancelIds = <int>{};
+  final Map<int, _PendingCancel> _pendingLeakedCancels =
+      <int, _PendingCancel>{};
   Timer? _leakedCancelTimer;
   int _leakedCancelAttempt = 0;
 
@@ -119,22 +128,35 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
     );
   }
 
+  bool _isReminderStillRequired(
+    List<MemoModel> memos,
+    String memoId,
+    DateTime reminderAt,
+  ) {
+    return memos.any(
+      (memo) =>
+          memo.id == memoId &&
+          !memo.isDeleted &&
+          memo.reminderAt?.isAtSameMomentAs(reminderAt) == true,
+    );
+  }
+
   Future<void> _cancelLeakedNotification(
     PushNotificationService service,
-    int notificationId,
+    _PendingCancel pending,
   ) async {
-    final cancelled = await service.cancelNotification(notificationId);
+    final cancelled = await service.cancelNotification(pending.id);
     if (cancelled || !ref.mounted) {
       return;
     }
-    _pendingLeakedCancelIds.add(notificationId);
+    _pendingLeakedCancels[pending.id] = pending;
     _scheduleLeakedCancelRetry();
   }
 
   void _scheduleLeakedCancelRetry() {
     if (_leakedCancelAttempt >= _maxSyncRetries) {
       ref.read(loggerProvider).warning('前ユーザー通知の取り消しリトライ上限に達しました');
-      _pendingLeakedCancelIds.clear();
+      _pendingLeakedCancels.clear();
       _leakedCancelAttempt = 0;
       _triggerResyncIfSubscribed();
       return;
@@ -151,19 +173,30 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
   }
 
   Future<void> _retryLeakedCancellations() async {
-    if (ref.mounted && _pendingLeakedCancelIds.isNotEmpty) {
+    if (ref.mounted && _pendingLeakedCancels.isNotEmpty) {
       final service = ref.read(pushNotificationServiceProvider);
-      final targetIds = _pendingLeakedCancelIds.toList();
-      for (final id in targetIds) {
+      final targets = _pendingLeakedCancels.values.toList();
+      for (final pending in targets) {
         if (ref.mounted) {
-          final cancelled = await service.cancelNotification(id);
+          final latestMemos = _latestMemos;
+          if (_canRunForUser(pending.userId, pending.generation) &&
+              latestMemos != null &&
+              _isReminderStillRequired(
+                latestMemos,
+                pending.memoId,
+                pending.reminderAt,
+              )) {
+            _pendingLeakedCancels.remove(pending.id);
+            continue;
+          }
+          final cancelled = await service.cancelNotification(pending.id);
           if (cancelled) {
-            _pendingLeakedCancelIds.remove(id);
+            _pendingLeakedCancels.remove(pending.id);
           }
         }
       }
       if (ref.mounted) {
-        if (_pendingLeakedCancelIds.isEmpty) {
+        if (_pendingLeakedCancels.isEmpty) {
           _leakedCancelAttempt = 0;
           _triggerResyncIfSubscribed();
         } else {
@@ -204,7 +237,7 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
     ref.onDispose(() {
       _cancelRetryTimer();
       _cancelLeakedCancelTimer();
-      _pendingLeakedCancelIds.clear();
+      _pendingLeakedCancels.clear();
       unawaited(_memoSubscription?.cancel());
       _memoSubscription = null;
       _subscribedUserId = null;
@@ -313,7 +346,7 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
     int expectedRevision,
     List<MemoModel> memos,
   ) async {
-    if (_pendingLeakedCancelIds.isNotEmpty) {
+    if (_pendingLeakedCancels.isNotEmpty) {
       return;
     }
     final clock = ref.read(clockProvider);
@@ -450,9 +483,16 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
         ),
         scheduledAt: desired.reminderAt,
       );
+      final pendingCancel = (
+        id: desired.id,
+        userId: userId,
+        generation: expectedGeneration,
+        memoId: desired.memo.id,
+        reminderAt: desired.reminderAt,
+      );
       if (!_canRunForUser(userId, expectedGeneration)) {
         if (scheduled) {
-          await _cancelLeakedNotification(service, desired.id);
+          await _cancelLeakedNotification(service, pendingCancel);
         }
         return;
       }
@@ -460,14 +500,13 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
       if (scheduled &&
           expectedRevision != _memoListRevision &&
           latestMemos != null) {
-        final stillRequired = latestMemos.any(
-          (memo) =>
-              memo.id == desired.memo.id &&
-              !memo.isDeleted &&
-              memo.reminderAt?.isAtSameMomentAs(desired.reminderAt) == true,
+        final stillRequired = _isReminderStillRequired(
+          latestMemos,
+          desired.memo.id,
+          desired.reminderAt,
         );
         if (!stillRequired) {
-          await _cancelLeakedNotification(service, desired.id);
+          await _cancelLeakedNotification(service, pendingCancel);
           return;
         }
       }
