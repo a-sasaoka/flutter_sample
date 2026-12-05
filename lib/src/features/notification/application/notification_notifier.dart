@@ -39,7 +39,7 @@ class NotificationNotifier extends _$NotificationNotifier {
   NotificationPayload? _pendingPayload;
   NotificationPayload? _pendingInitialPayload;
   Future<NotificationPayload?>? _initialNotificationFuture;
-  int _initialPayloadEpoch = 0;
+  bool _initialPayloadInvalidated = false;
   int _permissionRevision = 0;
   AuthorizationStatus? _latestPermissionStatus;
   Future<void> _cleanupQueue = Future<void>.value();
@@ -96,9 +96,8 @@ class NotificationNotifier extends _$NotificationNotifier {
   Future<NotificationPayload?> _fetchInitialNotificationOnce(
     PushNotificationService service,
   ) async {
-    final captureEpoch = _initialPayloadEpoch;
     final payload = await service.getInitialNotification();
-    if (ref.mounted && captureEpoch == _initialPayloadEpoch) {
+    if (ref.mounted && !_initialPayloadInvalidated) {
       _pendingInitialPayload ??= payload;
     }
     return _pendingInitialPayload;
@@ -195,7 +194,7 @@ class NotificationNotifier extends _$NotificationNotifier {
     }
     if (retryAttempt == 0) {
       _cancelCleanupRetryTimer();
-      _initialPayloadEpoch++;
+      _initialPayloadInvalidated = true;
       _pendingInitialPayload = null;
       _latestPermissionStatus = null;
     }

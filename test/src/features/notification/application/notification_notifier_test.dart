@@ -1129,6 +1129,37 @@ void main() {
           check(dataState.authorizationStatus)
               .equals(AuthorizationStatus.authorized);
         }
+
+        // 4. getToken() 待機中（getInitialNotification 開始前）にユーザーを切り替えた場合も
+        // 旧ユーザー向けの起動時通知が新ユーザーの initialPayload へ渡らないこと
+        clearInteractions(mockService);
+        final tokenHoldCompleter = Completer<String?>();
+        var getTokenCallCount = 0;
+        when(() => mockService.getToken()).thenAnswer((_) {
+          getTokenCallCount++;
+          return getTokenCallCount == 1
+              ? tokenHoldCompleter.future
+              : Future.value('token-user-4b');
+        });
+        when(() => mockService.getInitialNotification())
+            .thenAnswer((_) async => leakedPayload);
+        final container4 = createContainer();
+        await pumpEventQueue();
+        verifyNever(() => mockService.getInitialNotification());
+
+        container4.read(testUserIdProvider.notifier).userId = 'user-4b';
+        container4.read(currentUserIdProvider);
+        await pumpEventQueue();
+
+        tokenHoldCompleter.complete('stale-token-4a');
+        await pumpEventQueue();
+
+        final switch4BState = container4.read(notificationProvider);
+        check(switch4BState).isA<NotificationStateData>();
+        if (switch4BState case final NotificationStateData dataState) {
+          check(dataState.initialPayload).isNull();
+          check(dataState.fcmToken).equals('token-user-4b');
+        }
       });
     });
 
