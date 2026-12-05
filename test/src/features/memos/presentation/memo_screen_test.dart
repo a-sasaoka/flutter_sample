@@ -3584,6 +3584,8 @@ void main() {
     testWidgets('取得中の再ロック後再開・失敗後のユーザー切替時再試行抑止・カレンダー絞り込み後のFAB候補日補正が動作すること', (
       tester,
     ) async {
+      setFixedCalendarViewport(tester);
+
       // 1. getLocalMemos 待機中に再ロックされた場合は保留し、再解除後に編集シートを開くこと（別ユーザーへ切替済みなら開かないこと）
       final unlockNotifier = _TestUnlockedNotifier(true);
       final unlockProvider = NotifierProvider<_TestUnlockedNotifier, bool>(
@@ -3663,8 +3665,10 @@ void main() {
       final lockCompleter2 = Completer<List<MemoModel>>();
       when(() => mockMemoRepository.getLocalMemos('test_user_id'))
           .thenAnswer((_) => lockCompleter2.future);
+      clearInteractions(mockMemoRepository);
       router.go('/memos?memoId=lock-target');
       await tester.pumpAndSettle();
+      verify(() => mockMemoRepository.getLocalMemos('test_user_id')).called(1);
 
       container.read(unlockProvider.notifier).lock();
       await tester.pump();
@@ -3682,8 +3686,10 @@ void main() {
       final lockCompleter3 = Completer<List<MemoModel>>();
       when(() => mockMemoRepository.getLocalMemos('test_user_id'))
           .thenAnswer((_) => lockCompleter3.future);
+      clearInteractions(mockMemoRepository);
       router.go('/memos?memoId=lock-target');
       await tester.pumpAndSettle();
+      verify(() => mockMemoRepository.getLocalMemos('test_user_id')).called(1);
 
       container.read(unlockProvider.notifier).lock();
       await tester.pump();
@@ -3708,8 +3714,10 @@ void main() {
       final lockCompleter4 = Completer<List<MemoModel>>();
       when(() => mockMemoRepository.getLocalMemos('test_user_id'))
           .thenAnswer((_) => lockCompleter4.future);
+      clearInteractions(mockMemoRepository);
       router.go('/memos?memoId=lock-target');
       await tester.pumpAndSettle();
+      verify(() => mockMemoRepository.getLocalMemos('test_user_id')).called(1);
 
       container.read(unlockProvider.notifier).lock();
       await tester.pump();
@@ -3742,13 +3750,13 @@ void main() {
 
       container.read(_testUserIdProvider.notifier).userId = 'other_user';
       await tester.pump();
+      check(find.text('再試行').hitTestable()).findsOne();
       await tester.tap(find.text('再試行'));
       await tester.pumpAndSettle();
       verifyNever(() => mockMemoRepository.getLocalMemos('other_user'));
       verify(() => mockMemoRepository.getLocalMemos('test_user_id')).called(1);
 
       // 3. カレンダーで2050年を選択後に検索でそのメモが除外された場合、FABの初期候補日が2036/12/31に補正されること
-      setFixedCalendarViewport(tester);
       final calendarFutureMemo = MemoModel(
         id: 'cal-2050',
         userId: 'test_user_id',
@@ -3885,6 +3893,7 @@ void main() {
         await tester.tap(find.text('OK'));
         await tester.pumpAndSettle();
         check(find.text('日付: 2050/01/01')).findsOne();
+        check(find.text('時刻: 09:00')).findsOne();
 
         // アプリ復帰（設定で通知許可後）に権限再取得が走り、拒否バナーが消えること
         for (final lifecycleState in const [
@@ -3893,19 +3902,24 @@ void main() {
           AppLifecycleState.paused,
           AppLifecycleState.hidden,
           AppLifecycleState.inactive,
-          AppLifecycleState.resumed,
         ]) {
           tester.binding.handleAppLifecycleStateChanged(lifecycleState);
           await tester.pump();
         }
         await tester.pumpAndSettle();
+        check(deniedNotifier.refreshPermissionCallCount).equals(0);
+
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
         check(deniedNotifier.refreshPermissionCallCount).equals(1);
         check(find.text('リマインダー通知を使うには通知の許可が必要です')).findsNothing();
 
-        // 新規作成時のみ共通上限日（2045/12/31）にクランプされること
+        // カレンダーから引き継いだ上限超え候補日（2050/01/01）は新規ピッカーでも保持され、候補日なしの新規作成時は共通上限日（2045/12/31）になること
         await tester.pumpWidget(
           ProviderScope(
-            key: const ValueKey('sheet-new-clamped'),
+            key: const ValueKey('sheet-new-calendar-future'),
             overrides: [
               clockProvider.overrideWithValue(
                 () => DateTime(2035, 12, 31, 23, 30),
@@ -3938,10 +3952,53 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.textContaining('日付:'));
         await tester.pumpAndSettle();
-        final newClampedDialog = tester.widget<DatePickerDialog>(
+        final calendarFutureDialog = tester.widget<DatePickerDialog>(
           find.byType(DatePickerDialog),
         );
-        check(newClampedDialog.initialDate).equals(DateTime(2045, 12, 31));
+        check(calendarFutureDialog.initialDate).equals(DateTime(2050));
+        check(calendarFutureDialog.lastDate).equals(DateTime(2050));
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        check(find.text('日付: 2050/01/01')).findsOne();
+
+        await tester.pumpWidget(
+          ProviderScope(
+            key: const ValueKey('sheet-new-default-limit'),
+            overrides: [
+              clockProvider.overrideWithValue(
+                () => DateTime(2035, 12, 31, 23, 30),
+              ),
+              notificationProvider.overrideWith(
+                () => _TestNotificationNotifier(
+                  const NotificationState.data(
+                    authorizationStatus: AuthorizationStatus.authorized,
+                  ),
+                ),
+              ),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: [
+                MockLocalizationsDelegate(mockL10n),
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: const [Locale('ja')],
+              locale: const Locale('ja'),
+              home: Scaffold(body: MemoFormBottomSheet()),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(SwitchListTile));
+        await tester.pumpAndSettle();
+        await tester.tap(find.textContaining('日付:'));
+        await tester.pumpAndSettle();
+        final newDefaultDialog = tester.widget<DatePickerDialog>(
+          find.byType(DatePickerDialog),
+        );
+        check(newDefaultDialog.initialDate).equals(DateTime(2036));
+        check(newDefaultDialog.lastDate).equals(DateTime(2045, 12, 31));
         await tester.tap(find.text('キャンセル'));
         await tester.pumpAndSettle();
 

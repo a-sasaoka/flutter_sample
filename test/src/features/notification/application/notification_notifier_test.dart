@@ -990,6 +990,146 @@ void main() {
           check(dataState.fcmToken).equals('user_d_token');
         }
       });
+
+      test('認証復元で起動時初期通知を保持し、明示切替時は破棄して初期化中の新しい権限更新も維持すること', () async {
+        const launchPayload1 = NotificationPayload(
+          path: '/memos?memoId=cold-1',
+          title: 'Cold Launch 1',
+        );
+        const launchPayload2 = NotificationPayload(
+          path: '/chat',
+          title: 'Cold Launch 2',
+        );
+        const leakedPayload = NotificationPayload(
+          path: '/memos?memoId=leaked',
+          title: 'Leaked',
+        );
+        final deniedSettings = MockNotificationSettings();
+        when(() => deniedSettings.authorizationStatus)
+            .thenReturn(AuthorizationStatus.denied);
+        final authorizedSettings = MockNotificationSettings();
+        when(() => authorizedSettings.authorizationStatus)
+            .thenReturn(AuthorizationStatus.authorized);
+
+        ProviderContainer createUnauthenticatedContainer() {
+          final container = ProviderContainer(
+            overrides: [
+              pushNotificationServiceProvider.overrideWithValue(mockService),
+              timezoneInitializerProvider.overrideWithValue(
+                mockTimezoneInitializer,
+              ),
+              routerProvider.overrideWithValue(mockRouter),
+              loggerProvider.overrideWithValue(mockTalker),
+              currentUserIdProvider.overrideWith(
+                (ref) => ref.watch(testUserIdProvider),
+              ),
+              isAuthenticatedProvider.overrideWith(
+                (ref) => ref.watch(testAuthNotifierProvider),
+              ),
+            ],
+          );
+          addTearDown(container.dispose);
+          container.read(testUserIdProvider.notifier).userId = null;
+          container.read(testAuthNotifierProvider.notifier).isAuthenticated =
+              false;
+          container.listen(notificationProvider, (_, _) {});
+          return container;
+        }
+
+        void restoreSession(ProviderContainer container, String userId) {
+          container.read(testUserIdProvider.notifier).userId = userId;
+          container.read(testAuthNotifierProvider.notifier).isAuthenticated =
+              true;
+          container
+            ..read(currentUserIdProvider)
+            ..read(isAuthenticatedProvider);
+        }
+
+        // 1. 未ログイン初期化が完了した後に認証復元しても起動時通知が引き継がれること
+        when(() => mockService.getInitialNotification())
+            .thenAnswer((_) async => launchPayload1);
+        final container1 = createUnauthenticatedContainer();
+        await pumpEventQueue();
+
+        final unauthState = container1.read(notificationProvider);
+        check(unauthState).isA<NotificationStateData>();
+        if (unauthState case final NotificationStateData dataState) {
+          check(dataState.initialPayload).isNull();
+        }
+
+        restoreSession(container1, 'restored-user');
+        await pumpEventQueue();
+
+        final restoredState = container1.read(notificationProvider);
+        check(restoredState).isA<NotificationStateData>();
+        if (restoredState case final NotificationStateData dataState) {
+          check(dataState.initialPayload).equals(launchPayload1);
+        }
+        verify(() => mockService.getInitialNotification()).called(1);
+
+        // 2. 起動時通知の待機中に認証復元した場合も保留を維持して復元後に反映すること
+        clearInteractions(mockService);
+        final launchCompleter2 = Completer<NotificationPayload?>();
+        when(() => mockService.getInitialNotification())
+            .thenAnswer((_) => launchCompleter2.future);
+        final container2 = createUnauthenticatedContainer();
+        await pumpEventQueue();
+
+        restoreSession(container2, 'restored-user-2');
+        await pumpEventQueue();
+
+        launchCompleter2.complete(launchPayload2);
+        await pumpEventQueue();
+        final restoredState2 = container2.read(notificationProvider);
+        check(restoredState2).isA<NotificationStateData>();
+        if (restoredState2 case final NotificationStateData dataState) {
+          check(dataState.initialPayload).equals(launchPayload2);
+        }
+        verify(() => mockService.getInitialNotification()).called(1);
+
+        // 3. 起動時通知待機中のユーザー切替（クリーンアップ発生）は旧保留を破棄し、
+        // 再初期化中の refreshPermissionStatus 結果が古い設定値で上書きされないこと
+        clearInteractions(mockService);
+        final leakedCompleter = Completer<NotificationPayload?>();
+        when(() => mockService.getInitialNotification())
+            .thenAnswer((_) => leakedCompleter.future);
+        when(() => mockService.getNotificationSettings())
+            .thenAnswer((_) async => deniedSettings);
+        final container3 = createContainer();
+        await pumpEventQueue();
+
+        final userBTokenCompleter = Completer<String?>();
+        when(() => mockService.getToken())
+            .thenAnswer((_) => userBTokenCompleter.future);
+        container3.read(testUserIdProvider.notifier).userId = 'user-switch-b';
+        container3.read(currentUserIdProvider);
+        await pumpEventQueue();
+
+        leakedCompleter.complete(leakedPayload);
+        await pumpEventQueue();
+
+        // user-switch-b の _init() が getToken 待機中に権限再取得で authorized に更新される
+        when(() => mockService.getNotificationSettings())
+            .thenAnswer((_) async => authorizedSettings);
+        await container3
+            .read(notificationProvider.notifier)
+            .refreshPermissionStatus();
+
+        // その後 _init() 側の権限取得が古い denied を返しても authorized を維持すること
+        when(() => mockService.getNotificationSettings())
+            .thenAnswer((_) async => deniedSettings);
+        userBTokenCompleter.complete('token-switch-b');
+        await pumpEventQueue();
+
+        final switchBState = container3.read(notificationProvider);
+        check(switchBState).isA<NotificationStateData>();
+        if (switchBState case final NotificationStateData dataState) {
+          check(dataState.initialPayload).isNull();
+          check(dataState.fcmToken).equals('token-switch-b');
+          check(dataState.authorizationStatus)
+              .equals(AuthorizationStatus.authorized);
+        }
+      });
     });
 
     group('スケジュール通知メソッド', () {

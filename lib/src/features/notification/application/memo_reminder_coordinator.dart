@@ -387,7 +387,11 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
 
     // 1. 削除・リマインダー解除・過去化したメモ由来通知をキャンセル
     for (final existing in existingMemoPendingById.values) {
-      if (!_canRunForUser(userId, expectedGeneration)) {
+      if (!_canRunForUser(
+        userId,
+        expectedGeneration,
+        expectedRevision: expectedRevision,
+      )) {
         return;
       }
       if (!desiredById.containsKey(existing.id)) {

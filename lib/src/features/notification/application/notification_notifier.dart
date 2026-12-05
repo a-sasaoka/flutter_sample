@@ -5,6 +5,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
 import 'package:flutter_sample/src/features/notification/application/notification_state.dart';
+import 'package:flutter_sample/src/features/notification/data/push_notification_service.dart';
 import 'package:flutter_sample/src/features/notification/data/push_notification_service_provider.dart';
 import 'package:flutter_sample/src/features/notification/data/timezone_initializer.dart';
 import 'package:flutter_sample/src/features/notification/domain/notification_payload.dart';
@@ -36,6 +37,11 @@ class NotificationNotifier extends _$NotificationNotifier {
   static const int _maxCleanupRetries = 3;
 
   NotificationPayload? _pendingPayload;
+  NotificationPayload? _pendingInitialPayload;
+  Future<NotificationPayload?>? _initialNotificationFuture;
+  int _initialPayloadEpoch = 0;
+  int _permissionRevision = 0;
+  AuthorizationStatus? _latestPermissionStatus;
   Future<void> _cleanupQueue = Future<void>.value();
   int _pendingCleanupCount = 0;
   bool _hasPendingSignOutCleanup = false;
@@ -87,6 +93,17 @@ class NotificationNotifier extends _$NotificationNotifier {
     return const NotificationState.loading();
   }
 
+  Future<NotificationPayload?> _fetchInitialNotificationOnce(
+    PushNotificationService service,
+  ) async {
+    final captureEpoch = _initialPayloadEpoch;
+    final payload = await service.getInitialNotification();
+    if (ref.mounted && captureEpoch == _initialPayloadEpoch) {
+      _pendingInitialPayload ??= payload;
+    }
+    return _pendingInitialPayload;
+  }
+
   bool _canApplyAuthResult(
     int expectedGen,
     String? expectedUserId,
@@ -124,9 +141,12 @@ class NotificationNotifier extends _$NotificationNotifier {
         }
       });
 
+      final startPermissionRevision = _permissionRevision;
       final token = await service.getToken();
+      await (_initialNotificationFuture ??= _fetchInitialNotificationOnce(
+        service,
+      ));
       final settings = await service.getNotificationSettings();
-      final initialPayload = await service.getInitialNotification();
 
       if (!_canApplyAuthResult(expectedGen, expectedUserId, expectedAuth)) {
         return;
@@ -135,12 +155,23 @@ class NotificationNotifier extends _$NotificationNotifier {
       final pending = _pendingPayload;
       _pendingPayload = null;
 
+      NotificationPayload? initialPayload;
+      if (expectedAuth) {
+        initialPayload = _pendingInitialPayload;
+        _pendingInitialPayload = null;
+      }
+
       final refreshedToken = _latestRefreshedToken;
       _latestRefreshedToken = null;
 
+      final resolvedAuthorizationStatus =
+          _permissionRevision != startPermissionRevision
+          ? _latestPermissionStatus
+          : settings?.authorizationStatus;
+
       state = NotificationState.data(
         fcmToken: refreshedToken ?? token,
-        authorizationStatus: settings?.authorizationStatus,
+        authorizationStatus: resolvedAuthorizationStatus,
         initialPayload: initialPayload,
         latestPayload: pending,
         lastReceivedPayload: pending ?? initialPayload,
@@ -164,6 +195,9 @@ class NotificationNotifier extends _$NotificationNotifier {
     }
     if (retryAttempt == 0) {
       _cancelCleanupRetryTimer();
+      _initialPayloadEpoch++;
+      _pendingInitialPayload = null;
+      _latestPermissionStatus = null;
     }
     _hasPendingSignOutCleanup = isSignOut;
     _pendingCleanupCount++;
@@ -306,6 +340,8 @@ class NotificationNotifier extends _$NotificationNotifier {
   ) {
     if (settings != null &&
         _canApplyAuthResult(expectedGen, expectedUserId, expectedAuth)) {
+      _permissionRevision++;
+      _latestPermissionStatus = settings.authorizationStatus;
       if (state case final NotificationStateData dataState) {
         state = dataState.copyWith(
           authorizationStatus: settings.authorizationStatus,

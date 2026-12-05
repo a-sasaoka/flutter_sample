@@ -75,6 +75,11 @@ class MemoFormBottomSheet extends HookConsumerWidget {
     ).add(const Duration(hours: 1));
   }
 
+  DateTime _normalizeLocalDay(DateTime dateTime) {
+    final local = dateTime.toLocal();
+    return DateTime(local.year, local.month, local.day);
+  }
+
   String _formatDate(DateTime dateTime) {
     final local = dateTime.toLocal();
     return '${local.year}/${local.month.toString().padLeft(2, '0')}/'
@@ -138,33 +143,22 @@ class MemoFormBottomSheet extends HookConsumerWidget {
 
     Future<void> pickDate() async {
       final now = clock();
-      final localNow = now.toLocal();
-      final firstDate = DateTime(localNow.year, localNow.month, localNow.day);
-      final baseLastDate = MemoCalendarView.maxScheduleLocalDate(now);
-      final existingReminder = memo?.reminderAt?.toLocal();
-      final existingDate = existingReminder == null
-          ? null
-          : DateTime(
-              existingReminder.year,
-              existingReminder.month,
-              existingReminder.day,
-            );
-      final lastDate =
-          existingDate != null && existingDate.isAfter(baseLastDate)
-          ? existingDate
-          : baseLastDate;
+      final firstDate = _normalizeLocalDay(now);
+      var lastDate = MemoCalendarView.maxScheduleLocalDate(now);
+      for (final source in [memo?.reminderAt, initialReminderDate]) {
+        if (source != null) {
+          final sourceDay = _normalizeLocalDay(source);
+          if (sourceDay.isAfter(lastDate)) {
+            lastDate = sourceDay;
+          }
+        }
+      }
       final current =
           selectedReminderAt.value ?? _buildDefaultReminderDateTime(now);
-      final normalizedCurrent = DateTime(
-        current.year,
-        current.month,
-        current.day,
-      );
+      final normalizedCurrent = _normalizeLocalDay(current);
       final initialPickerDate = normalizedCurrent.isBefore(firstDate)
           ? firstDate
-          : (normalizedCurrent.isAfter(lastDate)
-                ? lastDate
-                : normalizedCurrent);
+          : normalizedCurrent;
 
       final pickedDate = await showDatePicker(
         context: context,

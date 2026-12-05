@@ -151,7 +151,7 @@ final class NotificationNotifierProvider
 }
 
 String _$notificationNotifierHash() =>
-    r'7c247afe9a185f8cf4f06c2221fdf8488939a1bf';
+    r'b4e99420e14cc0fcf1fcb5f694136871f2ddc14e';
 
 /// 🔔 通知の状態とアクションを管理する Notifier
 

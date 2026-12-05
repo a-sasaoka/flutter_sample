@@ -1132,6 +1132,53 @@ void main() {
         ),
       ).called(1);
 
+      // 2.6 不要予約キャンセル前にも一覧版を確認し、新一覧で復元された予約を誤取消しないこと
+      clearInteractions(mockService);
+      mutableNow = fixedNow;
+      final cancelRevId = NotificationIdHelper.memoNotificationId(
+        'rev-cancel-memo',
+      );
+      final cancelRevFutureTime = fixedNow.add(const Duration(hours: 2));
+      final cancelRevPending = PendingNotificationRequest(
+        cancelRevId,
+        '復元予定メモ',
+        '内容',
+        memoPayloadJson(
+          'rev-cancel-memo',
+          cancelRevFutureTime,
+          title: '復元予定メモ',
+          body: '内容',
+        ),
+      );
+      final pendingRevCompleter = Completer<List<PendingNotificationRequest>>();
+      var revGetPendingCount = 0;
+      when(() => mockService.getPendingNotifications()).thenAnswer((_) {
+        revGetPendingCount++;
+        return revGetPendingCount == 1
+            ? pendingRevCompleter.future
+            : Future.value([cancelRevPending]);
+      });
+
+      controllerA.add(const []);
+      await pumpEventQueue();
+      verify(() => mockService.getPendingNotifications()).called(1);
+
+      controllerA.add([
+        MemoModel(
+          id: 'rev-cancel-memo',
+          userId: 'user-a',
+          title: '復元予定メモ',
+          content: '内容',
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+          reminderAt: cancelRevFutureTime,
+        ),
+      ]);
+      pendingRevCompleter.complete([cancelRevPending]);
+      await pumpEventQueue();
+
+      verifyNever(() => mockService.cancelNotification(cancelRevId));
+
       // 3. 切替直後に前ユーザー通知のキャンセルに失敗しても再試行し、成功後に新ユーザー同期を開始する
       clearInteractions(mockService);
       mutableNow = fixedNow;
@@ -1207,10 +1254,8 @@ void main() {
       await pumpEventQueue();
       check(leakCancelCount).equals(1);
 
-      // 初回リーク取消が失敗して保留されている間は B の予約が走らず、リトライ成功後に自動再開すること
-      firstLeakCancelGate.complete(false);
-      await secondCancelStarted.future.timeout(const Duration(seconds: 2));
-
+      // 保留中（初回リーク取消完了前）に B の一覧を先にキューへ投入しても、
+      // 初回取消失敗による保留ガードで B の予約が抑止され、再試行の成功後に自動再開すること
       controllerB.add([
         MemoModel(
           id: 'memo-b',
@@ -1223,6 +1268,16 @@ void main() {
         ),
       ]);
       await pumpEventQueue();
+      verifyNever(
+        () => mockService.scheduleNotification(
+          id: bId,
+          payload: any(named: 'payload'),
+          scheduledAt: any(named: 'scheduledAt'),
+        ),
+      );
+
+      firstLeakCancelGate.complete(false);
+      await secondCancelStarted.future.timeout(const Duration(seconds: 2));
       verifyNever(
         () => mockService.scheduleNotification(
           id: bId,

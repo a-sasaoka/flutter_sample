@@ -88,7 +88,7 @@ Firebase Messaging と `FlutterLocalNotificationsPlugin` のやり取りをラ�
 
 Riverpod の `@Riverpod(keepAlive: true)` Notifier として動作し、FCMトークンの取得や通知状態の管理・更新を担当します（実際のディープリンク画面遷移はルーターリスナーが実行します）。実装詳細は [notification_notifier.dart](../lib/src/features/notification/application/notification_notifier.dart) を参照してください。
 
-- **初期化 (`_init`)・権限再取得 (`refreshPermissionStatus`)**: トークン取得、権限ステータス確認、アプリ起動時通知（`initialPayload`）の取得を非同期で実行します。開始時の認証世代・ユーザー状態を保持し、`await` 完了後に一致する場合のみ `state` を更新して旧ユーザー結果による上書きを防止します。また、設定アプリ等からの復帰時にはフォーム等から `refreshPermissionStatus()` を呼び出して OS 側の最新権限を再反映できます。
+- **初期化 (`_init`)・権限再取得 (`refreshPermissionStatus`)**: トークン取得、アプリ起動時通知（`initialPayload`）の1回取得、および権限ステータス確認を非同期で実行します。開始時の認証世代・ユーザー状態を保持し、`await` 完了後に一致する場合のみ `state` を更新して旧ユーザー結果による上書きを防止します。また、未認証起動時に取得された起動時通知は内部保持して認証復元後に引き継ぎ（明示的なサインアウト／別アカウント切替時は破棄）、設定アプリ等からの復帰時にはフォーム等から `refreshPermissionStatus()` を呼び出して OS 側の最新権限を再反映できます（初期化中に更新された新しい権限も古い値で上書きしません）。
 - **サインアウト・アカウント変更時の自律クリーンアップ**:
   - [auth_service.dart](../lib/src/features/auth/application/auth_service.dart) の `currentUserIdProvider` および `isAuthenticatedProvider` をリアクティブに監視（`ref.listen`）します。独自認証環境でもJWTの `sub` クレームから取得した `customUserId` が提供されるため、Firebase認証と同様にアカウント変更（`previousUserId != nextUserId`）が即座に検知されます（Issue #314）。
   - ログアウト時または別アカウントへの切り替えを検知すると、`_cleanupQueue` による直列実行と未完了件数管理（重複サインアウト抑止および連続アカウント切替時の順次完了待ち）のもとで、FCMトークンの破棄（`deleteToken()`）、端末通知の一括消去（`cancelAllNotifications()`）、および状態リセット（`fcmToken: null`、ペイロード初期化）を実行します。全消去が失敗した場合は `NotificationCleanupEpoch` を進めず、`notificationRetryDelayProvider` の待機後に最大3回まで再試行し、成功した時点でのみ待機を解除して再初期化を行います。リトライ上限到達後に未完了状態のまま停止した場合は、次回再ログイン時に一括消去を再開した上で初期化へ進みます。
@@ -100,11 +100,11 @@ Riverpod の `@Riverpod(keepAlive: true)` Notifier として動作し、FCMト�
 ### 4. `TimezoneInitializer` & `NotificationIdHelper`（タイムゾーン・ID解決）
 
 - **`TimezoneInitializer`**: [timezone_initializer.dart](../lib/src/features/notification/data/timezone_initializer.dart) にて `timezone` のデータベースを初期化し、`FlutterTimezone.getLocalTimezone()` で端末の IANA タイムゾーン名を取得して `tz.local` に設定します（取得失敗時は現在のオフセット一致または `UTC` へ安全にフォールバック）。
-- **`NotificationIdHelper`**: [notification_id_helper.dart](../lib/src/features/notification/domain/notification_id_helper.dart) にて `userId`・`memoId` から31bit 正整数範囲の安定したメモ用通知ID（開発用予約IDとの衝突回避）を生成し、既存予約の差分キャンセル判定用にメモ詳細を抽出します。
+- **`NotificationIdHelper`**: [notification_id_helper.dart](../lib/src/features/notification/domain/notification_id_helper.dart) にて `memoId`（同じメモIDならユーザーに依存せず同一ID）から31bit 正整数範囲の安定したメモ用通知ID（開発用予約IDとの衝突回避）を生成し、既存予約の差分キャンセル判定用にメモ詳細を抽出します。
 
 ### 5. `MemoReminderCoordinator`（リマインダー同期調停）
 
-[memo_reminder_coordinator.dart](../lib/src/features/notification/application/memo_reminder_coordinator.dart) が `mainCommon` 起動直後から動作し、UI上の検索・タグ絞り込み状態に左右されない `memoRepository.watchAllMemos(userId)` と認証状態・`notificationCleanupEpochProvider` を監視します。連続アカウント切替や失敗リトライを含む一括消去がすべて完了するまで新ユーザーの予約開始を待機し、予約完了後にも `_canRunForUser` を再確認して認証変化時の漏れ予約を即時キャンセルします（取得済みの `PushNotificationService` を受け渡し、破棄後でも初回取り消しを実行）。さらに、一覧スナップショットごとのリビジョン管理による旧一覧再試行および旧一覧による過去化キャンセルの抑止、待機中過去化時の旧未来予約解除、切替直後キャンセル失敗時の漏れ通知ID保持・最大3回再試行（完了または上限到達・警告出力まで新ユーザー同期の先行を抑止）、および一覧取得・キャンセル・予約失敗時の自動再同期を備えています。
+[memo_reminder_coordinator.dart](../lib/src/features/notification/application/memo_reminder_coordinator.dart) が `mainCommon` 起動直後から動作し、UI上の検索・タグ絞り込み状態に左右されない `memoRepository.watchAllMemos(userId)` と認証状態・`notificationCleanupEpochProvider` を監視します。連続アカウント切替や失敗リトライを含む一括消去がすべて完了するまで新ユーザーの予約開始を待機し、予約完了後にも `_canRunForUser` を再確認して認証変化時の漏れ予約を即時キャンセルします（取得済みの `PushNotificationService` を受け渡し、破棄後でも初回取り消しを実行）。さらに、一覧スナップショットごとのリビジョン管理による不要予約取消ループ・旧一覧再試行・旧一覧による過去化キャンセルの抑止、待機中過去化時の旧未来予約解除、切替直後キャンセル失敗時の漏れ通知ID保持・最大3回再試行（完了または上限到達・警告出力まで新ユーザー同期の先行を抑止）、および一覧取得・キャンセル・予約失敗時の自動再同期を備えています。
 
 > **💡 アーキテクチャのポイント (単方向データフロー & 確認用履歴の保持)**:
 > `NotificationNotifier` はルーター（`routerProvider`）に直接依存せず、状態の更新のみを担当します。画面遷移トリガー用の `latestPayload` は `app_router.dart` の `ref.listen` によって二重遷移防止のために即座に消費（`consumeLatestPayload()`）されますが、確認・デバッグ専用の `lastReceivedPayload` は消去されずに保持されるため、画面遷移後もデモ画面等で直近の通知ペイロードを安全に確認できます。また、非同期初期化中に発生した通知タップもバッファリングされ、初期化完了時に安全に画面遷移がトリガーされます。
@@ -135,8 +135,8 @@ Riverpod の `@Riverpod(keepAlive: true)` Notifier として動作し、FCMト�
   - `TimezoneInitializer`: 端末タイムゾーン解決、オフセット／UTC フォールバックのテスト（`timezone_initializer_test.dart`）
   - `NotificationIdHelper`: 安定ID決定、開発用予約IDとの衝突回避、メモ詳細抽出のテスト（`notification_id_helper_test.dart`）
   - `PushNotificationService`: `FakeFlutterLocalNotificationsPlugin` を用いた初期化、フォアグラウンド受信、通知タップ、エラーハンドリング、トークン削除（`deleteToken`）、通知一括消去（`cancelAllNotifications` の成否返却）、スケジュール予約（Android 正確/不正確権限分岐・過去日時スキップ・再試行フォールバック含む）・個別キャンセル（成否返却）・一覧取得（例外再スロー）のテスト
-  - `NotificationNotifier`: トークン自動リフレッシュ、パーミッション要求・最新権限再取得（`refreshPermissionStatus`）、初期化中のユーザー切替上書き防止、テスト通知発火、10秒テスト予約・キャンセル（成否透過）・一覧取得、ディープリンク遷移、サインアウト・連続アカウント切替の直列クリーンアップ・二重発火抑止・`cancelAllNotifications` 失敗再試行＆上限警告（`Completer` 完了同期）・未完了停止後の再ログイン再開（Firebase／自前認証両方）と再初期化テスト
-  - `MemoReminderCoordinator`: 認証ユーザー変化・連続切替のクリーンアップ連携、未来リマインダー予約・重複維持・削除/過去化メモの差分キャンセル（切替時の古い予約キャンセル抑止＆待機中過去化時取消＆旧版抑止含む）、`scheduleNotification` 後の競合取り消し（コンテナ破棄後初回取消含む）および取り消し失敗時の保留・再試行（`Completer` 同期、上限警告・待機解除後の予約再開含む）、旧リビジョン再試行抑止、一覧取得・キャンセル・予約失敗時の自動再同期と上限警告の検証（[memo_reminder_coordinator_test.dart](../test/src/features/notification/application/memo_reminder_coordinator_test.dart)）
+  - `NotificationNotifier`: トークン自動リフレッシュ、パーミッション要求・最新権限再取得（`refreshPermissionStatus`）・初期化中更新権限の非上書き、初期化中のユーザー切替上書き防止、起動時初期通知の認証復元保持と切替時破棄、テスト通知発火、10秒テスト予約・キャンセル（成否透過）・一覧取得、ディープリンク遷移、サインアウト・連続アカウント切替の直列クリーンアップ・二重発火抑止・`cancelAllNotifications` 失敗再試行＆上限警告（`Completer` 完了同期）・未完了停止後の再ログイン再開（Firebase／自前認証両方）と再初期化テスト
+  - `MemoReminderCoordinator`: 認証ユーザー変化・連続切替のクリーンアップ連携、未来リマインダー予約・重複維持・削除/過去化メモの差分キャンセル（切替時の古い予約キャンセル抑止＆不要予約取消/待機中過去化時の版確認含む）、`scheduleNotification` 後の競合取り消し（コンテナ破棄後初回取消含む）および取り消し失敗時の保留・再試行（`Completer` 同期＆保留ガード先行確認、上限警告・待機解除後の予約再開含む）、旧リビジョン再試行抑止、一覧取得・キャンセル・予約失敗時の自動再同期と上限警告の検証（[memo_reminder_coordinator_test.dart](../test/src/features/notification/application/memo_reminder_coordinator_test.dart)）
   - `pushNotificationServiceProvider`: Firebase 未初期化環境での安全なフォールバックテスト
 - **ウィジェットテスト**: `PushNotificationDemoScreen` のローディング、エラー、データ表示、コピー操作、各テスト通知／10秒後予約テストボタン押下、予約済み通知一覧の表示・ローディング・更新・個別キャンセル・キャンセル失敗表示・取得失敗時の既存一覧保持＆エラー表示・逆順完了＆破棄ガード・空表示の完全網羅
 - **ゴールデンテスト**: `PushNotificationDemoScreenGoldenTest`（ライト / ダークモード、予約済み通知表示含む）
