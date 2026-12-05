@@ -1483,7 +1483,8 @@ void main() {
       final staleSecondCancelStarted = Completer<void>();
       final staleUpdatedSchedDone = Completer<void>();
       var staleCancelCount = 0;
-      final stalePendingList = <PendingNotificationRequest>[];
+      var staleOperations = <String>[];
+      var stalePendingList = <PendingNotificationRequest>[];
 
       when(() => mockService.getPendingNotifications())
           .thenAnswer((_) async => [...stalePendingList]);
@@ -1496,7 +1497,8 @@ void main() {
       ).thenAnswer((_) async {
         final scheduled = await staleSchedCompleter.future;
         if (scheduled) {
-          stalePendingList.add(
+          stalePendingList = [
+            ...stalePendingList,
             PendingNotificationRequest(
               staleId,
               '別時刻更新メモ',
@@ -1508,7 +1510,7 @@ void main() {
                 body: '内容',
               ),
             ),
-          );
+          ];
         }
         return scheduled;
       });
@@ -1519,21 +1521,20 @@ void main() {
           scheduledAt: updatedStaleTime,
         ),
       ).thenAnswer((_) async {
-        stalePendingList
-          ..clear()
-          ..add(
-            PendingNotificationRequest(
-              staleId,
-              '別時刻更新メモ',
-              '内容',
-              memoPayloadJson(
-                'post-sched-stale',
-                updatedStaleTime,
-                title: '別時刻更新メモ',
-                body: '内容',
-              ),
+        staleOperations = [...staleOperations, 'scheduleUpdated'];
+        stalePendingList = [
+          PendingNotificationRequest(
+            staleId,
+            '別時刻更新メモ',
+            '内容',
+            memoPayloadJson(
+              'post-sched-stale',
+              updatedStaleTime,
+              title: '別時刻更新メモ',
+              body: '内容',
             ),
-          );
+          ),
+        ];
         if (!staleUpdatedSchedDone.isCompleted) {
           staleUpdatedSchedDone.complete();
         }
@@ -1547,7 +1548,8 @@ void main() {
           }
           return await staleFirstCancelGate.future;
         }
-        stalePendingList.clear();
+        staleOperations = [...staleOperations, 'cancelOld'];
+        stalePendingList = <PendingNotificationRequest>[];
         if (!staleSecondCancelStarted.isCompleted) {
           staleSecondCancelStarted.complete();
         }
@@ -1591,6 +1593,25 @@ void main() {
       await pumpEventQueue();
 
       check(staleCancelCount).equals(2);
+      check(staleOperations).deepEquals(['cancelOld', 'scheduleUpdated']);
+      check(stalePendingList).length.equals(1);
+      final finalPendingPayload = stalePendingList.single.payload;
+      check(finalPendingPayload).equals(
+        memoPayloadJson(
+          'post-sched-stale',
+          updatedStaleTime,
+          title: '別時刻更新メモ',
+          body: '内容',
+        ),
+      );
+      check(
+            NotificationIdHelper.extractMemoReminderDetails(
+              finalPendingPayload,
+            ),
+          )
+          .isNotNull()
+          .has((d) => d.scheduledAt, 'scheduledAt')
+          .equals(updatedStaleTime.toUtc().toIso8601String());
       verify(
         () => mockService.scheduleNotification(
           id: staleId,
