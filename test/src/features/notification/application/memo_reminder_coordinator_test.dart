@@ -1078,9 +1078,7 @@ void main() {
       mutableNow = fixedNow;
       final revPastTime = mutableNow.add(const Duration(minutes: 30));
       final revFutureTime = mutableNow.add(const Duration(hours: 4));
-      final revTzCompleter = Completer<void>();
-      when(() => mockTimezoneInitializer.initialize())
-          .thenAnswer((_) => revTzCompleter.future);
+      final revScheduleCompleter = Completer<bool>();
       when(() => mockService.getPendingNotifications())
           .thenAnswer((_) async => const []);
       when(
@@ -1089,9 +1087,11 @@ void main() {
           payload: any(named: 'payload'),
           scheduledAt: any(named: 'scheduledAt'),
         ),
-      ).thenAnswer((invocation) async {
+      ).thenAnswer((invocation) {
         final at = invocation.namedArguments[#scheduledAt] as DateTime;
-        return at == revFutureTime;
+        return at == revFutureTime
+            ? Future<bool>.value(true)
+            : revScheduleCompleter.future;
       });
 
       controllerA.add([
@@ -1106,6 +1106,13 @@ void main() {
         ),
       ]);
       await pumpEventQueue();
+      verify(
+        () => mockService.scheduleNotification(
+          id: stalePastId,
+          payload: any(named: 'payload'),
+          scheduledAt: revPastTime,
+        ),
+      ).called(1);
 
       mutableNow = revPastTime.add(const Duration(minutes: 1));
       controllerA.add([
@@ -1119,8 +1126,7 @@ void main() {
           reminderAt: revFutureTime,
         ),
       ]);
-      when(() => mockTimezoneInitializer.initialize()).thenAnswer((_) async {});
-      revTzCompleter.complete();
+      revScheduleCompleter.complete(false);
       await pumpEventQueue();
 
       verifyNever(() => mockService.cancelNotification(stalePastId));
@@ -1178,6 +1184,71 @@ void main() {
       await pumpEventQueue();
 
       verifyNever(() => mockService.cancelNotification(cancelRevId));
+
+      // 2.7 新規予約前（getPendingNotifications / timezoneInitializer 待機中）に解除一覧が届いた場合は予約しないこと
+      clearInteractions(mockService);
+      mutableNow = fixedNow;
+      final schedRevId = NotificationIdHelper.memoNotificationId(
+        'rev-schedule-memo',
+      );
+      final schedRevCompleter = Completer<List<PendingNotificationRequest>>();
+      when(() => mockService.getPendingNotifications()).thenAnswer((_) {
+        return schedRevCompleter.future;
+      });
+      controllerA.add([
+        MemoModel(
+          id: 'rev-schedule-memo',
+          userId: 'user-a',
+          title: '予約中断テスト1',
+          content: '内容',
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+          reminderAt: fixedNow.add(const Duration(hours: 2)),
+        ),
+      ]);
+      await pumpEventQueue();
+      verify(() => mockService.getPendingNotifications()).called(1);
+
+      when(() => mockService.getPendingNotifications())
+          .thenAnswer((_) async => const []);
+      controllerA.add(const []);
+      schedRevCompleter.complete(const []);
+      await pumpEventQueue();
+      verifyNever(
+        () => mockService.scheduleNotification(
+          id: schedRevId,
+          payload: any(named: 'payload'),
+          scheduledAt: any(named: 'scheduledAt'),
+        ),
+      );
+
+      final schedTzCompleter = Completer<void>();
+      when(() => mockTimezoneInitializer.initialize())
+          .thenAnswer((_) => schedTzCompleter.future);
+      controllerA.add([
+        MemoModel(
+          id: 'rev-schedule-memo',
+          userId: 'user-a',
+          title: '予約中断テスト2',
+          content: '内容',
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+          reminderAt: fixedNow.add(const Duration(hours: 2)),
+        ),
+      ]);
+      await pumpEventQueue();
+
+      when(() => mockTimezoneInitializer.initialize()).thenAnswer((_) async {});
+      controllerA.add(const []);
+      schedTzCompleter.complete();
+      await pumpEventQueue();
+      verifyNever(
+        () => mockService.scheduleNotification(
+          id: schedRevId,
+          payload: any(named: 'payload'),
+          scheduledAt: any(named: 'scheduledAt'),
+        ),
+      );
 
       // 3. 切替直後に前ユーザー通知のキャンセルに失敗しても再試行し、成功後に新ユーザー同期を開始する
       clearInteractions(mockService);

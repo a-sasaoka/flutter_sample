@@ -405,7 +405,11 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
     // 2. 新規追加・日時変更・再ログインで未登録の未来リマインダーを予約
     var isTimezoneReady = false;
     for (final desired in desiredById.values) {
-      if (!_canRunForUser(userId, expectedGeneration)) {
+      if (!_canRunForUser(
+        userId,
+        expectedGeneration,
+        expectedRevision: expectedRevision,
+      )) {
         return;
       }
       final existing = existingMemoPendingById[desired.id];
@@ -423,7 +427,11 @@ class MemoReminderCoordinator extends _$MemoReminderCoordinator {
       if (!isTimezoneReady) {
         await timezoneInitializer.initialize();
         isTimezoneReady = true;
-        if (!_canRunForUser(userId, expectedGeneration)) {
+        if (!_canRunForUser(
+          userId,
+          expectedGeneration,
+          expectedRevision: expectedRevision,
+        )) {
           return;
         }
       }
