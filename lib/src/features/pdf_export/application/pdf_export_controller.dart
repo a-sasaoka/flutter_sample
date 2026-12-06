@@ -63,31 +63,40 @@ class PdfExportController extends _$PdfExportController {
   List<({String date, int amount})> _latestSalesEntries =
       const <({String date, int amount})>[];
   int _latestSalesAverage = 0;
+  int _buildGeneration = 0;
 
   @override
   Future<ReportPreviewData> build({
     required ReportSource initialSource,
     required String languageCode,
   }) async {
-    final config = ref.watch(pdfExportConfigProvider(initialSource));
+    final generation = ++_buildGeneration;
+    final (:source, :includeAllMemos) = ref.watch(
+      pdfExportConfigProvider(initialSource).select(
+        (config) =>
+            (source: config.source, includeAllMemos: config.includeAllMemos),
+      ),
+    );
     final service = ref.watch(pdfExportServiceProvider);
     final l10n = resolveReportAppLocalizations(languageCode);
 
-    if (config.source == ReportSource.memos) {
+    if (source == ReportSource.memos) {
       final filter = ref.watch(memoFilterProvider);
-      final isFiltered = filter.hasActiveFilter && !config.includeAllMemos;
-      final memos = config.includeAllMemos
+      final isFiltered = filter.hasActiveFilter && !includeAllMemos;
+      final memos = includeAllMemos
           ? await ref.watch(allExportMemosProvider.future)
           : await ref.watch(memoProvider.future);
       final labels = buildMemoReportLabels(l10n);
 
-      _latestMemos = memos;
-
-      return await service.buildMemoPreview(
+      final preview = await service.buildMemoPreview(
         memos: memos,
         labels: labels,
         isFiltered: isFiltered,
       );
+      if (ref.mounted && generation == _buildGeneration) {
+        _latestMemos = memos;
+      }
+      return preview;
     }
 
     final salesState = ref.watch(salesChartControllerProvider);
@@ -100,10 +109,7 @@ class PdfExportController extends _$PdfExportController {
         ? labels.period7Days
         : labels.period14Days;
 
-    _latestSalesEntries = entries;
-    _latestSalesAverage = salesState.dailyAverage;
-
-    return await service.buildSalesPreview(
+    final preview = await service.buildSalesPreview(
       entries: entries,
       totalSales: salesState.totalSales,
       dailyAverage: salesState.dailyAverage,
@@ -111,6 +117,11 @@ class PdfExportController extends _$PdfExportController {
       periodDisplayLabel: periodDisplayLabel,
       labels: labels,
     );
+    if (ref.mounted && generation == _buildGeneration) {
+      _latestSalesEntries = entries;
+      _latestSalesAverage = salesState.dailyAverage;
+    }
+    return preview;
   }
 
   /// [SalesChartState] から日別の売上レコード一覧を抽出する

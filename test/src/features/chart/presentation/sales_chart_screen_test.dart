@@ -1,7 +1,8 @@
 import 'package:checks/checks.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_sample/l10n/app_localizations.dart';
-import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/src/features/chart/presentation/controllers/sales_chart_controller.dart';
 import 'package:flutter_sample/src/features/chart/presentation/controllers/sales_chart_state.dart';
 import 'package:flutter_sample/src/features/chart/presentation/sales_chart_screen.dart';
@@ -10,16 +11,52 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../core/widgets/widgets_test_helper.dart';
+
+void _setFixedViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 1920);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+}
+
+MockAppLocalizations _createMockSalesChartL10n() {
+  final mockL10n = MockAppLocalizations();
+  when(() => mockL10n.salesChartTitle).thenReturn('売上推移チャート');
+  when(() => mockL10n.salesChartPeriod7Days).thenReturn('7日間');
+  when(() => mockL10n.salesChartPeriod14Days).thenReturn('14日間');
+  when(() => mockL10n.salesChartTotalSales).thenReturn('合計売上');
+  when(() => mockL10n.salesChartDailyAverage).thenReturn('日別平均');
+  when(() => mockL10n.salesChartExportReport).thenReturn('レポート出力');
+  return mockL10n;
+}
+
+List<LocalizationsDelegate<dynamic>> _buildTestLocalizations(
+  MockAppLocalizations mockL10n,
+) {
+  return [
+    MockLocalizationsDelegate(mockL10n),
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ];
+}
 
 void main() {
+  late MockAppLocalizations mockL10n;
+
   Widget createWidgetUnderTest(ProviderContainer container) {
     return UncontrolledProviderScope(
       container: container,
-      child: const MaterialApp(
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: Locale('ja'),
-        home: SalesChartScreen(),
+      child: MaterialApp(
+        localizationsDelegates: _buildTestLocalizations(mockL10n),
+        supportedLocales: const [Locale('ja')],
+        locale: const Locale('ja'),
+        home: const SalesChartScreen(),
       ),
     );
   }
@@ -29,6 +66,7 @@ void main() {
 
     setUp(() {
       container = ProviderContainer();
+      mockL10n = _createMockSalesChartL10n();
     });
 
     tearDown(() {
@@ -43,6 +81,7 @@ void main() {
     });
 
     testWidgets('初期表示でタイトル、サマリーカード、グラフが正しく表示されること', (tester) async {
+      _setFixedViewport(tester);
       await tester.pumpWidget(createWidgetUnderTest(container));
       await tester.pumpAndSettle();
 
@@ -65,6 +104,7 @@ void main() {
     });
 
     testWidgets('期間を14日間に切り替えたとき、サマリーカードの数値が更新されること', (tester) async {
+      _setFixedViewport(tester);
       await tester.pumpWidget(createWidgetUnderTest(container));
       await tester.pumpAndSettle();
 
@@ -90,6 +130,7 @@ void main() {
     });
 
     testWidgets('AppBarのレポート出力ボタンをタップすると/report-exportへ遷移すること', (tester) async {
+      _setFixedViewport(tester);
       String? pushedLocation;
       final router = GoRouter(
         initialLocation: '/chart-input/sales',
@@ -114,8 +155,8 @@ void main() {
           container: container,
           child: MaterialApp.router(
             routerConfig: router,
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: _buildTestLocalizations(mockL10n),
+            supportedLocales: const [Locale('ja')],
             locale: const Locale('ja'),
           ),
         ),

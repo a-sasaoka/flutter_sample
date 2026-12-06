@@ -4227,6 +4227,7 @@ void main() {
     });
 
     testWidgets('AppBarのレポート出力ボタンをタップすると/report-exportへ遷移すること', (tester) async {
+      setFixedCalendarViewport(tester);
       String? pushedLocation;
       final router = GoRouter(
         initialLocation: '/memos',

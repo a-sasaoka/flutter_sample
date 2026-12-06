@@ -1736,5 +1736,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfExportReminderNone => '-';
 
   @override
-  String get pdfExportCountUnit => 'items';
+  String pdfExportFormattedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return '$_temp0';
+  }
 }

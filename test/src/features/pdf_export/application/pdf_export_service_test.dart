@@ -28,6 +28,8 @@ class MockPdfPrintingClient extends Mock implements PdfPrintingClient;
 
 class MockShareService extends Mock implements ShareService;
 
+String _formatCount(int count) => '$count件';
+
 void main() {
   const memoLabels = MemoReportLabels(
     reportTitle: 'メモ一覧レポート',
@@ -56,7 +58,7 @@ void main() {
     syncedLabel: '同期済み',
     unsyncedLabel: '未同期',
     reminderNone: '-',
-    countUnit: '件',
+    formatCount: _formatCount,
   );
 
   const salesLabels = SalesReportLabels(
@@ -74,7 +76,7 @@ void main() {
     columnNo: 'No.',
     columnDate: '日付',
     columnAmount: '売上金額',
-    columnDiffFromAverage: '平均比',
+    columnDiffFromAverage: '平均との差額',
   );
 
   late MockPdfReportGenerator mockPdfGenerator;

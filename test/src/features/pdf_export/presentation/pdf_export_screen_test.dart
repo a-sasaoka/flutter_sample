@@ -5,9 +5,7 @@ import 'dart:io';
 import 'package:checks/checks.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_checks/flutter_checks.dart';
-import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/app/router/app_router.dart';
-import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/utils/connectivity_provider.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
@@ -31,6 +29,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:pdf/pdf.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:talker_flutter/talker_flutter.dart';
+
+import '../../../core/widgets/widgets_test_helper.dart';
+import '../pdf_export_test_helper.dart';
 
 class MockPdfPrintingClient extends Mock implements PdfPrintingClient;
 
@@ -72,6 +73,7 @@ void main() {
   late MockPdfPrintingClient mockPrintingClient;
   late MockShareService mockShareService;
   late MockMemoRepository mockMemoRepository;
+  late MockAppLocalizations mockL10n;
   late Talker talker;
   late PdfFontLoader fontLoader;
   late Uint8List samplePngBytes;
@@ -87,6 +89,7 @@ void main() {
     mockPrintingClient = MockPdfPrintingClient();
     mockShareService = MockShareService();
     mockMemoRepository = MockMemoRepository();
+    mockL10n = createMockPdfExportL10n();
     talker = Talker(settings: TalkerSettings(useConsoleLogs: false));
     final fontBytes = File('assets/fonts/NotoSansJP-Regular.ttf')
         .readAsBytesSync();
@@ -150,8 +153,8 @@ void main() {
         ...extraOverrides,
       ].cast(),
       child: MaterialApp(
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: buildPdfExportTestLocalizations(mockL10n),
+        supportedLocales: const [Locale('ja')],
         locale: const Locale('ja'),
         home: PdfExportScreen(initialSource: initialSource),
       ),
@@ -172,6 +175,7 @@ void main() {
     });
 
     testWidgets('GoRouter で PdfExportRoute へ遷移して画面が描画されること', (tester) async {
+      setFixedPdfExportViewport(tester);
       final router = GoRouter(
         initialLocation: '/report-export?source=sales',
         routes: $appRoutes,
@@ -191,8 +195,8 @@ void main() {
           ],
           child: MaterialApp.router(
             routerConfig: router,
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: buildPdfExportTestLocalizations(mockL10n),
+            supportedLocales: const [Locale('ja')],
             locale: const Locale('ja'),
           ),
         ),
@@ -205,6 +209,7 @@ void main() {
     });
 
     testWidgets('初期表示・ソース切替・全件トグル・期間切替・BOM切替が動作すること', (tester) async {
+      setFixedPdfExportViewport(tester);
       await tester.pumpWidget(
         buildTestApp(initialFilter: const MemoFilterState(query: '検索')),
       );
@@ -212,7 +217,7 @@ void main() {
 
       check(find.byType(InteractiveViewer)).findsOne();
       check(find.text('全 1 ページ')).findsOne();
-      check(find.text('1 件')).findsOne();
+      check(find.text('1件')).findsOne();
 
       // 絞り込み解除チップのトグル
       await tester.tap(
@@ -238,6 +243,7 @@ void main() {
     });
 
     testWidgets('印刷・PDF共有・CSV共有の各結果とエラー時に適切なSnackBarが出ること', (tester) async {
+      setFixedPdfExportViewport(tester);
       await tester.pumpWidget(buildTestApp());
       await tester.pumpAndSettle();
 
@@ -347,6 +353,7 @@ void main() {
     });
 
     testWidgets('実行中の二重タップガードが機能すること', (tester) async {
+      setFixedPdfExportViewport(tester);
       final printCompleter = Completer<bool>();
       when(
         () => mockPrintingClient.layoutPdf(
@@ -379,6 +386,7 @@ void main() {
     });
 
     testWidgets('ローディング中・空ページ・破損画像・エラー＆再試行状態が表示されること', (tester) async {
+      setFixedPdfExportViewport(tester);
       var attempt = 0;
       await tester.pumpWidget(
         buildTestApp(
@@ -450,6 +458,48 @@ void main() {
       check(find.byIcon(Icons.broken_image_outlined)).findsOne();
     });
 
+    testWidgets('再生成失敗時は古いプレビューを残さずエラーUIと再試行を表示しボタンを無効化すること', (tester) async {
+      setFixedPdfExportViewport(tester);
+      var shouldFail = false;
+
+      when(() => mockPrintingClient.rasterPdf(any())).thenAnswer((_) {
+        if (shouldFail) {
+          return Stream<Uint8List>.error(StateError('Raster failed'));
+        }
+        return Stream.value(samplePngBytes);
+      });
+
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+      check(find.byType(InteractiveViewer)).findsOne();
+
+      shouldFail = true;
+      await tester.tap(find.text('売上集計'));
+      await tester.pumpAndSettle();
+
+      check(find.text('PDFプレビューの生成に失敗しました')).findsOne();
+      check(find.byKey(const Key('pdf_export_retry_button'))).findsOne();
+      check(find.byType(InteractiveViewer)).findsNothing();
+
+      final printBtn = tester.widget<OutlinedButton>(
+        find.byKey(const Key('pdf_export_print_button')),
+      );
+      final pdfBtn = tester.widget<FilledButton>(
+        find.byKey(const Key('pdf_export_share_pdf_button')),
+      );
+      final csvBtn = tester.widget<FilledButton>(
+        find.byKey(const Key('pdf_export_share_csv_button')),
+      );
+      check(printBtn.onPressed).isNull();
+      check(pdfBtn.onPressed).isNull();
+      check(csvBtn.onPressed).isNull();
+
+      shouldFail = false;
+      await tester.tap(find.byKey(const Key('pdf_export_retry_button')));
+      await tester.pumpAndSettle();
+      check(find.byType(InteractiveViewer)).findsOne();
+    });
+
     test('ReportLabels のダミー参照確認', () {
       const dummy = MemoReportLabels(
         reportTitle: 't',
@@ -478,7 +528,7 @@ void main() {
         syncedLabel: 'sy',
         unsyncedLabel: 'un',
         reminderNone: 'rn',
-        countUnit: 'cu',
+        formatCount: _dummyFormatCount,
       );
       check(dummy.reportTitle).equals('t');
     });
@@ -496,3 +546,5 @@ List<MemoModel> _sampleMemos() => [
     isSynced: true,
   ),
 ];
+
+String _dummyFormatCount(int count) => '$count件';

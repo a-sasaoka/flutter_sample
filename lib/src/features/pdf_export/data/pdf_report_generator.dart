@@ -16,8 +16,17 @@ class PdfReportGenerator {
   /// コンストラクタ
   const new({required this._fontLoader});
 
+  /// PDF テーブルセル内のタイトル最大文字数
+  static const int maxMemoTitleLength = 60;
+
+  /// PDF テーブルセル内のタイトル最大行数
+  static const int maxMemoTitleLines = 3;
+
   /// PDF テーブルセル内の本文最大文字数（1行が1ページを超える溢れ防止）
   static const int maxMemoContentLength = 250;
+
+  /// PDF テーブルセル内の本文最大行数（改行過多による1ページ溢れ防止）
+  static const int maxMemoContentLines = 12;
 
   static const PdfColor _primaryColor = PdfColor.fromInt(0xFF4F46E5);
   static const PdfColor _headerBgColor = PdfColor.fromInt(0xFFEEF2FF);
@@ -73,21 +82,21 @@ class PdfReportGenerator {
               pw.Expanded(
                 child: _buildSummaryBox(
                   label: labels.totalCountLabel,
-                  value: '$totalCount ${labels.countUnit}',
+                  value: labels.formatCount(totalCount),
                 ),
               ),
               pw.SizedBox(width: 8),
               pw.Expanded(
                 child: _buildSummaryBox(
                   label: labels.unsyncedCountLabel,
-                  value: '$unsyncedCount ${labels.countUnit}',
+                  value: labels.formatCount(unsyncedCount),
                 ),
               ),
               pw.SizedBox(width: 8),
               pw.Expanded(
                 child: _buildSummaryBox(
                   label: labels.reminderCountLabel,
-                  value: '$reminderCount ${labels.countUnit}',
+                  value: labels.formatCount(reminderCount),
                 ),
               ),
             ],
@@ -125,11 +134,16 @@ class PdfReportGenerator {
                 for (final (index, memo) in memos.indexed)
                   [
                     '${index + 1}',
-                    _sanitizeText(memo.title, maxLength: 60),
+                    _sanitizeText(
+                      memo.title,
+                      maxLength: maxMemoTitleLength,
+                      maxLines: maxMemoTitleLines,
+                    ),
                     labels.categoryLabel(memo.category),
                     _sanitizeText(
                       memo.content,
                       maxLength: maxMemoContentLength,
+                      maxLines: maxMemoContentLines,
                     ),
                     dateTimeFormat.format(memo.updatedAt.toLocal()),
                     if (memo.reminderAt case final reminder?)
@@ -451,10 +465,10 @@ class PdfReportGenerator {
         .length;
     final noneCount = memos.where((m) => m.category == null).length;
 
-    return '${labels.categoryWork}: $workCount${labels.countUnit} / '
-        '${labels.categoryPersonal}: $personalCount${labels.countUnit} / '
-        '${labels.categoryIdea}: $ideaCount${labels.countUnit} / '
-        '${labels.categoryNone}: $noneCount${labels.countUnit}';
+    return '${labels.categoryWork}: ${labels.formatCount(workCount)} / '
+        '${labels.categoryPersonal}: ${labels.formatCount(personalCount)} / '
+        '${labels.categoryIdea}: ${labels.formatCount(ideaCount)} / '
+        '${labels.categoryNone}: ${labels.formatCount(noneCount)}';
   }
 
   String _formatDiffFromAverage(int diff, NumberFormat formatter) {
@@ -467,12 +481,27 @@ class PdfReportGenerator {
     return '¥0';
   }
 
-  String _sanitizeText(String text, {required int maxLength}) {
-    final trimmed = text.trim();
-    if (trimmed.length <= maxLength) {
-      return trimmed;
+  String _sanitizeText(
+    String text, {
+    required int maxLength,
+    required int maxLines,
+  }) {
+    final normalized = text
+        .trim()
+        .replaceAll('\r\n', '\n')
+        .replaceAll('\r', '\n');
+    final lines = normalized.split('\n');
+    var truncated = false;
+    var bounded = normalized;
+    if (lines.length > maxLines) {
+      bounded = lines.take(maxLines).join('\n');
+      truncated = true;
     }
-    return '${trimmed.substring(0, maxLength)}...';
+    if (bounded.length > maxLength) {
+      bounded = bounded.substring(0, maxLength);
+      truncated = true;
+    }
+    return truncated ? '$bounded...' : bounded;
   }
 }
 

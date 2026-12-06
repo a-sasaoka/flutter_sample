@@ -35,7 +35,7 @@ class PdfFontLoader {
       return inFlight;
     }
 
-    final loadTask = _loadAndCacheFont();
+    final loadTask = Future<pw.Font>.microtask(_loadAndCacheFont);
     _inFlightLoad = loadTask;
     return loadTask;
   }

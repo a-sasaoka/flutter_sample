@@ -22,6 +22,8 @@ import 'package:pdf/pdf.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 import '../../../../golden_test_helper.dart';
+import '../../../core/widgets/widgets_test_helper.dart';
+import '../pdf_export_test_helper.dart';
 
 class MockPdfPrintingClient extends Mock implements PdfPrintingClient;
 
@@ -59,6 +61,7 @@ void main() {
       final mockPrintingClient = MockPdfPrintingClient();
       final mockShareService = MockShareService();
       final mockMemoRepository = MockMemoRepository();
+      final mockL10n = createMockPdfExportL10n();
       final talker = Talker(settings: TalkerSettings(useConsoleLogs: false));
       final fontLoader = PdfFontLoader(
         loadAsset: (_) async => ByteData.sublistView(fontBytes),
@@ -115,6 +118,7 @@ void main() {
         child: buildGoldenTestApp(
           home: PdfExportScreen(initialSource: initialSource),
           themeMode: themeMode,
+          additionalDelegates: [MockLocalizationsDelegate(mockL10n)],
         ),
       );
     }

@@ -10,6 +10,10 @@ import 'package:flutter_sample/src/features/pdf_export/domain/report_labels.dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+String _formatJaCount(int count) => '$count件';
+
+String _formatEnCount(int count) => count == 1 ? '1 item' : '$count items';
+
 void main() {
   const memoLabels = MemoReportLabels(
     reportTitle: 'メモ一覧レポート',
@@ -38,7 +42,7 @@ void main() {
     syncedLabel: '同期済み',
     unsyncedLabel: '未同期',
     reminderNone: '-',
-    countUnit: '件',
+    formatCount: _formatJaCount,
   );
 
   const salesLabels = SalesReportLabels(
@@ -56,7 +60,7 @@ void main() {
     columnNo: 'No.',
     columnDate: '日付',
     columnAmount: '売上金額',
-    columnDiffFromAverage: '平均比',
+    columnDiffFromAverage: '平均との差額',
   );
 
   late PdfFontLoader fontLoader;
@@ -103,6 +107,35 @@ void main() {
 
       check(pdfBytes.length).isGreaterThan(1000);
       // PDFヘッダー "%PDF-" (0x25, 0x50, 0x44, 0x46, 0x2D) を検証
+      check(pdfBytes.sublist(0, 5)).deepEquals([0x25, 0x50, 0x44, 0x46, 0x2D]);
+    });
+
+    test('改行の多いメモ本文・タイトルや英語表記でも停止せず有効な %PDF- を生成すること', () async {
+      final manyLinebreaksContent = List.filled(125, 'あ').join('\n');
+      final crlfTitle = List.filled(8, '改行タイトル').join('\r\n');
+      final enLabels = memoLabels.copyWith(
+        categoryWork: 'Work',
+        formatCount: _formatEnCount,
+      );
+
+      final pdfBytes = await generator.generateMemoReport(
+        memos: [
+          MemoModel(
+            id: 'multiline',
+            userId: 'user-1',
+            title: crlfTitle,
+            content: manyLinebreaksContent,
+            createdAt: DateTime.utc(2026, 12, 1, 9),
+            updatedAt: DateTime.utc(2026, 12, 5, 10),
+            category: MemoCategory.work,
+          ),
+        ],
+        generatedAt: DateTime.utc(2026, 12, 5, 15, 30),
+        labels: enLabels,
+        isFiltered: false,
+      );
+
+      check(pdfBytes.length).isGreaterThan(1000);
       check(pdfBytes.sublist(0, 5)).deepEquals([0x25, 0x50, 0x44, 0x46, 0x2D]);
     });
 

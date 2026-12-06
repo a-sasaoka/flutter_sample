@@ -73,6 +73,25 @@ void main() {
       check(attempt).equals(2);
     });
 
+    test('同期例外で失敗した場合も _inFlightLoad を残さず次回リトライできること', () async {
+      var attempt = 0;
+      final loader = PdfFontLoader(
+        loadAsset: (_) {
+          attempt++;
+          if (attempt == 1) {
+            throw StateError('Sync asset load failed');
+          }
+          return Future.value(loadFontBytesSync());
+        },
+      );
+
+      await check(loader.loadJapaneseFont()).throws<StateError>();
+
+      final font = await loader.loadJapaneseFont();
+      check(font).isNotNull();
+      check(attempt).equals(2);
+    });
+
     test('デフォルトの rootBundle ローダーとプロバイダーが正常動作すること', () async {
       final container = ProviderContainer();
       addTearDown(container.dispose);

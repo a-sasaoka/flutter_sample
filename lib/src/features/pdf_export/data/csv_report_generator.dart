@@ -16,6 +16,16 @@ class CsvReportGenerator {
   /// UTF-8 BOM の先頭3バイト
   static const List<int> utf8Bom = [0xEF, 0xBB, 0xBF];
 
+  static final RegExp _formulaPrefixPattern = RegExp(r'^[=+\-@\t\r\n]');
+
+  /// Excel 等の表計算ソフトで数式として解釈される先頭文字を中和する
+  static String neutralizeFormulaValue(String value) {
+    if (_formulaPrefixPattern.hasMatch(value)) {
+      return "'$value";
+    }
+    return value;
+  }
+
   /// 1フィールドを RFC 4180 規則に従って安全にエスケープする
   String escapeField(String value) {
     final needsQuotes =
@@ -49,9 +59,9 @@ class CsvReportGenerator {
       for (final (index, memo) in memos.indexed)
         [
           '${index + 1}',
-          memo.title,
+          neutralizeFormulaValue(memo.title),
           labels.categoryLabel(memo.category),
-          memo.content,
+          neutralizeFormulaValue(memo.content),
           dateTimeFormat.format(memo.updatedAt.toLocal()),
           if (memo.reminderAt case final reminder?)
             dateTimeFormat.format(reminder.toLocal())

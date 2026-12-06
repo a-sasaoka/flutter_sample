@@ -31,6 +31,8 @@ class _FakeMemoNotifier extends MemoNotifier {
   Stream<List<MemoModel>> build() => _stream;
 }
 
+String _formatCount(int count) => '$count件';
+
 void main() {
   late MockMemoRepository mockMemoRepository;
   late MockPdfExportService mockExportService;
@@ -62,7 +64,7 @@ void main() {
     syncedLabel: 'sy',
     unsyncedLabel: 'un',
     reminderNone: 'rn',
-    countUnit: 'cu',
+    formatCount: _formatCount,
   );
 
   const sampleSalesLabels = SalesReportLabels(
@@ -198,7 +200,7 @@ void main() {
 
   group('PdfExportController', () {
     test('メモ/売上の切替、全件トグル、BOM切替、印刷・PDF共有・CSV共有が動作すること', () async {
-      final memos = [
+      final filteredMemos = [
         MemoModel(
           id: 'm1',
           userId: 'u1',
@@ -208,15 +210,29 @@ void main() {
           updatedAt: DateTime(2026, 12),
         ),
       ];
+      final allMemos = [
+        ...filteredMemos,
+        MemoModel(
+          id: 'm2',
+          userId: 'u1',
+          title: 'メモ2',
+          content: '本文2',
+          createdAt: DateTime(2026, 12, 2),
+          updatedAt: DateTime(2026, 12, 2),
+        ),
+      ];
       when(() => mockMemoRepository.watchAllMemos('u1'))
-          .thenAnswer((_) => Stream.value(memos));
+          .thenAnswer((_) => Stream.value(allMemos));
       when(
         () => mockExportService.buildMemoPreview(
           memos: any(named: 'memos'),
           labels: any(named: 'labels'),
           isFiltered: any(named: 'isFiltered'),
         ),
-      ).thenAnswer((_) async => makePreview(ReportSource.memos, 1));
+      ).thenAnswer((inv) async {
+        final targetMemos = inv.namedArguments[#memos] as List<MemoModel>;
+        return makePreview(ReportSource.memos, targetMemos.length);
+      });
       when(
         () => mockExportService.buildSalesPreview(
           entries: any(named: 'entries'),
@@ -271,7 +287,7 @@ void main() {
           currentUserIdProvider.overrideWithValue('u1'),
           memoRepositoryProvider.overrideWithValue(mockMemoRepository),
           memoProvider.overrideWith(
-            () => _FakeMemoNotifier(Stream.value(memos)),
+            () => _FakeMemoNotifier(Stream.value(filteredMemos)),
           ),
           pdfExportServiceProvider.overrideWithValue(mockExportService),
         ],
@@ -290,6 +306,7 @@ void main() {
         ReportSource.memos,
       );
       check(memoPreviewState.value?.source).equals(ReportSource.memos);
+      check(memoPreviewState.value?.recordCount).equals(1);
 
       // メモの印刷・PDF共有・CSV共有
       final notifier = container.read(provider.notifier);
@@ -302,15 +319,52 @@ void main() {
         )).status,
       ).equals(ShareResultStatus.success);
 
-      // 全件トグルとBOM OFFを検証
-      container.read(pdfExportConfigProvider(ReportSource.memos).notifier)
-        ..setIncludeAllMemos(includeAllMemos: true)
-        ..setIncludeCsvBom(includeCsvBom: false);
+      // 全件トグルを検証（絞り込み 1件 -> 全件 2件）
+      clearInteractions(mockExportService);
+      container
+          .read(pdfExportConfigProvider(ReportSource.memos).notifier)
+          .setIncludeAllMemos(includeAllMemos: true);
       final allMemosState = await waitForCompletion(
         container,
         ReportSource.memos,
       );
       check(allMemosState.value?.source).equals(ReportSource.memos);
+      check(allMemosState.value?.recordCount).equals(2);
+      final allMemosVerify = verify(
+        () => mockExportService.buildMemoPreview(
+          memos: captureAny(named: 'memos'),
+          labels: any(named: 'labels'),
+          isFiltered: false,
+        ),
+      )..called(1);
+      check(allMemosVerify.captured.single as List<MemoModel>).length.equals(2);
+
+      // BOM OFF だけでは PDF が再生成されず、CSV 共有にだけ反映されることを検証
+      clearInteractions(mockExportService);
+      container
+          .read(pdfExportConfigProvider(ReportSource.memos).notifier)
+          .setIncludeCsvBom(includeCsvBom: false);
+      await pumpEventQueue();
+      verifyNever(
+        () => mockExportService.buildMemoPreview(
+          memos: any(named: 'memos'),
+          labels: any(named: 'labels'),
+          isFiltered: any(named: 'isFiltered'),
+        ),
+      );
+      check((await notifier.shareCsv()).status)
+          .equals(ShareResultStatus.success);
+      final shareMemoVerify = verify(
+        () => mockExportService.shareMemoCsv(
+          memos: captureAny(named: 'memos'),
+          labels: any(named: 'labels'),
+          fileBaseName: any(named: 'fileBaseName'),
+          includeBom: false,
+          sharePositionOrigin: any(named: 'sharePositionOrigin'),
+        ),
+      )..called(1);
+      check(shareMemoVerify.captured.single as List<MemoModel>).length
+          .equals(2);
 
       // 売上ソース（14日間）へ切り替え
       container
@@ -335,6 +389,108 @@ void main() {
           sharePositionOrigin: any(named: 'sharePositionOrigin'),
         ),
       ).called(1);
+    });
+
+    test('切替前の遅いビルド完了で _latestMemos が古いメモ一覧に上書きされないこと', () async {
+      final staleMemos = [
+        MemoModel(
+          id: 'stale',
+          userId: 'u1',
+          title: '古いメモ',
+          content: '古い本文',
+          createdAt: DateTime(2026, 12),
+          updatedAt: DateTime(2026, 12),
+        ),
+      ];
+      final latestMemos = [
+        ...staleMemos,
+        MemoModel(
+          id: 'latest',
+          userId: 'u1',
+          title: '最新全件メモ',
+          content: '最新本文',
+          createdAt: DateTime(2026, 12, 2),
+          updatedAt: DateTime(2026, 12, 2),
+        ),
+      ];
+      final staleCompleter = Completer<ReportPreviewData>();
+      var callCount = 0;
+
+      when(() => mockMemoRepository.watchAllMemos('u1'))
+          .thenAnswer((_) => Stream.value(latestMemos));
+      when(
+        () => mockExportService.buildMemoPreview(
+          memos: any(named: 'memos'),
+          labels: any(named: 'labels'),
+          isFiltered: any(named: 'isFiltered'),
+        ),
+      ).thenAnswer((_) {
+        callCount++;
+        if (callCount == 1) {
+          return staleCompleter.future;
+        }
+        return Future.value(makePreview(ReportSource.memos, 2));
+      });
+      when(
+        () => mockExportService.shareMemoCsv(
+          memos: any(named: 'memos'),
+          labels: any(named: 'labels'),
+          fileBaseName: any(named: 'fileBaseName'),
+          includeBom: any(named: 'includeBom'),
+          sharePositionOrigin: any(named: 'sharePositionOrigin'),
+        ),
+      ).thenAnswer(
+        (_) async => const ShareResult('ok', ShareResultStatus.success),
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          currentUserIdProvider.overrideWithValue('u1'),
+          memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+          memoProvider.overrideWith(
+            () => _FakeMemoNotifier(Stream.value(staleMemos)),
+          ),
+          pdfExportServiceProvider.overrideWithValue(mockExportService),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final provider = pdfExportControllerProvider(
+        initialSource: ReportSource.memos,
+        languageCode: 'ja',
+      );
+      final sub = container.listen(provider, (_, _) {});
+      addTearDown(sub.close);
+
+      await pumpEventQueue();
+
+      // 1回目のプレビュー生成待機中に全件モードへ切り替え
+      container
+          .read(pdfExportConfigProvider(ReportSource.memos).notifier)
+          .setIncludeAllMemos(includeAllMemos: true);
+      final currentState = await waitForCompletion(
+        container,
+        ReportSource.memos,
+      );
+      check(currentState.value?.recordCount).equals(2);
+
+      // 先発（古い世代）が遅れて完了しても _latestMemos を上書きしないこと
+      staleCompleter.complete(makePreview(ReportSource.memos, 1));
+      await pumpEventQueue();
+
+      final result = await container.read(provider.notifier).shareCsv();
+      check(result.status).equals(ShareResultStatus.success);
+      final latestShareVerify = verify(
+        () => mockExportService.shareMemoCsv(
+          memos: captureAny(named: 'memos'),
+          labels: any(named: 'labels'),
+          fileBaseName: any(named: 'fileBaseName'),
+          includeBom: any(named: 'includeBom'),
+          sharePositionOrigin: any(named: 'sharePositionOrigin'),
+        ),
+      )..called(1);
+      check(latestShareVerify.captured.single as List<MemoModel>).length
+          .equals(2);
     });
 
     test('プレビュー未完了時やエラー時に安全にフォールバックしデッドロックしないこと', () async {

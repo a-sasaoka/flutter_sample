@@ -43,11 +43,6 @@ int get hashCode {
   return Object.hash(runtimeType,_this.source,const DeepCollectionEquality().hash(_this.pdfBytes),const DeepCollectionEquality().hash(_this.pageImages),_this.fileBaseName,_this.recordCount,_this.generatedAt);
 }
 
-@override
-String toString() {
-  final _this = this as ReportPreviewData;
-  return 'ReportPreviewData(source: ${_this.source}, pdfBytes: ${_this.pdfBytes}, pageImages: ${_this.pageImages}, fileBaseName: ${_this.fileBaseName}, recordCount: ${_this.recordCount}, generatedAt: ${_this.generatedAt})';
-}
 
 
 }
@@ -216,8 +211,8 @@ return $default(_that.source,_that.pdfBytes,_that.pageImages,_that.fileBaseName,
 /// @nodoc
 
 
-class _ReportPreviewData implements ReportPreviewData {
-  const _ReportPreviewData({required this.source, required this.pdfBytes, required  List<Uint8List> pageImages, required this.fileBaseName, required this.recordCount, required this.generatedAt}): _pageImages = pageImages;
+class _ReportPreviewData extends ReportPreviewData {
+  const _ReportPreviewData({required this.source, required this.pdfBytes, required  List<Uint8List> pageImages, required this.fileBaseName, required this.recordCount, required this.generatedAt}): _pageImages = pageImages,super._();
   
 
 /// 現在のレポート対象種別
@@ -259,10 +254,6 @@ int get hashCode {
     return Object.hash(runtimeType,source,const DeepCollectionEquality().hash(pdfBytes),const DeepCollectionEquality().hash(_pageImages),fileBaseName,recordCount,generatedAt);
 }
 
-@override
-String toString() {
-    return 'ReportPreviewData(source: $source, pdfBytes: $pdfBytes, pageImages: $pageImages, fileBaseName: $fileBaseName, recordCount: $recordCount, generatedAt: $generatedAt)';
-}
 
 
 }

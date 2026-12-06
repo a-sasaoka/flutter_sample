@@ -3302,11 +3302,11 @@ abstract class AppLocalizations {
   /// **'-'**
   String get pdfExportReminderNone;
 
-  /// No description provided for @pdfExportCountUnit.
+  /// No description provided for @pdfExportFormattedCount.
   ///
   /// In en, this message translates to:
-  /// **'items'**
-  String get pdfExportCountUnit;
+  /// **'{count, plural, =1{{count} item} other{{count} items}}'**
+  String pdfExportFormattedCount(int count);
 }
 
 class _AppLocalizationsDelegate

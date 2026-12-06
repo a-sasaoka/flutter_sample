@@ -778,6 +778,13 @@
   "pdfExportColumnDiffFromAverage": "vs Avg",
   "pdfExportCategoryNone": "None",
   "pdfExportReminderNone": "-",
-  "pdfExportCountUnit": "items"
+  "pdfExportFormattedCount": "{count, plural, =1{{count} item} other{{count} items}}",
+  "@pdfExportFormattedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
 

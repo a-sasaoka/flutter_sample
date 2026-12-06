@@ -39,7 +39,7 @@ MemoReportLabels buildMemoReportLabels(AppLocalizations l10n) {
     syncedLabel: l10n.memoSynced,
     unsyncedLabel: l10n.memoUnsynced,
     reminderNone: l10n.pdfExportReminderNone,
-    countUnit: l10n.pdfExportCountUnit,
+    formatCount: l10n.pdfExportFormattedCount,
   );
 }
 

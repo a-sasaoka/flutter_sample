@@ -9,6 +9,8 @@ import 'package:flutter_sample/src/features/pdf_export/domain/report_labels.dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+String _formatCount(int count) => '$count件';
+
 void main() {
   const memoLabels = MemoReportLabels(
     reportTitle: 'メモ一覧レポート',
@@ -37,7 +39,7 @@ void main() {
     syncedLabel: '同期済み',
     unsyncedLabel: '未同期',
     reminderNone: '-',
-    countUnit: '件',
+    formatCount: _formatCount,
   );
 
   const salesLabels = SalesReportLabels(
@@ -55,7 +57,7 @@ void main() {
     columnNo: 'No.',
     columnDate: '日付',
     columnAmount: '売上金額',
-    columnDiffFromAverage: '平均比',
+    columnDiffFromAverage: '平均との差額',
   );
 
   group('CsvReportGenerator', () {
@@ -113,7 +115,46 @@ void main() {
       check(csv).equals('No.,タイトル,カテゴリ,内容,更新日時,リマインダー,同期状態');
     });
 
-    test('generateSalesCsvString が売上データと平均比を正しくCSV化すること', () {
+    test('generateMemoCsvString が数式開始文字を含むタイトル・本文を中和してCSV化すること', () {
+      final memos = [
+        MemoModel(
+          id: 'eq',
+          userId: 'u1',
+          title: '=1+1',
+          content: '+SUM(A1:A2)',
+          createdAt: DateTime.utc(2026, 12, 1, 9),
+          updatedAt: DateTime.utc(2026, 12, 5, 10, 30),
+        ),
+        MemoModel(
+          id: 'minus_at',
+          userId: 'u1',
+          title: '-100',
+          content: '@NOW()',
+          createdAt: DateTime.utc(2026, 12, 1, 9),
+          updatedAt: DateTime.utc(2026, 12, 5, 10, 31),
+        ),
+        MemoModel(
+          id: 'ctrl',
+          userId: 'u1',
+          title: '\tcmd',
+          content: '\ncmd',
+          createdAt: DateTime.utc(2026, 12, 1, 9),
+          updatedAt: DateTime.utc(2026, 12, 5, 10, 32),
+        ),
+      ];
+
+      final csv = generator.generateMemoCsvString(
+        memos: memos,
+        labels: memoLabels,
+      );
+      final lines = csv.split('\r\n');
+
+      check(lines[1]).contains("1,'=1+1,未設定,'+SUM(A1:A2),");
+      check(lines[2]).contains("2,'-100,未設定,'@NOW(),");
+      check(lines[3]).contains("3,'\tcmd,未設定,\"'\ncmd\",");
+    });
+
+    test('generateSalesCsvString が売上データと平均との差額を正しくCSV化し負数を中和しないこと', () {
       final csv = generator.generateSalesCsvString(
         entries: const [
           (date: '9/12', amount: 12500),
@@ -125,7 +166,7 @@ void main() {
       );
 
       check(csv).equals(
-        'No.,日付,売上金額,平均比\r\n'
+        'No.,日付,売上金額,平均との差額\r\n'
         '1,9/12,12500,-2500\r\n'
         '2,9/13,15000,0\r\n'
         '3,9/14,17500,2500',

@@ -36,13 +36,13 @@ lib/src/features/pdf_export/
 
 `pdf` パッケージ標準の Helvetica フォントでは日本語がトーフ（文字化け）になるため、プロジェクト共通アセットの `assets/fonts/NotoSansJP-Regular.ttf` を `flutter_gen` 経由で型安全に読み込み、`pw.ThemeData.withFont` のベース・太字・イタリック・フォールバックフォントとして組み込んでいます。
 
-- **テストアセットとの単一ソース管理**: 従来ゴールデンテスト用に `test/` 配下に置いていたフォントファイルを `git mv` で `assets/fonts/` へ統合し、[flutter_test_config.dart](../test/flutter_test_config.dart) とアプリ本体の双方で共用しています。
-- **メモリキャッシュと同時実行調停**: [pdf_font_loader.dart](../lib/src/features/pdf_export/data/pdf_font_loader.dart) を `keepAlive: true` で提供し、初回ロード後の `pw.Font` をメモリ保持するとともに、ロード中の並列要求を `_inFlightLoad` で1回に集約（エラー時はキャッシュせず再試行可能）しています。
+- **テストアセットとの単一ソース管理**: 従来ゴールデンテスト用に `test/` 配下に置いていたフォントファイルを `git mv` で `assets/fonts/` へ統合し、[flutter_test_config.dart](../test/flutter_test_config.dart) とアプリ本体の双方で共用しています。また、SIL Open Font License 1.1 のライセンス本文（`assets/fonts/OFL.txt`）も同ディレクトリに同梱しています。
+- **メモリキャッシュと同時実行調停**: [pdf_font_loader.dart](../lib/src/features/pdf_export/data/pdf_font_loader.dart) を `keepAlive: true` で提供し、初回ロード後の `pw.Font` をメモリ保持するとともに、`Future.microtask` によるロード中 `Future` 管理で並列要求を1回に集約し、同期例外発生時を含めて失敗時はキャッシュせず再試行可能にしています。
 
 ### 2. A4複数ページPDF帳票と RFC 4180 準拠・UTF-8 BOM 選択式CSV生成
 
-- **日本語PDF帳票生成 ([pdf_report_generator.dart](../lib/src/features/pdf_export/data/pdf_report_generator.dart))**: `pw.MultiPage` と `pw.TableHelper.fromTextArray` を使用してヘッダー・フッター（ページ番号表示）・集計サマリーカード・カテゴリ内訳・改ページを伴う一覧表を出力します。極端に長いメモ本文による単一行オーバーフローを防ぐため、セル本文の上限文字数制御（`maxMemoContentLength`）を行っています。
-- **CSVエクスポート ([csv_report_generator.dart](../lib/src/features/pdf_export/data/csv_report_generator.dart))**: カンマ・ダブルクォート・改行を含む項目を RFC 4180 に準拠してエスケープし、改行コードは CRLF で出力します。また、画面上のスイッチにより Excel 文字化け対策の UTF-8 BOM（先頭3バイト）付与を切り替えられます。
+- **日本語PDF帳票生成 ([pdf_report_generator.dart](../lib/src/features/pdf_export/data/pdf_report_generator.dart))**: `pw.MultiPage` と `pw.TableHelper.fromTextArray` を使用してヘッダー・フッター（ページ番号表示）・集計サマリーカード・カテゴリ内訳・改ページを伴う一覧表を出力します。極端に長い本文や改行過多な入力による1ページ溢れを防ぐため、文字数（`maxMemoContentLength` / `maxMemoTitleLength`）と行数（`maxMemoContentLines` / `maxMemoTitleLines`）の双方を制限しています。また、[report_labels_l10n.dart](../lib/src/features/pdf_export/application/report_labels_l10n.dart) 経由のロケール別件数フォーマットにより日英双方で自然な件数表記を実現しています。
+- **CSVエクスポート ([csv_report_generator.dart](../lib/src/features/pdf_export/data/csv_report_generator.dart))**: メモのタイトル・本文に対して数式インジェクション対策（先頭の `=`・`+`・`-`・`@`・タブ・改行への `'` 付与）を行ったうえで RFC 4180 準拠エスケープと CRLF 改行を適用します（売上数値・負の差額は対象外）。画面上のスイッチで Excel 文字化け対策の UTF-8 BOM（先頭3バイト）付与を切り替えられます。
 
 ### 3. `material_ui` 完全統合の独自プレビュー画面 (`Printing.raster` + `InteractiveViewer`)
 
@@ -50,7 +50,8 @@ lib/src/features/pdf_export/
 
 ### 4. メモ・売上データ連携とアプリロック誤作動抑止・iPadファイル名対応
 
-- **メモ・売上のリアルタイム連携 ([pdf_export_controller.dart](../lib/src/features/pdf_export/application/pdf_export_controller.dart))**: メモ一覧では現在の検索・絞り込み状態（`memoFilterProvider`）を反映するモードと、絞り込みを解除して `MemoNotifier.sortMemos` の順で全件出力するモードを切り替えられます。売上集計では `salesChartControllerProvider` と連動し、7日間／14日間の切り替えに追従します。
+- **メモ・売上のリアルタイム連携 ([pdf_export_controller.dart](../lib/src/features/pdf_export/application/pdf_export_controller.dart))**: `select` と Record 分解により `source` と `includeAllMemos` だけを監視し、CSV の BOM 切替のみでは PDF 再生成を行わないよう最適化しています。また、非同期ビルドの世代管理により、切替直前の遅い取得完了で CSV 用スナップショットが上書きされないようにしています。メモ一覧では現在の絞り込み結果と全件出力（`MemoNotifier.sortMemos` 順維持）を切り替えられ、売上集計では `salesChartControllerProvider` の 7日間／14日間に追従します。
+- **バイナリ展開の抑制とエラー表示保護 ([report_preview_data.dart](../lib/src/features/pdf_export/domain/report_preview_data.dart) / [pdf_export_screen.dart](../lib/src/features/pdf_export/presentation/pdf_export_screen.dart))**: `TalkerRiverpodObserver` によるログ文字列化で巨大な PDF/PNG バイト列が展開されないよう `@Freezed(toStringOverride: false)`＋カスタム `toString` を採用しています。再生成に失敗した際も古いプレビューを残さずエラー＆再試行表示へ切り替え、出力ボタンを安全に無効化します。
 - **誤ロック抑止 ([pdf_export_service.dart](../lib/src/features/pdf_export/application/pdf_export_service.dart))**: OS印刷ダイアログ呼び出し（`Printing.layoutPdf`）およびOSシェアシート呼び出しの双方で、Core層の [lock_suppression_handler.dart](../lib/src/core/services/lock_suppression_handler.dart) を経由し、ダイアログ復帰時のアプリロック誤作動を防ぎます。
 - **ファイル名保持とiPad対応 ([share_service.dart](../lib/src/features/share/application/share_service.dart))**: メモリバイト列（`XFile.fromData`）共有時にネイティブプラットフォーム側でファイル名が失われないよう `ShareParams` の `fileNameOverrides` に対応し、`context.sharePositionOrigin` によりiPadでのポップオーバー座標も安全に指定しています。
 - **画面導線とルーティング ([pdf_export_routes.dart](../lib/src/app/router/routes/pdf_export_routes.dart))**: トップレベルルート `/report-export?source=...` として定義し、[memo_screen.dart](../lib/src/features/memos/presentation/memo_screen.dart) の AppBar、[sales_chart_screen.dart](../lib/src/features/chart/presentation/sales_chart_screen.dart) の AppBar、および [home_screen.dart](../lib/src/features/home/presentation/home_screen.dart) の開発メニュー（非 `prod` 環境）から遷移できます。

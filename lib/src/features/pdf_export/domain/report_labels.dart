@@ -34,7 +34,7 @@ sealed class MemoReportLabels with _$MemoReportLabels {
     required String syncedLabel,
     required String unsyncedLabel,
     required String reminderNone,
-    required String countUnit,
+    required String Function(int count) formatCount,
   }) = _MemoReportLabels;
 
   const new _();

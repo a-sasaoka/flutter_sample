@@ -56,8 +56,11 @@ class $AssetsFontsGen {
   /// File path: assets/fonts/NotoSansJP-Regular.ttf
   String get notoSansJPRegular => 'assets/fonts/NotoSansJP-Regular.ttf';
 
+  /// File path: assets/fonts/OFL.txt
+  String get ofl => 'assets/fonts/OFL.txt';
+
   /// List of all assets
-  List<String> get values => [notoSansJPRegular];
+  List<String> get values => [notoSansJPRegular, ofl];
 }
 
 class $AssetsMarkdownGen {

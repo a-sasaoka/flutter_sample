@@ -1678,7 +1678,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pdfExportColumnAmount => '売上金額';
 
   @override
-  String get pdfExportColumnDiffFromAverage => '平均比';
+  String get pdfExportColumnDiffFromAverage => '平均との差額';
 
   @override
   String get pdfExportCategoryNone => '未設定';
@@ -1687,5 +1687,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pdfExportReminderNone => '-';
 
   @override
-  String get pdfExportCountUnit => '件';
+  String pdfExportFormattedCount(int count) {
+    return '$count件';
+  }
 }

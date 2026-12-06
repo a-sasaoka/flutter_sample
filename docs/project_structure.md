@@ -10,7 +10,7 @@ flutter_sample
 ├── .github/                                                    # GitHub ActionsによるCI/CDワークフロー設定
 ├── assets/                                                     # アプリで使用する画像やアプリアイコンなどのアセット
 │   ├── animations/                                             # Lottie アニメーションJSONファイル
-│   ├── fonts/                                                  # PDF出力・テスト共用の日本語フォント (NotoSansJP)
+│   ├── fonts/                                                  # PDF出力・テスト共用の日本語フォント (NotoSansJP / OFL.txt)
 │   ├── icons/                                                 # 各環境（Flavor）用の元アプリアイコン画像
 │   └── markdown/                                              # 利用規約・プライバシーポリシーのMarkdown文書
 ├── android/

@@ -775,9 +775,16 @@
   "pdfExportColumnSyncStatus": "同期状態",
   "pdfExportColumnDate": "日付",
   "pdfExportColumnAmount": "売上金額",
-  "pdfExportColumnDiffFromAverage": "平均比",
+  "pdfExportColumnDiffFromAverage": "平均との差額",
   "pdfExportCategoryNone": "未設定",
   "pdfExportReminderNone": "-",
-  "pdfExportCountUnit": "件"
+  "pdfExportFormattedCount": "{count}件",
+  "@pdfExportFormattedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
 

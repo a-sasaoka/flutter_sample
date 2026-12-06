@@ -141,6 +141,7 @@ class PdfExportScreen extends HookConsumerWidget {
     final canExecuteAction =
         !isActionRunning.value &&
         previewValue != null &&
+        !previewAsync.hasError &&
         !previewAsync.isLoading;
 
     return Scaffold(
@@ -249,7 +250,7 @@ class _ExportControlPanel extends ConsumerWidget {
                 const Spacer(),
                 if (recordCount case final count?)
                   Text(
-                    '$count ${l10n.pdfExportCountUnit}',
+                    l10n.pdfExportFormattedCount(count),
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: theme.colorScheme.primary,
                       fontWeight: FontWeight.bold,
@@ -332,7 +333,7 @@ class _PreviewContentArea extends StatelessWidget {
     final theme = Theme.of(context);
     final preview = previewAsync.value;
 
-    if (preview == null && previewAsync.hasError) {
+    if (previewAsync.hasError && !previewAsync.isLoading) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
