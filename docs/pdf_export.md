@@ -42,7 +42,8 @@ lib/src/features/pdf_export/
 ### 2. A4複数ページPDF帳票と RFC 4180 準拠・UTF-8 BOM 選択式CSV生成
 
 - **日本語PDF帳票生成 ([pdf_report_generator.dart](../lib/src/features/pdf_export/data/pdf_report_generator.dart))**: `pw.MultiPage` と `pw.TableHelper.fromTextArray` を使用してヘッダー・フッター（ページ番号表示）・集計サマリーカード・カテゴリ内訳・改ページを伴う一覧表を出力します。極端に長い本文や改行過多な入力による1ページ溢れを防ぐため、文字数（`maxMemoContentLength` / `maxMemoTitleLength`）と行数（`maxMemoContentLines` / `maxMemoTitleLines`）の双方を制限しています。また、[report_labels_l10n.dart](../lib/src/features/pdf_export/application/report_labels_l10n.dart) 経由のロケール別件数フォーマットにより日英双方で自然な件数表記を実現しています。
-- **CSVエクスポート ([csv_report_generator.dart](../lib/src/features/pdf_export/data/csv_report_generator.dart))**: メモのタイトル・本文に対して数式インジェクション対策（先頭の `=`・`+`・`-`・`@`・タブ・改行への `'` 付与）を行ったうえで RFC 4180 準拠エスケープと CRLF 改行を適用します（売上数値・負の差額は対象外）。画面上のスイッチで Excel 文字化け対策の UTF-8 BOM（先頭3バイト）付与を切り替えられます。
+- **CSVエクスポート ([csv_report_generator.dart](../lib/src/features/pdf_export/data/csv_report_generator.dart))**: メモのタイトル・本文に対して `neutralizeFormulaValue` による数式インジェクション対策（先頭の `=`・`+`・`-`・`@`・タブ・改行への `'` 付与）を行ったうえで RFC 4180 準拠エスケープと CRLF 改行を適用します（売上数値および負の差額列は対象外）。画面上のスイッチで Excel 文字化け対策の UTF-8 BOM（先頭3バイト）付与を切り替えられます。
+  - **設計上の前提と制約（Excel 再保存・再オープン時の注意）**: OWASP CSV Injection ガイドラインで指摘されているとおり、出力された CSV を Excel で開いて編集・CSV 形式で上書き再保存したうえで再度開いた場合は、表計算ソフト側の仕様により接頭辞 `'` 等が取り除かれ数式として評価される可能性があります。本機能はログイン中ユーザー自身の端末内メモデータを閲覧・出力する個人利用を前提としており、元テキスト（例: `-` 始まりの箇条書き等）の欠損を避けるため文字削除ではなく `'` 前置を採用しています（第三者間での CSV 再保存・再配布まで保護する必要がある要件では、Excel 専用形式の採用等へ拡張する方針です）。
 
 ### 3. `material_ui` 完全統合の独自プレビュー画面 (`Printing.raster` + `InteractiveViewer`)
 
