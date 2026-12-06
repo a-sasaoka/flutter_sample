@@ -10,6 +10,7 @@ flutter_sample
 ├── .github/                                                    # GitHub ActionsによるCI/CDワークフロー設定
 ├── assets/                                                     # アプリで使用する画像やアプリアイコンなどのアセット
 │   ├── animations/                                             # Lottie アニメーションJSONファイル
+│   ├── fonts/                                                  # PDF出力・テスト共用の日本語フォント (NotoSansJP / OFL.txt)
 │   ├── icons/                                                 # 各環境（Flavor）用の元アプリアイコン画像
 │   └── markdown/                                              # 利用規約・プライバシーポリシーのMarkdown文書
 ├── android/
@@ -89,6 +90,7 @@ flutter_sample
             ├── memos                                           # メモ一覧・オフライン操作機能
             ├── notification                                    # Push通知・ローカル通知・ディープリンク機能
             ├── onboarding                                      # オンボーディング機能
+            ├── pdf_export                                      # 日本語PDFレポート生成・印刷プレビュー・CSV出力機能
             ├── profile                                         # プロフィール登録・変更機能
             ├── qr_scanner                                      # QRコードリーダー機能（カメラ・画像解析・スキャン履歴）
             ├── settings                                        # 設定画面

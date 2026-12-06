@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_sample/src/app/router/app_router.dart';
 import 'package:flutter_sample/src/core/services/app_lock_state_provider.dart';
 import 'package:flutter_sample/src/core/ui/error_handler.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
@@ -234,6 +235,14 @@ class MemoScreen extends HookConsumerWidget {
                 }
               },
               tooltip: l10n.memoSyncing,
+            ),
+            IconButton(
+              key: const Key('memo_export_report_button'),
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              tooltip: l10n.memoExportReport,
+              onPressed: () => unawaited(
+                const PdfExportRoute(source: 'memos').push<void>(context),
+              ),
             ),
           ],
         ),

@@ -36,7 +36,7 @@ final class MemoNotifierProvider
   MemoNotifier create() => MemoNotifier();
 }
 
-String _$memoNotifierHash() => r'6bac937a78debfd635080428a149378d5501d065';
+String _$memoNotifierHash() => r'902668eacf2467841b38e5b599e387bdde5ec27c';
 
 /// メモ一覧のデータ（状態）を管理するためのクラス
 

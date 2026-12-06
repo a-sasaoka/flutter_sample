@@ -200,6 +200,7 @@ void main() {
         .thenReturn('リマインダー通知を使うには通知の許可が必要です');
     when(() => mockL10n.memoReminderOpenSettings).thenReturn('設定を開く');
     when(() => mockL10n.memoNotFound).thenReturn('対象のメモが見つかりませんでした');
+    when(() => mockL10n.memoExportReport).thenReturn('レポート出力');
 
     // デフォルトのスタブ設定
     when(() => mockMemoRepository.fetchAndMergeRemoteMemos(any()))
@@ -4223,6 +4224,56 @@ void main() {
       await tester.pump();
 
       check(find.text('2026/6/15 12:00 (期限切れ)')).findsOne();
+    });
+
+    testWidgets('AppBarのレポート出力ボタンをタップすると/report-exportへ遷移すること', (tester) async {
+      setFixedCalendarViewport(tester);
+      String? pushedLocation;
+      final router = GoRouter(
+        initialLocation: '/memos',
+        routes: [
+          GoRoute(
+            path: '/memos',
+            builder: (context, state) => const MemoScreen(),
+          ),
+          GoRoute(
+            path: '/report-export',
+            builder: (context, state) {
+              pushedLocation = state.uri.toString();
+              return const Scaffold(body: Text('PdfExport Destination'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserIdProvider.overrideWithValue('test_user_id'),
+            memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+            isOnlineProvider.overrideWithValue(true),
+            loggerProvider.overrideWithValue(mockTalker),
+            isAppUnlockedProvider.overrideWithValue(true),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('memo_export_report_button')));
+      await tester.pumpAndSettle();
+
+      check(find.text('PdfExport Destination')).findsOne();
+      check(pushedLocation).equals('/report-export?source=memos');
     });
   });
 }

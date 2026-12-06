@@ -173,6 +173,7 @@ void main() {
         files: [testFile],
         text: '画像付きメッセージ',
         sharePositionOrigin: const Rect.fromLTWH(50, 50, 100, 100),
+        fileNameOverrides: ['override.png'],
       );
 
       check(result.status).equals(ShareResultStatus.success);
@@ -185,6 +186,9 @@ void main() {
       check(captured.text).equals('画像付きメッセージ');
       check(captured.sharePositionOrigin)
           .equals(const Rect.fromLTWH(50, 50, 100, 100));
+      check(captured.fileNameOverrides)
+          .isNotNull()
+          .deepEquals(['override.png']);
 
       check(suppressionCallCount).equals(1);
     });

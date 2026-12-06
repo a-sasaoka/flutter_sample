@@ -13,7 +13,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     await initializeDateFormatting();
 
     // 日本語フォント (Noto Sans JP) をロードする
-    final fontFile = File('test/assets/fonts/NotoSansJP-Regular.ttf');
+    final fontFile = File('assets/fonts/NotoSansJP-Regular.ttf');
     if (fontFile.existsSync()) {
       final fontData = fontFile.readAsBytesSync();
       // 通常フォントとして登録

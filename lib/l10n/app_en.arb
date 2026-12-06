@@ -722,6 +722,69 @@
   },
   "devNotificationRefresh": "Refresh",
   "devNotificationCancel": "Cancel",
-  "devNotificationCancelled": "Cancelled the scheduled notification."
+  "devNotificationCancelled": "Cancelled the scheduled notification.",
+
+  "@_PDF_EXPORT": {},
+  "homePdfExportTitle": "PDF & CSV Report Export",
+  "memoExportReport": "Export Report",
+  "salesChartExportReport": "Export Report",
+  "pdfExportTitle": "PDF & CSV Export",
+  "pdfExportSourceMemos": "Memos",
+  "pdfExportSourceSales": "Sales",
+  "pdfExportMemoFilterApplied": "Filtered",
+  "pdfExportMemoAllScope": "All Memos",
+  "pdfExportMemoAllToggle": "Include all memos",
+  "pdfExportCsvBomLabel": "UTF-8 with BOM (for Excel)",
+  "pdfExportCsvBomDescription": "Prevents garbled Japanese text when opening CSV in Excel",
+  "pdfExportPageCount": "{count} page(s)",
+  "@pdfExportPageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfExportGenerating": "Generating PDF preview...",
+  "pdfExportPinchHint": "Pinch to zoom, drag to scroll",
+  "pdfExportEmptyPreview": "No pages to preview.",
+  "pdfExportGenerateFailed": "Failed to generate PDF preview.",
+  "pdfExportPrintButton": "Print",
+  "pdfExportSharePdfButton": "Share PDF",
+  "pdfExportShareCsvButton": "Share CSV",
+  "pdfExportPrintCompleted": "Print dialog completed.",
+  "pdfExportPrintCancelled": "Printing was cancelled.",
+  "pdfExportMemoReportTitle": "Memos Report",
+  "pdfExportSalesReportTitle": "Sales Summary Report",
+  "pdfExportGeneratedAtLabel": "Generated",
+  "pdfExportScopeLabel": "Scope",
+  "pdfExportPeriodLabel": "Period",
+  "pdfExportTotalCountLabel": "Total",
+  "pdfExportUnsyncedCountLabel": "Unsynced",
+  "pdfExportReminderCountLabel": "Reminders",
+  "pdfExportCategorySummaryLabel": "Categories",
+  "pdfExportMaxSalesLabel": "Peak Day",
+  "pdfExportEmptyMemoReport": "No memos match the current export scope.",
+  "pdfExportEmptySalesReport": "No sales data available.",
+  "pdfExportPageLabel": "Page",
+  "pdfExportColumnNo": "No.",
+  "pdfExportColumnTitle": "Title",
+  "pdfExportColumnCategory": "Category",
+  "pdfExportColumnContent": "Content",
+  "pdfExportColumnUpdatedAt": "Updated",
+  "pdfExportColumnReminder": "Reminder",
+  "pdfExportColumnSyncStatus": "Sync",
+  "pdfExportColumnDate": "Date",
+  "pdfExportColumnAmount": "Sales",
+  "pdfExportColumnDiffFromAverage": "vs Avg",
+  "pdfExportCategoryNone": "None",
+  "pdfExportReminderNone": "-",
+  "pdfExportFormattedCount": "{count, plural, =1{{count} item} other{{count} items}}",
+  "@pdfExportFormattedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
 

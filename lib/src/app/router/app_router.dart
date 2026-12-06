@@ -36,6 +36,8 @@ import 'package:flutter_sample/src/features/notification/application/notificatio
 import 'package:flutter_sample/src/features/notification/application/notification_state.dart';
 import 'package:flutter_sample/src/features/onboarding/application/onboarding_notifier.dart';
 import 'package:flutter_sample/src/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:flutter_sample/src/features/pdf_export/domain/report_source.dart';
+import 'package:flutter_sample/src/features/pdf_export/presentation/pdf_export_screen.dart';
 import 'package:flutter_sample/src/features/profile/presentation/profile_edit_screen.dart';
 import 'package:flutter_sample/src/features/qr_scanner/presentation/qr_scanner_history_screen.dart';
 import 'package:flutter_sample/src/features/qr_scanner/presentation/qr_scanner_screen.dart';
@@ -58,6 +60,7 @@ part 'routes/home_tab_routes.dart';
 part 'routes/legal_routes.dart';
 part 'routes/memos_tab_routes.dart';
 part 'routes/onboarding_routes.dart';
+part 'routes/pdf_export_routes.dart';
 part 'routes/shell_routes.dart';
 part 'routes/splash_routes.dart';
 part 'routes/user_tab_routes.dart';

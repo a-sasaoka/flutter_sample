@@ -116,6 +116,10 @@ AIチャット画面からの自然言語指示に基づき、AIエージェン�
 - **フィルタ非依存の自動スケジュール調停**: [memo_reminder_coordinator.dart](../lib/src/features/notification/application/memo_reminder_coordinator.dart) が `memoRepository.watchAllMemos(userId)` を監視するため、UI上で検索やタグ絞り込みを行っても他メモの予約通知が誤キャンセルされません。サインアウト／アカウント切替時は `notificationCleanupEpochProvider` の完了を待ってから再予約を行います。詳細は [通知仕様書 (notification.md)](./notification.md) を参照してください。
 - **通知タップによる対象メモ編集ディープリンク**: 予約通知タップ時のペイロード `/memos?memoId=<id>` を [memos_tab_routes.dart](../lib/src/app/router/routes/memos_tab_routes.dart) で受け取り、[memo_screen.dart](../lib/src/features/memos/presentation/memo_screen.dart) にて `isAppUnlockedProvider` の解除を待ってから対象メモの編集ボトムシートを自動で開きます（絞り込み外のメモも `getLocalMemos` でフォールバック検索し、一覧読み込み中の後発着信を含むリクエスト連番管理による先発通知の遅延上書き抑止、取得中の再ロック保持と再解除後の再開、取得後の `context.mounted` / ユーザー一致確認、取得失敗表示・再試行の開始ユーザー限定、削除済み等の未存在通知、同一 `memoId` 再タップリセットに対応）。
 
+### 11. 日本語PDFレポート＆CSVエクスポート連携 (Issue #326)
+
+[memo_screen.dart](../lib/src/features/memos/presentation/memo_screen.dart) の AppBar にレポート出力アイコンボタンを配置しており、`/report-export?source=memos`（[pdf_export_routes.dart](../lib/src/app/router/routes/pdf_export_routes.dart)）へ直接遷移できます。出力画面では現在適用中の検索・カテゴリ・未同期フィルタおよびソート順（[MemoNotifier.sortMemos](../lib/src/features/memos/application/memo_notifier.dart)）を引き継いだままA4日本語PDFのプレビュー・印刷・PDF/CSV共有を行えるほか、絞り込みを解除して全メモを出力する切り替えにも対応しています。詳細は [日本語PDFレポート＆CSV出力仕様書 (pdf_export.md)](./pdf_export.md) を参照してください。
+
 ---
 
 ## テスト
@@ -130,7 +134,7 @@ AIチャット画面からの自然言語指示に基づき、AIエージェン�
   - `MemoNotifier`: 追加・更新・削除・同期命令後の状態更新、未ログイン時の空配列返却、ログイン時のユーザー別メモ読み込み、Optimistic UI 並び替えとロールバック、Undo復元の検証（[memo_notifier_test.dart](../test/src/features/memos/application/memo_notifier_test.dart)）。
   - `MemoReminderCoordinator`: リマインダー通知予約・再予約・削除/過去日時時の差分キャンセル、連続アカウント切替とサインアウト完了待ち協調・競合取り消し・失敗時自動再同期の検証（[memo_reminder_coordinator_test.dart](../test/src/features/notification/application/memo_reminder_coordinator_test.dart)）。
 - **Widget Test**:
-  - `MemoScreen`: 空状態の表示、ボトムシートでの新規作成・更新入力、同期ボタンの動作。
+  - `MemoScreen`: 空状態の表示、ボトムシートでの新規作成・更新入力、同期ボタンの動作、および AppBar レポート出力ボタンからの `/report-export` 遷移。
   - `MemoScreen (検索・タグ絞り込み・ソート)`: 400ms デバウンス検索、FilterChip によるカテゴリおよび未同期絞り込み、一致ハイライト表示、検索結果0件時の条件クリアボタンの動作、新規作成ダイアログでのカテゴリ保存の検証。
   - `MemoScreen (カレンダー・リマインダー・ディープリンク・MemoCard)`: リスト⇄カレンダー表示切替、UTC日キー照合・端末暦日選択・フォーマット切替・ページ送・`clockProvider` 連動＆共通上限クランプ（超過保存日対応＆絞り込み後FAB候補日一致含む）・地域フォールバック、日時ピッカー（時刻変更・新規上限検証・カレンダー超過候補日＆既存超過日＋時刻保持）・変更時過去日時バリデーション（未変更期限切れ維持保存含む）・権限許可復帰タイミング連動＆エラー保持＆誤pop防止・早期再設定付きタイマーおよび復帰時の期限切れバッジ更新、`memoId` ディープリンク（ロック解除待機・再ロック後再開・再タップ・フォールバック検索・取得エラー再試行＆ユーザー保護・先発取得抑止・ユーザー切替抑止）の検証。
   - `MemoScreen (並び替え・削除・Undo)`: ドラッグハンドルの活性/非活性切り替え、カスタムソートメニュー選択、右から左スワイプおよびキーボードフォーカスの削除ボタンによる削除、SnackBar の「元に戻す」タップによる復元およびエラー時再試行・タブ切り替え復帰動作の検証（[memo_screen_test.dart](../test/src/features/memos/presentation/memo_screen_test.dart)）。
@@ -144,3 +148,4 @@ AIチャット画面からの自然言語指示に基づき、AIエージェン�
 - [データ永続化の詳細（Drift / SharedPreferences）](./persistence.md)
 - [Push通知・ローカル予約通知 & ディープリンク連携（リマインダー設定）](./notification.md)
 - [ホーム画面ウィジェット連携 (home_widget.md)](home_widget.md)
+- [日本語PDFレポート＆CSV出力 (pdf_export.md)](pdf_export.md)

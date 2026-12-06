@@ -1545,4 +1545,149 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get devNotificationCancelled => '予約通知をキャンセルしました';
+
+  @override
+  String get homePdfExportTitle => 'PDF・CSVレポート出力';
+
+  @override
+  String get memoExportReport => 'レポート出力';
+
+  @override
+  String get salesChartExportReport => 'レポート出力';
+
+  @override
+  String get pdfExportTitle => 'レポート出力・プレビュー';
+
+  @override
+  String get pdfExportSourceMemos => 'メモ一覧';
+
+  @override
+  String get pdfExportSourceSales => '売上集計';
+
+  @override
+  String get pdfExportMemoFilterApplied => '絞り込み適用中';
+
+  @override
+  String get pdfExportMemoAllScope => 'すべてのメモ';
+
+  @override
+  String get pdfExportMemoAllToggle => '絞り込みを解除して全件出力';
+
+  @override
+  String get pdfExportCsvBomLabel => 'UTF-8 (BOM付き / Excel向け)';
+
+  @override
+  String get pdfExportCsvBomDescription => 'ONにするとExcelで開いた際の日本語文字化けを防げます';
+
+  @override
+  String pdfExportPageCount(int count) {
+    return '全 $count ページ';
+  }
+
+  @override
+  String get pdfExportGenerating => '日本語PDFプレビューを生成中...';
+
+  @override
+  String get pdfExportPinchHint => 'ピンチ操作で拡大・スクロールできます';
+
+  @override
+  String get pdfExportEmptyPreview => 'プレビューできるページがありません';
+
+  @override
+  String get pdfExportGenerateFailed => 'PDFプレビューの生成に失敗しました';
+
+  @override
+  String get pdfExportPrintButton => '印刷';
+
+  @override
+  String get pdfExportSharePdfButton => 'PDF共有';
+
+  @override
+  String get pdfExportShareCsvButton => 'CSV共有';
+
+  @override
+  String get pdfExportPrintCompleted => '印刷処理が完了しました';
+
+  @override
+  String get pdfExportPrintCancelled => '印刷がキャンセルされました';
+
+  @override
+  String get pdfExportMemoReportTitle => 'メモ一覧レポート';
+
+  @override
+  String get pdfExportSalesReportTitle => '売上集計レポート';
+
+  @override
+  String get pdfExportGeneratedAtLabel => '出力日時';
+
+  @override
+  String get pdfExportScopeLabel => '対象範囲';
+
+  @override
+  String get pdfExportPeriodLabel => '集計期間';
+
+  @override
+  String get pdfExportTotalCountLabel => '総件数';
+
+  @override
+  String get pdfExportUnsyncedCountLabel => '未同期';
+
+  @override
+  String get pdfExportReminderCountLabel => 'リマインダー';
+
+  @override
+  String get pdfExportCategorySummaryLabel => 'カテゴリ別内訳';
+
+  @override
+  String get pdfExportMaxSalesLabel => '最高売上';
+
+  @override
+  String get pdfExportEmptyMemoReport => '出力対象のメモがありません。';
+
+  @override
+  String get pdfExportEmptySalesReport => '出力対象の売上データがありません。';
+
+  @override
+  String get pdfExportPageLabel => 'ページ';
+
+  @override
+  String get pdfExportColumnNo => 'No.';
+
+  @override
+  String get pdfExportColumnTitle => 'タイトル';
+
+  @override
+  String get pdfExportColumnCategory => 'カテゴリ';
+
+  @override
+  String get pdfExportColumnContent => '内容';
+
+  @override
+  String get pdfExportColumnUpdatedAt => '更新日時';
+
+  @override
+  String get pdfExportColumnReminder => 'リマインダー';
+
+  @override
+  String get pdfExportColumnSyncStatus => '同期状態';
+
+  @override
+  String get pdfExportColumnDate => '日付';
+
+  @override
+  String get pdfExportColumnAmount => '売上金額';
+
+  @override
+  String get pdfExportColumnDiffFromAverage => '平均との差額';
+
+  @override
+  String get pdfExportCategoryNone => '未設定';
+
+  @override
+  String get pdfExportReminderNone => '-';
+
+  @override
+  String pdfExportFormattedCount(int count) {
+    return '$count件';
+  }
 }
