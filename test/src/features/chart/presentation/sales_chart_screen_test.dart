@@ -7,6 +7,7 @@ import 'package:flutter_sample/src/features/chart/presentation/controllers/sales
 import 'package:flutter_sample/src/features/chart/presentation/sales_chart_screen.dart';
 import 'package:flutter_sample/src/features/chart/presentation/widgets/animated_sales_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -86,6 +87,48 @@ void main() {
       check(container.read(salesChartControllerProvider).period)
           .equals(SalesPeriod.days7);
       check(find.text('¥151,900')).findsOne();
+    });
+
+    testWidgets('AppBarのレポート出力ボタンをタップすると/report-exportへ遷移すること', (tester) async {
+      String? pushedLocation;
+      final router = GoRouter(
+        initialLocation: '/chart-input/sales',
+        routes: [
+          GoRoute(
+            path: '/chart-input/sales',
+            builder: (context, state) => const SalesChartScreen(),
+          ),
+          GoRoute(
+            path: '/report-export',
+            builder: (context, state) {
+              pushedLocation = state.uri.toString();
+              return const Scaffold(body: Text('SalesPdfExport Destination'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('ja'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const Key('sales_chart_export_report_button')),
+      );
+      await tester.pumpAndSettle();
+
+      check(find.text('SalesPdfExport Destination')).findsOne();
+      check(pushedLocation).equals('/report-export?source=sales');
     });
   });
 }

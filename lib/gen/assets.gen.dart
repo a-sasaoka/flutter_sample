@@ -50,6 +50,16 @@ class $AssetsAnimationsGen {
   ];
 }
 
+class $AssetsFontsGen {
+  const $AssetsFontsGen();
+
+  /// File path: assets/fonts/NotoSansJP-Regular.ttf
+  String get notoSansJPRegular => 'assets/fonts/NotoSansJP-Regular.ttf';
+
+  /// List of all assets
+  List<String> get values => [notoSansJPRegular];
+}
+
 class $AssetsMarkdownGen {
   const $AssetsMarkdownGen();
 
@@ -65,6 +75,7 @@ class $AssetsMarkdownGen {
 
 abstract final class Assets {
   static const $AssetsAnimationsGen animations = $AssetsAnimationsGen();
+  static const $AssetsFontsGen fonts = $AssetsFontsGen();
   static const $AssetsMarkdownGen markdown = $AssetsMarkdownGen();
 }
 

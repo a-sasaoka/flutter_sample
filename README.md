@@ -57,6 +57,7 @@ Flutter開発のサンプルプロジェクトです。\
 - [利用規約・プライバシーポリシー閲覧機能 (Legal)](docs/legal.md)
 - [SNSシェア機能 (SNS Share)](docs/share.md)
 - [ホーム画面ウィジェット連携 (Home Widget)](docs/home_widget.md)
+- [日本語PDFレポート＆CSV出力機能 (PDF Export)](docs/pdf_export.md)
 
 ### E. 開発運用
 

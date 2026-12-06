@@ -64,6 +64,7 @@ void main() {
       when(() => mockL10n.notificationBannerDismiss).thenReturn('閉じる');
       when(() => mockL10n.devRebuildTitle).thenReturn('再ビルド最適化検証');
       when(() => mockL10n.homeShareTitle).thenReturn('SNSシェアデモ');
+      when(() => mockL10n.homePdfExportTitle).thenReturn('PDF・CSVレポート出力');
     });
 
     Widget buildHomeForGolden({required ThemeMode themeMode}) {
@@ -135,7 +136,7 @@ void main() {
             name: 'Light Mode',
             child: SizedBox(
               width: 390,
-              height: 1120,
+              height: 1180,
               child: buildHomeForGolden(themeMode: ThemeMode.light),
             ),
           ),
@@ -143,7 +144,7 @@ void main() {
             name: 'Dark Mode',
             child: SizedBox(
               width: 390,
-              height: 1120,
+              height: 1180,
               child: buildHomeForGolden(themeMode: ThemeMode.dark),
             ),
           ),

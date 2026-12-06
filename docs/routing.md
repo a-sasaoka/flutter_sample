@@ -89,6 +89,7 @@ lib/src/app/router/
  │    ├── legal_routes.dart            # 法的情報（利用規約・プライバシーポリシー）のルート定義
  │    ├── memos_tab_routes.dart        # メモタブのルート定義（ブランチ定数含む）
  │    ├── onboarding_routes.dart       # オンボーディング画面のルート定義
+ │    ├── pdf_export_routes.dart       # 日本語PDFレポート・CSV出力画面のルート定義 (/report-export)
  │    ├── shell_routes.dart            # ナビゲーションシェル（各タブのブランチ定数を束ねる定義）
  │    ├── splash_routes.dart           # スプラッシュ画面の定義
  │    ├── user_tab_routes.dart         # ユーザー一覧タブのルート定義（ブランチ定数含む）

@@ -1592,4 +1592,149 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get devNotificationCancelled =>
       'Cancelled the scheduled notification.';
+
+  @override
+  String get homePdfExportTitle => 'PDF & CSV Report Export';
+
+  @override
+  String get memoExportReport => 'Export Report';
+
+  @override
+  String get salesChartExportReport => 'Export Report';
+
+  @override
+  String get pdfExportTitle => 'PDF & CSV Export';
+
+  @override
+  String get pdfExportSourceMemos => 'Memos';
+
+  @override
+  String get pdfExportSourceSales => 'Sales';
+
+  @override
+  String get pdfExportMemoFilterApplied => 'Filtered';
+
+  @override
+  String get pdfExportMemoAllScope => 'All Memos';
+
+  @override
+  String get pdfExportMemoAllToggle => 'Include all memos';
+
+  @override
+  String get pdfExportCsvBomLabel => 'UTF-8 with BOM (for Excel)';
+
+  @override
+  String get pdfExportCsvBomDescription =>
+      'Prevents garbled Japanese text when opening CSV in Excel';
+
+  @override
+  String pdfExportPageCount(int count) {
+    return '$count page(s)';
+  }
+
+  @override
+  String get pdfExportGenerating => 'Generating PDF preview...';
+
+  @override
+  String get pdfExportPinchHint => 'Pinch to zoom, drag to scroll';
+
+  @override
+  String get pdfExportEmptyPreview => 'No pages to preview.';
+
+  @override
+  String get pdfExportGenerateFailed => 'Failed to generate PDF preview.';
+
+  @override
+  String get pdfExportPrintButton => 'Print';
+
+  @override
+  String get pdfExportSharePdfButton => 'Share PDF';
+
+  @override
+  String get pdfExportShareCsvButton => 'Share CSV';
+
+  @override
+  String get pdfExportPrintCompleted => 'Print dialog completed.';
+
+  @override
+  String get pdfExportPrintCancelled => 'Printing was cancelled.';
+
+  @override
+  String get pdfExportMemoReportTitle => 'Memos Report';
+
+  @override
+  String get pdfExportSalesReportTitle => 'Sales Summary Report';
+
+  @override
+  String get pdfExportGeneratedAtLabel => 'Generated';
+
+  @override
+  String get pdfExportScopeLabel => 'Scope';
+
+  @override
+  String get pdfExportPeriodLabel => 'Period';
+
+  @override
+  String get pdfExportTotalCountLabel => 'Total';
+
+  @override
+  String get pdfExportUnsyncedCountLabel => 'Unsynced';
+
+  @override
+  String get pdfExportReminderCountLabel => 'Reminders';
+
+  @override
+  String get pdfExportCategorySummaryLabel => 'Categories';
+
+  @override
+  String get pdfExportMaxSalesLabel => 'Peak Day';
+
+  @override
+  String get pdfExportEmptyMemoReport =>
+      'No memos match the current export scope.';
+
+  @override
+  String get pdfExportEmptySalesReport => 'No sales data available.';
+
+  @override
+  String get pdfExportPageLabel => 'Page';
+
+  @override
+  String get pdfExportColumnNo => 'No.';
+
+  @override
+  String get pdfExportColumnTitle => 'Title';
+
+  @override
+  String get pdfExportColumnCategory => 'Category';
+
+  @override
+  String get pdfExportColumnContent => 'Content';
+
+  @override
+  String get pdfExportColumnUpdatedAt => 'Updated';
+
+  @override
+  String get pdfExportColumnReminder => 'Reminder';
+
+  @override
+  String get pdfExportColumnSyncStatus => 'Sync';
+
+  @override
+  String get pdfExportColumnDate => 'Date';
+
+  @override
+  String get pdfExportColumnAmount => 'Sales';
+
+  @override
+  String get pdfExportColumnDiffFromAverage => 'vs Avg';
+
+  @override
+  String get pdfExportCategoryNone => 'None';
+
+  @override
+  String get pdfExportReminderNone => '-';
+
+  @override
+  String get pdfExportCountUnit => 'items';
 }

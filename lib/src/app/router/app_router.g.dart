@@ -18,6 +18,7 @@ List<RouteBase> get $appRoutes => [
   $termsRoute,
   $privacyPolicyRoute,
   $onboardingRoute,
+  $pdfExportRoute,
   $appShellRouteData,
   $splashRoute,
 ];
@@ -335,6 +336,38 @@ mixin $OnboardingRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/onboarding');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $pdfExportRoute => GoRouteData.$route(
+  path: '/report-export',
+  hasOverriddenOnExit: false,
+  factory: $PdfExportRoute._fromState,
+);
+
+mixin $PdfExportRoute on GoRouteData {
+  static PdfExportRoute _fromState(GoRouterState state) =>
+      PdfExportRoute(source: state.uri.queryParameters['source']);
+
+  PdfExportRoute get _self => this as PdfExportRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/report-export',
+    queryParams: {if (_self.source != null) 'source': _self.source},
+  );
 
   @override
   void go(BuildContext context) => context.go(location);

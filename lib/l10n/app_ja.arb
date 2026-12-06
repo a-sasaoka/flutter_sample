@@ -722,6 +722,62 @@
   },
   "devNotificationRefresh": "再読込",
   "devNotificationCancel": "キャンセル",
-  "devNotificationCancelled": "予約通知をキャンセルしました"
+  "devNotificationCancelled": "予約通知をキャンセルしました",
+
+  "@_PDF_EXPORT": {},
+  "homePdfExportTitle": "PDF・CSVレポート出力",
+  "memoExportReport": "レポート出力",
+  "salesChartExportReport": "レポート出力",
+  "pdfExportTitle": "レポート出力・プレビュー",
+  "pdfExportSourceMemos": "メモ一覧",
+  "pdfExportSourceSales": "売上集計",
+  "pdfExportMemoFilterApplied": "絞り込み適用中",
+  "pdfExportMemoAllScope": "すべてのメモ",
+  "pdfExportMemoAllToggle": "絞り込みを解除して全件出力",
+  "pdfExportCsvBomLabel": "UTF-8 (BOM付き / Excel向け)",
+  "pdfExportCsvBomDescription": "ONにするとExcelで開いた際の日本語文字化けを防げます",
+  "pdfExportPageCount": "全 {count} ページ",
+  "@pdfExportPageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfExportGenerating": "日本語PDFプレビューを生成中...",
+  "pdfExportPinchHint": "ピンチ操作で拡大・スクロールできます",
+  "pdfExportEmptyPreview": "プレビューできるページがありません",
+  "pdfExportGenerateFailed": "PDFプレビューの生成に失敗しました",
+  "pdfExportPrintButton": "印刷",
+  "pdfExportSharePdfButton": "PDF共有",
+  "pdfExportShareCsvButton": "CSV共有",
+  "pdfExportPrintCompleted": "印刷処理が完了しました",
+  "pdfExportPrintCancelled": "印刷がキャンセルされました",
+  "pdfExportMemoReportTitle": "メモ一覧レポート",
+  "pdfExportSalesReportTitle": "売上集計レポート",
+  "pdfExportGeneratedAtLabel": "出力日時",
+  "pdfExportScopeLabel": "対象範囲",
+  "pdfExportPeriodLabel": "集計期間",
+  "pdfExportTotalCountLabel": "総件数",
+  "pdfExportUnsyncedCountLabel": "未同期",
+  "pdfExportReminderCountLabel": "リマインダー",
+  "pdfExportCategorySummaryLabel": "カテゴリ別内訳",
+  "pdfExportMaxSalesLabel": "最高売上",
+  "pdfExportEmptyMemoReport": "出力対象のメモがありません。",
+  "pdfExportEmptySalesReport": "出力対象の売上データがありません。",
+  "pdfExportPageLabel": "ページ",
+  "pdfExportColumnNo": "No.",
+  "pdfExportColumnTitle": "タイトル",
+  "pdfExportColumnCategory": "カテゴリ",
+  "pdfExportColumnContent": "内容",
+  "pdfExportColumnUpdatedAt": "更新日時",
+  "pdfExportColumnReminder": "リマインダー",
+  "pdfExportColumnSyncStatus": "同期状態",
+  "pdfExportColumnDate": "日付",
+  "pdfExportColumnAmount": "売上金額",
+  "pdfExportColumnDiffFromAverage": "平均比",
+  "pdfExportCategoryNone": "未設定",
+  "pdfExportReminderNone": "-",
+  "pdfExportCountUnit": "件"
 }
 

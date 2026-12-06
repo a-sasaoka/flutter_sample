@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter_sample/src/app/router/app_router.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/features/chart/presentation/controllers/sales_chart_controller.dart';
 import 'package:flutter_sample/src/features/chart/presentation/controllers/sales_chart_state.dart';
@@ -22,7 +25,19 @@ class SalesChartScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.salesChartTitle)),
+      appBar: AppBar(
+        title: Text(l10n.salesChartTitle),
+        actions: [
+          IconButton(
+            key: const Key('sales_chart_export_report_button'),
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            tooltip: l10n.salesChartExportReport,
+            onPressed: () => unawaited(
+              const PdfExportRoute(source: 'sales').push<void>(context),
+            ),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

@@ -3025,6 +3025,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancelled the scheduled notification.'**
   String get devNotificationCancelled;
+
+  /// No description provided for @homePdfExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF & CSV Report Export'**
+  String get homePdfExportTitle;
+
+  /// No description provided for @memoExportReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Report'**
+  String get memoExportReport;
+
+  /// No description provided for @salesChartExportReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Report'**
+  String get salesChartExportReport;
+
+  /// No description provided for @pdfExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF & CSV Export'**
+  String get pdfExportTitle;
+
+  /// No description provided for @pdfExportSourceMemos.
+  ///
+  /// In en, this message translates to:
+  /// **'Memos'**
+  String get pdfExportSourceMemos;
+
+  /// No description provided for @pdfExportSourceSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get pdfExportSourceSales;
+
+  /// No description provided for @pdfExportMemoFilterApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Filtered'**
+  String get pdfExportMemoFilterApplied;
+
+  /// No description provided for @pdfExportMemoAllScope.
+  ///
+  /// In en, this message translates to:
+  /// **'All Memos'**
+  String get pdfExportMemoAllScope;
+
+  /// No description provided for @pdfExportMemoAllToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Include all memos'**
+  String get pdfExportMemoAllToggle;
+
+  /// No description provided for @pdfExportCsvBomLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'UTF-8 with BOM (for Excel)'**
+  String get pdfExportCsvBomLabel;
+
+  /// No description provided for @pdfExportCsvBomDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Prevents garbled Japanese text when opening CSV in Excel'**
+  String get pdfExportCsvBomDescription;
+
+  /// No description provided for @pdfExportPageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} page(s)'**
+  String pdfExportPageCount(int count);
+
+  /// No description provided for @pdfExportGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating PDF preview...'**
+  String get pdfExportGenerating;
+
+  /// No description provided for @pdfExportPinchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch to zoom, drag to scroll'**
+  String get pdfExportPinchHint;
+
+  /// No description provided for @pdfExportEmptyPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'No pages to preview.'**
+  String get pdfExportEmptyPreview;
+
+  /// No description provided for @pdfExportGenerateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to generate PDF preview.'**
+  String get pdfExportGenerateFailed;
+
+  /// No description provided for @pdfExportPrintButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get pdfExportPrintButton;
+
+  /// No description provided for @pdfExportSharePdfButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get pdfExportSharePdfButton;
+
+  /// No description provided for @pdfExportShareCsvButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Share CSV'**
+  String get pdfExportShareCsvButton;
+
+  /// No description provided for @pdfExportPrintCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Print dialog completed.'**
+  String get pdfExportPrintCompleted;
+
+  /// No description provided for @pdfExportPrintCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Printing was cancelled.'**
+  String get pdfExportPrintCancelled;
+
+  /// No description provided for @pdfExportMemoReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memos Report'**
+  String get pdfExportMemoReportTitle;
+
+  /// No description provided for @pdfExportSalesReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Summary Report'**
+  String get pdfExportSalesReportTitle;
+
+  /// No description provided for @pdfExportGeneratedAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated'**
+  String get pdfExportGeneratedAtLabel;
+
+  /// No description provided for @pdfExportScopeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope'**
+  String get pdfExportScopeLabel;
+
+  /// No description provided for @pdfExportPeriodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get pdfExportPeriodLabel;
+
+  /// No description provided for @pdfExportTotalCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get pdfExportTotalCountLabel;
+
+  /// No description provided for @pdfExportUnsyncedCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsynced'**
+  String get pdfExportUnsyncedCountLabel;
+
+  /// No description provided for @pdfExportReminderCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get pdfExportReminderCountLabel;
+
+  /// No description provided for @pdfExportCategorySummaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get pdfExportCategorySummaryLabel;
+
+  /// No description provided for @pdfExportMaxSalesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak Day'**
+  String get pdfExportMaxSalesLabel;
+
+  /// No description provided for @pdfExportEmptyMemoReport.
+  ///
+  /// In en, this message translates to:
+  /// **'No memos match the current export scope.'**
+  String get pdfExportEmptyMemoReport;
+
+  /// No description provided for @pdfExportEmptySalesReport.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales data available.'**
+  String get pdfExportEmptySalesReport;
+
+  /// No description provided for @pdfExportPageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get pdfExportPageLabel;
+
+  /// No description provided for @pdfExportColumnNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No.'**
+  String get pdfExportColumnNo;
+
+  /// No description provided for @pdfExportColumnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get pdfExportColumnTitle;
+
+  /// No description provided for @pdfExportColumnCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get pdfExportColumnCategory;
+
+  /// No description provided for @pdfExportColumnContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get pdfExportColumnContent;
+
+  /// No description provided for @pdfExportColumnUpdatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get pdfExportColumnUpdatedAt;
+
+  /// No description provided for @pdfExportColumnReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get pdfExportColumnReminder;
+
+  /// No description provided for @pdfExportColumnSyncStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get pdfExportColumnSyncStatus;
+
+  /// No description provided for @pdfExportColumnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get pdfExportColumnDate;
+
+  /// No description provided for @pdfExportColumnAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get pdfExportColumnAmount;
+
+  /// No description provided for @pdfExportColumnDiffFromAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'vs Avg'**
+  String get pdfExportColumnDiffFromAverage;
+
+  /// No description provided for @pdfExportCategoryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get pdfExportCategoryNone;
+
+  /// No description provided for @pdfExportReminderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'-'**
+  String get pdfExportReminderNone;
+
+  /// No description provided for @pdfExportCountUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'items'**
+  String get pdfExportCountUnit;
 }
 
 class _AppLocalizationsDelegate

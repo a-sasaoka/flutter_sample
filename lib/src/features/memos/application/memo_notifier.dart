@@ -70,7 +70,7 @@ class MemoNotifier extends _$MemoNotifier {
         : repository.watchAllMemos(userId);
 
     return memosStream.map((filteredMemos) {
-      final sortedMemos = _sortMemos(filteredMemos, filter.sortOrder);
+      final sortedMemos = sortMemos(filteredMemos, filter.sortOrder);
 
       // 並び替え処理が実行中でなければ、確定した最新順序として記録
       if (_activeReorderCount == 0) {
@@ -82,7 +82,10 @@ class MemoNotifier extends _$MemoNotifier {
   }
 
   /// メモ一覧を指定されたソート順で並べ替えた新しいリストを返す
-  List<MemoModel> _sortMemos(List<MemoModel> memos, MemoSortOrder sortOrder) {
+  static List<MemoModel> sortMemos(
+    List<MemoModel> memos,
+    MemoSortOrder sortOrder,
+  ) {
     // 破壊的変更を避けるためにリストをコピーしてソート
     final sortedMemos = [...memos];
 
@@ -348,10 +351,10 @@ class MemoNotifier extends _$MemoNotifier {
           final confirmed = _lastConfirmedMemos ?? currentMemos;
           final fallbackLatest = state.asData?.value ?? currentMemos;
           final latest = latestDbMemos != null
-              ? _sortMemos(latestDbMemos, currentFilter.sortOrder)
+              ? sortMemos(latestDbMemos, currentFilter.sortOrder)
               : (currentFilter.sortOrder == MemoSortOrder.custom
                     ? fallbackLatest
-                    : _sortMemos(fallbackLatest, currentFilter.sortOrder));
+                    : sortMemos(fallbackLatest, currentFilter.sortOrder));
           state = AsyncData(
             _mergeRollbackMemos(
               confirmed: confirmed,

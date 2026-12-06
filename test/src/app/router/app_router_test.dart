@@ -52,6 +52,8 @@ import 'package:flutter_sample/src/features/notification/application/notificatio
 import 'package:flutter_sample/src/features/notification/domain/notification_payload.dart';
 import 'package:flutter_sample/src/features/onboarding/application/onboarding_notifier.dart';
 import 'package:flutter_sample/src/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:flutter_sample/src/features/pdf_export/domain/report_source.dart';
+import 'package:flutter_sample/src/features/pdf_export/presentation/pdf_export_screen.dart';
 import 'package:flutter_sample/src/features/profile/presentation/profile_edit_screen.dart';
 import 'package:flutter_sample/src/features/qr_scanner/presentation/qr_scanner_history_screen.dart';
 import 'package:flutter_sample/src/features/qr_scanner/presentation/qr_scanner_screen.dart';
@@ -401,6 +403,10 @@ void main() {
     when(() => mockL10n.semanticsLoginButton).thenReturn('ログイン実行ボタン');
     when(() => mockL10n.termsOfServiceTitle).thenReturn('利用規約');
     when(() => mockL10n.privacyPolicyTitle).thenReturn('プライバシーポリシー');
+    when(() => mockL10n.homePdfExportTitle).thenReturn('PDF Export');
+    when(() => mockL10n.memoExportReport).thenReturn('Export Report');
+    when(() => mockL10n.salesChartExportReport).thenReturn('Export Report');
+    when(() => mockL10n.pdfExportTitle).thenReturn('Report Export');
   });
 
   ProviderContainer createContainer({
@@ -1266,6 +1272,27 @@ void main() {
       );
       check(widget).isA<ShareDemoScreen>();
     });
+
+    test(
+      'PdfExportRoute.build: queryに応じた initialSource の PdfExportScreen を返すこと',
+      () {
+        final defaultWidget = const PdfExportRoute().build(
+          MockBuildContext(),
+          MockGoRouterState(),
+        );
+        check(defaultWidget)
+            .isA<PdfExportScreen>()
+            .has((w) => w.initialSource, 'initialSource')
+            .equals(ReportSource.memos);
+
+        final salesWidget = const PdfExportRoute(source: 'sales')
+            .build(MockBuildContext(), MockGoRouterState());
+        check(salesWidget)
+            .isA<PdfExportScreen>()
+            .has((w) => w.initialSource, 'initialSource')
+            .equals(ReportSource.sales);
+      },
+    );
 
     test('SignUpRoute.build: FirebaseSignUpScreen を返すこと', () {
       final widget = const SignUpRoute().build(

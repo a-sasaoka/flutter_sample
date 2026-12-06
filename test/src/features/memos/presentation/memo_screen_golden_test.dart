@@ -89,6 +89,7 @@ void main() {
           .thenReturn('リマインダー通知を使うには通知の許可が必要です');
       when(() => mockL10n.memoReminderOpenSettings).thenReturn('設定を開く');
       when(() => mockL10n.memoNotFound).thenReturn('対象のメモが見つかりませんでした');
+      when(() => mockL10n.memoExportReport).thenReturn('レポート出力');
     });
 
     Widget buildMemoForGolden({

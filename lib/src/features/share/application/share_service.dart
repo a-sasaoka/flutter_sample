@@ -55,6 +55,7 @@ class ShareService {
     String? text,
     String? subject,
     Rect? sharePositionOrigin,
+    List<String>? fileNameOverrides,
   }) async {
     final origin =
         sharePositionOrigin ?? ShareConfig.defaultSharePositionOrigin;
@@ -71,6 +72,7 @@ class ShareService {
         text: text,
         subject: subject,
         sharePositionOrigin: origin,
+        fileNameOverrides: fileNameOverrides,
       ),
     );
   }
