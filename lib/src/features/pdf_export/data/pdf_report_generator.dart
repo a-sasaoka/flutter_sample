@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_category.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_model.dart';
 import 'package:flutter_sample/src/features/pdf_export/data/pdf_font_loader.dart';
@@ -134,13 +133,13 @@ class PdfReportGenerator {
                 for (final (index, memo) in memos.indexed)
                   [
                     '${index + 1}',
-                    _sanitizeText(
+                    sanitizeText(
                       memo.title,
                       maxLength: maxMemoTitleLength,
                       maxLines: maxMemoTitleLines,
                     ),
                     labels.categoryLabel(memo.category),
-                    _sanitizeText(
+                    sanitizeText(
                       memo.content,
                       maxLength: maxMemoContentLength,
                       maxLines: maxMemoContentLines,
@@ -481,7 +480,9 @@ class PdfReportGenerator {
     return '¥0';
   }
 
-  String _sanitizeText(
+  /// PDF テーブルセル表示用に文字列の改行数・文字数（サロゲートペア境界維持）を制限する
+  @visibleForTesting
+  static String sanitizeText(
     String text, {
     required int maxLength,
     required int maxLines,
@@ -498,7 +499,11 @@ class PdfReportGenerator {
       truncated = true;
     }
     if (bounded.length > maxLength) {
-      bounded = bounded.substring(0, maxLength);
+      final lastUnit = bounded.codeUnitAt(maxLength - 1);
+      final end = lastUnit >= 0xD800 && lastUnit <= 0xDBFF
+          ? maxLength - 1
+          : maxLength;
+      bounded = bounded.substring(0, end);
       truncated = true;
     }
     return truncated ? '$bounded...' : bounded;

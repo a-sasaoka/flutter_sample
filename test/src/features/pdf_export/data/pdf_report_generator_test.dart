@@ -139,6 +139,58 @@ void main() {
       check(pdfBytes.sublist(0, 5)).deepEquals([0x25, 0x50, 0x44, 0x46, 0x2D]);
     });
 
+    test('sanitizeText がサロゲートペア境界で絵文字を分断せず切り詰めること', () {
+      // 'あ' * 59 + '😀' は UTF-16 長 61（上限 60 の境界に上位サロゲートが位置する）
+      final emojiTitle = '${'あ' * 59}😀';
+      final sanitizedTitle = PdfReportGenerator.sanitizeText(
+        emojiTitle,
+        maxLength: PdfReportGenerator.maxMemoTitleLength,
+        maxLines: PdfReportGenerator.maxMemoTitleLines,
+      );
+      check(sanitizedTitle).equals('${'あ' * 59}...');
+      check(sanitizedTitle.codeUnits.any((u) => u >= 0xD800 && u <= 0xDFFF))
+          .isFalse();
+
+      // サロゲートペアが境界にない通常文字列はそのまま maxLength で切る
+      final plainTitle = 'あ' * 61;
+      check(
+        PdfReportGenerator.sanitizeText(
+          plainTitle,
+          maxLength: PdfReportGenerator.maxMemoTitleLength,
+          maxLines: PdfReportGenerator.maxMemoTitleLines,
+        ),
+      ).equals('${'あ' * 60}...');
+
+      // 本文境界 (249文字 + 絵文字 = 長さ 251) も分断しないこと
+      final emojiContent = '${'あ' * 249}😀';
+      final sanitizedContent = PdfReportGenerator.sanitizeText(
+        emojiContent,
+        maxLength: PdfReportGenerator.maxMemoContentLength,
+        maxLines: PdfReportGenerator.maxMemoContentLines,
+      );
+      check(sanitizedContent).equals('${'あ' * 249}...');
+    });
+
+    test('絵文字境界タイトル・本文を含むメモでも有効な %PDF- を生成すること', () async {
+      final pdfBytes = await generator.generateMemoReport(
+        memos: [
+          MemoModel(
+            id: 'emoji-boundary',
+            userId: 'user-1',
+            title: '${'あ' * 59}😀',
+            content: '${'あ' * 249}😀',
+            createdAt: DateTime.utc(2026, 12, 1, 9),
+            updatedAt: DateTime.utc(2026, 12, 5, 10),
+          ),
+        ],
+        generatedAt: DateTime.utc(2026, 12, 5, 15, 30),
+        labels: memoLabels,
+        isFiltered: false,
+      );
+
+      check(pdfBytes.sublist(0, 5)).deepEquals([0x25, 0x50, 0x44, 0x46, 0x2D]);
+    });
+
     test('メモが0件の場合でも有効な %PDF- バイナリを生成すること', () async {
       final pdfBytes = await generator.generateMemoReport(
         memos: const [],
