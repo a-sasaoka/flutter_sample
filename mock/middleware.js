@@ -135,6 +135,31 @@ const MOCK_PLACES_DATABASE = [
 ];
 
 /**
+ * ページネーション用クエリパラメータ（page / limit）を検証・パースするヘルパー
+ * @param {unknown} rawValue クエリパラメータの生値
+ * @param {number} defaultValue 未指定時のデフォルト値
+ * @param {number} maxValue 許容する最大値
+ * @returns {{ ok: true, value: number } | { ok: false }} 検証結果
+ */
+function parsePositiveIntParam(
+  rawValue,
+  defaultValue,
+  maxValue = Number.MAX_SAFE_INTEGER
+) {
+  if (rawValue === undefined) {
+    return { ok: true, value: defaultValue };
+  }
+  if (typeof rawValue !== 'string' || !/^\d+$/.test(rawValue.trim())) {
+    return { ok: false };
+  }
+  const parsed = Number.parseInt(rawValue.trim(), 10);
+  if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > maxValue) {
+    return { ok: false };
+  }
+  return { ok: true, value: parsed };
+}
+
+/**
  * json-server用の拡張ミドルウェア
  */
 module.exports = (req, res, next) => {
@@ -349,6 +374,43 @@ module.exports = (req, res, next) => {
     return res.status(200).json({ message: 'Account data deleted (mock)' });
   }
 
-  // 9. それ以外は json-server の通常処理を続行
+  // 9. GET /users ページネーションモック（page / limit 指定時はメタデータ付きオブジェクト返却）
+  if (
+    req.method === 'GET' &&
+    req.path === '/users' &&
+    (req.query.page !== undefined || req.query.limit !== undefined)
+  ) {
+    const pageResult = parsePositiveIntParam(req.query.page, 1);
+    const limitResult = parsePositiveIntParam(req.query.limit, 20, 100);
+    if (!pageResult.ok || !limitResult.ok) {
+      return res.status(400).json({
+        error: 'Bad Request: page は1以上の整数、limit は1〜100の整数である必要があります。',
+      });
+    }
+
+    const page = pageResult.value;
+    const limit = limitResult.value;
+    const dbFilePath = path.join(__dirname, 'db.json');
+    const dbData = JSON.parse(fs.readFileSync(dbFilePath, 'utf8'));
+    const rawUsers = Array.isArray(dbData.users) ? dbData.users : [];
+    const sortedUsers = [...rawUsers].sort((a, b) => Number(a.id) - Number(b.id));
+    const totalCount = sortedUsers.length;
+    const offset = (page - 1) * limit;
+    const items = sortedUsers.slice(offset, offset + limit);
+    const hasMore = offset + items.length < totalCount;
+
+    console.log(
+      `📄 [Mock Server] GET /users paginated: page=${page}, limit=${limit}, returned=${items.length}/${totalCount}, hasMore=${hasMore}`
+    );
+    return res.status(200).json({
+      items,
+      page,
+      limit,
+      totalCount,
+      hasMore,
+    });
+  }
+
+  // 10. それ以外は json-server の通常処理を続行
   next();
 };

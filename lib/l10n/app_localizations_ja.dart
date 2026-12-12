@@ -519,6 +519,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get userListFetchError => 'ユーザー一覧の取得に失敗しました。下へスクロールして更新してください。';
 
   @override
+  String get userListLoadingMore => 'さらに読み込み中...';
+
+  @override
+  String get userListNextPageError => '追加の読み込みに失敗しました';
+
+  @override
+  String get userListAllLoaded => 'すべてのデータを表示しました';
+
+  @override
   String get notFoundTitle => 'ページが見つかりません';
 
   @override

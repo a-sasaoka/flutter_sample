@@ -19,8 +19,6 @@ class MockCacheManager extends Mock implements CacheManager;
 
 class MockTalker extends Mock implements Talker;
 
-class MockResponse extends Mock implements Response<List<dynamic>>;
-
 class MockMapResponse extends Mock implements Response<Map<String, dynamic>>;
 
 class MockVoidResponse extends Mock implements Response<void>;
@@ -72,140 +70,255 @@ void main() {
     },
   };
 
-  final dummyJsonList = [dummyJson];
+  final dummyPageJson = <String, dynamic>{
+    'items': [dummyJson],
+    'page': 1,
+    'limit': 20,
+    'totalCount': 45,
+    'hasMore': true,
+  };
   final dummyTimestamp = DateTime(2026, 5, 17, 9);
 
   group('UserRepository - fetchUsers', () {
-    test('キャッシュが存在する場合、APIは呼ばれずにキャッシュからデータが返されること', () async {
-      // Arrange (準備)
-      // キャッシュマネージャーがデータ（JSONリスト）とタイムスタンプを1回で返すように設定
+    test('1ページ目: キャッシュが存在する場合、APIは呼ばれずにキャッシュからデータが返されること', () async {
+      // Arrange
       when(() => mockCache.getWithTimestamp('users'))
-          .thenAnswer((_) async => (dummyJsonList, dummyTimestamp));
+          .thenAnswer((_) async => (dummyPageJson, dummyTimestamp));
 
-      // Act (実行)
-      final (users, fetchedAt) = await repository.fetchUsers();
+      // Act
+      final (userPage, fetchedAt) = await repository.fetchUsers();
 
-      // Assert (検証)
-      check(users.length).equals(1);
-      check(users.first.name).equals('Test User 1');
+      // Assert
+      check(userPage.items.length).equals(1);
+      check(userPage.items.first.name).equals('Test User 1');
+      check(userPage.page).equals(1);
+      check(userPage.limit).equals(20);
+      check(userPage.totalCount).equals(45);
+      check(userPage.hasMore).equals(true);
       check(fetchedAt).equals(dummyTimestamp);
 
-      // API通信とキャッシュ保存が「絶対に呼ばれていないこと」を確認
-      verifyNever(() => mockApi.get<List<dynamic>>(any()));
+      verifyNever(
+        () => mockApi.get<Map<String, dynamic>>(
+          any(),
+          queryParameters: any(named: 'queryParameters'),
+        ),
+      );
       verifyNever(() => mockCache.save(any<String>(), any<dynamic>()));
     });
 
-    test('キャッシュデータは存在するが、タイムスタンプが null の場合、現在時刻が返されること', () async {
-      // Arrange (準備)
-      // データはあるがタイムスタンプが null という状況をモックで再現
+    test('1ページ目: キャッシュのタイムスタンプが null の場合、現在時刻が返されること', () async {
+      // Arrange
       when(() => mockCache.getWithTimestamp('users'))
-          .thenAnswer((_) async => (dummyJsonList, null));
+          .thenAnswer((_) async => (dummyPageJson, null));
 
-      // Act (実行)
-      final (users, fetchedAt) = await repository.fetchUsers();
+      // Act
+      final (userPage, fetchedAt) = await repository.fetchUsers();
 
-      // Assert (検証)
-      check(users.length).equals(1);
-      // clock() で設定している 10:00 が返ることを確認
+      // Assert
+      check(userPage.items.length).equals(1);
       check(fetchedAt).equals(DateTime(2026, 5, 17, 10));
     });
 
-    test('キャッシュが存在しない場合、APIからデータを取得してキャッシュに保存されること', () async {
-      // Arrange (準備)
-      // 1. キャッシュマネージャーは (null, null) を返す
+    test('1ページ目: 旧配列形式など互換性のないキャッシュがある場合はクリアしてAPIから取得すること', () async {
+      // Arrange
       when(() => mockCache.getWithTimestamp('users'))
-          .thenAnswer((_) async => (null, null));
+          .thenAnswer((_) async => (<dynamic>[dummyJson], dummyTimestamp));
+      when(() => mockCache.clear('users')).thenAnswer((_) async {});
 
-      // 2. APIクライアントは、ダミーデータが入ったレスポンスを返す
-      final mockResponse = MockResponse();
-      // レスポンスの `.data` が呼ばれたら、ダミーデータを返すように設定
-      when(() => mockResponse.data).thenReturn(dummyJsonList);
-
-      // api.get() が呼ばれたら、このモックレスポンスを返す
-      when(() => mockApi.get<List<dynamic>>('/users'))
-          .thenAnswer((_) async => mockResponse);
-
-      // 3. キャッシュの保存処理（voidなので空のFutureを返す）
-      when(() => mockCache.save('users', dummyJsonList))
+      final mockResponse = MockMapResponse();
+      when(() => mockResponse.data).thenReturn(dummyPageJson);
+      when(
+        () => mockApi.get<Map<String, dynamic>>(
+          '/users',
+          queryParameters: {'page': 1, 'limit': 20},
+        ),
+      ).thenAnswer((_) async => mockResponse);
+      when(() => mockCache.save('users', dummyPageJson))
           .thenAnswer((_) async {});
 
-      // Act (実行)
-      final (users, fetchedAt) = await repository.fetchUsers();
+      // Act
+      final (userPage, fetchedAt) = await repository.fetchUsers();
 
-      // Assert (検証)
-      check(users.length).equals(1);
-      check(users.first.name).equals('Test User 1');
+      // Assert
+      check(userPage.items.length).equals(1);
       check(fetchedAt).equals(DateTime(2026, 5, 17, 10));
-
-      // API通信が1回呼ばれ、取得したデータがキャッシュに1回保存されていることを確認
-      verify(() => mockApi.get<List<dynamic>>('/users')).called(1);
-      verify(() => mockCache.save('users', dummyJsonList)).called(1);
+      verify(() => mockCache.clear('users')).called(1);
+      verify(
+        () => mockApi.get<Map<String, dynamic>>(
+          '/users',
+          queryParameters: {'page': 1, 'limit': 20},
+        ),
+      ).called(1);
+      verify(() => mockCache.save('users', dummyPageJson)).called(1);
     });
 
-    test('APIからのレスポンスデータが null の場合、空のリストが返され、キャッシュは保存されないこと', () async {
-      // Arrange (準備)
-      // キャッシュが存在しないように設定
+    test('1ページ目: キャッシュが存在しない場合、APIから取得してキャッシュに保存されること', () async {
+      // Arrange
       when(() => mockCache.getWithTimestamp('users'))
           .thenAnswer((_) async => (null, null));
 
-      // APIクライアントは、data が null のレスポンスを返す
-      final mockResponse = MockResponse();
+      final mockResponse = MockMapResponse();
+      when(() => mockResponse.data).thenReturn(dummyPageJson);
+      when(
+        () => mockApi.get<Map<String, dynamic>>(
+          '/users',
+          queryParameters: {'page': 1, 'limit': 20},
+        ),
+      ).thenAnswer((_) async => mockResponse);
+      when(() => mockCache.save('users', dummyPageJson))
+          .thenAnswer((_) async {});
+
+      // Act
+      final (userPage, fetchedAt) = await repository.fetchUsers();
+
+      // Assert
+      check(userPage.items.length).equals(1);
+      check(userPage.items.first.name).equals('Test User 1');
+      check(userPage.hasMore).equals(true);
+      check(fetchedAt).equals(DateTime(2026, 5, 17, 10));
+
+      verify(
+        () => mockApi.get<Map<String, dynamic>>(
+          '/users',
+          queryParameters: {'page': 1, 'limit': 20},
+        ),
+      ).called(1);
+      verify(() => mockCache.save('users', dummyPageJson)).called(1);
+    });
+
+    test('2ページ目以降: キャッシュの参照も保存も行わず、指定page/limitでAPIを取得すること', () async {
+      // Arrange
+      final page2Json = <String, dynamic>{
+        'items': [
+          {...dummyJson, 'id': 21, 'name': 'Test User 21'},
+        ],
+        'page': 2,
+        'limit': 10,
+        'totalCount': 21,
+        'hasMore': false,
+      };
+      final mockResponse = MockMapResponse();
+      when(() => mockResponse.data).thenReturn(page2Json);
+      when(
+        () => mockApi.get<Map<String, dynamic>>(
+          '/users',
+          queryParameters: {'page': 2, 'limit': 10},
+        ),
+      ).thenAnswer((_) async => mockResponse);
+
+      // Act
+      final (userPage, fetchedAt) = await repository.fetchUsers(
+        page: 2,
+        limit: 10,
+      );
+
+      // Assert
+      check(userPage.page).equals(2);
+      check(userPage.limit).equals(10);
+      check(userPage.hasMore).equals(false);
+      check(userPage.items.first.id).equals(21);
+      check(fetchedAt).equals(DateTime(2026, 5, 17, 10));
+
+      verifyNever(() => mockCache.getWithTimestamp(any<String>()));
+      verifyNever(() => mockCache.save(any<String>(), any<dynamic>()));
+      verify(
+        () => mockApi.get<Map<String, dynamic>>(
+          '/users',
+          queryParameters: {'page': 2, 'limit': 10},
+        ),
+      ).called(1);
+    });
+
+    test('APIからのレスポンスデータが null の場合、空のUserPageが返され、キャッシュは保存されないこと', () async {
+      // Arrange
+      when(() => mockCache.getWithTimestamp('users'))
+          .thenAnswer((_) async => (null, null));
+
+      final mockResponse = MockMapResponse();
       when(() => mockResponse.data).thenReturn(null);
-      when(() => mockApi.get<List<dynamic>>('/users'))
-          .thenAnswer((_) async => mockResponse);
+      when(
+        () => mockApi.get<Map<String, dynamic>>(
+          '/users',
+          queryParameters: {'page': 1, 'limit': 20},
+        ),
+      ).thenAnswer((_) async => mockResponse);
 
-      // Act (実行)
-      final (users, _) = await repository.fetchUsers();
+      // Act
+      final (userPage, _) = await repository.fetchUsers();
 
-      // Assert (検証)
-      check(users).isEmpty();
+      // Assert
+      check(userPage.items).isEmpty();
+      check(userPage.page).equals(1);
+      check(userPage.limit).equals(20);
+      check(userPage.totalCount).equals(0);
+      check(userPage.hasMore).equals(false);
 
-      verify(() => mockApi.get<List<dynamic>>('/users')).called(1);
+      verify(
+        () => mockApi.get<Map<String, dynamic>>(
+          '/users',
+          queryParameters: {'page': 1, 'limit': 20},
+        ),
+      ).called(1);
       verifyNever(() => mockCache.save(any<String>(), any<dynamic>()));
     });
 
     test('forceRefresh が true の場合、キャッシュを無視してAPIからデータを再取得し、保存すること', () async {
-      // Arrange (準備)
-      // APIクライアントは正常にレスポンスを返すように設定
-      final mockResponse = MockResponse();
-      when(() => mockResponse.data).thenReturn(dummyJsonList);
-      when(() => mockApi.get<List<dynamic>>('/users'))
-          .thenAnswer((_) async => mockResponse);
-
-      when(() => mockCache.save('users', dummyJsonList))
+      // Arrange
+      final mockResponse = MockMapResponse();
+      when(() => mockResponse.data).thenReturn(dummyPageJson);
+      when(
+        () => mockApi.get<Map<String, dynamic>>(
+          '/users',
+          queryParameters: {'page': 1, 'limit': 20},
+        ),
+      ).thenAnswer((_) async => mockResponse);
+      when(() => mockCache.save('users', dummyPageJson))
           .thenAnswer((_) async {});
 
-      // Act (実行)
-      // 引数に forceRefresh: true を渡す
-      final (users, fetchedAt) = await repository.fetchUsers(
+      // Act
+      final (userPage, fetchedAt) = await repository.fetchUsers(
         forceRefresh: true,
       );
 
-      // Assert (検証)
-      check(users.length).equals(1);
-      check(users.first.name).equals('Test User 1');
+      // Assert
+      check(userPage.items.length).equals(1);
+      check(userPage.items.first.name).equals('Test User 1');
       check(fetchedAt).equals(DateTime(2026, 5, 17, 10));
 
       verifyNever(() => mockCache.getWithTimestamp(any<String>()));
+      verify(
+        () => mockApi.get<Map<String, dynamic>>(
+          '/users',
+          queryParameters: {'page': 1, 'limit': 20},
+        ),
+      ).called(1);
+      verify(() => mockCache.save('users', dummyPageJson)).called(1);
+    });
 
-      // API通信が1回呼ばれ、取得したデータがキャッシュに1回保存されていることを確認
-      verify(() => mockApi.get<List<dynamic>>('/users')).called(1);
-      verify(() => mockCache.save('users', dummyJsonList)).called(1);
+    test('page または limit が1未満の場合、RangeError をスローすること', () async {
+      await check(repository.fetchUsers(page: 0)).throws<RangeError>();
+      await check(repository.fetchUsers(limit: 0)).throws<RangeError>();
+      verifyNever(
+        () => mockApi.get<Map<String, dynamic>>(
+          any(),
+          queryParameters: any(named: 'queryParameters'),
+        ),
+      );
     });
 
     test('API通信でエラーが発生した場合、例外がそのまま投げられ、キャッシュは保存されないこと', () async {
-      // Arrange (準備)
+      // Arrange
       final exception = Exception('API Error');
-
-      // キャッシュは空
       when(() => mockCache.getWithTimestamp('users'))
           .thenAnswer((_) async => (null, null));
+      when(
+        () => mockApi.get<Map<String, dynamic>>(
+          '/users',
+          queryParameters: {'page': 1, 'limit': 20},
+        ),
+      ).thenThrow(exception);
 
-      // APIが例外を投げる
-      when(() => mockApi.get<List<dynamic>>('/users')).thenThrow(exception);
-
-      // Act & Assert (実行と検証)
-      // エラーがリポジトリで握りつぶされず、そのまま上位（Notifier）に伝播することを確認
+      // Act & Assert
       try {
         await repository.fetchUsers();
         fail('Exception not thrown');
@@ -213,17 +326,52 @@ void main() {
         check(e).equals(exception);
       }
 
-      // エラーが起きたので、キャッシュ保存は絶対に呼ばれていないことを確認
       verifyNever(() => mockCache.save(any<String>(), any<dynamic>()));
     });
 
-    test('キャッシュ内のデータが不正な場合、AppException.dataParse をスローしログを出力すること', () async {
+    test(
+      'キャッシュ内のページメタデータが不正な場合、AppException.dataParse をスローしログを出力すること',
+      () async {
+        // Arrange
+        when(() => mockCache.getWithTimestamp('users')).thenAnswer(
+          (_) async => (
+            <String, dynamic>{
+              'items': [dummyJson],
+              'page': 'invalid',
+              'limit': 20,
+              'totalCount': 1,
+              'hasMore': false,
+            },
+            dummyTimestamp,
+          ),
+        );
+
+        // Act & Assert
+        await check(repository.fetchUsers()).throws<DataParseException>();
+        verify(
+          () => mockTalker.handle(
+            const AppException.dataParse(),
+            any<StackTrace>(),
+            'Failed to parse cached user data: '
+            'Response pagination metadata is invalid.',
+          ),
+        ).called(1);
+      },
+    );
+
+    test('キャッシュ内のユーザー要素が不正な場合、AppException.dataParse をスローしログを出力すること', () async {
       // Arrange
       when(() => mockCache.getWithTimestamp('users')).thenAnswer(
         (_) async => (
-          [
-            {'id': 'invalid-id'},
-          ],
+          <String, dynamic>{
+            'items': [
+              {'id': 'invalid-id'},
+            ],
+            'page': 1,
+            'limit': 20,
+            'totalCount': 1,
+            'hasMore': false,
+          },
           dummyTimestamp,
         ),
       );
@@ -249,22 +397,57 @@ void main() {
       );
 
       when(() => mockCache.getWithTimestamp('users'))
-          .thenAnswer((_) async => (dummyJsonList, dummyTimestamp));
+          .thenAnswer((_) async => (dummyPageJson, dummyTimestamp));
 
-      final (users, _) = await repoWithImage.fetchUsers();
+      final (userPage, _) = await repoWithImage.fetchUsers();
 
-      check(users.first.avatarUrl)
+      check(userPage.items.first.avatarUrl)
           .equals('https://picsum.photos/seed/1/150/150');
     });
 
     test('imageBaseUrl が空文字の場合、avatarUrl は null のままであること', () async {
       when(() => mockCache.getWithTimestamp('users'))
-          .thenAnswer((_) async => (dummyJsonList, dummyTimestamp));
+          .thenAnswer((_) async => (dummyPageJson, dummyTimestamp));
 
-      final (users, _) = await repository.fetchUsers();
+      final (userPage, _) = await repository.fetchUsers();
 
-      check(users.first.avatarUrl).isNull();
+      check(userPage.items.first.avatarUrl).isNull();
     });
+
+    test(
+      'APIレスポンスのページメタデータが不正な場合、AppException.dataParse をスローしログを出力すること',
+      () async {
+        // Arrange
+        when(() => mockCache.getWithTimestamp('users'))
+            .thenAnswer((_) async => (null, null));
+
+        final mockResponse = MockMapResponse();
+        when(() => mockResponse.data).thenReturn(<String, dynamic>{
+          'items': 'not-a-list',
+          'page': 1,
+          'limit': 20,
+          'totalCount': 1,
+          'hasMore': false,
+        });
+        when(
+          () => mockApi.get<Map<String, dynamic>>(
+            '/users',
+            queryParameters: {'page': 1, 'limit': 20},
+          ),
+        ).thenAnswer((_) async => mockResponse);
+
+        // Act & Assert
+        await check(repository.fetchUsers()).throws<DataParseException>();
+        verify(
+          () => mockTalker.handle(
+            const AppException.dataParse(),
+            any<StackTrace>(),
+            'Failed to parse API user data: '
+            'Response pagination metadata is invalid.',
+          ),
+        ).called(1);
+      },
+    );
 
     test(
       'APIレスポンスのリスト内に不正データが含まれる場合、AppException.dataParse をスローしログを出力すること',
@@ -273,12 +456,22 @@ void main() {
         when(() => mockCache.getWithTimestamp('users'))
             .thenAnswer((_) async => (null, null));
 
-        final mockResponse = MockResponse();
-        when(() => mockResponse.data).thenReturn([
-          {'id': 'invalid-id'},
-        ]);
-        when(() => mockApi.get<List<dynamic>>('/users'))
-            .thenAnswer((_) async => mockResponse);
+        final mockResponse = MockMapResponse();
+        when(() => mockResponse.data).thenReturn(<String, dynamic>{
+          'items': [
+            {'id': 'invalid-id'},
+          ],
+          'page': 1,
+          'limit': 20,
+          'totalCount': 1,
+          'hasMore': false,
+        });
+        when(
+          () => mockApi.get<Map<String, dynamic>>(
+            '/users',
+            queryParameters: {'page': 1, 'limit': 20},
+          ),
+        ).thenAnswer((_) async => mockResponse);
 
         // Act & Assert
         await check(repository.fetchUsers()).throws<DataParseException>();
@@ -305,7 +498,6 @@ void main() {
         ),
       ).thenAnswer((_) async => mockResponse);
 
-      // 💡 キャッシュクリアをスタブ化
       when(() => mockCache.clear(any())).thenAnswer((_) async {});
 
       // Act
@@ -330,7 +522,6 @@ void main() {
           ),
         ),
       ).called(1);
-      // キャッシュがクリアされたことを確認
       verify(() => mockCache.clear('users')).called(1);
     });
 
@@ -346,7 +537,6 @@ void main() {
         ),
       ).thenAnswer((_) async => mockResponse);
 
-      // 💡 キャッシュクリアをスタブ化
       when(() => mockCache.clear(any())).thenAnswer((_) async {});
 
       // Act
@@ -361,7 +551,6 @@ void main() {
           data: {'name': 'Updated Name'},
         ),
       ).called(1);
-      // キャッシュがクリアされたことを確認
       verify(() => mockCache.clear('users')).called(1);
     });
 
@@ -371,7 +560,6 @@ void main() {
       when(() => mockApi.delete<void>('/users/1'))
           .thenAnswer((_) async => mockResponse);
 
-      // 💡 キャッシュクリアをスタブ化
       when(() => mockCache.clear(any())).thenAnswer((_) async {});
 
       // Act
@@ -379,7 +567,6 @@ void main() {
 
       // Assert
       verify(() => mockApi.delete<void>('/users/1')).called(1);
-      // キャッシュがクリアされたことを確認
       verify(() => mockCache.clear('users')).called(1);
     });
 
@@ -455,11 +642,10 @@ void main() {
   group('userRepositoryProvider', () {
     test('依存関係（APIクライアントとキャッシュマネージャー）が正しく注入された '
         'UserRepository のインスタンスを提供すること', () {
-      // 1. Arrange (準備)
+      // 1. Arrange
       final mockApi = MockApiClient();
       final mockCache = MockCacheManager();
 
-      // 依存する根元のプロバイダーをモックにすり替えたコンテナを作成
       final container = ProviderContainer(
         overrides: [
           apiClientProvider.overrideWithValue(mockApi),
@@ -470,13 +656,11 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      // 2. Act (実行)
-      // テスト対象のプロバイダーを読み込む
+      // 2. Act
       final repository = container.read(userRepositoryProvider);
 
-      // 3. Assert (検証)
+      // 3. Assert
       check(repository).isA<UserRepository>();
-
       check(repository.api).equals(mockApi);
       check(repository.cache).equals(mockCache);
     });

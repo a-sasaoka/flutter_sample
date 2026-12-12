@@ -200,6 +200,13 @@ Flutter DevTools の **「Performance」タブにある「Rebuild stats」**（T
 
 ---
 
+## 5. 📜 リストの段階的読み込み（無限スクロール / ページネーション）
+
+大量の一覧データを初期表示時に全件取得すると、通信時間とメモリ使用量が増大し、画面描画の遅延につながります。
+ユーザー一覧機能（[user_repository.dart](../lib/src/features/user/data/user_repository.dart) / [user_notifier.dart](../lib/src/features/user/application/user_notifier.dart) / [user_list_screen.dart](../lib/src/features/user/presentation/user_list_screen.dart)）では、20件単位のページネーションと1ページ目限定TTLキャッシュ、二重リクエスト防止・世代管理（`_requestGeneration`）、検索中の自動追加取得停止、および末尾エラー復旧UIを組み合わせることで、初回表示の高速化と通信負荷の最適化を両立しています。
+
+---
+
 ## 🔗 関連ドキュメント
 
 - [APIキャッシュと永続化の設計](./cache.md)

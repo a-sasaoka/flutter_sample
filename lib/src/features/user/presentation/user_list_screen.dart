@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_sample/src/core/ui/error_handler.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
@@ -9,6 +11,7 @@ import 'package:flutter_sample/src/core/widgets/highlighted_text.dart';
 import 'package:flutter_sample/src/features/user/application/user_notifier.dart';
 import 'package:flutter_sample/src/features/user/application/user_search_query.dart';
 import 'package:flutter_sample/src/features/user/domain/user_model.dart';
+import 'package:flutter_sample/src/features/user/domain/user_pagination_state.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,10 +37,15 @@ class UserListScreen extends HookConsumerWidget {
     final usersAsync = ref.watch(userProvider);
     final filteredUsersAsync = ref.watch(filteredUsersProvider);
     final searchQuery = ref.watch(userSearchQueryProvider);
+    final isSearching = searchQuery.trim().isNotEmpty;
     final isRetrying = useState(false);
 
     // リフレッシュ処理の共通化
     Future<void> onRefresh() => ref.read(userProvider.notifier).refresh();
+    Future<void> onLoadNextPage() =>
+        ref.read(userProvider.notifier).fetchNextPage();
+    Future<void> onRetryNextPage() =>
+        ref.read(userProvider.notifier).fetchNextPage(isRetry: true);
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -48,7 +56,8 @@ class UserListScreen extends HookConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l10n.userListTitle),
-              if (usersAsync.value case (_, final DateTime lastFetchedAt))
+              if (usersAsync.value?.lastFetchedAt
+                  case final DateTime lastFetchedAt)
                 Text(
                   l10n.userListLastFetched(lastFetchedAt.toFormattedString()),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -65,24 +74,18 @@ class UserListScreen extends HookConsumerWidget {
             Expanded(
               child: switch (filteredUsersAsync) {
                 // 💡 データがある場合 (エラーやローディング中でも、データがあれば表示)
-                AsyncValue(value: (final value, _)?) when value.isNotEmpty =>
-                  RefreshIndicator(
+                AsyncValue(value: final pagination?)
+                    when pagination.items.isNotEmpty =>
+                  _UserListContent(
+                    pagination: pagination,
+                    isSearching: isSearching,
                     onRefresh: onRefresh,
-                    child: ListView.builder(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 16,
-                      ),
-                      itemCount: value.length,
-                      itemBuilder: (context, index) {
-                        final user = value[index];
-                        return _UserCard(key: ValueKey(user.id), user: user);
-                      },
-                    ),
+                    onLoadNextPage: onLoadNextPage,
+                    onRetryNextPage: onRetryNextPage,
                   ),
                 // 💡 データが空の場合
-                AsyncValue(value: (final value, _)?) when value.isEmpty =>
+                AsyncValue(value: final pagination?)
+                    when pagination.items.isEmpty =>
                   RefreshIndicator(
                     onRefresh: onRefresh,
                     child: ListView(
@@ -91,7 +94,7 @@ class UserListScreen extends HookConsumerWidget {
                         SizedBox(
                           height: MediaQuery.sizeOf(context).height * 0.15,
                         ),
-                        if (searchQuery.trim().isNotEmpty)
+                        if (isSearching)
                           EmptyStateWidget(
                             title: l10n.userSearchEmpty,
                             actionLabel: l10n.userClearFilter,
@@ -173,6 +176,157 @@ class UserListScreen extends HookConsumerWidget {
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _UserListContent extends StatelessWidget {
+  const new({
+    required this.pagination,
+    required this.isSearching,
+    required this.onRefresh,
+    required this.onLoadNextPage,
+    required this.onRetryNextPage,
+  });
+
+  final UserPaginationState pagination;
+  final bool isSearching;
+  final Future<void> Function() onRefresh;
+  final Future<void> Function() onLoadNextPage;
+  final Future<void> Function() onRetryNextPage;
+
+  /// リスト下端からこの距離（px）以内に到達したら次ページ読み込みを発火する
+  static const _loadMoreThresholdPx = 200.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final users = pagination.items;
+    final showFooter =
+        !isSearching &&
+        (pagination.isLoadingNextPage ||
+            pagination.nextPageError != null ||
+            !pagination.hasMore);
+
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (!isSearching &&
+            notification.depth == 0 &&
+            notification.metrics.axis == Axis.vertical &&
+            notification.metrics.maxScrollExtent > 0 &&
+            notification.metrics.extentAfter <= _loadMoreThresholdPx &&
+            (notification is ScrollUpdateNotification ||
+                notification is OverscrollNotification ||
+                notification is ScrollEndNotification)) {
+          unawaited(onLoadNextPage());
+        }
+        return false;
+      },
+      child: RefreshIndicator(
+        onRefresh: onRefresh,
+        child: ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          itemCount: users.length + (showFooter ? 1 : 0),
+          itemBuilder: (context, index) {
+            if (index >= users.length) {
+              return _PaginationFooter(
+                isLoadingNextPage: pagination.isLoadingNextPage,
+                hasError: pagination.nextPageError != null,
+                onRetry: () => unawaited(onRetryNextPage()),
+              );
+            }
+            final user = users[index];
+            return _UserCard(key: ValueKey(user.id), user: user);
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _PaginationFooter extends StatelessWidget {
+  const new({
+    required this.isLoadingNextPage,
+    required this.hasError,
+    required this.onRetry,
+  });
+
+  final bool isLoadingNextPage;
+  final bool hasError;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    if (isLoadingNextPage) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              l10n.userListLoadingMore,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (hasError) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.error_outline, size: 18, color: colorScheme.error),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    l10n.userListNextPageError,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.error,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: Text(l10n.retry),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      child: Center(
+        child: Text(
+          l10n.userListAllLoaded,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
     );

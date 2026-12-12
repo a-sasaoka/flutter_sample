@@ -1082,6 +1082,24 @@ abstract class AppLocalizations {
   /// **'Failed to fetch users. Please pull down to refresh.'**
   String get userListFetchError;
 
+  /// No description provided for @userListLoadingMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading more users...'**
+  String get userListLoadingMore;
+
+  /// No description provided for @userListNextPageError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load more users.'**
+  String get userListNextPageError;
+
+  /// No description provided for @userListAllLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'All users loaded'**
+  String get userListAllLoaded;
+
   /// No description provided for @notFoundTitle.
   ///
   /// In en, this message translates to:

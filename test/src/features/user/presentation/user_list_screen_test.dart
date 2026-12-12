@@ -5,22 +5,30 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/core/widgets/empty_state_widget.dart';
 import 'package:flutter_sample/src/features/user/data/user_repository.dart';
 import 'package:flutter_sample/src/features/user/domain/user_model.dart';
+import 'package:flutter_sample/src/features/user/domain/user_page.dart';
 import 'package:flutter_sample/src/features/user/presentation/user_list_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:talker_flutter/talker_flutter.dart';
 
 import '../../../core/widgets/widgets_test_helper.dart';
 
-// --- モック定義 ---
+class _MockTalker extends Mock implements Talker;
 
 void main() {
+  setUpAll(() {
+    registerFallbackValue(StackTrace.current);
+  });
+
   late MockAppLocalizations mockL10n;
   late MockUserRepository mockRepository;
+  late _MockTalker mockTalker;
   final dummyTimestamp = DateTime(2026, 5, 17, 10, 30);
 
   setUp(() {
@@ -31,6 +39,11 @@ void main() {
     when(() => mockL10n.userListEmpty).thenReturn('No users found.');
     when(() => mockL10n.errorUnknown).thenReturn('Error Occurred');
     when(() => mockL10n.userListFetchError).thenReturn('Pull to refresh');
+    when(() => mockL10n.userListLoadingMore)
+        .thenReturn('Loading more users...');
+    when(() => mockL10n.userListNextPageError)
+        .thenReturn('Failed to load more users.');
+    when(() => mockL10n.userListAllLoaded).thenReturn('All users loaded');
     when(() => mockL10n.retry).thenReturn('Retry');
     when(() => mockL10n.close).thenReturn('Close');
     when(() => mockL10n.userSearchHint).thenReturn('Search users...');
@@ -38,6 +51,11 @@ void main() {
     when(() => mockL10n.userClearFilter).thenReturn('Clear filter');
 
     mockRepository = MockUserRepository();
+    mockTalker = _MockTalker();
+    when(
+      () =>
+          mockTalker.handle(any<Object>(), any<StackTrace?>(), any<dynamic>()),
+    ).thenReturn(null);
   });
 
   UserModel createDummyUser(int id) {
@@ -57,6 +75,22 @@ void main() {
     });
   }
 
+  UserPage createDummyPage({
+    required List<UserModel> items,
+    int page = 1,
+    int limit = 20,
+    int? totalCount,
+    bool hasMore = false,
+  }) {
+    return UserPage(
+      items: items,
+      page: page,
+      limit: limit,
+      totalCount: totalCount ?? items.length,
+      hasMore: hasMore,
+    );
+  }
+
   Future<void> pumpUserListScreen(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 1.0;
@@ -64,7 +98,10 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [userRepositoryProvider.overrideWithValue(mockRepository)],
+        overrides: [
+          userRepositoryProvider.overrideWithValue(mockRepository),
+          loggerProvider.overrideWithValue(mockTalker),
+        ],
         child: MaterialApp(
           localizationsDelegates: [
             MockLocalizationsDelegate(mockL10n),
@@ -86,8 +123,9 @@ void main() {
       check(screen.key).isA<ValueKey<String>>();
       check(screen).isA<UserListScreen>();
     });
+
     testWidgets('【状態系】Loading状態の時にインジケータが表示されること', (tester) async {
-      final completer = Completer<(List<UserModel>, DateTime)>();
+      final completer = Completer<(UserPage, DateTime)>();
       when(() => mockRepository.fetchUsers())
           .thenAnswer((_) => completer.future);
 
@@ -99,8 +137,9 @@ void main() {
 
     testWidgets('【正常系】Data状態でユーザー一覧が正しく表示され、カードをタップできること', (tester) async {
       final dummyUsers = [createDummyUser(1), createDummyUser(2)];
-      when(() => mockRepository.fetchUsers())
-          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      when(() => mockRepository.fetchUsers()).thenAnswer(
+        (_) async => (createDummyPage(items: dummyUsers), dummyTimestamp),
+      );
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
@@ -110,6 +149,7 @@ void main() {
       check(find.text('Test User 1')).findsOne();
       check(find.text('test1@example.com')).findsOne();
       check(find.text('Test User 2')).findsOne();
+      check(find.text('All users loaded')).findsOne();
       check(find.byType(Card)).findsExactly(2);
 
       await tester.tap(find.text('Test User 1'));
@@ -117,44 +157,42 @@ void main() {
     });
 
     testWidgets('【UIテスト】大量リストのスクロールと画面外のカードタップ検証', (tester) async {
-      // 1. ダミーデータを100件用意
+      // 1. ダミーデータを100件用意（全件取得済み）
       final dummyUsers = List.generate(100, createDummyUser);
-      when(() => mockRepository.fetchUsers())
-          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      when(() => mockRepository.fetchUsers()).thenAnswer(
+        (_) async => (createDummyPage(items: dummyUsers), dummyTimestamp),
+      );
 
       // 2. 画面を描画
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
 
-      // 画面内の1番目、2番目のカードが表示されていることを確認
       check(find.text('Test User 0')).findsOne();
       check(find.text('Test User 1')).findsOne();
 
-      // 💡 画面外にある「Test User 50」を探して、見つかるまで自動スクロール！
+      // 画面外にある「Test User 50」を探して自動スクロール
       final targetCard = find.text('Test User 50');
       await tester.dragUntilVisible(
-        targetCard, // 探したいWidget
-        find.byType(ListView), // スクロール対象のリスト
-        const Offset(0, -300), // 上方向へドラッグする移動量
+        targetCard,
+        find.byType(ListView),
+        const Offset(0, -300),
       );
       await tester.pumpAndSettle();
 
-      // 3. スクロール後に画面内に現れたことを確認
       check(targetCard).findsOne();
 
-      // 💡 カードが画面表示範囲（可視領域 0〜1920）内にあることを検証
       final cardRect = tester.getRect(targetCard);
       check(cardRect.top).isGreaterOrEqual(0);
       check(cardRect.bottom).isLessOrEqual(1920);
 
-      // 4. そのカードをタップできることを確認
       await tester.tap(targetCard);
       await tester.pumpAndSettle();
     });
 
     testWidgets('【正常系】データが空の場合、専用の表示がされること', (tester) async {
-      when(() => mockRepository.fetchUsers())
-          .thenAnswer((_) async => (<UserModel>[], dummyTimestamp));
+      when(() => mockRepository.fetchUsers()).thenAnswer(
+        (_) async => (createDummyPage(items: const []), dummyTimestamp),
+      );
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
@@ -163,18 +201,45 @@ void main() {
       check(find.byType(EmptyStateWidget)).findsOne();
     });
 
-    testWidgets('【正常系】引っ張って更新（Pull-to-Refresh）でデータが再取得されること', (tester) async {
-      final dummyUsers = [createDummyUser(1)];
+    testWidgets('【正常系】引っ張って更新（Pull-to-Refresh）で1ページ目からデータが再取得されること', (
+      tester,
+    ) async {
+      final page1Users = List.generate(20, (i) => createDummyUser(i + 1));
+      final page2Users = [createDummyUser(21)];
+      final refreshedUsers = [createDummyUser(101)];
 
-      when(() => mockRepository.fetchUsers())
-          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
-      when(() => mockRepository.fetchUsers(forceRefresh: true))
-          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      when(() => mockRepository.fetchUsers()).thenAnswer(
+        (_) async => (
+          createDummyPage(items: page1Users, hasMore: true, totalCount: 21),
+          dummyTimestamp,
+        ),
+      );
+      when(() => mockRepository.fetchUsers(page: 2)).thenAnswer(
+        (_) async => (
+          createDummyPage(items: page2Users, page: 2, totalCount: 21),
+          dummyTimestamp,
+        ),
+      );
+      when(() => mockRepository.fetchUsers(forceRefresh: true)).thenAnswer(
+        (_) async => (createDummyPage(items: refreshedUsers), dummyTimestamp),
+      );
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
 
-      verify(() => mockRepository.fetchUsers()).called(1);
+      // 下端までスクロールして2ページ目を追加取得
+      await tester.dragUntilVisible(
+        find.text('Test User 20'),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      check(find.text('Test User 21')).findsOne();
+
+      // 先頭まで確実に戻してから Pull-to-Refresh を実行
+      await tester.fling(find.byType(ListView), const Offset(0, 3000), 2000);
+      await tester.pumpAndSettle();
+
       clearInteractions(mockRepository);
 
       await tester.drag(find.byType(ListView), const Offset(0, 500));
@@ -183,6 +248,8 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => mockRepository.fetchUsers(forceRefresh: true)).called(1);
+      check(find.text('Test User 101')).findsOne();
+      check(find.text('Test User 21')).findsNothing();
     });
 
     testWidgets('【異常系】Error状態でエラー文とSnackBarが表示され、再試行ボタンが動作すること', (
@@ -192,8 +259,9 @@ void main() {
       when(() => mockRepository.fetchUsers())
           .thenAnswer((_) async => throw exception);
 
-      when(() => mockRepository.fetchUsers(forceRefresh: true))
-          .thenAnswer((_) async => (<UserModel>[], dummyTimestamp));
+      when(() => mockRepository.fetchUsers(forceRefresh: true)).thenAnswer(
+        (_) async => (createDummyPage(items: const []), dummyTimestamp),
+      );
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
@@ -201,7 +269,6 @@ void main() {
       check(find.text('Error Occurred')).findsExactly(2);
       check(find.text('Pull to refresh')).findsOne();
 
-      // リトライ実行前に SnackBar を消去して干渉を防ぐ
       ScaffoldMessenger.of(tester.element(find.byType(UserListScreen)))
           .removeCurrentSnackBar();
       await tester.pump();
@@ -212,7 +279,6 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => mockRepository.fetchUsers(forceRefresh: true)).called(1);
-      // リトライ成功後は body のエラー表示が消え、空表示になっていること
       check(
         find.descendant(
           of: find.byType(RefreshIndicator),
@@ -224,8 +290,9 @@ void main() {
 
     testWidgets('【正常系】データ保持時にエラーが発生した場合でも、以前のリストが表示され続けること', (tester) async {
       final dummyUsers = [createDummyUser(1)];
-      when(() => mockRepository.fetchUsers())
-          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      when(() => mockRepository.fetchUsers()).thenAnswer(
+        (_) async => (createDummyPage(items: dummyUsers), dummyTimestamp),
+      );
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
@@ -250,35 +317,223 @@ void main() {
       check(find.byType(SnackBar)).findsNothing();
     });
 
-    testWidgets('【検索機能】400ms デバウンス検索およびクリアボタンが正しく動作すること', (tester) async {
-      final dummyUsers = [
-        createDummyUser(1), // Test User 1 (test1@example.com)
-        createDummyUser(2), // Test User 2 (test2@example.com)
-      ];
-      when(() => mockRepository.fetchUsers())
-          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+    testWidgets('【ページネーション】スクロール末尾到達で次ページが取得され、追加読み込み中と全件完了フッターが表示されること', (
+      tester,
+    ) async {
+      final page1Users = List.generate(20, (i) => createDummyUser(i + 1));
+      final page2Users = List.generate(5, (i) => createDummyUser(i + 21));
+      final page2Completer = Completer<(UserPage, DateTime)>();
+
+      when(() => mockRepository.fetchUsers()).thenAnswer(
+        (_) async => (
+          createDummyPage(items: page1Users, hasMore: true, totalCount: 25),
+          dummyTimestamp,
+        ),
+      );
+      when(() => mockRepository.fetchUsers(page: 2))
+          .thenAnswer((_) => page2Completer.future);
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
 
-      // 最初は2件表示
+      // 1ページ目表示時点では末尾フッターは表示されない
+      check(find.text('All users loaded')).findsNothing();
+      check(find.text('Loading more users...')).findsNothing();
+
+      // 下端までスクロールして次ページ発火
+      await tester.dragUntilVisible(
+        find.text('Test User 20'),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      await tester.pump();
+
+      verify(() => mockRepository.fetchUsers(page: 2)).called(1);
+
+      // 追加読み込み中フッターが見える位置までスクロール
+      await tester.dragUntilVisible(
+        find.text('Loading more users...'),
+        find.byType(ListView),
+        const Offset(0, -200),
+      );
+      await tester.pump();
+
+      check(find.text('Loading more users...')).findsOne();
+      check(find.byType(CircularProgressIndicator)).findsOne();
+
+      // 2ページ目応答を完了させる
+      page2Completer.complete((
+        createDummyPage(items: page2Users, page: 2, totalCount: 25),
+        dummyTimestamp,
+      ));
+      await tester.pumpAndSettle();
+
+      // 2ページ目データが表示され、全件完了フッターに切り替わる
+      await tester.dragUntilVisible(
+        find.text('All users loaded'),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+
+      check(find.text('Test User 21')).findsOne();
+      check(find.text('Test User 25')).findsOne();
+      check(find.text('Loading more users...')).findsNothing();
+      check(find.text('All users loaded')).findsOne();
+    });
+
+    testWidgets('【ページネーション】追加読み込み失敗時は既存リストを維持し、SnackBarは出さず末尾の再試行ボタンで復旧できること', (
+      tester,
+    ) async {
+      final page1Users = List.generate(20, (i) => createDummyUser(i + 1));
+      final page2Users = [createDummyUser(21), createDummyUser(22)];
+
+      when(() => mockRepository.fetchUsers()).thenAnswer(
+        (_) async => (
+          createDummyPage(items: page1Users, hasMore: true, totalCount: 22),
+          dummyTimestamp,
+        ),
+      );
+      when(() => mockRepository.fetchUsers(page: 2))
+          .thenAnswer((_) async => throw Exception('Page 2 error'));
+
+      await pumpUserListScreen(tester);
+      await tester.pumpAndSettle();
+
+      // スクロールして2ページ目失敗を発火
+      await tester.dragUntilVisible(
+        find.text('Test User 20'),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+
+      // 既存リストは残ったまま SnackBar は出ず、末尾エラーフッターが表示される
+      check(find.text('Test User 20')).findsOne();
+      check(find.byType(SnackBar)).findsNothing();
+
+      await tester.dragUntilVisible(
+        find.text('Failed to load more users.'),
+        find.byType(ListView),
+        const Offset(0, -200),
+      );
+      await tester.pumpAndSettle();
+
+      check(find.text('Failed to load more users.')).findsOne();
+      final retryButton = find.widgetWithText(FilledButton, 'Retry');
+      check(retryButton).findsOne();
+
+      // エラー状態でさらにスクロールしても自動再リクエストされないこと
+      await tester.drag(find.byType(ListView), const Offset(0, -100));
+      await tester.pumpAndSettle();
+      verify(() => mockRepository.fetchUsers(page: 2)).called(1);
+
+      // 2ページ目が成功するよう差し替えて再試行ボタンをタップ
+      when(() => mockRepository.fetchUsers(page: 2)).thenAnswer(
+        (_) async => (
+          createDummyPage(items: page2Users, page: 2, totalCount: 22),
+          dummyTimestamp,
+        ),
+      );
+
+      await tester.tap(retryButton);
+      await tester.pumpAndSettle();
+
+      verify(() => mockRepository.fetchUsers(page: 2)).called(1);
+      await tester.dragUntilVisible(
+        find.text('All users loaded'),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+
+      check(find.text('Test User 21')).findsOne();
+      check(find.text('Failed to load more users.')).findsNothing();
+      check(find.text('All users loaded')).findsOne();
+    });
+
+    testWidgets('【ページネーション×検索】検索キーワード入力中は追加読み込みと末尾フッターを一時停止し、クリア後に再開すること', (
+      tester,
+    ) async {
+      final page1Users = List.generate(20, (i) => createDummyUser(i + 1));
+      final page2Users = [createDummyUser(21)];
+
+      when(() => mockRepository.fetchUsers()).thenAnswer(
+        (_) async => (
+          createDummyPage(items: page1Users, hasMore: true, totalCount: 21),
+          dummyTimestamp,
+        ),
+      );
+      when(() => mockRepository.fetchUsers(page: 2)).thenAnswer(
+        (_) async => (
+          createDummyPage(items: page2Users, page: 2, totalCount: 21),
+          dummyTimestamp,
+        ),
+      );
+
+      await pumpUserListScreen(tester);
+      await tester.pumpAndSettle();
+
+      // 検索入力（1件のみ一致する条件でデバウンス発火）
+      await tester.enterText(find.byType(TextField), 'User 10');
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pumpAndSettle();
+
+      // 検索中にスクロール操作しても追加読み込みは発火しない
+      await tester.drag(find.byType(ListView), const Offset(0, -200));
+      await tester.pumpAndSettle();
+      verifyNever(() => mockRepository.fetchUsers(page: 2));
+
+      // 検索をクリアすると無限スクロールが再開され、下端スクロールで2ページ目＋完了フッターが表示される
+      await tester.tap(find.byIcon(Icons.clear));
+      await tester.pumpAndSettle();
+
+      await tester.dragUntilVisible(
+        find.text('Test User 20'),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+
+      verify(() => mockRepository.fetchUsers(page: 2)).called(1);
+
+      await tester.dragUntilVisible(
+        find.text('All users loaded'),
+        find.byType(ListView),
+        const Offset(0, -200),
+      );
+      await tester.pumpAndSettle();
+      check(find.text('All users loaded')).findsOne();
+
+      // 全件ロード完了後でも、検索入力中は末尾フッターが非表示になる
+      await tester.enterText(find.byType(TextField), 'User 10');
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pumpAndSettle();
+      check(find.text('All users loaded')).findsNothing();
+    });
+
+    testWidgets('【検索機能】400ms デバウンス検索およびクリアボタンが正しく動作すること', (tester) async {
+      final dummyUsers = [createDummyUser(1), createDummyUser(2)];
+      when(() => mockRepository.fetchUsers()).thenAnswer(
+        (_) async => (createDummyPage(items: dummyUsers), dummyTimestamp),
+      );
+
+      await pumpUserListScreen(tester);
+      await tester.pumpAndSettle();
+
       check(find.text('Test User 1')).findsOne();
       check(find.text('Test User 2')).findsOne();
 
-      // 検索バーに「User 2」と入力
       await tester.enterText(find.byType(TextField), 'User 2');
       await tester.pump();
-      // 300ms 経過時点ではまだデバウンス前なので絞り込まれない
       await tester.pump(const Duration(milliseconds: 300));
       check(find.text('Test User 1')).findsOne();
 
-      // 400ms 経過でデバウンスが発火し、絞り込まれる
       await tester.pump(const Duration(milliseconds: 150));
       await tester.pumpAndSettle();
       check(find.text('Test User 1')).findsNothing();
       check(find.text('Test User 2')).findsOne();
 
-      // クリアボタンを押すと即座に全件に戻る
       await tester.tap(find.byIcon(Icons.clear));
       await tester.pumpAndSettle();
       check(find.text('Test User 1')).findsOne();
@@ -287,41 +542,34 @@ void main() {
 
     testWidgets('【検索機能】検索結果が0件のときクリアボタンが表示され、タップでクリアされること', (tester) async {
       final dummyUsers = [createDummyUser(1)];
-      when(() => mockRepository.fetchUsers())
-          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      when(() => mockRepository.fetchUsers()).thenAnswer(
+        (_) async => (createDummyPage(items: dummyUsers), dummyTimestamp),
+      );
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
 
-      // 存在しないユーザー名を入力
       await tester.enterText(find.byType(TextField), 'Unknown User');
       await tester.pump(const Duration(milliseconds: 450));
       await tester.pumpAndSettle();
 
-      // 0件時の表示とクリアボタンの確認
       check(find.text('No matching users.')).findsOne();
       check(find.widgetWithText(FilledButton, 'Clear filter')).findsOne();
 
-      // クリアボタンをタップ
       await tester.tap(find.widgetWithText(FilledButton, 'Clear filter'));
       await tester.pumpAndSettle();
 
-      // 再び元のリストが表示されること
       check(find.text('Test User 1')).findsOne();
 
-      // 【再入力直後のクリア検証】0件状態で再入力し、400ms待たずにクリアボタンを押しても遅延発火しないこと
       await tester.enterText(find.byType(TextField), 'Unknown User');
       await tester.pump(const Duration(milliseconds: 450));
       await tester.pumpAndSettle();
 
-      // 0件状態で新しい文字を入力
       await tester.enterText(find.byType(TextField), 'Another Query');
       await tester.pump();
-      // 400ms待たずに「Clear filter」をタップ
       await tester.tap(find.widgetWithText(FilledButton, 'Clear filter'));
       await tester.pumpAndSettle();
 
-      // 400ms以上経過しても保留中だった「Another Query」で上書きされず全件表示が維持されること
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
       check(find.text('Test User 1')).findsOne();
@@ -329,13 +577,13 @@ void main() {
 
     testWidgets('【UIテスト】画面外タップでキーボードのフォーカスが外れること', (tester) async {
       final dummyUsers = [createDummyUser(1)];
-      when(() => mockRepository.fetchUsers())
-          .thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      when(() => mockRepository.fetchUsers()).thenAnswer(
+        (_) async => (createDummyPage(items: dummyUsers), dummyTimestamp),
+      );
 
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
 
-      // 検索バーをタップしてフォーカスを当てる
       await tester.tap(find.byType(TextField));
       await tester.pump();
       final focusNode = tester
@@ -343,7 +591,6 @@ void main() {
           .focusNode;
       check(focusNode.hasFocus).equals(true);
 
-      // 画面のAppBarやリスト領域をタップしてフォーカス解除
       await tester.tapAt(const Offset(10, 300));
       await tester.pump();
       check(focusNode.hasFocus).equals(false);

@@ -15,7 +15,7 @@ final userProvider = UserNotifierProvider._();
 
 /// UserNotifier
 final class UserNotifierProvider
-    extends $AsyncNotifierProvider<UserNotifier, (List<UserModel>, DateTime?)> {
+    extends $AsyncNotifierProvider<UserNotifier, UserPaginationState> {
   /// UserNotifier
   UserNotifierProvider._()
     : super(
@@ -36,30 +36,22 @@ final class UserNotifierProvider
   UserNotifier create() => UserNotifier();
 }
 
-String _$userNotifierHash() => r'016badc1a87026ea893fbfb9e12b9b4f7f6b8c9a';
+String _$userNotifierHash() => r'2bee8b787b1a8634714b7669059f4780b6f3ed78';
 
 /// UserNotifier
 
-abstract class _$UserNotifier
-    extends $AsyncNotifier<(List<UserModel>, DateTime?)> {
-  FutureOr<(List<UserModel>, DateTime?)> build();
+abstract class _$UserNotifier extends $AsyncNotifier<UserPaginationState> {
+  FutureOr<UserPaginationState> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
     final ref =
-        this.ref
-            as $Ref<
-              AsyncValue<(List<UserModel>, DateTime?)>,
-              (List<UserModel>, DateTime?)
-            >;
+        this.ref as $Ref<AsyncValue<UserPaginationState>, UserPaginationState>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<
-                AsyncValue<(List<UserModel>, DateTime?)>,
-                (List<UserModel>, DateTime?)
-              >,
-              AsyncValue<(List<UserModel>, DateTime?)>,
+              AnyNotifier<AsyncValue<UserPaginationState>, UserPaginationState>,
+              AsyncValue<UserPaginationState>,
               Object?,
               Object?
             >;

@@ -54,7 +54,7 @@ Flutterアプリを **`local` フレーバー** で起動してください。
 
 | カテゴリ | メソッド / パス | 動作概要 |
 | :--- | :--- | :--- |
-| **ユーザー管理** | `GET /users`<br>`POST /users`<br>`PATCH /users/:id`<br>`DELETE /users/:id` | ユーザー一覧取得、新規追加、編集、削除（`db.json` に永続化） |
+| **ユーザー管理** | `GET /users`（`?page=&limit=` 対応）<br>`POST /users`<br>`PATCH /users/:id`<br>`DELETE /users/:id` | ユーザー一覧取得（クエリ指定時はページングオブジェクト返却、未指定時は全件配列）、新規追加、編集、削除（`db.json` に永続化。計45件テストデータ収録） |
 | **プロフィール** | `GET /users/me`<br>`PUT /users/me`<br>`DELETE /users/me` | ログインユーザー本人のプロフィール取得・更新・退会時サーバーデータ削除モック（`db.json` 非破壊で `200 OK` 返却） |
 | **認証** | `POST /auth/login`<br>`POST /auth/refresh`<br>`POST /auth/reauthenticate`<br>`DELETE /auth/account` | 有効なJWT形式（`sub` クレーム含む）のダミートークン発行、アクセストークン更新、再認証・アカウント削除モック（[mock/middleware.js](../mock/middleware.js)） |
 | **メモ管理** | `GET /memos`<br>`POST /memos`<br>`PUT /memos/:id`<br>`DELETE /memos/:id` | メモ一覧取得、新規作成、編集、論理/物理削除（`db.json` に永続化） |
@@ -78,6 +78,7 @@ Flutterアプリを **`local` フレーバー** で起動してください。
 
 ### 2. 高度な動的モック処理 (`mock/middleware.js`)
 
+- **ユーザー一覧ページネーション (`GET /users?page=1&limit=20`)**: [mock/middleware.js](../mock/middleware.js) により、`page` または `limit` クエリパラメータが指定された場合は [mock/db.json](../mock/db.json) の `users`（全45件）を `id` 昇順でソート・スライスし、`items`・`page`・`limit`・`totalCount`・`hasMore` を含むメタデータ付きオブジェクト形式で返却します（`page < 1` や `limit` が `1..100` 範囲外などの不正値には `400` を返却、クエリ未指定時は後方互換のため `json-server` 標準の全件配列を返却）。これにより、1ページ目（20件）→ 2ページ目（20件）→ 3ページ目（5件）の無限スクロールや、`./mock/error_on.sh` による2ページ目以降のエラー復旧テストを100%無料で再現できます。
 - **ルート検索プロキシ (`/computeRoutesProxy`)**: アプリから指定された出発地と目的地の緯度経度から、Google Encoded Polyline を自動エンコードして返却します。
 - **場所検索プロキシ (`/placesSearchProxy`)**: 部分一致による主要スポット検索に加え、自由入力されたキーワードに応じたダミー候補を動的に返却します。
 - **再認証・退会モック (`/auth/reauthenticate`, `/auth/account`, `DELETE /users/me`)**: [mock/middleware.js](../mock/middleware.js) により、`POST /auth/reauthenticate` では `password` 未入力・空文字または `'wrong-password'` に対して `401` を返却し、`DELETE /auth/account` では `Authorization: Bearer` ヘッダーの有無を検証します。また `DELETE /users/me`（リライト後パス `/me` を含む）では `mock/db.json` のデータ構造を破壊せず Git 差分を発生させないまま `200 OK` を返却します。

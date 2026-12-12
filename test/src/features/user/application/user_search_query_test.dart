@@ -6,6 +6,7 @@ import 'package:flutter_sample/src/features/user/application/user_search_query.d
 import 'package:flutter_sample/src/features/user/data/user_repository.dart';
 import 'package:flutter_sample/src/features/user/domain/address.dart';
 import 'package:flutter_sample/src/features/user/domain/user_model.dart';
+import 'package:flutter_sample/src/features/user/domain/user_pagination_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
@@ -63,7 +64,7 @@ void main() {
       ),
     ];
 
-    test('検索クエリが空のときは全件を返すこと', () async {
+    test('検索クエリが空のときは全件を返し、ページネーション情報も保持すること', () async {
       final expectedFetchedAt = DateTime(2026, 5, 20);
       final container = ProviderContainer(
         overrides: [
@@ -78,8 +79,9 @@ void main() {
 
       await container.read(userProvider.future);
       final result = container.read(filteredUsersProvider);
-      check(result.value?.$1.length).equals(2);
-      check(result.value?.$2).equals(expectedFetchedAt);
+      check(result.value?.items.length).equals(2);
+      check(result.value?.lastFetchedAt).equals(expectedFetchedAt);
+      check(result.value?.hasMore).equals(true);
     });
 
     test('名前で大文字小文字を区別せず部分一致で絞り込めること', () async {
@@ -98,9 +100,9 @@ void main() {
       await container.read(userProvider.future);
       container.read(userSearchQueryProvider.notifier).setQuery('  ALICE  ');
       final result = container.read(filteredUsersProvider);
-      check(result.value?.$1.length).equals(1);
-      check(result.value?.$1.first.name).equals('Alice Johnson');
-      check(result.value?.$2).equals(expectedFetchedAt);
+      check(result.value?.items.length).equals(1);
+      check(result.value?.items.first.name).equals('Alice Johnson');
+      check(result.value?.lastFetchedAt).equals(expectedFetchedAt);
     });
 
     test('メールアドレスで部分一致で絞り込めること', () async {
@@ -119,9 +121,9 @@ void main() {
       await container.read(userProvider.future);
       container.read(userSearchQueryProvider.notifier).setQuery('work.org');
       final result = container.read(filteredUsersProvider);
-      check(result.value?.$1.length).equals(1);
-      check(result.value?.$1.first.email).equals('bob@work.org');
-      check(result.value?.$2).equals(expectedFetchedAt);
+      check(result.value?.items.length).equals(1);
+      check(result.value?.items.first.email).equals('bob@work.org');
+      check(result.value?.lastFetchedAt).equals(expectedFetchedAt);
     });
 
     test('一致するユーザーがいない検索語の場合は空リストを返し、fetchedAt を維持すること', () async {
@@ -140,12 +142,12 @@ void main() {
       await container.read(userProvider.future);
       container.read(userSearchQueryProvider.notifier).setQuery('nonexistent');
       final result = container.read(filteredUsersProvider);
-      check(result.value?.$1).isNotNull().isEmpty();
-      check(result.value?.$2).equals(expectedFetchedAt);
+      check(result.value?.items).isNotNull().isEmpty();
+      check(result.value?.lastFetchedAt).equals(expectedFetchedAt);
     });
 
     test('初回ローディング中は AsyncLoading になること', () {
-      final completer = Completer<(List<UserModel>, DateTime?)>();
+      final completer = Completer<UserPaginationState>();
       final container = ProviderContainer(
         overrides: [
           userProvider.overrideWith(() => _AsyncUserNotifier(completer.future)),
@@ -187,10 +189,10 @@ void main() {
 
 class _AsyncUserNotifier extends UserNotifier {
   new(this._future);
-  final Future<(List<UserModel>, DateTime?)> _future;
+  final Future<UserPaginationState> _future;
 
   @override
-  Future<(List<UserModel>, DateTime?)> build() => _future;
+  Future<UserPaginationState> build() => _future;
 }
 
 class _FakeUserNotifier extends UserNotifier {
@@ -199,5 +201,6 @@ class _FakeUserNotifier extends UserNotifier {
   final DateTime _time;
 
   @override
-  Future<(List<UserModel>, DateTime?)> build() async => (_users, _time);
+  Future<UserPaginationState> build() async =>
+      UserPaginationState(items: _users, lastFetchedAt: _time, hasMore: true);
 }
