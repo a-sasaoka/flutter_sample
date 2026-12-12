@@ -1,5 +1,5 @@
 import 'package:flutter_sample/src/features/user/application/user_notifier.dart';
-import 'package:flutter_sample/src/features/user/domain/user_model.dart';
+import 'package:flutter_sample/src/features/user/domain/user_pagination_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'user_search_query.g.dart';
@@ -25,21 +25,22 @@ class UserSearchQuery extends _$UserSearchQuery {
 
 /// 検索クエリによって絞り込まれたユーザー一覧を提供するプロバイダー
 @riverpod
-AsyncValue<(List<UserModel>, DateTime?)> filteredUsers(Ref ref) {
+AsyncValue<UserPaginationState> filteredUsers(Ref ref) {
   final usersAsync = ref.watch(userProvider);
   final query = ref.watch(userSearchQueryProvider).trim().toLowerCase();
 
-  (List<UserModel>, DateTime?) filterData((List<UserModel>, DateTime?) data) {
-    final (users, lastFetchedAt) = data;
+  UserPaginationState filterData(UserPaginationState paginationState) {
     if (query.isEmpty) {
-      return (users, lastFetchedAt);
+      return paginationState;
     }
-    final filtered = users.where((user) {
-      final matchesName = user.name.toLowerCase().contains(query);
-      final matchesEmail = user.email.toLowerCase().contains(query);
-      return matchesName || matchesEmail;
-    }).toList();
-    return (filtered, lastFetchedAt);
+    final filtered = paginationState.items
+        .where((user) {
+          final matchesName = user.name.toLowerCase().contains(query);
+          final matchesEmail = user.email.toLowerCase().contains(query);
+          return matchesName || matchesEmail;
+        })
+        .toList(growable: false);
+    return paginationState.copyWith(items: filtered);
   }
 
   if (usersAsync.hasValue) {

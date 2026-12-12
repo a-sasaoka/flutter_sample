@@ -5,6 +5,7 @@ import 'package:flutter_sample/src/core/storage/cache_manager.dart';
 import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/user/domain/user_model.dart';
+import 'package:flutter_sample/src/features/user/domain/user_page.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
@@ -51,39 +52,70 @@ class UserRepository {
   /// キャッシュのキー
   static const cacheKey = 'users';
 
-  /// ユーザー一覧を取得
+  /// 1ページあたりのデフォルト取得件数
+  static const defaultPageSize = 20;
+
+  /// ユーザー一覧を指定ページ単位で取得
+  /// [page] 取得ページ番号（1始まり）
+  /// [limit] 1ページあたりの取得件数（1以上）
   /// [forceRefresh] true の場合はキャッシュを無視してAPIから再取得する
-  Future<(List<UserModel>, DateTime)> fetchUsers({
+  Future<(UserPage, DateTime)> fetchUsers({
+    int page = 1,
+    int limit = defaultPageSize,
     bool forceRefresh = false,
   }) async {
-    // 強制更新でない場合のみ、キャッシュを確認する
-    if (!forceRefresh) {
+    if (page < 1) {
+      throw RangeError.value(page, 'page', 'must be >= 1');
+    }
+    if (limit < 1) {
+      throw RangeError.value(limit, 'limit', 'must be >= 1');
+    }
+
+    // 1ページ目かつ強制更新でない場合のみ、キャッシュを確認する
+    if (page == 1 && !forceRefresh) {
       final (cachedData, timestamp) = await cache.getWithTimestamp(cacheKey);
-      if (cachedData case final List<dynamic> data) {
+      if (cachedData case final Map<String, dynamic> data) {
         // キャッシュから読み込む
-        talker.debug('Loaded users from cache.');
-        final users = data
-            .map((e) => _parseUser(e, 'Failed to parse cached user data'))
-            .toList(growable: false);
-        return (users, timestamp ?? clock());
+        talker.debug('Loaded users page 1 from cache.');
+        final userPage = _parsePage(data, 'Failed to parse cached user data');
+        return (userPage, timestamp ?? clock());
+      }
+      // 旧バージョンの配列形式など、互換性のないキャッシュは削除してAPIから取り直す
+      if (cachedData != null) {
+        talker.debug('Cleared incompatible users cache format.');
+        await cache.clear(cacheKey);
       }
     }
 
     // APIから取得
-    final response = await api.get<List<dynamic>>('/users');
-    if (response.data case final List<dynamic> data) {
-      final users = data
-          .map((e) => _parseUser(e, 'Failed to parse API user data'))
-          .toList(growable: false);
+    final response = await api.get<Map<String, dynamic>>(
+      '/users',
+      queryParameters: {'page': page, 'limit': limit},
+    );
+    if (response.data case final Map<String, dynamic> data) {
+      final userPage = _parsePage(data, 'Failed to parse API user data');
 
-      // キャッシュに保存（上書き）
-      await cache.save(cacheKey, data);
-      talker.debug('Fetched users from API and saved to cache.');
+      // 1ページ目のみキャッシュに保存（上書き）
+      if (page == 1) {
+        await cache.save(cacheKey, data);
+        talker.debug('Fetched users page 1 from API and saved to cache.');
+      } else {
+        talker.debug('Fetched users page $page from API.');
+      }
 
-      return (users, clock());
+      return (userPage, clock());
     }
 
-    return (<UserModel>[], clock());
+    return (
+      UserPage(
+        items: const [],
+        page: page,
+        limit: limit,
+        totalCount: 0,
+        hasMore: false,
+      ),
+      clock(),
+    );
   }
 
   /// ユーザーを新規作成する (POSTのサンプル)
@@ -131,6 +163,39 @@ class UserRepository {
     // キャッシュをクリア
     await cache.clear(cacheKey);
     talker.debug('Deleted user and cleared cache.');
+  }
+
+  UserPage _parsePage(Map<String, dynamic> data, String errorMessage) {
+    final rawItems = data['items'];
+    final rawPage = data['page'];
+    final rawLimit = data['limit'];
+    final rawTotalCount = data['totalCount'];
+    final rawHasMore = data['hasMore'];
+
+    if (rawItems is! List<dynamic> ||
+        rawPage is! int ||
+        rawLimit is! int ||
+        rawTotalCount is! int ||
+        rawHasMore is! bool) {
+      talker.handle(
+        const AppException.dataParse(),
+        StackTrace.current,
+        '$errorMessage: Response pagination metadata is invalid.',
+      );
+      throw const AppException.dataParse();
+    }
+
+    final users = rawItems
+        .map((e) => _parseUser(e, errorMessage))
+        .toList(growable: false);
+
+    return UserPage(
+      items: users,
+      page: rawPage,
+      limit: rawLimit,
+      totalCount: rawTotalCount,
+      hasMore: rawHasMore,
+    );
   }
 
   UserModel _parseUser(Object? responseData, String errorMessage) {

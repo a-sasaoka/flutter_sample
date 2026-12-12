@@ -300,6 +300,31 @@ export const memos = onRequest(async (req, res) => {
 });
 
 /**
+ * Validates and parses a positive integer query parameter.
+ * @param {unknown} rawValue Raw query value
+ * @param {number} defaultValue Fallback when undefined
+ * @param {number} maxValue Maximum allowed integer value
+ * @return {number | null} Parsed integer or null when invalid
+ */
+function parsePositiveIntQuery(
+  rawValue: unknown,
+  defaultValue: number,
+  maxValue: number = Number.MAX_SAFE_INTEGER
+): number | null {
+  if (rawValue === undefined) {
+    return defaultValue;
+  }
+  if (typeof rawValue !== "string" || !/^\d+$/.test(rawValue.trim())) {
+    return null;
+  }
+  const parsed = Number.parseInt(rawValue.trim(), 10);
+  if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > maxValue) {
+    return null;
+  }
+  return parsed;
+}
+
+/**
  * Users API endpoint.
  * @param {object} req Express request object
  * @param {object} res Express response object
@@ -488,6 +513,42 @@ export const users = onRequest(async (req, res) => {
           return;
         }
         res.status(200).json({id: doc.id, ...doc.data()});
+      } else if (
+        req.query.page !== undefined ||
+        req.query.limit !== undefined
+      ) {
+        const page = parsePositiveIntQuery(req.query.page, 1);
+        const limit = parsePositiveIntQuery(req.query.limit, 20, 100);
+        if (page === null || limit === null) {
+          res.status(400).json({
+            error: "Bad Request: page must be >= 1 and limit must be 1..100",
+          });
+          return;
+        }
+
+        const snapshot = await db.collection("users_list").get();
+        const list = snapshot.docs.map((doc) => {
+          const data = doc.data();
+          const rawId = data.id ?? doc.id;
+          const numericId =
+            typeof rawId === "number" ? rawId : Number(rawId);
+          return {
+            ...data,
+            id: Number.isFinite(numericId) ? numericId : doc.id,
+          };
+        });
+        list.sort((a, b) => {
+          if (typeof a.id === "number" && typeof b.id === "number") {
+            return a.id - b.id;
+          }
+          return String(a.id).localeCompare(String(b.id));
+        });
+
+        const totalCount = list.length;
+        const offset = (page - 1) * limit;
+        const items = list.slice(offset, offset + limit);
+        const hasMore = offset + items.length < totalCount;
+        res.status(200).json({items, page, limit, totalCount, hasMore});
       } else {
         const snapshot = await db.collection("users_list").get();
         const list = snapshot.docs.map((doc) => ({id: doc.id, ...doc.data()}));

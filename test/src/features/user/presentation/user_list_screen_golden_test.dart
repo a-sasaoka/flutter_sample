@@ -1,7 +1,8 @@
 import 'package:alchemist/alchemist.dart';
+import 'package:flutter_sample/src/features/user/application/user_notifier.dart';
 import 'package:flutter_sample/src/features/user/application/user_search_query.dart';
-import 'package:flutter_sample/src/features/user/data/user_repository.dart';
 import 'package:flutter_sample/src/features/user/domain/user_model.dart';
+import 'package:flutter_sample/src/features/user/domain/user_pagination_state.dart';
 import 'package:flutter_sample/src/features/user/presentation/user_list_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -19,6 +20,14 @@ class _TestUserSearchQuery extends UserSearchQuery {
   String build() => _initialState;
 }
 
+class _TestUserNotifier extends UserNotifier {
+  new(this._initialState);
+  final UserPaginationState _initialState;
+
+  @override
+  Future<UserPaginationState> build() async => _initialState;
+}
+
 void main() {
   group('UserListScreen Golden Tests', () {
     late MockAppLocalizations mockL10n;
@@ -32,6 +41,11 @@ void main() {
       when(() => mockL10n.userListEmpty).thenReturn('No users found.');
       when(() => mockL10n.errorUnknown).thenReturn('Error Occurred');
       when(() => mockL10n.userListFetchError).thenReturn('Pull to refresh');
+      when(() => mockL10n.userListLoadingMore)
+          .thenReturn('Loading more users...');
+      when(() => mockL10n.userListNextPageError)
+          .thenReturn('Failed to load more users.');
+      when(() => mockL10n.userListAllLoaded).thenReturn('All users loaded');
       when(() => mockL10n.retry).thenReturn('Retry');
       when(() => mockL10n.close).thenReturn('Close');
       when(() => mockL10n.userSearchHint).thenReturn('Search users...');
@@ -62,24 +76,25 @@ void main() {
       required ThemeMode themeMode,
       bool isEmpty = false,
       String? initialQuery,
+      bool hasMore = true,
+      bool isLoadingNextPage = false,
+      Object? nextPageError,
     }) {
-      // 💡 同一インスタンスが再利用されて stub 設定が上書きされるのを防ぐため、
-      // 呼び出しごとに新しく MockUserRepository をインスタンス化します。
-      final repository = MockUserRepository();
-
       final dummyUsers = isEmpty
           ? <UserModel>[]
           : [createDummyUser(1), createDummyUser(2)];
 
-      when(
-        // モックの仕様上、クロージャとして渡す必要があるため、unnecessary_lambdas を無視します。
-        // ignore: unnecessary_lambdas
-        () => repository.fetchUsers(),
-      ).thenAnswer((_) async => (dummyUsers, dummyTimestamp));
+      final state = UserPaginationState(
+        items: dummyUsers,
+        lastFetchedAt: dummyTimestamp,
+        hasMore: hasMore,
+        isLoadingNextPage: isLoadingNextPage,
+        nextPageError: nextPageError,
+      );
 
       return ProviderScope(
         overrides: [
-          userRepositoryProvider.overrideWithValue(repository),
+          userProvider.overrideWith(() => _TestUserNotifier(state)),
           if (initialQuery != null)
             userSearchQueryProvider.overrideWith(
               () => _TestUserSearchQuery(initialQuery),
@@ -95,8 +110,15 @@ void main() {
 
     // ignore: discarded_futures, テストフレームワークが同期的にテストを登録するための警告回避
     goldenTest(
-      'UserListScreen の描画 (ライト/ダークモード/空データ・検索・0件)',
+      'UserListScreen の描画 (ライト/ダークモード/空データ・検索・0件・ページネーション各状態)',
       fileName: 'user_list_screen',
+      // 追加読み込み中の CircularProgressIndicator で pumpAndSettle がタイムアウトしないよう、
+      // 有限回のフレーム描画で非同期Providerとアセット描画を完了させます
+      pumpBeforeTest: (tester) async {
+        for (var i = 0; i < 7; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      },
       builder: () => GoldenTestGroup(
         children: [
           GoldenTestScenario(
@@ -178,6 +200,72 @@ void main() {
               child: buildUserListForGolden(
                 themeMode: ThemeMode.dark,
                 initialQuery: 'Unknown',
+              ),
+            ),
+          ),
+          GoldenTestScenario(
+            name: 'Loading Next Page - Light Mode',
+            child: SizedBox(
+              width: 390,
+              height: 844,
+              child: buildUserListForGolden(
+                themeMode: ThemeMode.light,
+                isLoadingNextPage: true,
+              ),
+            ),
+          ),
+          GoldenTestScenario(
+            name: 'Loading Next Page - Dark Mode',
+            child: SizedBox(
+              width: 390,
+              height: 844,
+              child: buildUserListForGolden(
+                themeMode: ThemeMode.dark,
+                isLoadingNextPage: true,
+              ),
+            ),
+          ),
+          GoldenTestScenario(
+            name: 'Next Page Error - Light Mode',
+            child: SizedBox(
+              width: 390,
+              height: 844,
+              child: buildUserListForGolden(
+                themeMode: ThemeMode.light,
+                nextPageError: Exception('Page 2 failed'),
+              ),
+            ),
+          ),
+          GoldenTestScenario(
+            name: 'Next Page Error - Dark Mode',
+            child: SizedBox(
+              width: 390,
+              height: 844,
+              child: buildUserListForGolden(
+                themeMode: ThemeMode.dark,
+                nextPageError: Exception('Page 2 failed'),
+              ),
+            ),
+          ),
+          GoldenTestScenario(
+            name: 'All Loaded - Light Mode',
+            child: SizedBox(
+              width: 390,
+              height: 844,
+              child: buildUserListForGolden(
+                themeMode: ThemeMode.light,
+                hasMore: false,
+              ),
+            ),
+          ),
+          GoldenTestScenario(
+            name: 'All Loaded - Dark Mode',
+            child: SizedBox(
+              width: 390,
+              height: 844,
+              child: buildUserListForGolden(
+                themeMode: ThemeMode.dark,
+                hasMore: false,
               ),
             ),
           ),
