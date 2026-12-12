@@ -231,6 +231,9 @@
   "userSearchEmpty": "検索条件に一致するユーザーがいません",
   "userClearFilter": "検索条件をクリア",
   "userListFetchError": "ユーザー一覧の取得に失敗しました。下へスクロールして更新してください。",
+  "userListLoadingMore": "さらに読み込み中...",
+  "userListNextPageError": "追加の読み込みに失敗しました",
+  "userListAllLoaded": "すべてのデータを表示しました",
 
   "@_NOT_FOUND": {},
   "notFoundTitle": "ページが見つかりません",

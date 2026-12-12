@@ -76,11 +76,11 @@ final filteredUsersProvider = FilteredUsersProvider._();
 final class FilteredUsersProvider
     extends
         $FunctionalProvider<
-          AsyncValue<(List<UserModel>, DateTime?)>,
-          AsyncValue<(List<UserModel>, DateTime?)>,
-          AsyncValue<(List<UserModel>, DateTime?)>
+          AsyncValue<UserPaginationState>,
+          AsyncValue<UserPaginationState>,
+          AsyncValue<UserPaginationState>
         >
-    with $Provider<AsyncValue<(List<UserModel>, DateTime?)>> {
+    with $Provider<AsyncValue<UserPaginationState>> {
   /// 検索クエリによって絞り込まれたユーザー一覧を提供するプロバイダー
   FilteredUsersProvider._()
     : super(
@@ -98,23 +98,24 @@ final class FilteredUsersProvider
 
   @$internal
   @override
-  $ProviderElement<AsyncValue<(List<UserModel>, DateTime?)>> $createElement(
+  $ProviderElement<AsyncValue<UserPaginationState>> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  AsyncValue<(List<UserModel>, DateTime?)> create(Ref ref) {
+  AsyncValue<UserPaginationState> create(Ref ref) {
     return filteredUsers(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(AsyncValue<(List<UserModel>, DateTime?)> value) {
+  Override overrideWithValue(AsyncValue<UserPaginationState> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride:
-          $SyncValueProvider<AsyncValue<(List<UserModel>, DateTime?)>>(value),
+      providerOverride: $SyncValueProvider<AsyncValue<UserPaginationState>>(
+        value,
+      ),
     );
   }
 }
 
-String _$filteredUsersHash() => r'57a45ac8b75cc9242fec0f5ad958e72226e10017';
+String _$filteredUsersHash() => r'bd4c6e146e2d6727d0959c49a54b1a572f8346f4';

@@ -34,7 +34,7 @@ Flutter開発のサンプルプロジェクトです。\
 
 ### D. 機能別実装
 
-- [ユーザー一覧機能・デバウンス検索 (User List)](docs/user.md)
+- [ユーザー一覧機能・無限スクロール・デバウンス検索 (User List)](docs/user.md)
 - [ホーム画面 (Navigation Hub)](docs/home.md)
 - [トークン認証（Bearer + Refresh）](docs/auth.md)
 - [Firebase Authenticationによる認証対応](docs/firebase_authentication.md)

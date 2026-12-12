@@ -534,6 +534,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Failed to fetch users. Please pull down to refresh.';
 
   @override
+  String get userListLoadingMore => 'Loading more users...';
+
+  @override
+  String get userListNextPageError => 'Failed to load more users.';
+
+  @override
+  String get userListAllLoaded => 'All users loaded';
+
+  @override
   String get notFoundTitle => 'Page not found';
 
   @override

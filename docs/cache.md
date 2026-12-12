@@ -44,9 +44,10 @@ Riverpodの標準機能である `ref.refresh` は「メモリ上の状態」を
 
 ## 💡 補足とアーキテクチャの解説
 
-- `ref.read(userProvider.notifier).refresh()` を呼ぶと、内部で `UserRepository.fetchUsers(forceRefresh: true)` が実行されます。
+- **1ページ目限定キャッシュとページネーション連携**: [user_repository.dart](../lib/src/features/user/data/user_repository.dart) の `UserRepository.fetchUsers` は、`page == 1 && !forceRefresh` のときのみ `'users'` キーにメタデータ付きページレスポンスをキャッシュ保存・参照します（2ページ目以降はメモリ上の `UserPaginationState` で管理し、肥大化を防止）。また旧配列形式の互換外キャッシュが残っていた場合は自動で `clear` して API から再取得します。
+- `ref.read(userProvider.notifier).refresh()` を呼ぶと、内部で `UserRepository.fetchUsers(forceRefresh: true)` が実行され、1ページ目から状態とキャッシュをリセット再取得します。
 - これにより、物理ストレージ（SharedPreferences）に有効なキャッシュが残っていても、それを無視して確実に最新のデータをサーバーへ取りに行きます。
 - **データ取得日時の管理**: `CacheManager` を通じてデータの保存日時（タイムスタンプ）も取得可能にしており、情報の鮮度を UI に表示する際に利用しています。
-- **通常の画面遷移時**は引数なしの `fetchUsers()` が呼ばれるため、キャッシュが有効期限内であればAPI通信は行われず、瞬時に画面が表示される最高のUXを実現しています。
+- **通常の画面遷移時**は引数なしの `fetchUsers()` が呼ばれるため、キャッシュが有効期限内であればAPI通信は行われず、瞬時に1ページ目が画面表示される最高のUXを実現しています。
 
 ---

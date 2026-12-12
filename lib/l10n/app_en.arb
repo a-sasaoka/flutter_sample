@@ -231,6 +231,9 @@
   "userSearchEmpty": "No users match your search criteria",
   "userClearFilter": "Clear search",
   "userListFetchError": "Failed to fetch users. Please pull down to refresh.",
+  "userListLoadingMore": "Loading more users...",
+  "userListNextPageError": "Failed to load more users.",
+  "userListAllLoaded": "All users loaded",
 
   "@_NOT_FOUND": {},
   "notFoundTitle": "Page not found",
