@@ -106,16 +106,12 @@ class UserRepository {
       return (userPage, clock());
     }
 
-    return (
-      UserPage(
-        items: const [],
-        page: page,
-        limit: limit,
-        totalCount: 0,
-        hasMore: false,
-      ),
-      clock(),
+    talker.handle(
+      const AppException.dataParse(),
+      StackTrace.current,
+      'Failed to parse API user data: Response data is invalid.',
     );
+    throw const AppException.dataParse();
   }
 
   /// ユーザーを新規作成する (POSTのサンプル)

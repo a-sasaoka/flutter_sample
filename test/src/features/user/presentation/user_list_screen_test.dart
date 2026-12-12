@@ -474,13 +474,17 @@ void main() {
       await pumpUserListScreen(tester);
       await tester.pumpAndSettle();
 
-      // 検索入力（1件のみ一致する条件でデバウンス発火）
-      await tester.enterText(find.byType(TextField), 'User 10');
+      // 検索入力（20件一致し、検索後もスクロール可能な条件でデバウンス発火）
+      await tester.enterText(find.byType(TextField), 'User');
       await tester.pump(const Duration(milliseconds: 450));
       await tester.pumpAndSettle();
 
-      // 検索中にスクロール操作しても追加読み込みは発火しない
-      await tester.drag(find.byType(ListView), const Offset(0, -200));
+      // 検索中に下端までスクロールしても追加読み込みは発火しない
+      await tester.dragUntilVisible(
+        find.text('Test User 20'),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
       await tester.pumpAndSettle();
       verifyNever(() => mockRepository.fetchUsers(page: 2));
 
@@ -488,11 +492,8 @@ void main() {
       await tester.tap(find.byIcon(Icons.clear));
       await tester.pumpAndSettle();
 
-      await tester.dragUntilVisible(
-        find.text('Test User 20'),
-        find.byType(ListView),
-        const Offset(0, -300),
-      );
+      // Test User 20 が既に見えている状態からさらに下端方向へスクロール操作して次ページ発火
+      await tester.drag(find.byType(ListView), const Offset(0, -300));
       await tester.pumpAndSettle();
 
       verify(() => mockRepository.fetchUsers(page: 2)).called(1);
@@ -506,8 +507,14 @@ void main() {
       check(find.text('All users loaded')).findsOne();
 
       // 全件ロード完了後でも、検索入力中は末尾フッターが非表示になる
-      await tester.enterText(find.byType(TextField), 'User 10');
+      await tester.enterText(find.byType(TextField), 'User');
       await tester.pump(const Duration(milliseconds: 450));
+      await tester.pumpAndSettle();
+      await tester.dragUntilVisible(
+        find.text('Test User 21'),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
       await tester.pumpAndSettle();
       check(find.text('All users loaded')).findsNothing();
     });

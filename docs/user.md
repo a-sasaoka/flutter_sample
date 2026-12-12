@@ -35,7 +35,7 @@ user/
 `UserRepository`（[user_repository.dart](../lib/src/features/user/data/user_repository.dart)）および `UserNotifier`（[user_notifier.dart](../lib/src/features/user/application/user_notifier.dart)）は、取得したデータを 20件単位のページネーション（`UserPage` / `UserPaginationState`）と `CacheManager` による TTL キャッシュで統合管理します。
 
 - **初回取得（1ページ目キャッシュ優先）**: `page == 1` かつ強制更新でない場合、既存の `'users'` キーのキャッシュ（メタデータ付きページレスポンス）があれば即座に表示し、なければ `GET /users?page=1&limit=20` から取得して保存します。旧配列形式などの非互換キャッシュが残っていた場合は自動クリアして API 取得へフォールバックします。
-- **無限スクロール（2ページ目以降）**: 2ページ目以降はキャッシュに保存せず API から直接取得し、既存の `items` へ ID 重複排除を行いながら連結します。
+- **無限スクロール（2ページ目以降）**: 2ページ目以降はキャッシュに保存せず API から直接取得し、既存の `items` および同一ページ内データの重複 ID を除外しながら連結します。レスポンス本文が `null` などの非オブジェクトだった場合は全件完了と誤認せず `AppException.dataParse()` をスローしてエラー復旧導線へつなぎます。
 - **強制更新（Pull-to-Refresh）**: 「引っ張って更新」により `forceRefresh: true` で最新の1ページ目からリセット再取得します。リフレッシュ開始時に `isLoadingNextPage` をリセットした上で世代カウンター（`_requestGeneration`）を進めるため、2ページ目通信中の割り込みリフレッシュや失敗時でもローディング表示が残留せず、古い応答を安全に破棄できます。
 - **オフライン・エラー時のフォールバック**: リフレッシュ時や2ページ目以降の追加読み込みに失敗しても、すでに取得済みのリストデータは消去せずそのまま表示し続けます。追加読み込みエラー時は `Talker`（Crashlytics Non-fatal 送信）へ記録したうえで自動再取得を停止し、リスト末尾の再試行ボタン（`fetchNextPage(isRetry: true)`）または Pull-to-Refresh でのみ復旧します。
 
@@ -67,7 +67,7 @@ user/
 
 - **Unit Test**:
   - `UserModel` / `Address` / `UserPage` / `UserPaginationState`: JSON 変換（from/to）、デフォルト値・`copyWith`・等価性の正確性（`user_model_test.dart` / `user_page_test.dart`）。
-  - `UserRepository`: 1ページ目キャッシュ優先取得・旧配列キャッシュ互換クリア、2ページ目以降の非キャッシュ取得、API 取得失敗・メタデータ不正時の挙動、引数境界、CRUD 操作の整合性（`user_repository_test.dart`）。
+  - `UserRepository`: 1ページ目キャッシュ優先取得・旧配列キャッシュ互換クリア、2ページ目以降の非キャッシュ取得、API 取得失敗・`null`/メタデータ不正時の挙動、正常空ページ受理、引数境界、CRUD 操作の整合性（`user_repository_test.dart`）。
   - `UserNotifier`: 状態遷移（Loading → Data / Error）、`fetchNextPage()` 連結・ID重複排除・二重リクエスト防止ガード・末尾エラー保持と `isRetry: true` 復旧・世代競合と `refresh()` リセットおよび `ref.mounted` 検証（`user_notifier_test.dart`）。
   - `UserSearchQuery`: 検索クエリの更新・クリア、および大文字小文字を区別しない部分一致（名前・メール）絞り込みとページネーション情報維持の検証（`user_search_query_test.dart`）。
 - **Widget Test**:

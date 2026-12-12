@@ -1,5 +1,6 @@
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/user/data/user_repository.dart';
+import 'package:flutter_sample/src/features/user/domain/user_model.dart';
 import 'package:flutter_sample/src/features/user/domain/user_pagination_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -18,7 +19,7 @@ class UserNotifier extends _$UserNotifier {
         .watch(userRepositoryProvider)
         .fetchUsers();
     return UserPaginationState(
-      items: pageData.items,
+      items: _mergeUniqueUsers(const [], pageData.items),
       lastFetchedAt: fetchedAt,
       currentPage: pageData.page,
       hasMore: pageData.hasMore,
@@ -44,7 +45,7 @@ class UserNotifier extends _$UserNotifier {
           .read(userRepositoryProvider)
           .fetchUsers(forceRefresh: true);
       return UserPaginationState(
-        items: pageData.items,
+        items: _mergeUniqueUsers(const [], pageData.items),
         lastFetchedAt: fetchedAt,
         currentPage: pageData.page,
         hasMore: pageData.hasMore,
@@ -83,14 +84,10 @@ class UserNotifier extends _$UserNotifier {
       if (!ref.mounted || generation != _requestGeneration) return;
 
       final latest = state.value ?? current;
-      final existingIds = latest.items.map((user) => user.id).toSet();
-      final newItems = pageData.items
-          .where((user) => !existingIds.contains(user.id))
-          .toList(growable: false);
 
       state = AsyncData(
         latest.copyWith(
-          items: [...latest.items, ...newItems],
+          items: _mergeUniqueUsers(latest.items, pageData.items),
           lastFetchedAt: fetchedAt,
           currentPage: pageData.page,
           hasMore: pageData.hasMore,
@@ -108,5 +105,19 @@ class UserNotifier extends _$UserNotifier {
         latest.copyWith(isLoadingNextPage: false, nextPageError: error),
       );
     }
+  }
+
+  List<UserModel> _mergeUniqueUsers(
+    List<UserModel> existing,
+    List<UserModel> incoming,
+  ) {
+    final seenIds = existing.map((user) => user.id).toSet();
+    final uniqueIncoming = <UserModel>[];
+    for (final user in incoming) {
+      if (seenIds.add(user.id)) {
+        uniqueIncoming.add(user);
+      }
+    }
+    return [...existing, ...uniqueIncoming];
   }
 }

@@ -36,7 +36,7 @@ final class UserNotifierProvider
   UserNotifier create() => UserNotifier();
 }
 
-String _$userNotifierHash() => r'2bee8b787b1a8634714b7669059f4780b6f3ed78';
+String _$userNotifierHash() => r'26de97cc7494b7a0dca9be65725e03e6d4b467cf';
 
 /// UserNotifier
 

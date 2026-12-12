@@ -229,36 +229,69 @@ void main() {
       ).called(1);
     });
 
-    test('APIからのレスポンスデータが null の場合、空のUserPageが返され、キャッシュは保存されないこと', () async {
-      // Arrange
-      when(() => mockCache.getWithTimestamp('users'))
-          .thenAnswer((_) async => (null, null));
+    test(
+      'APIからのレスポンスデータが null の場合、AppException.dataParse をスローし、キャッシュは保存されないこと',
+      () async {
+        // Arrange
+        when(() => mockCache.getWithTimestamp('users'))
+            .thenAnswer((_) async => (null, null));
 
+        final mockResponse = MockMapResponse();
+        when(() => mockResponse.data).thenReturn(null);
+        when(
+          () => mockApi.get<Map<String, dynamic>>(
+            '/users',
+            queryParameters: {'page': 1, 'limit': 20},
+          ),
+        ).thenAnswer((_) async => mockResponse);
+
+        // Act & Assert
+        await check(repository.fetchUsers()).throws<DataParseException>();
+
+        verify(
+          () => mockApi.get<Map<String, dynamic>>(
+            '/users',
+            queryParameters: {'page': 1, 'limit': 20},
+          ),
+        ).called(1);
+        verify(
+          () => mockTalker.handle(
+            const AppException.dataParse(),
+            any<StackTrace>(),
+            'Failed to parse API user data: Response data is invalid.',
+          ),
+        ).called(1);
+        verifyNever(() => mockCache.save(any<String>(), any<dynamic>()));
+      },
+    );
+
+    test('APIレスポンスが items: [] の正常な空ページMapの場合、空のUserPageとして受理されること', () async {
+      // Arrange
+      final emptyPageJson = <String, dynamic>{
+        'items': <dynamic>[],
+        'page': 2,
+        'limit': 20,
+        'totalCount': 20,
+        'hasMore': false,
+      };
       final mockResponse = MockMapResponse();
-      when(() => mockResponse.data).thenReturn(null);
+      when(() => mockResponse.data).thenReturn(emptyPageJson);
       when(
         () => mockApi.get<Map<String, dynamic>>(
           '/users',
-          queryParameters: {'page': 1, 'limit': 20},
+          queryParameters: {'page': 2, 'limit': 20},
         ),
       ).thenAnswer((_) async => mockResponse);
 
       // Act
-      final (userPage, _) = await repository.fetchUsers();
+      final (userPage, _) = await repository.fetchUsers(page: 2);
 
       // Assert
       check(userPage.items).isEmpty();
-      check(userPage.page).equals(1);
+      check(userPage.page).equals(2);
       check(userPage.limit).equals(20);
-      check(userPage.totalCount).equals(0);
+      check(userPage.totalCount).equals(20);
       check(userPage.hasMore).equals(false);
-
-      verify(
-        () => mockApi.get<Map<String, dynamic>>(
-          '/users',
-          queryParameters: {'page': 1, 'limit': 20},
-        ),
-      ).called(1);
       verifyNever(() => mockCache.save(any<String>(), any<dynamic>()));
     });
 

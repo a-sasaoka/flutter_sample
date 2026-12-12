@@ -390,25 +390,50 @@ module.exports = (req, res, next) => {
 
     const page = pageResult.value;
     const limit = limitResult.value;
-    const dbFilePath = path.join(__dirname, 'db.json');
-    const dbData = JSON.parse(fs.readFileSync(dbFilePath, 'utf8'));
-    const rawUsers = Array.isArray(dbData.users) ? dbData.users : [];
-    const sortedUsers = [...rawUsers].sort((a, b) => Number(a.id) - Number(b.id));
-    const totalCount = sortedUsers.length;
-    const offset = (page - 1) * limit;
-    const items = sortedUsers.slice(offset, offset + limit);
-    const hasMore = offset + items.length < totalCount;
 
-    console.log(
-      `📄 [Mock Server] GET /users paginated: page=${page}, limit=${limit}, returned=${items.length}/${totalCount}, hasMore=${hasMore}`
-    );
-    return res.status(200).json({
-      items,
-      page,
-      limit,
-      totalCount,
-      hasMore,
+    // json-server 本体の状態・ソート・ページング（_page/_limit/_sort/_order）へ委譲し、
+    // 応答時に X-Total-Count ヘッダーを使ってメタデータ付きオブジェクトへ変換する
+    const query = new URLSearchParams({
+      _page: String(page),
+      _limit: String(limit),
+      _sort: 'id',
+      _order: 'asc',
     });
+    req.url = `/users?${query.toString()}`;
+    req.query = {
+      _page: String(page),
+      _limit: String(limit),
+      _sort: 'id',
+      _order: 'asc',
+    };
+
+    const originalJsonp = res.jsonp.bind(res);
+    res.jsonp = (body) => {
+      res.jsonp = originalJsonp;
+      if (res.statusCode !== 200 || !Array.isArray(body)) {
+        return originalJsonp(body);
+      }
+      const totalHeader = res.get('X-Total-Count');
+      const parsedTotal = Number.parseInt(String(totalHeader ?? ''), 10);
+      const totalCount = Number.isSafeInteger(parsedTotal)
+        ? parsedTotal
+        : body.length;
+      const offset = (page - 1) * limit;
+      const hasMore = offset + body.length < totalCount;
+
+      console.log(
+        `📄 [Mock Server] GET /users paginated: page=${page}, limit=${limit}, returned=${body.length}/${totalCount}, hasMore=${hasMore}`
+      );
+      return originalJsonp({
+        items: body,
+        page,
+        limit,
+        totalCount,
+        hasMore,
+      });
+    };
+
+    return next();
   }
 
   // 10. それ以外は json-server の通常処理を続行

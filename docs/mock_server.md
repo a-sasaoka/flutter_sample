@@ -78,7 +78,7 @@ Flutterアプリを **`local` フレーバー** で起動してください。
 
 ### 2. 高度な動的モック処理 (`mock/middleware.js`)
 
-- **ユーザー一覧ページネーション (`GET /users?page=1&limit=20`)**: [mock/middleware.js](../mock/middleware.js) により、`page` または `limit` クエリパラメータが指定された場合は [mock/db.json](../mock/db.json) の `users`（全45件）を `id` 昇順でソート・スライスし、`items`・`page`・`limit`・`totalCount`・`hasMore` を含むメタデータ付きオブジェクト形式で返却します（`page < 1` や `limit` が `1..100` 範囲外などの不正値には `400` を返却、クエリ未指定時は後方互換のため `json-server` 標準の全件配列を返却）。これにより、1ページ目（20件）→ 2ページ目（20件）→ 3ページ目（5件）の無限スクロールや、`./mock/error_on.sh` による2ページ目以降のエラー復旧テストを100%無料で再現できます。
+- **ユーザー一覧ページネーション (`GET /users?page=1&limit=20`)**: [mock/middleware.js](../mock/middleware.js) により、`page` または `limit` クエリパラメータが指定された場合は `json-server` 本体のページング・ソート処理（`_page` / `_limit` / `_sort=id` / `_order=asc`）へ委譲して実行中の内部状態から取得し、`X-Total-Count` ヘッダーを基に `items`・`page`・`limit`・`totalCount`・`hasMore` を含むメタデータ付きオブジェクト形式で返却します（[mock/db.json](../mock/db.json) に全45件収録、`page < 1` や `limit` が `1..100` 範囲外などの不正値には `400` を返却、クエリ未指定時は後方互換のため `json-server` 標準の全件配列を返却）。これにより、1ページ目（20件）→ 2ページ目（20件）→ 3ページ目（5件）の無限スクロールや、`./mock/error_on.sh` による2ページ目以降のエラー復旧テストを100%無料で再現できます。
 - **ルート検索プロキシ (`/computeRoutesProxy`)**: アプリから指定された出発地と目的地の緯度経度から、Google Encoded Polyline を自動エンコードして返却します。
 - **場所検索プロキシ (`/placesSearchProxy`)**: 部分一致による主要スポット検索に加え、自由入力されたキーワードに応じたダミー候補を動的に返却します。
 - **再認証・退会モック (`/auth/reauthenticate`, `/auth/account`, `DELETE /users/me`)**: [mock/middleware.js](../mock/middleware.js) により、`POST /auth/reauthenticate` では `password` 未入力・空文字または `'wrong-password'` に対して `401` を返却し、`DELETE /auth/account` では `Authorization: Bearer` ヘッダーの有無を検証します。また `DELETE /users/me`（リライト後パス `/me` を含む）では `mock/db.json` のデータ構造を破壊せず Git 差分を発生させないまま `200 OK` を返却します。

@@ -198,8 +198,16 @@ void main() {
 
     test('fetchNextPage: 正常に追加取得でき、既存リストに重複排除しつつ連結されること', () async {
       // Arrange
-      final page1Users = [createDummyUser(1), createDummyUser(2)];
-      final page2Users = [createDummyUser(2), createDummyUser(3)];
+      final page1Users = [
+        createDummyUser(1),
+        createDummyUser(1).copyWith(name: 'Duplicate User 1'),
+        createDummyUser(2),
+      ];
+      final page2Users = [
+        createDummyUser(2),
+        createDummyUser(3),
+        createDummyUser(3).copyWith(name: 'Duplicate User 3'),
+      ];
       final t1 = DateTime(2026, 5, 17, 10);
       final t2 = DateTime(2026, 5, 17, 10, 5);
 
@@ -220,9 +228,11 @@ void main() {
       // Act
       await container.read(userProvider.notifier).fetchNextPage();
 
-      // Assert
+      // Assert: 同一ページ内およびページ間の重複IDがいずれも先着優先で除外される
       final value = container.read(userProvider).requireValue;
       check(value.items.map((u) => u.id).toList()).deepEquals([1, 2, 3]);
+      check(value.items[0].name).equals('Test User 1');
+      check(value.items[2].name).equals('Test User 3');
       check(value.lastFetchedAt).equals(t2);
       check(value.currentPage).equals(2);
       check(value.hasMore).equals(false);
