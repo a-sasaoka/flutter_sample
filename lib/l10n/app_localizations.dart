@@ -3325,6 +3325,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{{count} item} other{{count} items}}'**
   String pdfExportFormattedCount(int count);
+
+  /// No description provided for @memoAiScanButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-fill from Photo with AI'**
+  String get memoAiScanButton;
+
+  /// No description provided for @memoAiScanRescan.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescan another photo'**
+  String get memoAiScanRescan;
+
+  /// No description provided for @memoAiScanOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'AI scan is unavailable while offline.'**
+  String get memoAiScanOfflineHint;
+
+  /// No description provided for @memoAiScanAnalyzing.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing image and extracting fields...'**
+  String get memoAiScanAnalyzing;
+
+  /// No description provided for @memoAiScanPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Extracted Result (Review & edit)'**
+  String get memoAiScanPreviewTitle;
+
+  /// No description provided for @memoAiScanPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze this image (receipt, business card, handwritten note, or document) and extract structured data according to the provided JSON schema. Write title, summary, and tags in natural English. Choose category from work, personal, or idea, and include document type keywords (such as receipt or business card) in tags. Use null for amount or date if not clearly readable.'**
+  String get memoAiScanPrompt;
+
+  /// No description provided for @memoAiScanFieldAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount: {amount}'**
+  String memoAiScanFieldAmount(String amount);
+
+  /// No description provided for @memoAiScanFieldDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date: {date}'**
+  String memoAiScanFieldDate(String date);
+
+  /// No description provided for @memoAiScanFieldTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags: {tags}'**
+  String memoAiScanFieldTags(String tags);
+
+  /// No description provided for @memoAiScanConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to existing input?'**
+  String get memoAiScanConfirmTitle;
+
+  /// No description provided for @memoAiScanConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose whether to overwrite your current title and content with the extracted result or append it to the end.'**
+  String get memoAiScanConfirmMessage;
+
+  /// No description provided for @memoAiScanOverwrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwrite'**
+  String get memoAiScanOverwrite;
+
+  /// No description provided for @memoAiScanAppend.
+  ///
+  /// In en, this message translates to:
+  /// **'Append'**
+  String get memoAiScanAppend;
+
+  /// No description provided for @memoAiScanErrorUnsupportedImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported image format. Please select a PNG, JPEG, or WebP image.'**
+  String get memoAiScanErrorUnsupportedImage;
+
+  /// No description provided for @memoAiScanErrorParse.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the extracted result. Please try again with another photo.'**
+  String get memoAiScanErrorParse;
+
+  /// No description provided for @memoAiScanErrorEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No information could be extracted from the image. Please try a clearer photo.'**
+  String get memoAiScanErrorEmpty;
+
+  /// No description provided for @memoAiScanErrorPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera or photo library permission was denied.'**
+  String get memoAiScanErrorPermission;
+
+  /// No description provided for @memoAiScanErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred during AI analysis. Please try again later.'**
+  String get memoAiScanErrorGeneric;
 }
 
 class _AppLocalizationsDelegate

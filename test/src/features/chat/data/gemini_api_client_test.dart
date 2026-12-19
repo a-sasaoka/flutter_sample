@@ -225,4 +225,53 @@ void main() {
       check(part2.id).equals('call_2');
     });
   });
+
+  group('aiDocumentResponseSchema', () {
+    test('構造化出力スキーマの必須・任意プロパティとenum定義が正しいこと', () {
+      if (aiDocumentResponseSchema.toJson() case {
+        'type': final type,
+        'properties': final Map<String, Object?> properties,
+        'required': final List<Object?> requiredFields,
+      }) {
+        check(type).equals('OBJECT');
+        check(properties.keys.toList()).deepEquals([
+          'title',
+          'summary',
+          'category',
+          'amount',
+          'date',
+          'tags',
+        ]);
+
+        if (properties case {
+          'category': {'enum': final List<Object?> categoryEnum},
+          'amount': {
+            'type': final amountType,
+            'nullable': final amountNullable,
+          },
+          'date': {'type': final dateType, 'nullable': final dateNullable},
+          'tags': {'type': final tagsType},
+        }) {
+          check(categoryEnum).deepEquals(['work', 'personal', 'idea']);
+          check(amountType).equals('INTEGER');
+          check(amountNullable).equals(true);
+          check(dateType).equals('STRING');
+          check(dateNullable).equals(true);
+          check(tagsType).equals('ARRAY');
+          check(requiredFields).deepEquals(['title', 'summary', 'category']);
+        } else {
+          fail(
+            'properties schema did not match expected structure: $properties',
+          );
+        }
+      } else {
+        fail('aiDocumentResponseSchema JSON did not match expected structure.');
+      }
+    });
+
+    test('構造化抽出APIのタイムアウト定数が設定されていること', () {
+      check(GeminiApiClient.structuredRequestTimeout)
+          .equals(const Duration(seconds: 30));
+    });
+  });
 }

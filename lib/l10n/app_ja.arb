@@ -788,6 +788,47 @@
         "type": "int"
       }
     }
-  }
+  },
+
+  "@_MEMO_AI_SCAN": {},
+  "memoAiScanButton": "AIで写真から自動入力",
+  "memoAiScanRescan": "別の写真で再スキャン",
+  "memoAiScanOfflineHint": "オフライン中はAI解析を利用できません",
+  "memoAiScanAnalyzing": "AIが画像を解析して項目を抽出しています...",
+  "memoAiScanPreviewTitle": "AI抽出結果（確認・編集できます）",
+  "memoAiScanPrompt": "この画像（レシート・名刺・手書きメモ・書類）の内容を読み取り、指定されたJSONスキーマに従って情報を抽出してください。title、summary、tagsは自然な日本語で作成してください。categoryはwork、personal、ideaのいずれかを選び、レシートや名刺などの書類種別はtagsに含めてください。金額や日付が明確に読み取れない場合はnullにしてください。",
+  "memoAiScanFieldAmount": "金額: {amount}",
+  "@memoAiScanFieldAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "memoAiScanFieldDate": "日付: {date}",
+  "@memoAiScanFieldDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "memoAiScanFieldTags": "タグ: {tags}",
+  "@memoAiScanFieldTags": {
+    "placeholders": {
+      "tags": {
+        "type": "String"
+      }
+    }
+  },
+  "memoAiScanConfirmTitle": "入力中の内容に反映しますか？",
+  "memoAiScanConfirmMessage": "現在のタイトルや本文をAIの抽出結果で上書きするか、末尾に追記するかを選択してください。",
+  "memoAiScanOverwrite": "上書き",
+  "memoAiScanAppend": "末尾に追記",
+  "memoAiScanErrorUnsupportedImage": "対応していない画像形式です（PNG / JPEG / WebP を選択してください）",
+  "memoAiScanErrorParse": "画像の解析結果を読み取れませんでした。別の写真でもう一度お試しください。",
+  "memoAiScanErrorEmpty": "画像から情報を抽出できませんでした。文字が鮮明な写真をお試しください。",
+  "memoAiScanErrorPermission": "カメラまたは写真へのアクセス権限が許可されていません。",
+  "memoAiScanErrorGeneric": "AI解析中にエラーが発生しました。時間をおいて再度お試しください。"
 }
 

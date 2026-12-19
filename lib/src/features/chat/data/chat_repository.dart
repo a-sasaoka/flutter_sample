@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_sample/src/features/chat/data/chat_api_client.dart';
+import 'package:flutter_sample/src/features/chat/domain/ai_extracted_document.dart';
 import 'package:flutter_sample/src/features/chat/domain/chat_stream_event.dart';
 
 /// チャットのリポジトリクラス
@@ -37,5 +38,22 @@ class ChatRepository {
     List<ChatFunctionResponse> responses,
   ) {
     return _apiClient.sendFunctionResponseStream(responses);
+  }
+
+  /// 画像から構造化書類データを抽出するメソッド（Structured Outputs）
+  Future<AiExtractedDocument> extractDocument(
+    String prompt, {
+    required Uint8List imageBytes,
+  }) async {
+    final responseText = await _apiClient.generateStructuredJson(
+      prompt,
+      imageBytes: imageBytes,
+    );
+
+    if (responseText == null || responseText.trim().isEmpty) {
+      throw ChatEmptyResponseException();
+    }
+
+    return AiExtractedDocument.parseFromRawJson(responseText);
   }
 }

@@ -1699,4 +1699,67 @@ class AppLocalizationsJa extends AppLocalizations {
   String pdfExportFormattedCount(int count) {
     return '$count件';
   }
+
+  @override
+  String get memoAiScanButton => 'AIで写真から自動入力';
+
+  @override
+  String get memoAiScanRescan => '別の写真で再スキャン';
+
+  @override
+  String get memoAiScanOfflineHint => 'オフライン中はAI解析を利用できません';
+
+  @override
+  String get memoAiScanAnalyzing => 'AIが画像を解析して項目を抽出しています...';
+
+  @override
+  String get memoAiScanPreviewTitle => 'AI抽出結果（確認・編集できます）';
+
+  @override
+  String get memoAiScanPrompt =>
+      'この画像（レシート・名刺・手書きメモ・書類）の内容を読み取り、指定されたJSONスキーマに従って情報を抽出してください。title、summary、tagsは自然な日本語で作成してください。categoryはwork、personal、ideaのいずれかを選び、レシートや名刺などの書類種別はtagsに含めてください。金額や日付が明確に読み取れない場合はnullにしてください。';
+
+  @override
+  String memoAiScanFieldAmount(String amount) {
+    return '金額: $amount';
+  }
+
+  @override
+  String memoAiScanFieldDate(String date) {
+    return '日付: $date';
+  }
+
+  @override
+  String memoAiScanFieldTags(String tags) {
+    return 'タグ: $tags';
+  }
+
+  @override
+  String get memoAiScanConfirmTitle => '入力中の内容に反映しますか？';
+
+  @override
+  String get memoAiScanConfirmMessage =>
+      '現在のタイトルや本文をAIの抽出結果で上書きするか、末尾に追記するかを選択してください。';
+
+  @override
+  String get memoAiScanOverwrite => '上書き';
+
+  @override
+  String get memoAiScanAppend => '末尾に追記';
+
+  @override
+  String get memoAiScanErrorUnsupportedImage =>
+      '対応していない画像形式です（PNG / JPEG / WebP を選択してください）';
+
+  @override
+  String get memoAiScanErrorParse => '画像の解析結果を読み取れませんでした。別の写真でもう一度お試しください。';
+
+  @override
+  String get memoAiScanErrorEmpty => '画像から情報を抽出できませんでした。文字が鮮明な写真をお試しください。';
+
+  @override
+  String get memoAiScanErrorPermission => 'カメラまたは写真へのアクセス権限が許可されていません。';
+
+  @override
+  String get memoAiScanErrorGeneric => 'AI解析中にエラーが発生しました。時間をおいて再度お試しください。';
 }

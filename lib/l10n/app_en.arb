@@ -788,6 +788,47 @@
         "type": "int"
       }
     }
-  }
+  },
+
+  "@_MEMO_AI_SCAN": {},
+  "memoAiScanButton": "Auto-fill from Photo with AI",
+  "memoAiScanRescan": "Rescan another photo",
+  "memoAiScanOfflineHint": "AI scan is unavailable while offline.",
+  "memoAiScanAnalyzing": "Analyzing image and extracting fields...",
+  "memoAiScanPreviewTitle": "AI Extracted Result (Review & edit)",
+  "memoAiScanPrompt": "Analyze this image (receipt, business card, handwritten note, or document) and extract structured data according to the provided JSON schema. Write title, summary, and tags in natural English. Choose category from work, personal, or idea, and include document type keywords (such as receipt or business card) in tags. Use null for amount or date if not clearly readable.",
+  "memoAiScanFieldAmount": "Amount: {amount}",
+  "@memoAiScanFieldAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "memoAiScanFieldDate": "Date: {date}",
+  "@memoAiScanFieldDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "memoAiScanFieldTags": "Tags: {tags}",
+  "@memoAiScanFieldTags": {
+    "placeholders": {
+      "tags": {
+        "type": "String"
+      }
+    }
+  },
+  "memoAiScanConfirmTitle": "Apply to existing input?",
+  "memoAiScanConfirmMessage": "Choose whether to overwrite your current title and content with the extracted result or append it to the end.",
+  "memoAiScanOverwrite": "Overwrite",
+  "memoAiScanAppend": "Append",
+  "memoAiScanErrorUnsupportedImage": "Unsupported image format. Please select a PNG, JPEG, or WebP image.",
+  "memoAiScanErrorParse": "Could not read the extracted result. Please try again with another photo.",
+  "memoAiScanErrorEmpty": "No information could be extracted from the image. Please try a clearer photo.",
+  "memoAiScanErrorPermission": "Camera or photo library permission was denied.",
+  "memoAiScanErrorGeneric": "An error occurred during AI analysis. Please try again later."
 }
 

@@ -7,6 +7,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/app/actions/app_action_overrides.dart';
+import 'package:flutter_sample/src/app/actions/document_scanner_overrides.dart';
 import 'package:flutter_sample/src/core/analytics/analytics_event.dart';
 import 'package:flutter_sample/src/core/analytics/analytics_service.dart';
 import 'package:flutter_sample/src/core/config/app_config_provider.dart';
@@ -98,6 +99,9 @@ Future<void> mainCommon(
 
       // アプリ機能ディスパッチャーのオーバーライド設定を追加
       ...getAppActionOverrides().cast(),
+
+      // AI書類スキャナーサービスのオーバーライド設定を追加
+      ...getDocumentScannerOverrides().cast(),
 
       // プロバイダーにTalkerを設定
       loggerProvider.overrideWithValue(talker),

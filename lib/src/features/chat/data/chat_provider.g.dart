@@ -52,4 +52,4 @@ final class ChatRepositoryProvider
   }
 }
 
-String _$chatRepositoryHash() => r'1c5c31bc25b74ea0e0a687acc92eda2393d5c379';
+String _$chatRepositoryHash() => r'f75b6ca9b04b4f6afb39c90c5febb841dbd66434';

@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:checks/checks.dart';
+import 'package:flutter_sample/src/core/exceptions/app_exception.dart';
 import 'package:flutter_sample/src/features/chat/data/chat_api_client.dart';
 import 'package:flutter_sample/src/features/chat/data/chat_repository.dart';
+import 'package:flutter_sample/src/features/chat/domain/ai_extracted_document.dart';
 import 'package:flutter_sample/src/features/chat/domain/chat_stream_event.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:legacy_checks/legacy_checks.dart';
@@ -15,6 +17,10 @@ class MockChatApiClient extends Mock implements ChatApiClient;
 void main() {
   late MockChatApiClient mockApiClient;
   late ChatRepository repository;
+
+  setUpAll(() {
+    registerFallbackValue(Uint8List(0));
+  });
 
   setUp(() {
     mockApiClient = MockChatApiClient();
@@ -136,6 +142,68 @@ void main() {
         check(stream).legacyMatcher(emitsInOrder([expectedEvent, emitsDone]));
         verify(() => mockApiClient.sendFunctionResponseStream(responses))
             .called(1);
+      });
+    });
+
+    group('extractDocument (構造化出力)', () {
+      final dummyBytes = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]);
+
+      test('正常系: 構造化JSONが AiExtractedDocument へパースされること', () async {
+        when(
+          () => mockApiClient.generateStructuredJson(
+            '抽出して',
+            imageBytes: dummyBytes,
+          ),
+        ).thenAnswer(
+          (_) async =>
+              '{"title":"レシート","summary":"昼食代",'
+              '"category":"work","amount":980,'
+              '"date":"2026-12-19","tags":["レシート"]}',
+        );
+
+        final result = await repository.extractDocument(
+          '抽出して',
+          imageBytes: dummyBytes,
+        );
+
+        check(result.title).equals('レシート');
+        check(result.summary).equals('昼食代');
+        check(result.category).equals(AiDocumentCategory.work);
+        check(result.amount).equals(980);
+        check(result.date).equals('2026-12-19');
+        check(result.tags).deepEquals(['レシート']);
+      });
+
+      test('異常系: 応答が null または空文字の場合 ChatEmptyResponseException', () async {
+        when(
+          () => mockApiClient.generateStructuredJson(
+            any(),
+            imageBytes: any(named: 'imageBytes'),
+          ),
+        ).thenAnswer((_) async => null);
+        await check(repository.extractDocument('抽出して', imageBytes: dummyBytes))
+            .throws<ChatEmptyResponseException>();
+
+        when(
+          () => mockApiClient.generateStructuredJson(
+            any(),
+            imageBytes: any(named: 'imageBytes'),
+          ),
+        ).thenAnswer((_) async => '   ');
+        await check(repository.extractDocument('抽出して', imageBytes: dummyBytes))
+            .throws<ChatEmptyResponseException>();
+      });
+
+      test('異常系: 不正JSONの場合 DataParseException がスローされること', () async {
+        when(
+          () => mockApiClient.generateStructuredJson(
+            any(),
+            imageBytes: any(named: 'imageBytes'),
+          ),
+        ).thenAnswer((_) async => '{broken');
+
+        await check(repository.extractDocument('抽出して', imageBytes: dummyBytes))
+            .throws<DataParseException>();
       });
     });
   });

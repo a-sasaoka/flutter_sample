@@ -95,11 +95,57 @@ String? detectImageMimeType(Uint8List bytes) {
   return null;
 }
 
+/// Gemini APIによる画像書類抽出用の構造化出力スキーマ定義（Structured Outputs）
+final Schema aiDocumentResponseSchema = Schema.object(
+  description:
+      'Structured data extracted from a receipt, business card, '
+      'handwritten note, or document image.',
+  properties: {
+    'title': Schema.string(
+      description: 'Concise title describing the document (required).',
+    ),
+    'summary': Schema.string(
+      description:
+          'Concise summary of the key information in the document (required).',
+    ),
+    'category': Schema.enumString(
+      enumValues: ['work', 'personal', 'idea'],
+      description:
+          'Memo category matching the content: work, personal, or idea.',
+    ),
+    'amount': Schema.integer(
+      nullable: true,
+      minimum: 0,
+      description:
+          'Total monetary amount as a non-negative integer without currency '
+          'symbols, or null if not present.',
+    ),
+    'date': Schema.string(
+      nullable: true,
+      description:
+          'Document date in strict ISO YYYY-MM-DD format, or null if not '
+          'present.',
+    ),
+    'tags': Schema.array(
+      items: Schema.string(
+        description: 'Short tag without leading hash symbol.',
+      ),
+      description:
+          'Relevant keywords including document type '
+          '(e.g., receipt, business card).',
+    ),
+  },
+  optionalProperties: ['amount', 'date', 'tags'],
+  propertyOrdering: ['title', 'summary', 'category', 'amount', 'date', 'tags'],
+);
+
 /// Gemini APIクライアントの実装
 class GeminiApiClient implements ChatApiClient {
   /// コンストラクタ
-  new(this._session);
+  new(this._session, {this._structuredModel});
+
   final ChatSession _session;
+  final GenerativeModel? _structuredModel;
 
   /// テスト用にコンテンツ生成メソッドを公開
   @visibleForTesting
@@ -178,5 +224,28 @@ class GeminiApiClient implements ChatApiClient {
         yield ChatStreamEvent.text(text);
       }
     }
+  }
+
+  /// 構造化抽出API呼び出しのタイムアウト時間
+  static const Duration structuredRequestTimeout = Duration(seconds: 30);
+
+  @override
+  Future<String?> generateStructuredJson(
+    String prompt, {
+    required Uint8List imageBytes,
+  }) async {
+    final structuredModel = _structuredModel;
+    if (structuredModel == null) {
+      throw StateError(
+        'structuredModel must be provided to call generateStructuredJson.',
+      );
+    }
+    if (imageBytes.isEmpty) {
+      throw ChatUnsupportedImageFormatException();
+    }
+    final response = await structuredModel
+        .generateContent([buildContent(prompt, imageBytes)])
+        .timeout(structuredRequestTimeout);
+    return response.text;
   }
 }

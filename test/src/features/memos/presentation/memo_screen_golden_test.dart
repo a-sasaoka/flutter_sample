@@ -1,12 +1,18 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:alchemist/alchemist.dart';
 import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_sample/src/core/config/app_theme.dart';
+import 'package:flutter_sample/src/core/services/document_scanner_service.dart';
 import 'package:flutter_sample/src/core/utils/connectivity_provider.dart';
 import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
+import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
 import 'package:flutter_sample/src/features/memos/application/memo_filter_notifier.dart';
 import 'package:flutter_sample/src/features/memos/data/memo_repository.dart';
@@ -14,7 +20,11 @@ import 'package:flutter_sample/src/features/memos/domain/memo_category.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_filter_state.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_model.dart';
 import 'package:flutter_sample/src/features/memos/presentation/memo_screen.dart';
+import 'package:flutter_sample/src/features/memos/presentation/widgets/ai_document_scan_section.dart';
 import 'package:flutter_sample/src/features/memos/presentation/widgets/memo_calendar_view.dart';
+import 'package:flutter_sample/src/features/memos/presentation/widgets/memo_form_bottom_sheet.dart';
+import 'package:flutter_sample/src/features/notification/application/notification_notifier.dart';
+import 'package:flutter_sample/src/features/notification/application/notification_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,12 +32,26 @@ import 'package:mocktail/mocktail.dart';
 
 import 'memo_screen_test.dart';
 
+final Uint8List _sampleReceiptPngBytes = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAk0lEQVR42u3bMQ2AMBAF0EqoCZ'
+  'QVCRhgRhF2mEhYcAAGugFtQ98lf7rtDf+mC9t+Xj0nAAAAILv42wAAAAAAAAAAngMM6ageAAAA'
+  'KEEAAAAAAAAAQHmAcVqaDQAAOgAAAAAAXAEAAHQAAAAAALgCAADoAAAAAAAA0BRAXOfPAgAAAC'
+  'UIAAAAAAAAvADgcxQAgC5yA7dq8+XxoCXmAAAAAElFTkSuQmCC',
+);
+
 class _TestMemoFilterNotifier extends MemoFilterNotifier {
   new(this._initialState);
   final MemoFilterState _initialState;
 
   @override
   MemoFilterState build() => _initialState;
+}
+
+class _GoldenNotificationNotifier extends NotificationNotifier {
+  @override
+  NotificationState build() => const NotificationState.data(
+    authorizationStatus: AuthorizationStatus.authorized,
+  );
 }
 
 void main() {
@@ -90,6 +114,39 @@ void main() {
       when(() => mockL10n.memoReminderOpenSettings).thenReturn('設定を開く');
       when(() => mockL10n.memoNotFound).thenReturn('対象のメモが見つかりませんでした');
       when(() => mockL10n.memoExportReport).thenReturn('レポート出力');
+      when(() => mockL10n.localeName).thenReturn('ja');
+      when(() => mockL10n.chatCamera).thenReturn('カメラで撮影');
+      when(() => mockL10n.chatGallery).thenReturn('写真から選択');
+      when(() => mockL10n.memoAiScanButton).thenReturn('AIで写真から自動入力');
+      when(() => mockL10n.memoAiScanRescan).thenReturn('別の写真で再スキャン');
+      when(() => mockL10n.memoAiScanOfflineHint)
+          .thenReturn('オフライン中はAI解析を利用できません');
+      when(() => mockL10n.memoAiScanAnalyzing)
+          .thenReturn('AIが画像を解析して項目を抽出しています...');
+      when(() => mockL10n.memoAiScanPreviewTitle)
+          .thenReturn('AI抽出結果（確認・編集できます）');
+      when(() => mockL10n.memoAiScanPrompt).thenReturn('テスト抽出プロンプト');
+      when(() => mockL10n.memoAiScanFieldAmount(any()))
+          .thenAnswer((inv) => '金額: ${inv.positionalArguments[0]}');
+      when(() => mockL10n.memoAiScanFieldDate(any()))
+          .thenAnswer((inv) => '日付: ${inv.positionalArguments[0]}');
+      when(() => mockL10n.memoAiScanFieldTags(any()))
+          .thenAnswer((inv) => 'タグ: ${inv.positionalArguments[0]}');
+      when(() => mockL10n.memoAiScanConfirmTitle).thenReturn('入力中の内容に反映しますか？');
+      when(() => mockL10n.memoAiScanConfirmMessage)
+          .thenReturn('上書きするか、末尾に追記するかを選択してください。');
+      when(() => mockL10n.memoAiScanOverwrite).thenReturn('上書き');
+      when(() => mockL10n.memoAiScanAppend).thenReturn('末尾に追記');
+      when(() => mockL10n.memoAiScanErrorUnsupportedImage)
+          .thenReturn('対応していない画像形式です（PNG / JPEG / WebP）');
+      when(() => mockL10n.memoAiScanErrorParse)
+          .thenReturn('画像の解析結果を読み取れませんでした。');
+      when(() => mockL10n.memoAiScanErrorEmpty)
+          .thenReturn('画像から情報を抽出できませんでした。');
+      when(() => mockL10n.memoAiScanErrorPermission)
+          .thenReturn('カメラまたは写真へのアクセス権限が許可されていません。');
+      when(() => mockL10n.memoAiScanErrorGeneric)
+          .thenReturn('AI解析中にエラーが発生しました。');
     });
 
     Widget buildMemoForGolden({
@@ -380,6 +437,160 @@ void main() {
               child: buildMemoForGolden(
                 memos: calendarMemos,
                 themeMode: ThemeMode.dark,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    Widget buildMemoFormForGolden({
+      required ThemeMode themeMode,
+      required AiScanState initialAiScanState,
+      MemoModel? memo,
+    }) {
+      final baseTheme = themeMode == ThemeMode.dark
+          ? AppTheme.dark()
+          : AppTheme.light();
+
+      return ProviderScope(
+        overrides: [
+          currentUserIdProvider.overrideWithValue('test_user_id'),
+          isOnlineProvider.overrideWithValue(true),
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 19, 10)),
+          loggerProvider.overrideWithValue(MockTalker()),
+          notificationProvider.overrideWith(_GoldenNotificationNotifier.new),
+        ],
+        child: MaterialApp(
+          theme: baseTheme.copyWith(
+            textTheme: baseTheme.textTheme.apply(fontFamily: 'NotoSansJP'),
+            primaryTextTheme: baseTheme.primaryTextTheme.apply(
+              fontFamily: 'NotoSansJP',
+            ),
+            chipTheme: baseTheme.chipTheme.copyWith(
+              labelStyle:
+                  baseTheme.chipTheme.labelStyle?.copyWith(
+                    fontFamily: 'NotoSansJP',
+                  ) ??
+                  const TextStyle(fontFamily: 'NotoSansJP'),
+              secondaryLabelStyle:
+                  baseTheme.chipTheme.secondaryLabelStyle?.copyWith(
+                    fontFamily: 'NotoSansJP',
+                  ) ??
+                  const TextStyle(fontFamily: 'NotoSansJP'),
+            ),
+          ),
+          themeMode: themeMode,
+          localizationsDelegates: [
+            MockLocalizationsDelegate(mockL10n),
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('ja')],
+          locale: const Locale('ja'),
+          home: Scaffold(
+            body: MemoFormBottomSheet(
+              memo: memo,
+              initialAiScanState: initialAiScanState,
+            ),
+          ),
+          debugShowCheckedModeBanner: false,
+        ),
+      );
+    }
+
+    final previewScannedData = ScannedDocumentData(
+      title: 'スターバックス領収書',
+      summary: '打ち合わせ時のコーヒー購入',
+      category: ScannedDocumentCategory.work,
+      amount: 1280,
+      date: DateTime(2026, 12, 19),
+      tags: const ['レシート', '経費'],
+    );
+    final previewFilledMemo = MemoModel(
+      id: 'preview-1',
+      userId: 'test_user_id',
+      title: 'スターバックス領収書',
+      content: '打ち合わせ時のコーヒー購入\n\n金額: 1,280\n日付: 2026-12-19\nタグ: #レシート #経費',
+      category: MemoCategory.work,
+      createdAt: DateTime(2026, 12, 19, 10),
+      updatedAt: DateTime(2026, 12, 19, 10),
+    );
+
+    // ignore: discarded_futures, testing framework registers tests synchronously
+    goldenTest(
+      'MemoFormBottomSheet AI自動入力（解析中/抽出完了プレビュー）の描画 (ライト/ダーク)',
+      fileName: 'memo_screen_ai_scan',
+      pumpBeforeTest: (tester) async {
+        // Shimmer が無限アニメーションのため pumpAndSettle ではなく固定フレームで描画し、
+        // Image.memory のPNGバイト列を事前デコードしてサムネイルを確実に描画する
+        await tester.pump();
+        final imageElements = find.byType(Image).evaluate().toList();
+        await tester.runAsync(() async {
+          for (final element in imageElements) {
+            if (element.widget case Image(:final image)) {
+              await precacheImage(image, element);
+            }
+          }
+        });
+        await tester.pump(const Duration(milliseconds: 100));
+      },
+      builder: () => GoldenTestGroup(
+        children: [
+          GoldenTestScenario(
+            name: 'AI Scan Analyzing - Light Mode',
+            child: SizedBox(
+              width: 390,
+              height: 844,
+              child: buildMemoFormForGolden(
+                themeMode: ThemeMode.light,
+                initialAiScanState: AiScanState.analyzing(
+                  imageBytes: _sampleReceiptPngBytes,
+                ),
+              ),
+            ),
+          ),
+          GoldenTestScenario(
+            name: 'AI Scan Analyzing - Dark Mode',
+            child: SizedBox(
+              width: 390,
+              height: 844,
+              child: buildMemoFormForGolden(
+                themeMode: ThemeMode.dark,
+                initialAiScanState: AiScanState.analyzing(
+                  imageBytes: _sampleReceiptPngBytes,
+                ),
+              ),
+            ),
+          ),
+          GoldenTestScenario(
+            name: 'AI Scan Preview Completed - Light Mode',
+            child: SizedBox(
+              width: 390,
+              height: 844,
+              child: buildMemoFormForGolden(
+                themeMode: ThemeMode.light,
+                memo: previewFilledMemo,
+                initialAiScanState: AiScanState.completed(
+                  imageBytes: _sampleReceiptPngBytes,
+                  data: previewScannedData,
+                ),
+              ),
+            ),
+          ),
+          GoldenTestScenario(
+            name: 'AI Scan Preview Completed - Dark Mode',
+            child: SizedBox(
+              width: 390,
+              height: 844,
+              child: buildMemoFormForGolden(
+                themeMode: ThemeMode.dark,
+                memo: previewFilledMemo,
+                initialAiScanState: AiScanState.completed(
+                  imageBytes: _sampleReceiptPngBytes,
+                  data: previewScannedData,
+                ),
               ),
             ),
           ),
