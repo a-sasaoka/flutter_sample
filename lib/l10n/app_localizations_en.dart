@@ -1754,4 +1754,71 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get memoAiScanButton => 'Auto-fill from Photo with AI';
+
+  @override
+  String get memoAiScanRescan => 'Rescan another photo';
+
+  @override
+  String get memoAiScanOfflineHint => 'AI scan is unavailable while offline.';
+
+  @override
+  String get memoAiScanAnalyzing => 'Analyzing image and extracting fields...';
+
+  @override
+  String get memoAiScanPreviewTitle => 'AI Extracted Result (Review & edit)';
+
+  @override
+  String get memoAiScanPrompt =>
+      'Analyze this image (receipt, business card, handwritten note, or document) and extract structured data according to the provided JSON schema. Write title, summary, and tags in natural English. Choose category from work, personal, or idea, and include document type keywords (such as receipt or business card) in tags. Use null for amount or date if not clearly readable.';
+
+  @override
+  String memoAiScanFieldAmount(String amount) {
+    return 'Amount: $amount';
+  }
+
+  @override
+  String memoAiScanFieldDate(String date) {
+    return 'Date: $date';
+  }
+
+  @override
+  String memoAiScanFieldTags(String tags) {
+    return 'Tags: $tags';
+  }
+
+  @override
+  String get memoAiScanConfirmTitle => 'Apply to existing input?';
+
+  @override
+  String get memoAiScanConfirmMessage =>
+      'Choose whether to overwrite your current title and content with the extracted result or append it to the end.';
+
+  @override
+  String get memoAiScanOverwrite => 'Overwrite';
+
+  @override
+  String get memoAiScanAppend => 'Append';
+
+  @override
+  String get memoAiScanErrorUnsupportedImage =>
+      'Unsupported image format. Please select a PNG, JPEG, or WebP image.';
+
+  @override
+  String get memoAiScanErrorParse =>
+      'Could not read the extracted result. Please try again with another photo.';
+
+  @override
+  String get memoAiScanErrorEmpty =>
+      'No information could be extracted from the image. Please try a clearer photo.';
+
+  @override
+  String get memoAiScanErrorPermission =>
+      'Camera or photo library permission was denied.';
+
+  @override
+  String get memoAiScanErrorGeneric =>
+      'An error occurred during AI analysis. Please try again later.';
 }

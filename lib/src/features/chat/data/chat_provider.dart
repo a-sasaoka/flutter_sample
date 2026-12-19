@@ -34,7 +34,29 @@ ChatRepository chatRepository(Ref ref) {
     tools: [Tool.functionDeclarations(chatFunctionDeclarations)],
   );
 
+  // 構造化出力（写真からの自動入力）専用のステートレスモデル
+  // 会話履歴（ChatSession）および Function Calling（tools）とは分離し、
+  // gemini-3.5 系でも temperature は指定せず responseMimeType / responseSchema のみ設定する
+  final structuredModel = aiProvider.generativeModel(
+    model: config.aiModel,
+    generationConfig: GenerationConfig(
+      responseMimeType: 'application/json',
+      responseSchema: aiDocumentResponseSchema,
+    ),
+    systemInstruction: Content.system(
+      'You are a document extraction assistant. '
+      'Analyze the provided image (receipt, business card, handwritten note, '
+      'or document) and return strictly structured JSON matching the provided '
+      'schema. Classify category as work, personal, or idea, and include '
+      'document type keywords (such as receipt or business card) in tags when '
+      'applicable. Use null for amount or date if not clearly present.',
+    ),
+  );
+
   // GeminiApiClient を生成して注入
-  final apiClient = GeminiApiClient(model.startChat());
+  final apiClient = GeminiApiClient(
+    model.startChat(),
+    structuredModel: structuredModel,
+  );
   return ChatRepository(apiClient: apiClient);
 }

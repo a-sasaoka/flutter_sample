@@ -405,6 +405,10 @@ void main() {
     when(() => mockL10n.privacyPolicyTitle).thenReturn('プライバシーポリシー');
     when(() => mockL10n.homePdfExportTitle).thenReturn('PDF Export');
     when(() => mockL10n.memoExportReport).thenReturn('Export Report');
+    when(() => mockL10n.memoAiScanButton)
+        .thenReturn('Auto-fill from Photo with AI');
+    when(() => mockL10n.memoAiScanOfflineHint)
+        .thenReturn('AI scan is unavailable while offline.');
     when(() => mockL10n.salesChartExportReport).thenReturn('Export Report');
     when(() => mockL10n.pdfExportTitle).thenReturn('Report Export');
   });

@@ -17,6 +17,12 @@ abstract class ChatApiClient {
   Stream<ChatStreamEvent> sendFunctionResponseStream(
     List<ChatFunctionResponse> responses,
   );
+
+  /// 画像から構造化JSON文字列を抽出するメソッド（ステートレス単発呼び出し）
+  Future<String?> generateStructuredJson(
+    String prompt, {
+    required Uint8List imageBytes,
+  });
 }
 
 /// AIからの返答が空だった時の例外クラス

@@ -22,13 +22,15 @@ memos/
  │    ├── memo_remote_service.dart # 擬似的なリモートAPI通信
  │    └── memo_repository.dart     # 同期ロジックの統合（プロバイダー定義も含む）
  ├── application/
- │    ├── memo_filter_notifier.dart # 検索・カテゴリ・未同期タグ絞り込みの状態管理 (Notifier)
- │    └── memo_notifier.dart       # 一覧の状態管理と操作 (StreamNotifier)
+ │    ├── ai_document_formatter.dart # AI抽出結果の本文整形・カテゴリ変換・マージロジック
+ │    ├── memo_filter_notifier.dart  # 検索・カテゴリ・未同期タグ絞り込みの状態管理 (Notifier)
+ │    └── memo_notifier.dart         # 一覧の状態管理と操作 (StreamNotifier)
  └── presentation/
       ├── widgets/
-      │    ├── memo_calendar_view.dart    # TableCalendarによる月/2週/週切替・マーカー表示ビュー
-      │    ├── memo_card.dart             # リスト・カレンダー共通メモカード（リマインダーバッジ付き）
-      │    └── memo_form_bottom_sheet.dart # 作成・編集・リマインダー日時ピッカー共通ボトムシート
+      │    ├── ai_document_scan_section.dart # AI写真スキャン操作・Shimmer/Lottie解析演出・抽出プレビュー
+      │    ├── memo_calendar_view.dart       # TableCalendarによる月/2週/週切替・マーカー表示ビュー
+      │    ├── memo_card.dart                # リスト・カレンダー共通メモカード（リマインダーバッジ付き）
+      │    └── memo_form_bottom_sheet.dart   # 作成・編集・AI自動入力・リマインダー日時ピッカー共通ボトムシート
       ├── memo_list_shimmer.dart    # メモ一覧の読み込み中骨組み（Shimmer）表示
       └── memo_screen.dart          # メモ一覧画面（表示切替・検索・FilterChip・ディープリンク受付）
 ```
@@ -120,6 +122,16 @@ AIチャット画面からの自然言語指示に基づき、AIエージェン�
 
 [memo_screen.dart](../lib/src/features/memos/presentation/memo_screen.dart) の AppBar にレポート出力アイコンボタンを配置しており、`/report-export?source=memos`（[pdf_export_routes.dart](../lib/src/app/router/routes/pdf_export_routes.dart)）へ直接遷移できます。出力画面では現在適用中の検索・カテゴリ・未同期フィルタおよびソート順（[MemoNotifier.sortMemos](../lib/src/features/memos/application/memo_notifier.dart)）を引き継いだままA4日本語PDFのプレビュー・印刷・PDF/CSV共有を行えるほか、絞り込みを解除して全メモを出力する切り替えにも対応しています。詳細は [日本語PDFレポート＆CSV出力仕様書 (pdf_export.md)](./pdf_export.md) を参照してください。
 
+### 12. AI構造化出力による写真自動入力連携 (Issue #328)
+
+[memo_form_bottom_sheet.dart](../lib/src/features/memos/presentation/widgets/memo_form_bottom_sheet.dart) の上部に「AIで写真から自動入力」アクションを備え、レシート・名刺・手書きメモ・書類の写真からフォーム項目を自動入力できます。Drift DB スキーマは v7 のまま変更せず、抽出された金額・日付・タグは本文へ整形して反映します。
+
+- **疎結合アーキテクチャ（DIP）**: `features/memos` は `features/chat` を直接参照せず、Core 層の [document_scanner_service.dart](../lib/src/core/services/document_scanner_service.dart) のみを参照します。画像取得には既存の [image_picker_service.dart](../lib/src/core/services/image_picker_service.dart)（`lockSuppressionRunner` による誤ロック抑止付き）を再利用しています。AI 側の仕様は [AIチャット機能 (ai_chat.md)](./ai_chat.md) を参照してください。
+- **Human-in-the-Loop UI・演出**: [ai_document_scan_section.dart](../lib/src/features/memos/presentation/widgets/ai_document_scan_section.dart) で `idle` / `analyzing`（`Shimmer` ＋ 既存 `onboarding_chat.json`）/ `completed`（サムネイル ＋ 既存 `success_check.json` ＋ カテゴリ・金額・日付・タグのプレビューチップ）/ `error`（エラーバナー）の4状態を sealed class で型安全に描画します。本文入力欄は抽出された複数行を確認・微修正しやすいよう 3〜6 行で伸縮表示します。
+- **本文整形・カテゴリ対応・リマインダー非自動設定**: [ai_document_formatter.dart](../lib/src/features/memos/application/ai_document_formatter.dart) が整数金額の3桁区切り（通貨記号なし）、`YYYY-MM-DD` 日付、`#タグ` 形式への整形と `MemoCategory`（仕事／個人／アイデア）への1対1変換を担当します。書類の日付は本文表示のみとし、`reminderAt` は自動設定しません。
+- **上書き保護・オフライン制御・認証Fencing**: タイトルまたは本文に既に入力がある状態で解析が完了した場合のみ「上書き／末尾に追記／キャンセル」の3択確認ダイアログを表示します。オフライン時はAIボタンを非活性化して案内文言を表示しつつ手動保存を継続可能にし、画像選択中・解析中の認証ユーザー変化時は世代カウンター（Fencing）により遅延結果を破棄して `idle` にリセットします。
+- **エラー・Crashlytics区分**: キャンセル・権限拒否・未対応画像形式はユーザー操作起因として Crashlytics へ送信せず警告ログとUI案内のみとし、空応答・パースエラー・予期せぬAPI障害のみ `talker.handle` 経由で Non-fatal Error として収集します。
+
 ---
 
 ## テスト
@@ -133,13 +145,15 @@ AIチャット画面からの自然言語指示に基づき、AIエージェン�
   - `MemoFilterNotifier`: 検索クエリ、カテゴリ選択、未同期フラグ、カスタム順を含むソート順の更新・リセットおよびアクティブフィルタ判定の検証（[memo_filter_notifier_test.dart](../test/src/features/memos/application/memo_filter_notifier_test.dart)）。
   - `MemoNotifier`: 追加・更新・削除・同期命令後の状態更新、未ログイン時の空配列返却、ログイン時のユーザー別メモ読み込み、Optimistic UI 並び替えとロールバック、Undo復元の検証（[memo_notifier_test.dart](../test/src/features/memos/application/memo_notifier_test.dart)）。
   - `MemoReminderCoordinator`: リマインダー通知予約・再予約・削除/過去日時時の差分キャンセル、連続アカウント切替とサインアウト完了待ち協調・競合取り消し・失敗時自動再同期の検証（[memo_reminder_coordinator_test.dart](../test/src/features/notification/application/memo_reminder_coordinator_test.dart)）。
+  - `DocumentScannerService` / `AiExtractedDocument` / `DocumentScannerServiceImpl` / `ai_document_formatter`: 未オーバーライド時の例外検証、不正JSON・必須欠落・型不正・不正暦日防御、DTO/例外変換、`getDocumentScannerOverrides` 注入、金額3桁区切り・タグ重複防止・`overwrite`/`append` マージの検証（[document_scanner_service_test.dart](../test/src/core/services/document_scanner_service_test.dart)、[ai_extracted_document_test.dart](../test/src/features/chat/domain/ai_extracted_document_test.dart)、[gemini_api_client_test.dart](../test/src/features/chat/data/gemini_api_client_test.dart)、[chat_repository_test.dart](../test/src/features/chat/data/chat_repository_test.dart)、[document_scanner_service_impl_test.dart](../test/src/app/actions/document_scanner_service_impl_test.dart)、[ai_document_formatter_test.dart](../test/src/features/memos/application/ai_document_formatter_test.dart)）。
 - **Widget Test**:
   - `MemoScreen`: 空状態の表示、ボトムシートでの新規作成・更新入力、同期ボタンの動作、および AppBar レポート出力ボタンからの `/report-export` 遷移。
   - `MemoScreen (検索・タグ絞り込み・ソート)`: 400ms デバウンス検索、FilterChip によるカテゴリおよび未同期絞り込み、一致ハイライト表示、検索結果0件時の条件クリアボタンの動作、新規作成ダイアログでのカテゴリ保存の検証。
   - `MemoScreen (カレンダー・リマインダー・ディープリンク・MemoCard)`: リスト⇄カレンダー表示切替、UTC日キー照合・端末暦日選択・フォーマット切替・ページ送・`clockProvider` 連動＆共通上限クランプ（超過保存日対応＆絞り込み後FAB候補日一致含む）・地域フォールバック、日時ピッカー（時刻変更・新規上限検証・カレンダー超過候補日＆既存超過日＋時刻保持）・変更時過去日時バリデーション（未変更期限切れ維持保存含む）・権限許可復帰タイミング連動＆エラー保持＆誤pop防止・早期再設定付きタイマーおよび復帰時の期限切れバッジ更新、`memoId` ディープリンク（ロック解除待機・再ロック後再開・再タップ・フォールバック検索・取得エラー再試行＆ユーザー保護・先発取得抑止・ユーザー切替抑止）の検証。
+  - `MemoFormBottomSheet (AI構造化出力スキャン)`: 新規作成での写真選択・解析中Shimmer/Lottie・完了プレビュー＆フォーム自動反映（`reminderAt` 未設定保存）、既存入力時の上書き／末尾追記／キャンセル、オフライン時のボタン非活性＆手動保存継続、キャンセル動作、権限拒否・未対応画像形式・空応答・不正JSON・通信エラーのハンドリングおよび Crashlytics 送信区分、解析中アカウント切り替えによる Fencing の検証。
   - `MemoScreen (並び替え・削除・Undo)`: ドラッグハンドルの活性/非活性切り替え、カスタムソートメニュー選択、右から左スワイプおよびキーボードフォーカスの削除ボタンによる削除、SnackBar の「元に戻す」タップによる復元およびエラー時再試行・タブ切り替え復帰動作の検証（[memo_screen_test.dart](../test/src/features/memos/presentation/memo_screen_test.dart)）。
 - **Golden Test**:
-  - `MemoScreen`: メモ一覧画面（データあり/空/検索キーワード一致ハイライト/カテゴリタグ絞り込み/検索結果0件）およびカレンダー表示（ライト/ダーク・マーカー色分け・リマインダーバッジ）の表示確認（[memo_screen_golden_test.dart](../test/src/features/memos/presentation/memo_screen_golden_test.dart)）。
+  - `MemoScreen`: メモ一覧画面（データあり/空/検索キーワード一致ハイライト/カテゴリタグ絞り込み/検索結果0件）、カレンダー表示（ライト/ダーク・マーカー色分け・リマインダーバッジ）、および `MemoFormBottomSheet` のAI自動入力（解析中／抽出完了プレビュー、ライト/ダーク）の表示確認（[memo_screen_golden_test.dart](../test/src/features/memos/presentation/memo_screen_golden_test.dart)）。
 
 ---
 

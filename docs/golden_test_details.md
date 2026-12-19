@@ -296,6 +296,18 @@ Drift（SQLite）を使用したローカルメモ帳画面です。
   - 選択日ヘッダー（「2026/6/15」「2件のメモ」）および下部のメモカードにリマインダー日時バッジ（`2026/6/15 14:00`）が表示されているか。
 - **画像リンク**: [📷 画像を表示する (memo_screen_calendar.png)](../test/src/features/memos/presentation/goldens/macos/memo_screen_calendar.png)
 
+#### メモ帳 AI自動入力フォーム (MemoFormBottomSheet - AI Scan)
+
+写真からAI構造化出力で自動入力を行う際のメモフォーム表示状態です（定義元: [memo_screen_golden_test.dart](../test/src/features/memos/presentation/memo_screen_golden_test.dart)）。
+
+- **テスト対象**: 解析中状態（Shimmer ＋ Lottie）および抽出完了プレビュー状態（全6項目反映済み）（それぞれライトモード / ダークモード）の計4状態
+- **チェックポイント**:
+  - 解析中カードに選択画像のサムネイル、`onboarding_chat.json` Lottie、解析中メッセージ、Shimmer 骨組みが崩れずに並び、入力欄・カテゴリチップ・リマインダースイッチ・保存ボタンが非活性になっているか。
+  - 抽出完了プレビューカードにサムネイル、`success_check.json` の完了チェックマーク、カテゴリ／金額（3桁区切り）／日付／タグ（`#` 重複なし）チップ、「別の写真で再スキャン」ボタンが整列して表示されているか。
+  - タイトル・本文（5行表示）・カテゴリチップ（「仕事」選択済み）へ抽出結果が自動反映され、リマインダーはOFFのまま維持されているか。
+  - ダークモード時もサムネイル・チップ・テキスト・ボタンのコントラストが十分に保たれているか。
+- **画像リンク**: [📷 画像を表示する (memo_screen_ai_scan.png)](../test/src/features/memos/presentation/goldens/macos/memo_screen_ai_scan.png)
+
 #### チュートリアル画面 (OnboardingScreen)
 
 アプリ初回起動時に表示されるチュートリアル画面です。

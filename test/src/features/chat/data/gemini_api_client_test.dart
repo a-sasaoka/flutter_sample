@@ -225,4 +225,34 @@ void main() {
       check(part2.id).equals('call_2');
     });
   });
+
+  group('aiDocumentResponseSchema', () {
+    test('構造化出力スキーマの必須・任意プロパティとenum定義が正しいこと', () {
+      final json = aiDocumentResponseSchema.toJson() as Map<String, Object?>;
+      check(json['type']).equals('OBJECT');
+
+      final properties = json['properties']! as Map<String, Object?>;
+      check(
+        properties.keys.toList(),
+      ).deepEquals(['title', 'summary', 'category', 'amount', 'date', 'tags']);
+
+      final categorySchema = properties['category']! as Map<String, Object?>;
+      check(categorySchema['enum']! as List<Object?>)
+          .deepEquals(['work', 'personal', 'idea']);
+
+      final amountSchema = properties['amount']! as Map<String, Object?>;
+      check(amountSchema['type']).equals('INTEGER');
+      check(amountSchema['nullable']).equals(true);
+
+      final dateSchema = properties['date']! as Map<String, Object?>;
+      check(dateSchema['type']).equals('STRING');
+      check(dateSchema['nullable']).equals(true);
+
+      final tagsSchema = properties['tags']! as Map<String, Object?>;
+      check(tagsSchema['type']).equals('ARRAY');
+
+      final requiredFields = json['required']! as List<Object?>;
+      check(requiredFields).deepEquals(['title', 'summary', 'category']);
+    });
+  });
 }

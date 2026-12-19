@@ -1,5 +1,6 @@
 // ignore_for_file: prefer_const_constructors, document_ignores
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:checks/checks.dart';
@@ -15,9 +16,12 @@ import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/app/database/app_database.dart';
 import 'package:flutter_sample/src/core/database/database_provider.dart';
 import 'package:flutter_sample/src/core/services/app_lock_state_provider.dart';
+import 'package:flutter_sample/src/core/services/document_scanner_service.dart';
+import 'package:flutter_sample/src/core/services/image_picker_service.dart';
 import 'package:flutter_sample/src/core/utils/connectivity_provider.dart';
 import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
+import 'package:flutter_sample/src/core/widgets/app_lottie_widget.dart';
 import 'package:flutter_sample/src/core/widgets/empty_state_widget.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
 import 'package:flutter_sample/src/features/memos/application/memo_notifier.dart';
@@ -27,6 +31,7 @@ import 'package:flutter_sample/src/features/memos/domain/memo_category.dart';
 import 'package:flutter_sample/src/features/memos/domain/memo_model.dart';
 import 'package:flutter_sample/src/features/memos/presentation/memo_list_shimmer.dart';
 import 'package:flutter_sample/src/features/memos/presentation/memo_screen.dart';
+import 'package:flutter_sample/src/features/memos/presentation/widgets/ai_document_scan_section.dart';
 import 'package:flutter_sample/src/features/memos/presentation/widgets/memo_calendar_view.dart';
 import 'package:flutter_sample/src/features/memos/presentation/widgets/memo_card.dart';
 import 'package:flutter_sample/src/features/memos/presentation/widgets/memo_form_bottom_sheet.dart';
@@ -35,12 +40,26 @@ import 'package:flutter_sample/src/features/notification/application/notificatio
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 class _MockMemoRemoteService extends Mock implements MemoRemoteService;
+
+class _MockImagePickerService extends Mock implements ImagePickerService;
+
+class _MockDocumentScannerService extends Mock
+    implements DocumentScannerService;
+
+final Uint8List _sampleReceiptPngBytes = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAk0lEQVR42u3bMQ2AMBAF0EqoCZ'
+  'QVCRhgRhF2mEhYcAAGugFtQ98lf7rtDf+mC9t+Xj0nAAAAILv42wAAAAAAAAAAngMM6ageAAAA'
+  'KEEAAAAAAAAAQHmAcVqaDQAAOgAAAAAAXAEAAHQAAAAAALgCAADoAAAAAAAA0BRAXOfPAgAAAC'
+  'UIAAAAAAAAvADgcxQAgC5yA7dq8+XxoCXmAAAAAElFTkSuQmCC',
+);
 
 // --- モッククラスの定義 ---
 
@@ -140,6 +159,8 @@ void main() {
   setUpAll(() {
     registerFallbackValue(const Value<MemoCategory?>.absent());
     registerFallbackValue(const Value<DateTime?>.absent());
+    registerFallbackValue(ImagePickSource.gallery);
+    registerFallbackValue(Uint8List(0));
   });
 
   setUp(() {
@@ -201,6 +222,36 @@ void main() {
     when(() => mockL10n.memoReminderOpenSettings).thenReturn('設定を開く');
     when(() => mockL10n.memoNotFound).thenReturn('対象のメモが見つかりませんでした');
     when(() => mockL10n.memoExportReport).thenReturn('レポート出力');
+    when(() => mockL10n.localeName).thenReturn('ja');
+    when(() => mockL10n.chatCamera).thenReturn('カメラで撮影');
+    when(() => mockL10n.chatGallery).thenReturn('写真から選択');
+    when(() => mockL10n.memoAiScanButton).thenReturn('AIで写真から自動入力');
+    when(() => mockL10n.memoAiScanRescan).thenReturn('別の写真で再スキャン');
+    when(() => mockL10n.memoAiScanOfflineHint)
+        .thenReturn('オフライン中はAI解析を利用できません');
+    when(() => mockL10n.memoAiScanAnalyzing)
+        .thenReturn('AIが画像を解析して項目を抽出しています...');
+    when(() => mockL10n.memoAiScanPreviewTitle).thenReturn('AI抽出結果（確認・編集できます）');
+    when(() => mockL10n.memoAiScanPrompt).thenReturn('テスト抽出プロンプト');
+    when(() => mockL10n.memoAiScanFieldAmount(any()))
+        .thenAnswer((inv) => '金額: ${inv.positionalArguments[0]}');
+    when(() => mockL10n.memoAiScanFieldDate(any()))
+        .thenAnswer((inv) => '日付: ${inv.positionalArguments[0]}');
+    when(() => mockL10n.memoAiScanFieldTags(any()))
+        .thenAnswer((inv) => 'タグ: ${inv.positionalArguments[0]}');
+    when(() => mockL10n.memoAiScanConfirmTitle).thenReturn('入力中の内容に反映しますか？');
+    when(() => mockL10n.memoAiScanConfirmMessage)
+        .thenReturn('上書きするか、末尾に追記するかを選択してください。');
+    when(() => mockL10n.memoAiScanOverwrite).thenReturn('上書き');
+    when(() => mockL10n.memoAiScanAppend).thenReturn('末尾に追記');
+    when(() => mockL10n.memoAiScanErrorUnsupportedImage)
+        .thenReturn('対応していない画像形式です（PNG / JPEG / WebP）');
+    when(() => mockL10n.memoAiScanErrorParse).thenReturn('画像の解析結果を読み取れませんでした。');
+    when(() => mockL10n.memoAiScanErrorEmpty).thenReturn('画像から情報を抽出できませんでした。');
+    when(() => mockL10n.memoAiScanErrorPermission)
+        .thenReturn('カメラまたは写真へのアクセス権限が許可されていません。');
+    when(() => mockL10n.memoAiScanErrorGeneric).thenReturn('AI解析中にエラーが発生しました。');
+    when(() => mockTalker.warning(any<String>())).thenAnswer((_) {});
 
     // デフォルトのスタブ設定
     when(() => mockMemoRepository.fetchAndMergeRemoteMemos(any()))
@@ -4274,6 +4325,534 @@ void main() {
 
       check(find.text('PdfExport Destination')).findsOne();
       check(pushedLocation).equals('/report-export?source=memos');
+    });
+  });
+
+  group('MemoFormBottomSheet AI構造化出力スキャン', () {
+    late _MockImagePickerService mockImagePicker;
+    late _MockDocumentScannerService mockScanner;
+
+    setUp(() {
+      mockImagePicker = _MockImagePickerService();
+      mockScanner = _MockDocumentScannerService();
+    });
+
+    Future<ProviderContainer> pumpAiScanForm(
+      WidgetTester tester, {
+      MemoModel? memo,
+      bool isOnline = true,
+      bool useMutableUserId = false,
+      AiScanState? initialAiScanState,
+    }) async {
+      setFixedCalendarViewport(tester);
+      final container = ProviderContainer(
+        overrides: [
+          if (useMutableUserId)
+            currentUserIdProvider.overrideWith(
+              (ref) => ref.watch(_testUserIdProvider),
+            )
+          else
+            currentUserIdProvider.overrideWithValue('test_user_id'),
+          memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+          isOnlineProvider.overrideWithValue(isOnline),
+          loggerProvider.overrideWithValue(mockTalker),
+          isAppUnlockedProvider.overrideWithValue(true),
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 19, 10)),
+          imagePickerServiceProvider.overrideWithValue(mockImagePicker),
+          documentScannerServiceProvider.overrideWithValue(mockScanner),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Scaffold(
+              body: MemoFormBottomSheet(
+                memo: memo,
+                initialAiScanState: initialAiScanState,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      return container;
+    }
+
+    final sampleScanned = ScannedDocumentData(
+      title: 'スターバックス領収書',
+      summary: '打ち合わせ時のコーヒー購入',
+      category: ScannedDocumentCategory.work,
+      amount: 1280,
+      date: DateTime(2026, 12, 19),
+      tags: const ['レシート', '経費'],
+    );
+
+    testWidgets(
+      '新規作成で写真選択→解析中Shimmer/Lottie→プレビュー＆自動反映→reminderAt未設定で保存できること',
+      (tester) async {
+        final scanCompleter = Completer<ScannedDocumentData>();
+        final pickedFile = XFile.fromData(
+          _sampleReceiptPngBytes,
+          name: 'receipt.png',
+          mimeType: 'image/png',
+        );
+        when(() => mockImagePicker.pickImage(source: ImagePickSource.gallery))
+            .thenAnswer((_) async => pickedFile);
+        when(
+          () => mockScanner.scanDocument(
+            imageBytes: any(named: 'imageBytes'),
+            prompt: 'テスト抽出プロンプト',
+          ),
+        ).thenAnswer((_) => scanCompleter.future);
+        when(
+          () => mockMemoRepository.addMemo(
+            any(),
+            any(),
+            any(),
+            category: any(named: 'category'),
+            reminderAt: any(named: 'reminderAt'),
+          ),
+        ).thenAnswer((_) async {});
+
+        await pumpAiScanForm(tester);
+
+        await tester.tap(find.byKey(const Key('memo_ai_scan_button')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('写真から選択'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        // 解析中カードが表示され、保存ボタンが無効化されること
+        check(find.byKey(const Key('memo_ai_scan_analyzing_card'))).findsOne();
+        final saveDuringAnalysis = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, '保存'),
+        );
+        check(saveDuringAnalysis.onPressed).isNull();
+
+        // 解析完了
+        scanCompleter.complete(sampleScanned);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        check(find.byKey(const Key('memo_ai_scan_preview_card'))).findsOne();
+        check(find.text('1,280')).findsOne();
+        check(find.text('2026-12-19')).findsOne();
+        check(find.text('レシート')).findsOne();
+        check(find.text('経費')).findsOne();
+
+        final fields = tester.widgetList<TextField>(find.byType(TextField));
+        check(fields.elementAt(0).controller!.text).equals('スターバックス領収書');
+        check(
+          fields.elementAt(1).controller!.text,
+        ).equals('打ち合わせ時のコーヒー購入\n\n金額: 1,280\n日付: 2026-12-19\nタグ: #レシート #経費');
+
+        // reminderAt が自動ONになっていないこと
+        final reminderSwitch = tester.widget<SwitchListTile>(
+          find.byType(SwitchListTile),
+        );
+        check(reminderSwitch.value).isFalse();
+
+        // 保存すると抽出値が渡り、reminderAt は null であること
+        await tester.tap(find.widgetWithText(FilledButton, '保存'));
+        await tester.pump();
+        verify(
+          () => mockMemoRepository.addMemo(
+            'スターバックス領収書',
+            '打ち合わせ時のコーヒー購入\n\n金額: 1,280\n日付: 2026-12-19\nタグ: #レシート #経費',
+            'test_user_id',
+            category: MemoCategory.work,
+          ),
+        ).called(1);
+      },
+    );
+
+    testWidgets('既存入力ありのとき上書き／末尾に追記／キャンセルの確認ダイアログが正しく機能すること', (tester) async {
+      final existingMemo = MemoModel(
+        id: 'edit-1',
+        userId: 'test_user_id',
+        title: '既存タイトル',
+        content: '既存本文',
+        category: MemoCategory.personal,
+        createdAt: DateTime(2026, 6),
+        updatedAt: DateTime(2026, 6),
+      );
+      final pickedFile = XFile.fromData(
+        _sampleReceiptPngBytes,
+        name: 'receipt.png',
+      );
+      when(() => mockImagePicker.pickImage(source: ImagePickSource.camera))
+          .thenAnswer((_) async => pickedFile);
+      when(
+        () => mockScanner.scanDocument(
+          imageBytes: any(named: 'imageBytes'),
+          prompt: any(named: 'prompt'),
+        ),
+      ).thenAnswer((_) async => sampleScanned);
+
+      await pumpAiScanForm(tester, memo: existingMemo);
+
+      // 1. キャンセル -> 既存値を維持し idle に戻る
+      await tester.tap(find.byKey(const Key('memo_ai_scan_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('カメラで撮影'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      check(find.text('入力中の内容に反映しますか？')).findsOne();
+      await tester.tap(find.text('閉じる'));
+      await tester.pumpAndSettle();
+
+      var fields = tester.widgetList<TextField>(find.byType(TextField));
+      check(fields.elementAt(0).controller!.text).equals('既存タイトル');
+      check(fields.elementAt(1).controller!.text).equals('既存本文');
+      check(find.byKey(const Key('memo_ai_scan_button'))).findsOne();
+
+      // 2. 末尾に追記 -> 既存タイトルを保持し本文末尾へ追記
+      await tester.tap(find.byKey(const Key('memo_ai_scan_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('カメラで撮影'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.tap(find.text('末尾に追記'));
+      await tester.pumpAndSettle();
+
+      fields = tester.widgetList<TextField>(find.byType(TextField));
+      check(fields.elementAt(0).controller!.text).equals('既存タイトル');
+      check(fields.elementAt(1).controller!.text).equals(
+        '既存本文\n\n打ち合わせ時のコーヒー購入\n\n金額: 1,280\n日付: 2026-12-19\nタグ: #レシート #経費',
+      );
+
+      // 3. 上書き -> 全項目置換
+      await tester.tap(find.byKey(const Key('memo_ai_rescan_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('カメラで撮影'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.tap(find.text('上書き'));
+      await tester.pumpAndSettle();
+
+      fields = tester.widgetList<TextField>(find.byType(TextField));
+      check(fields.elementAt(0).controller!.text).equals('スターバックス領収書');
+      check(fields.elementAt(1).controller!.text)
+          .equals('打ち合わせ時のコーヒー購入\n\n金額: 1,280\n日付: 2026-12-19\nタグ: #レシート #経費');
+    });
+
+    testWidgets('オフライン時はAIボタンが非活性で案内文言が表示され、手動入力・保存はできること', (tester) async {
+      when(
+        () => mockMemoRepository.addMemo(
+          any(),
+          any(),
+          any(),
+          category: any(named: 'category'),
+          reminderAt: any(named: 'reminderAt'),
+        ),
+      ).thenAnswer((_) async {});
+
+      await pumpAiScanForm(tester, isOnline: false);
+
+      final scanButton = tester.widget<OutlinedButton>(
+        find.byKey(const Key('memo_ai_scan_button')),
+      );
+      check(scanButton.onPressed).isNull();
+      check(find.text('オフライン中はAI解析を利用できません')).findsOne();
+
+      final fields = tester.widgetList<TextField>(find.byType(TextField));
+      await tester.enterText(find.byWidget(fields.elementAt(0)), 'オフラインメモ');
+      await tester.tap(find.widgetWithText(FilledButton, '保存'));
+      await tester.pump();
+      verify(() => mockMemoRepository.addMemo('オフラインメモ', '', 'test_user_id'))
+          .called(1);
+    });
+
+    testWidgets('完了プレビュー状態がオフラインになった場合も再スキャン非活性＆案内が表示されること', (tester) async {
+      await pumpAiScanForm(
+        tester,
+        isOnline: false,
+        initialAiScanState: AiScanState.completed(
+          imageBytes: _sampleReceiptPngBytes,
+          data: sampleScanned,
+        ),
+      );
+
+      final rescanButton = tester.widget<TextButton>(
+        find.byKey(const Key('memo_ai_rescan_button')),
+      );
+      check(rescanButton.onPressed).isNull();
+      check(find.text('オフライン中はAI解析を利用できません')).findsOne();
+    });
+
+    testWidgets('画像選択キャンセル・取得元シートキャンセル時はエラーにならないこと', (tester) async {
+      when(() => mockImagePicker.pickImage(source: ImagePickSource.gallery))
+          .thenAnswer((_) async => null);
+
+      await pumpAiScanForm(tester);
+
+      // 取得元シートを外側タップで閉じる
+      await tester.tap(find.byKey(const Key('memo_ai_scan_button')));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      verifyNever(
+        () => mockImagePicker.pickImage(source: any(named: 'source')),
+      );
+
+      // 画像選択キャンセル
+      await tester.tap(find.byKey(const Key('memo_ai_scan_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('写真から選択'));
+      await tester.pumpAndSettle();
+      check(find.byKey(const Key('memo_ai_scan_button'))).findsOne();
+      verifyNever(
+        () => mockScanner.scanDocument(
+          imageBytes: any(named: 'imageBytes'),
+          prompt: any(named: 'prompt'),
+        ),
+      );
+    });
+
+    testWidgets('権限拒否・画像取得失敗・未対応画像形式のエラーハンドリングとCrashlytics送信区分', (
+      tester,
+    ) async {
+      // 1. 権限拒否 -> warningのみ、handleは呼ばない
+      when(() => mockImagePicker.pickImage(source: ImagePickSource.gallery))
+          .thenThrow(
+            const ImagePermissionDeniedException(permission: Permission.photos),
+          );
+      await pumpAiScanForm(tester);
+
+      await tester.tap(find.byKey(const Key('memo_ai_scan_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('写真から選択'));
+      await tester.pumpAndSettle();
+
+      check(find.text('カメラまたは写真へのアクセス権限が許可されていません。')).findsOne();
+      verify(() => mockTalker.warning(any<String>())).called(1);
+      verifyNever(
+        () => mockTalker.handle(
+          any<Object>(),
+          any<StackTrace?>(),
+          any<String?>(),
+        ),
+      );
+
+      // 閉じるボタンで idle へ復帰
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      check(find.byKey(const Key('memo_ai_scan_button'))).findsOne();
+
+      // 2. 画像取得の予期せぬ失敗 -> handleを呼ぶ
+      when(() => mockImagePicker.pickImage(source: ImagePickSource.gallery))
+          .thenThrow(StateError('picker crash'));
+      await tester.tap(find.byKey(const Key('memo_ai_scan_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('写真から選択'));
+      await tester.pumpAndSettle();
+      check(find.text('AI解析中にエラーが発生しました。')).findsOne();
+      verify(
+        () => mockTalker.handle(
+          any<Object>(),
+          any<StackTrace?>(),
+          any<String?>(),
+        ),
+      ).called(1);
+
+      // 3. 未対応画像形式 -> warningのみ、handleは増えない
+      clearInteractions(mockTalker);
+      when(() => mockImagePicker.pickImage(source: ImagePickSource.gallery))
+          .thenAnswer(
+            (_) async => XFile.fromData(_sampleReceiptPngBytes, name: 'x.gif'),
+          );
+      when(
+        () => mockScanner.scanDocument(
+          imageBytes: any(named: 'imageBytes'),
+          prompt: any(named: 'prompt'),
+        ),
+      ).thenThrow(const DocumentScanUnsupportedImageException());
+      await tester.tap(find.byKey(const Key('memo_ai_scan_retry_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('写真から選択'));
+      await tester.pumpAndSettle();
+      check(find.text('対応していない画像形式です（PNG / JPEG / WebP）')).findsOne();
+      verify(() => mockTalker.warning(any<String>())).called(1);
+      verifyNever(
+        () => mockTalker.handle(
+          any<Object>(),
+          any<StackTrace?>(),
+          any<String?>(),
+        ),
+      );
+    });
+
+    testWidgets('空応答・不正JSON・予期せぬAIエラー時に handle が呼ばれ、再試行できること', (tester) async {
+      final pickedFile = XFile.fromData(
+        _sampleReceiptPngBytes,
+        name: 'receipt.png',
+      );
+      when(() => mockImagePicker.pickImage(source: ImagePickSource.gallery))
+          .thenAnswer((_) async => pickedFile);
+
+      await pumpAiScanForm(tester);
+
+      // 1. 空応答
+      when(
+        () => mockScanner.scanDocument(
+          imageBytes: any(named: 'imageBytes'),
+          prompt: any(named: 'prompt'),
+        ),
+      ).thenThrow(const DocumentScanEmptyResponseException());
+      await tester.tap(find.byKey(const Key('memo_ai_scan_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('写真から選択'));
+      await tester.pumpAndSettle();
+      check(find.text('画像から情報を抽出できませんでした。')).findsOne();
+      verify(
+        () => mockTalker.handle(
+          any<Object>(),
+          any<StackTrace?>(),
+          any<String?>(),
+        ),
+      ).called(1);
+
+      // 2. パースエラー
+      clearInteractions(mockTalker);
+      when(
+        () => mockScanner.scanDocument(
+          imageBytes: any(named: 'imageBytes'),
+          prompt: any(named: 'prompt'),
+        ),
+      ).thenThrow(const DocumentScanParseException(message: 'broken'));
+      await tester.tap(find.byKey(const Key('memo_ai_scan_retry_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('写真から選択'));
+      await tester.pumpAndSettle();
+      check(find.text('画像の解析結果を読み取れませんでした。')).findsOne();
+      verify(
+        () => mockTalker.handle(
+          any<Object>(),
+          any<StackTrace?>(),
+          any<String?>(),
+        ),
+      ).called(1);
+
+      // 3. 予期せぬ例外
+      clearInteractions(mockTalker);
+      when(
+        () => mockScanner.scanDocument(
+          imageBytes: any(named: 'imageBytes'),
+          prompt: any(named: 'prompt'),
+        ),
+      ).thenThrow(StateError('server error'));
+      await tester.tap(find.byKey(const Key('memo_ai_scan_retry_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('写真から選択'));
+      await tester.pumpAndSettle();
+      check(find.text('AI解析中にエラーが発生しました。')).findsOne();
+      verify(
+        () => mockTalker.handle(
+          any<Object>(),
+          any<StackTrace?>(),
+          any<String?>(),
+        ),
+      ).called(1);
+
+      // 4. 再試行成功
+      when(
+        () => mockScanner.scanDocument(
+          imageBytes: any(named: 'imageBytes'),
+          prompt: any(named: 'prompt'),
+        ),
+      ).thenAnswer((_) async => sampleScanned);
+      await tester.tap(find.byKey(const Key('memo_ai_scan_retry_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('写真から選択'));
+      await tester.pumpAndSettle();
+      check(find.byKey(const Key('memo_ai_scan_preview_card'))).findsOne();
+    });
+
+    testWidgets('AI解析中のアカウント切り替えで古い結果が破棄されidleにリセットされること', (tester) async {
+      final scanCompleter = Completer<ScannedDocumentData>();
+      final pickedFile = XFile.fromData(
+        _sampleReceiptPngBytes,
+        name: 'receipt.png',
+      );
+      when(() => mockImagePicker.pickImage(source: ImagePickSource.gallery))
+          .thenAnswer((_) async => pickedFile);
+      when(
+        () => mockScanner.scanDocument(
+          imageBytes: any(named: 'imageBytes'),
+          prompt: any(named: 'prompt'),
+        ),
+      ).thenAnswer((_) => scanCompleter.future);
+
+      final container = await pumpAiScanForm(tester, useMutableUserId: true);
+
+      await tester.tap(find.byKey(const Key('memo_ai_scan_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('写真から選択'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      check(find.byKey(const Key('memo_ai_scan_analyzing_card'))).findsOne();
+
+      // 解析完了前にアカウントを切り替え
+      container.read(_testUserIdProvider.notifier).userId = 'other_user';
+      await tester.pump();
+      check(find.byKey(const Key('memo_ai_scan_button'))).findsOne();
+
+      // 旧アカウントの解析結果が遅れて返っても反映されないこと
+      scanCompleter.complete(sampleScanned);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final fields = tester.widgetList<TextField>(find.byType(TextField));
+      check(fields.elementAt(0).controller!.text).equals('');
+      check(find.byKey(const Key('memo_ai_scan_preview_card'))).findsNothing();
+      check(find.byKey(const Key('memo_ai_scan_button'))).findsOne();
+    });
+
+    testWidgets('animateCheck: true 指定時に完了チェックアニメーションが 0.0 → 1.0 へ再生されること', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: [
+            MockLocalizationsDelegate(mockL10n),
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: Scaffold(
+            body: AiDocumentScanSection(
+              state: AiScanState.completed(
+                imageBytes: _sampleReceiptPngBytes,
+                data: sampleScanned,
+              ),
+              isOnline: true,
+              isBusy: false,
+              animateCheck: true,
+              onScanPressed: () {},
+              onDismissError: () {},
+            ),
+          ),
+        ),
+      );
+
+      // MockLocalizationsDelegate のロード完了を反映させる
+      await tester.pump();
+      final lottie = tester.widget<AppLottieWidget>(
+        find.byType(AppLottieWidget),
+      );
+      check(lottie.controller!.value).equals(0);
+
+      await tester.pump(const Duration(milliseconds: 700));
+      check(lottie.controller!.value).equals(1);
     });
   });
 }

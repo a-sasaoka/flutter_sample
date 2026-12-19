@@ -24,12 +24,13 @@ chat/
  │    ├── chat_message.dart           # メッセージのドメインモデル (Sealed class)
  │    ├── chat_action_type.dart       # ツール種別 (Enum)
  │    ├── chat_action_constants.dart  # ツール名・引数・戻り値キーの定数定義
- │    └── chat_stream_event.dart      # AIストリーミングイベント (Sealed class)
+ │    ├── chat_stream_event.dart      # AIストリーミングイベント (Sealed class)
+ │    └── ai_extracted_document.dart  # 構造化出力ドメインモデル・厳格JSONパーサー (Freezed)
  ├── data/
  │    ├── chat_api_client.dart        # AI通信のインターフェース定義（抽象）
- │    ├── gemini_api_client.dart      # Firebase AI Logic を用いた実処理
+ │    ├── gemini_api_client.dart      # Firebase AI Logic を用いた実処理（構造化スキーマ含む）
  │    ├── chat_repository.dart        # クライアントを利用し、エラーハンドリング等をラップする層
- │    └── chat_provider.dart          # 各クラスの依存関係を解決するProvider定義
+ │    └── chat_provider.dart          # 各クラスの依存関係を解決するProvider定義（専用ステートレスモデル含む）
  ├── application/
  │    └── chat_notifier.dart          # UI状態の管理とストリーミング処理 (Notifier)
  └── presentation/
@@ -116,6 +117,15 @@ AI が世界各地の正確な現地日付・時刻を認識できるよう、`s
   - メモ操作やテーマ変更などのアプリ操作に加え、Wikipedia API を利用した Web 検索ツール（`searchWeb`）を独自に組み込んでいます。
   - Core 層の [web_search_service.dart](../lib/src/core/services/web_search_service.dart) が Dio を用いてキーワード検索および記事要約・URL を取得し、AI に返却することで、最新の一般知識や解説を対話の中で提供します。
   - これにより、一部の AI プラットフォーム（Vertex AI Agent Platform など）において Google 検索ツール（Grounding）とカスタム関数（Function Calling）を同一リクエストで併用できない制約（400エラー）を回避し、すべての環境で安定した検索とツール実行の両立を実現しています。
+
+### 9. AI構造化出力（Structured Outputs）による写真からの書類・レシート解析 (Issue #328)
+
+レシート・名刺・手書きメモ・書類の画像を解析し、自由文ではなく厳格な JSON 構造（タイトル・要約・カテゴリ・金額・日付・タグ）として抽出する構造化出力機能を備えています。
+
+- **ステートレス `GenerativeModel` の分離**: 会話履歴を保持し Function Calling ツールを持つチャット用 `ChatSession` とは別に、[chat_provider.dart](../lib/src/features/chat/data/chat_provider.dart) で構造化出力専用のステートレス `GenerativeModel` を生成しています。`gemini-3.5` 系でも `temperature` は指定せず、`responseMimeType`（`application/json`）と `responseSchema` のみを設定します。
+- **スキーマ定義と既存MIME判別の再利用**: [gemini_api_client.dart](../lib/src/features/chat/data/gemini_api_client.dart) の `aiDocumentResponseSchema` により必須項目（タイトル・要約・カテゴリ）および任意項目（0以上の整数金額・ISO `YYYY-MM-DD` 日付・タグ配列）をAPIレベルで強制し、既存の `buildContent` / `detectImageMimeType` を再利用して PNG / JPEG / WebP 以外の未対応画像を弾きます。
+- **厳格なドメイン検証（不正JSON防御）**: [ai_extracted_document.dart](../lib/src/features/chat/domain/ai_extracted_document.dart) の `AiExtractedDocument.parseFromRawJson` と [chat_repository.dart](../lib/src/features/chat/data/chat_repository.dart) の `extractDocument` により、空応答は `ChatEmptyResponseException`、構文エラー・必須欠落・空白のみ・未定義カテゴリ・小数/bool/文字列/負数の金額・存在しない暦日（例: 2月30日）・非文字列タグ混入は `DataParseException` として確実に遮断します。
+- **Feature間の疎結合連携（DIP）**: Core 層の [document_scanner_service.dart](../lib/src/core/services/document_scanner_service.dart) に抽象インターフェース・DTO・例外を定義し、App 結合層の [document_scanner_service_impl.dart](../lib/src/app/actions/document_scanner_service_impl.dart) と [document_scanner_overrides.dart](../lib/src/app/actions/document_scanner_overrides.dart) を通じて [main.dart](../lib/main.dart) で注入しています。これによりメモ機能との直接依存を完全に排除しています。
 
 ## 🛡️ セキュリティ (Firebase App Check)
 
