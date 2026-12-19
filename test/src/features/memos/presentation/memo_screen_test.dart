@@ -4982,6 +4982,79 @@ void main() {
       check(find.text(longTag)).findsOne();
       check(tester.takeException()).isNull();
     });
+
+    testWidgets('画像読込待機中は再スキャン・保存が非活性になり、アカウント切替後の旧終了が新スキャンを解除しないこと', (
+      tester,
+    ) async {
+      final firstPick = Completer<XFile?>();
+      final secondPick = Completer<XFile?>();
+      var callCount = 0;
+      when(() => mockImagePicker.pickImage(source: ImagePickSource.gallery))
+          .thenAnswer((_) {
+            callCount++;
+            return callCount == 1 ? firstPick.future : secondPick.future;
+          });
+
+      final container = await pumpAiScanForm(tester, useMutableUserId: true);
+
+      // 1回目の画像読込開始
+      await tester.tap(find.byKey(const Key('memo_ai_scan_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('写真から選択'));
+      await tester.pump();
+
+      // 待機中はスキャンボタン・保存ボタンともに非活性であること
+      check(
+        tester
+            .widget<OutlinedButton>(
+              find.byKey(const Key('memo_ai_scan_button')),
+            )
+            .onPressed,
+      ).isNull();
+      check(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, '保存'))
+            .onPressed,
+      ).isNull();
+
+      // アカウント切替で isScanning がリセットされ、新アカウントで再スキャンを開始できること
+      container.read(_testUserIdProvider.notifier).userId = 'other_user';
+      await tester.pump();
+      check(
+        tester
+            .widget<OutlinedButton>(
+              find.byKey(const Key('memo_ai_scan_button')),
+            )
+            .onPressed,
+      ).isNotNull();
+
+      await tester.tap(find.byKey(const Key('memo_ai_scan_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('写真から選択'));
+      await tester.pump();
+
+      // 旧アカウントの待機が遅延完了しても、新アカウントの待機中状態（非活性）は解除されないこと
+      firstPick.complete(null);
+      await tester.pump();
+      check(
+        tester
+            .widget<OutlinedButton>(
+              find.byKey(const Key('memo_ai_scan_button')),
+            )
+            .onPressed,
+      ).isNull();
+
+      // 新アカウントの待機がキャンセル完了したら再び活性に戻ること
+      secondPick.complete(null);
+      await tester.pump();
+      check(
+        tester
+            .widget<OutlinedButton>(
+              find.byKey(const Key('memo_ai_scan_button')),
+            )
+            .onPressed,
+      ).isNotNull();
+    });
   });
 }
 

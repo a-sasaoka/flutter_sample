@@ -124,6 +124,7 @@ class MemoFormBottomSheet extends HookConsumerWidget {
     final selectedReminderAt = useState<DateTime?>(memo?.reminderAt?.toLocal());
     final validationError = useState<String?>(null);
     final isLoading = useState<bool>(false);
+    final isScanning = useState<bool>(false);
     final scanState = useState<AiScanState>(
       initialAiScanState ?? const AiScanState.idle(),
     );
@@ -131,12 +132,13 @@ class MemoFormBottomSheet extends HookConsumerWidget {
     final authGeneration = useRef(0);
 
     final isAnalyzing = scanState.value is AiScanStateAnalyzing;
-    final isFormDisabled = isLoading.value || isAnalyzing;
+    final isFormDisabled = isLoading.value || isAnalyzing || isScanning.value;
 
     // 認証ユーザー変化（ログアウト・アカウント切り替え）を検知して進行中のスキャン結果とプレビューを破棄
     ref.listen<String?>(currentUserIdProvider, (previous, next) {
       if (previous != next) {
         authGeneration.value++;
+        isScanning.value = false;
         scanState.value = const AiScanState.idle();
       }
     });
@@ -237,198 +239,205 @@ class MemoFormBottomSheet extends HookConsumerWidget {
       final startGeneration = authGeneration.value;
       final previousScanState = scanState.value;
       final logger = ref.read(loggerProvider);
+      isScanning.value = true;
 
-      final source = await showModalBottomSheet<ImagePickSource>(
-        context: context,
-        builder: (sheetContext) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.camera_alt),
-                title: Text(l10n.chatCamera),
-                onTap: () =>
-                    Navigator.pop(sheetContext, ImagePickSource.camera),
-              ),
-              ListTile(
-                leading: const Icon(Icons.photo_library),
-                title: Text(l10n.chatGallery),
-                onTap: () =>
-                    Navigator.pop(sheetContext, ImagePickSource.gallery),
-              ),
-            ],
-          ),
-        ),
-      );
-
-      if (source == null ||
-          !context.mounted ||
-          startGeneration != authGeneration.value) {
-        return;
-      }
-
-      final Uint8List imageBytes;
       try {
-        final pickedFile = await ref
-            .read(imagePickerServiceProvider)
-            .pickImage(source: source);
-        if (pickedFile == null) {
+        final source = await showModalBottomSheet<ImagePickSource>(
+          context: context,
+          builder: (sheetContext) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.camera_alt),
+                  title: Text(l10n.chatCamera),
+                  onTap: () =>
+                      Navigator.pop(sheetContext, ImagePickSource.camera),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.photo_library),
+                  title: Text(l10n.chatGallery),
+                  onTap: () =>
+                      Navigator.pop(sheetContext, ImagePickSource.gallery),
+                ),
+              ],
+            ),
+          ),
+        );
+
+        if (source == null ||
+            !context.mounted ||
+            startGeneration != authGeneration.value) {
           return;
         }
-        imageBytes = await pickedFile.readAsBytes();
-      } on ImagePermissionDeniedException {
-        logger.warning('Image permission denied for AI document scan');
-        if (context.mounted && startGeneration == authGeneration.value) {
-          scanState.value = AiScanState.error(
-            message: l10n.memoAiScanErrorPermission,
-            canRetry: true,
-          );
-        }
-        return;
-      } on Object catch (e, st) {
-        if (startGeneration == authGeneration.value) {
-          logger.handle(e, st, 'AI書類スキャンの画像取得に失敗しました');
-        }
-        if (context.mounted && startGeneration == authGeneration.value) {
-          scanState.value = AiScanState.error(
-            message: l10n.memoAiScanErrorGeneric,
-            canRetry: true,
-          );
-        }
-        return;
-      }
 
-      if (!context.mounted || startGeneration != authGeneration.value) {
-        return;
-      }
-
-      if (!ref.read(isOnlineProvider)) {
-        scanState.value = AiScanState.error(
-          message: l10n.memoAiScanOfflineHint,
-          canRetry: true,
-        );
-        return;
-      }
-
-      scanState.value = AiScanState.analyzing(imageBytes: imageBytes);
-
-      final ScannedDocumentData scanned;
-      try {
-        scanned = await ref
-            .read(documentScannerServiceProvider)
-            .scanDocument(
-              imageBytes: imageBytes,
-              prompt: l10n.memoAiScanPrompt,
+        final Uint8List imageBytes;
+        try {
+          final pickedFile = await ref
+              .read(imagePickerServiceProvider)
+              .pickImage(source: source);
+          if (pickedFile == null) {
+            return;
+          }
+          imageBytes = await pickedFile.readAsBytes();
+        } on ImagePermissionDeniedException {
+          logger.warning('Image permission denied for AI document scan');
+          if (context.mounted && startGeneration == authGeneration.value) {
+            scanState.value = AiScanState.error(
+              message: l10n.memoAiScanErrorPermission,
+              canRetry: true,
             );
-      } on DocumentScanUnsupportedImageException {
-        logger.warning('Unsupported image format selected for AI scan');
-        if (context.mounted && startGeneration == authGeneration.value) {
-          scanState.value = AiScanState.error(
-            message: l10n.memoAiScanErrorUnsupportedImage,
-            canRetry: true,
-          );
+          }
+          return;
+        } on Object catch (e, st) {
+          if (startGeneration == authGeneration.value) {
+            logger.handle(e, st, 'AI書類スキャンの画像取得に失敗しました');
+          }
+          if (context.mounted && startGeneration == authGeneration.value) {
+            scanState.value = AiScanState.error(
+              message: l10n.memoAiScanErrorGeneric,
+              canRetry: true,
+            );
+          }
+          return;
         }
-        return;
-      } on DocumentScanEmptyResponseException catch (e, st) {
-        if (startGeneration == authGeneration.value) {
-          logger.handle(e, st, 'AI書類解析の応答が空でした');
-        }
-        if (context.mounted && startGeneration == authGeneration.value) {
-          scanState.value = AiScanState.error(
-            message: l10n.memoAiScanErrorEmpty,
-            canRetry: true,
-          );
-        }
-        return;
-      } on DocumentScanParseException catch (_, st) {
-        if (startGeneration == authGeneration.value) {
-          logger.handle(
-            const DocumentScanParseException(),
-            st,
-            'AI書類解析結果のパースに失敗しました',
-          );
-        }
-        if (context.mounted && startGeneration == authGeneration.value) {
-          scanState.value = AiScanState.error(
-            message: l10n.memoAiScanErrorParse,
-            canRetry: true,
-          );
-        }
-        return;
-      } on Object catch (e, st) {
-        if (startGeneration == authGeneration.value) {
-          logger.handle(e, st, 'AI書類解析に失敗しました');
-        }
-        if (context.mounted && startGeneration == authGeneration.value) {
-          scanState.value = AiScanState.error(
-            message: l10n.memoAiScanErrorGeneric,
-            canRetry: true,
-          );
-        }
-        return;
-      }
-
-      if (!context.mounted || startGeneration != authGeneration.value) {
-        return;
-      }
-
-      final hasExistingInput =
-          titleController.text.trim().isNotEmpty ||
-          contentController.text.trim().isNotEmpty;
-      var applyMode = AiApplyMode.overwrite;
-
-      if (hasExistingInput) {
-        final selectedMode = await showDialog<AiApplyMode>(
-          context: context,
-          builder: (dialogContext) => AlertDialog(
-            title: Text(l10n.memoAiScanConfirmTitle),
-            content: Text(l10n.memoAiScanConfirmMessage),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: Text(l10n.close),
-              ),
-              TextButton(
-                onPressed: () =>
-                    Navigator.pop(dialogContext, AiApplyMode.append),
-                child: Text(l10n.memoAiScanAppend),
-              ),
-              FilledButton(
-                onPressed: () =>
-                    Navigator.pop(dialogContext, AiApplyMode.overwrite),
-                child: Text(l10n.memoAiScanOverwrite),
-              ),
-            ],
-          ),
-        );
 
         if (!context.mounted || startGeneration != authGeneration.value) {
           return;
         }
-        if (selectedMode == null) {
-          scanState.value = previousScanState;
+
+        if (!ref.read(isOnlineProvider)) {
+          scanState.value = AiScanState.error(
+            message: l10n.memoAiScanOfflineHint,
+            canRetry: true,
+          );
           return;
         }
-        applyMode = selectedMode;
-      }
 
-      final (:title, :content, :category) = mergeScannedDocument(
-        existingTitle: titleController.text,
-        existingContent: contentController.text,
-        existingCategory: selectedCategory.value,
-        scanned: scanned,
-        mode: applyMode,
-        l10n: l10n,
-      );
-      titleController.text = title;
-      contentController.text = content;
-      selectedCategory.value = category;
-      validationError.value = null;
-      scanState.value = AiScanState.completed(
-        imageBytes: imageBytes,
-        data: scanned,
-      );
-      unawaited(HapticFeedback.mediumImpact());
+        scanState.value = AiScanState.analyzing(imageBytes: imageBytes);
+
+        final ScannedDocumentData scanned;
+        try {
+          scanned = await ref
+              .read(documentScannerServiceProvider)
+              .scanDocument(
+                imageBytes: imageBytes,
+                prompt: l10n.memoAiScanPrompt,
+              );
+        } on DocumentScanUnsupportedImageException {
+          logger.warning('Unsupported image format selected for AI scan');
+          if (context.mounted && startGeneration == authGeneration.value) {
+            scanState.value = AiScanState.error(
+              message: l10n.memoAiScanErrorUnsupportedImage,
+              canRetry: true,
+            );
+          }
+          return;
+        } on DocumentScanEmptyResponseException catch (e, st) {
+          if (startGeneration == authGeneration.value) {
+            logger.handle(e, st, 'AI書類解析の応答が空でした');
+          }
+          if (context.mounted && startGeneration == authGeneration.value) {
+            scanState.value = AiScanState.error(
+              message: l10n.memoAiScanErrorEmpty,
+              canRetry: true,
+            );
+          }
+          return;
+        } on DocumentScanParseException catch (_, st) {
+          if (startGeneration == authGeneration.value) {
+            logger.handle(
+              const DocumentScanParseException(),
+              st,
+              'AI書類解析結果のパースに失敗しました',
+            );
+          }
+          if (context.mounted && startGeneration == authGeneration.value) {
+            scanState.value = AiScanState.error(
+              message: l10n.memoAiScanErrorParse,
+              canRetry: true,
+            );
+          }
+          return;
+        } on Object catch (e, st) {
+          if (startGeneration == authGeneration.value) {
+            logger.handle(e, st, 'AI書類解析に失敗しました');
+          }
+          if (context.mounted && startGeneration == authGeneration.value) {
+            scanState.value = AiScanState.error(
+              message: l10n.memoAiScanErrorGeneric,
+              canRetry: true,
+            );
+          }
+          return;
+        }
+
+        if (!context.mounted || startGeneration != authGeneration.value) {
+          return;
+        }
+
+        final hasExistingInput =
+            titleController.text.trim().isNotEmpty ||
+            contentController.text.trim().isNotEmpty;
+        var applyMode = AiApplyMode.overwrite;
+
+        if (hasExistingInput) {
+          final selectedMode = await showDialog<AiApplyMode>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: Text(l10n.memoAiScanConfirmTitle),
+              content: Text(l10n.memoAiScanConfirmMessage),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: Text(l10n.close),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      Navigator.pop(dialogContext, AiApplyMode.append),
+                  child: Text(l10n.memoAiScanAppend),
+                ),
+                FilledButton(
+                  onPressed: () =>
+                      Navigator.pop(dialogContext, AiApplyMode.overwrite),
+                  child: Text(l10n.memoAiScanOverwrite),
+                ),
+              ],
+            ),
+          );
+
+          if (!context.mounted || startGeneration != authGeneration.value) {
+            return;
+          }
+          if (selectedMode == null) {
+            scanState.value = previousScanState;
+            return;
+          }
+          applyMode = selectedMode;
+        }
+
+        final (:title, :content, :category) = mergeScannedDocument(
+          existingTitle: titleController.text,
+          existingContent: contentController.text,
+          existingCategory: selectedCategory.value,
+          scanned: scanned,
+          mode: applyMode,
+          l10n: l10n,
+        );
+        titleController.text = title;
+        contentController.text = content;
+        selectedCategory.value = category;
+        validationError.value = null;
+        scanState.value = AiScanState.completed(
+          imageBytes: imageBytes,
+          data: scanned,
+        );
+        unawaited(HapticFeedback.mediumImpact());
+      } finally {
+        if (context.mounted && startGeneration == authGeneration.value) {
+          isScanning.value = false;
+        }
+      }
     }
 
     final effectivePreviewDateTime =
