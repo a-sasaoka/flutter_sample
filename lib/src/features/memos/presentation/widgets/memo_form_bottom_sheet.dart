@@ -134,12 +134,18 @@ class MemoFormBottomSheet extends HookConsumerWidget {
     final isAnalyzing = scanState.value is AiScanStateAnalyzing;
     final isFormDisabled = isLoading.value || isAnalyzing || isScanning.value;
 
-    // 認証ユーザー変化（ログアウト・アカウント切り替え）を検知して進行中のスキャン結果とプレビューを破棄
+    // 認証ユーザー変化（ログアウト・アカウント切り替え）を検知して進行中のスキャン結果・プレビュー・入力内容を破棄
     ref.listen<String?>(currentUserIdProvider, (previous, next) {
       if (previous != next) {
         authGeneration.value++;
         isScanning.value = false;
         scanState.value = const AiScanState.idle();
+        titleController.clear();
+        contentController.clear();
+        selectedCategory.value = null;
+        isReminderEnabled.value = false;
+        selectedReminderAt.value = null;
+        validationError.value = null;
       }
     });
 
@@ -232,12 +238,16 @@ class MemoFormBottomSheet extends HookConsumerWidget {
     }
 
     Future<void> handleAiScan() async {
-      if (!isOnline || isFormDisabled) {
+      // 同一フレーム内の連打でも再描画前の値を読まないよう、現在の状態を直接参照してガードする
+      if (!ref.read(isOnlineProvider) ||
+          isLoading.value ||
+          isScanning.value ||
+          scanState.value is AiScanStateAnalyzing) {
         return;
       }
 
       final startGeneration = authGeneration.value;
-      final previousScanState = scanState.value;
+      final sheetRoute = ModalRoute.of(context);
       final logger = ref.read(loggerProvider);
       isScanning.value = true;
 
@@ -314,6 +324,7 @@ class MemoFormBottomSheet extends HookConsumerWidget {
           return;
         }
 
+        final previousScanState = scanState.value;
         scanState.value = AiScanState.analyzing(imageBytes: imageBytes);
 
         final ScannedDocumentData scanned;
@@ -372,7 +383,9 @@ class MemoFormBottomSheet extends HookConsumerWidget {
           return;
         }
 
-        if (!context.mounted || startGeneration != authGeneration.value) {
+        if (!context.mounted ||
+            startGeneration != authGeneration.value ||
+            !(sheetRoute?.isCurrent ?? true)) {
           return;
         }
 

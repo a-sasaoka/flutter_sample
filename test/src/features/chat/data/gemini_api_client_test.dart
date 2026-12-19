@@ -268,5 +268,10 @@ void main() {
         fail('aiDocumentResponseSchema JSON did not match expected structure.');
       }
     });
+
+    test('構造化抽出APIのタイムアウト定数が設定されていること', () {
+      check(GeminiApiClient.structuredRequestTimeout)
+          .equals(const Duration(seconds: 30));
+    });
   });
 }

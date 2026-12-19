@@ -5055,6 +5055,193 @@ void main() {
             .onPressed,
       ).isNotNull();
     });
+
+    testWidgets('同一フレーム内で onScanPressed が連続呼び出しされても取得元シートは1回だけ開くこと', (
+      tester,
+    ) async {
+      await pumpAiScanForm(tester);
+
+      final section = tester.widget<AiDocumentScanSection>(
+        find.byType(AiDocumentScanSection),
+      );
+      // 再描画を挟まず同一フレームで2回呼び出す
+      section.onScanPressed();
+      section.onScanPressed();
+      await tester.pumpAndSettle();
+
+      // 取得元シートが二重に開いていないこと（1回閉じれば元画面へ戻る）
+      check(find.text('写真から選択')).findsOne();
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      check(find.text('写真から選択')).findsNothing();
+    });
+
+    testWidgets('エラーバナーから再試行中にエラーを閉じた後、反映をキャンセルしてもエラーが再表示されないこと', (
+      tester,
+    ) async {
+      final pickCompleter = Completer<XFile?>();
+      final existingMemo = MemoModel(
+        id: 'err-cancel-1',
+        userId: 'test_user_id',
+        title: '既存タイトル',
+        content: '既存本文',
+        category: MemoCategory.personal,
+        createdAt: DateTime(2026, 6),
+        updatedAt: DateTime(2026, 6),
+      );
+      when(() => mockImagePicker.pickImage(source: ImagePickSource.gallery))
+          .thenAnswer((_) => pickCompleter.future);
+      when(
+        () => mockScanner.scanDocument(
+          imageBytes: any(named: 'imageBytes'),
+          prompt: any(named: 'prompt'),
+        ),
+      ).thenAnswer((_) async => sampleScanned);
+
+      await pumpAiScanForm(
+        tester,
+        memo: existingMemo,
+        initialAiScanState: const AiScanState.error(
+          message: '前回のエラー',
+          canRetry: true,
+        ),
+      );
+
+      // エラーバナーの再試行から画像選択を開始し、選択待機中にエラーバナーを閉じる
+      await tester.tap(find.byKey(const Key('memo_ai_scan_retry_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('写真から選択'));
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pump();
+      check(find.byKey(const Key('memo_ai_scan_error_banner'))).findsNothing();
+
+      // 画像選択完了 -> 解析成功 -> 上書き確認をキャンセルしても閉じたエラーは再表示されないこと
+      pickCompleter.complete(
+        XFile.fromData(_sampleReceiptPngBytes, name: 'receipt.png'),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      check(find.text('入力中の内容に反映しますか？')).findsOne();
+      await tester.tap(find.text('閉じる'));
+      await tester.pumpAndSettle();
+
+      check(find.byKey(const Key('memo_ai_scan_error_banner'))).findsNothing();
+      check(find.byKey(const Key('memo_ai_scan_button'))).findsOne();
+    });
+
+    testWidgets('解析完了前にフォームシートを閉じた場合、退出中に確認ダイアログが表示されないこと', (tester) async {
+      setFixedCalendarViewport(tester);
+      final scanCompleter = Completer<ScannedDocumentData>();
+      final existingMemo = MemoModel(
+        id: 'pop-1',
+        userId: 'test_user_id',
+        title: '既存タイトル',
+        content: '既存本文',
+        category: MemoCategory.personal,
+        createdAt: DateTime(2026, 6),
+        updatedAt: DateTime(2026, 6),
+      );
+      when(() => mockImagePicker.pickImage(source: ImagePickSource.gallery))
+          .thenAnswer(
+            (_) async =>
+                XFile.fromData(_sampleReceiptPngBytes, name: 'receipt.png'),
+          );
+      when(
+        () => mockScanner.scanDocument(
+          imageBytes: any(named: 'imageBytes'),
+          prompt: any(named: 'prompt'),
+        ),
+      ).thenAnswer((_) => scanCompleter.future);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserIdProvider.overrideWithValue('test_user_id'),
+            memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+            isOnlineProvider.overrideWithValue(true),
+            loggerProvider.overrideWithValue(mockTalker),
+            isAppUnlockedProvider.overrideWithValue(true),
+            clockProvider.overrideWithValue(() => DateTime(2026, 12, 19, 10)),
+            imagePickerServiceProvider.overrideWithValue(mockImagePicker),
+            documentScannerServiceProvider.overrideWithValue(mockScanner),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: [
+              MockLocalizationsDelegate(mockL10n),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => ElevatedButton(
+                  onPressed: () => unawaited(
+                    showMemoFormBottomSheet(context, memo: existingMemo),
+                  ),
+                  child: const Text('開く'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.pump();
+      await tester.tap(find.text('開く'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('memo_ai_scan_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('写真から選択'));
+      await tester.pump();
+
+      // 退出アニメーション中に解析が完了しても確認ダイアログが開かないこと
+      Navigator.of(tester.element(find.byType(MemoFormBottomSheet))).pop();
+      await tester.pump(const Duration(milliseconds: 10));
+      scanCompleter.complete(sampleScanned);
+      await tester.pump();
+      check(find.text('入力中の内容に反映しますか？')).findsNothing();
+      await tester.pumpAndSettle();
+      check(find.text('入力中の内容に反映しますか？')).findsNothing();
+    });
+
+    testWidgets('アカウント切替時にフォームのタイトル・本文・カテゴリ・リマインダーも初期化されること', (tester) async {
+      final existingMemo = MemoModel(
+        id: 'switch-1',
+        userId: 'test_user_id',
+        title: '旧ユーザーのタイトル',
+        content: '旧ユーザーの本文',
+        category: MemoCategory.work,
+        reminderAt: DateTime(2026, 12, 25, 9),
+        createdAt: DateTime(2026, 6),
+        updatedAt: DateTime(2026, 6),
+      );
+
+      final container = await pumpAiScanForm(
+        tester,
+        memo: existingMemo,
+        useMutableUserId: true,
+      );
+
+      container.read(_testUserIdProvider.notifier).userId = 'new_user';
+      await tester.pump();
+
+      final fields = tester.widgetList<TextField>(find.byType(TextField));
+      check(fields.elementAt(0).controller)
+          .isNotNull()
+          .has((controller) => controller.text, 'text')
+          .equals('');
+      check(fields.elementAt(1).controller)
+          .isNotNull()
+          .has((controller) => controller.text, 'text')
+          .equals('');
+      check(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value)
+          .isFalse();
+      final workChip = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, '仕事'),
+      );
+      check(workChip.selected).isFalse();
+    });
   });
 }
 

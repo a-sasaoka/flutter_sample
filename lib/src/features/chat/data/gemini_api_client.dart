@@ -226,6 +226,9 @@ class GeminiApiClient implements ChatApiClient {
     }
   }
 
+  /// 構造化抽出API呼び出しのタイムアウト時間
+  static const Duration structuredRequestTimeout = Duration(seconds: 30);
+
   @override
   Future<String?> generateStructuredJson(
     String prompt, {
@@ -240,9 +243,9 @@ class GeminiApiClient implements ChatApiClient {
     if (imageBytes.isEmpty) {
       throw ChatUnsupportedImageFormatException();
     }
-    final response = await structuredModel.generateContent([
-      buildContent(prompt, imageBytes),
-    ]);
+    final response = await structuredModel
+        .generateContent([buildContent(prompt, imageBytes)])
+        .timeout(structuredRequestTimeout);
     return response.text;
   }
 }
