@@ -383,9 +383,11 @@ class MemoFormBottomSheet extends HookConsumerWidget {
           return;
         }
 
-        if (!context.mounted ||
-            startGeneration != authGeneration.value ||
-            !(sheetRoute?.isCurrent ?? true)) {
+        if (!context.mounted || startGeneration != authGeneration.value) {
+          return;
+        }
+        if (!(sheetRoute?.isCurrent ?? true)) {
+          scanState.value = previousScanState;
           return;
         }
 

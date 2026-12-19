@@ -5242,6 +5242,61 @@ void main() {
       );
       check(workChip.selected).isFalse();
     });
+
+    testWidgets('別ルートの下に保持された状態で解析が完了しても、復帰後に操作可能な状態へ戻ること', (tester) async {
+      final scanCompleter = Completer<ScannedDocumentData>();
+      when(() => mockImagePicker.pickImage(source: ImagePickSource.gallery))
+          .thenAnswer(
+            (_) async =>
+                XFile.fromData(_sampleReceiptPngBytes, name: 'receipt.png'),
+          );
+      when(
+        () => mockScanner.scanDocument(
+          imageBytes: any(named: 'imageBytes'),
+          prompt: any(named: 'prompt'),
+        ),
+      ).thenAnswer((_) => scanCompleter.future);
+
+      await pumpAiScanForm(tester);
+
+      await tester.tap(find.byKey(const Key('memo_ai_scan_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('写真から選択'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      check(find.byKey(const Key('memo_ai_scan_analyzing_card'))).findsOne();
+
+      // 解析中に別ルートを上に重ねた状態で解析を完了させる
+      final navigator =
+          Navigator.of(tester.element(find.byType(MemoFormBottomSheet)))
+            ..push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => const Scaffold(body: Text('別ルート')),
+              ),
+            );
+      await tester.pumpAndSettle();
+      check(find.text('別ルート')).findsOne();
+
+      scanCompleter.complete(sampleScanned);
+      await tester.pump();
+
+      // 上のルートを閉じて復帰したとき、analyzing のまま固まらず操作可能であること
+      navigator.pop();
+      await tester.pumpAndSettle();
+      check(find.byKey(const Key('memo_ai_scan_button'))).findsOne();
+      check(
+        tester
+            .widget<OutlinedButton>(
+              find.byKey(const Key('memo_ai_scan_button')),
+            )
+            .onPressed,
+      ).isNotNull();
+      check(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, '保存'))
+            .onPressed,
+      ).isNotNull();
+    });
   });
 }
 
