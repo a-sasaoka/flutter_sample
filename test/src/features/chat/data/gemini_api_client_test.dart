@@ -228,31 +228,45 @@ void main() {
 
   group('aiDocumentResponseSchema', () {
     test('構造化出力スキーマの必須・任意プロパティとenum定義が正しいこと', () {
-      final json = aiDocumentResponseSchema.toJson() as Map<String, Object?>;
-      check(json['type']).equals('OBJECT');
+      if (aiDocumentResponseSchema.toJson() case {
+        'type': final type,
+        'properties': final Map<String, Object?> properties,
+        'required': final List<Object?> requiredFields,
+      }) {
+        check(type).equals('OBJECT');
+        check(properties.keys.toList()).deepEquals([
+          'title',
+          'summary',
+          'category',
+          'amount',
+          'date',
+          'tags',
+        ]);
 
-      final properties = json['properties']! as Map<String, Object?>;
-      check(
-        properties.keys.toList(),
-      ).deepEquals(['title', 'summary', 'category', 'amount', 'date', 'tags']);
-
-      final categorySchema = properties['category']! as Map<String, Object?>;
-      check(categorySchema['enum']! as List<Object?>)
-          .deepEquals(['work', 'personal', 'idea']);
-
-      final amountSchema = properties['amount']! as Map<String, Object?>;
-      check(amountSchema['type']).equals('INTEGER');
-      check(amountSchema['nullable']).equals(true);
-
-      final dateSchema = properties['date']! as Map<String, Object?>;
-      check(dateSchema['type']).equals('STRING');
-      check(dateSchema['nullable']).equals(true);
-
-      final tagsSchema = properties['tags']! as Map<String, Object?>;
-      check(tagsSchema['type']).equals('ARRAY');
-
-      final requiredFields = json['required']! as List<Object?>;
-      check(requiredFields).deepEquals(['title', 'summary', 'category']);
+        if (properties case {
+          'category': {'enum': final List<Object?> categoryEnum},
+          'amount': {
+            'type': final amountType,
+            'nullable': final amountNullable,
+          },
+          'date': {'type': final dateType, 'nullable': final dateNullable},
+          'tags': {'type': final tagsType},
+        }) {
+          check(categoryEnum).deepEquals(['work', 'personal', 'idea']);
+          check(amountType).equals('INTEGER');
+          check(amountNullable).equals(true);
+          check(dateType).equals('STRING');
+          check(dateNullable).equals(true);
+          check(tagsType).equals('ARRAY');
+          check(requiredFields).deepEquals(['title', 'summary', 'category']);
+        } else {
+          fail(
+            'properties schema did not match expected structure: $properties',
+          );
+        }
+      } else {
+        fail('aiDocumentResponseSchema JSON did not match expected structure.');
+      }
     });
   });
 }

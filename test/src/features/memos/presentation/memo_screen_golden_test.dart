@@ -529,8 +529,9 @@ void main() {
         final imageElements = find.byType(Image).evaluate().toList();
         await tester.runAsync(() async {
           for (final element in imageElements) {
-            final widget = element.widget as Image;
-            await precacheImage(widget.image, element);
+            if (element.widget case Image(:final image)) {
+              await precacheImage(image, element);
+            }
           }
         });
         await tester.pump(const Duration(milliseconds: 100));

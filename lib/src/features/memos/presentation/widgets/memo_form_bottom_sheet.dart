@@ -302,6 +302,14 @@ class MemoFormBottomSheet extends HookConsumerWidget {
         return;
       }
 
+      if (!ref.read(isOnlineProvider)) {
+        scanState.value = AiScanState.error(
+          message: l10n.memoAiScanOfflineHint,
+          canRetry: true,
+        );
+        return;
+      }
+
       scanState.value = AiScanState.analyzing(imageBytes: imageBytes);
 
       final ScannedDocumentData scanned;
@@ -332,9 +340,13 @@ class MemoFormBottomSheet extends HookConsumerWidget {
           );
         }
         return;
-      } on DocumentScanParseException catch (e, st) {
+      } on DocumentScanParseException catch (_, st) {
         if (startGeneration == authGeneration.value) {
-          logger.handle(e, st, 'AI書類解析結果のパースに失敗しました: ${e.message ?? ''}');
+          logger.handle(
+            const DocumentScanParseException(),
+            st,
+            'AI書類解析結果のパースに失敗しました',
+          );
         }
         if (context.mounted && startGeneration == authGeneration.value) {
           scanState.value = AiScanState.error(
@@ -400,7 +412,7 @@ class MemoFormBottomSheet extends HookConsumerWidget {
         applyMode = selectedMode;
       }
 
-      final merged = mergeScannedDocument(
+      final (:title, :content, :category) = mergeScannedDocument(
         existingTitle: titleController.text,
         existingContent: contentController.text,
         existingCategory: selectedCategory.value,
@@ -408,9 +420,9 @@ class MemoFormBottomSheet extends HookConsumerWidget {
         mode: applyMode,
         l10n: l10n,
       );
-      titleController.text = merged.title;
-      contentController.text = merged.content;
-      selectedCategory.value = merged.category;
+      titleController.text = title;
+      contentController.text = content;
+      selectedCategory.value = category;
       validationError.value = null;
       scanState.value = AiScanState.completed(
         imageBytes: imageBytes,

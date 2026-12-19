@@ -142,6 +142,14 @@ class _TestUserIdNotifier extends Notifier<String?> {
   set userId(String? value) => state = value;
 }
 
+class _TestIsOnlineNotifier extends Notifier<bool> {
+  @override
+  bool build() => true;
+
+  bool get isOnline => state;
+  set isOnline(bool value) => state = value;
+}
+
 void setFixedCalendarViewport(WidgetTester tester) {
   tester.view.physicalSize = const Size(1080, 1920);
   tester.view.devicePixelRatio = 1.0;
@@ -4342,6 +4350,7 @@ void main() {
       MemoModel? memo,
       bool isOnline = true,
       bool useMutableUserId = false,
+      bool useMutableOnline = false,
       AiScanState? initialAiScanState,
     }) async {
       setFixedCalendarViewport(tester);
@@ -4354,7 +4363,12 @@ void main() {
           else
             currentUserIdProvider.overrideWithValue('test_user_id'),
           memoRepositoryProvider.overrideWithValue(mockMemoRepository),
-          isOnlineProvider.overrideWithValue(isOnline),
+          if (useMutableOnline)
+            isOnlineProvider.overrideWith(
+              (ref) => ref.watch(_testIsOnlineProvider),
+            )
+          else
+            isOnlineProvider.overrideWithValue(isOnline),
           loggerProvider.overrideWithValue(mockTalker),
           isAppUnlockedProvider.overrideWithValue(true),
           clockProvider.overrideWithValue(() => DateTime(2026, 12, 19, 10)),
@@ -4450,10 +4464,16 @@ void main() {
         check(find.text('経費')).findsOne();
 
         final fields = tester.widgetList<TextField>(find.byType(TextField));
-        check(fields.elementAt(0).controller!.text).equals('スターバックス領収書');
-        check(
-          fields.elementAt(1).controller!.text,
-        ).equals('打ち合わせ時のコーヒー購入\n\n金額: 1,280\n日付: 2026-12-19\nタグ: #レシート #経費');
+        check(fields.elementAt(0).controller)
+            .isNotNull()
+            .has((controller) => controller.text, 'text')
+            .equals('スターバックス領収書');
+        check(fields.elementAt(1).controller)
+            .isNotNull()
+            .has((controller) => controller.text, 'text')
+            .equals(
+              '打ち合わせ時のコーヒー購入\n\n金額: 1,280\n日付: 2026-12-19\nタグ: #レシート #経費',
+            );
 
         // reminderAt が自動ONになっていないこと
         final reminderSwitch = tester.widget<SwitchListTile>(
@@ -4511,8 +4531,14 @@ void main() {
       await tester.pumpAndSettle();
 
       var fields = tester.widgetList<TextField>(find.byType(TextField));
-      check(fields.elementAt(0).controller!.text).equals('既存タイトル');
-      check(fields.elementAt(1).controller!.text).equals('既存本文');
+      check(fields.elementAt(0).controller)
+          .isNotNull()
+          .has((controller) => controller.text, 'text')
+          .equals('既存タイトル');
+      check(fields.elementAt(1).controller)
+          .isNotNull()
+          .has((controller) => controller.text, 'text')
+          .equals('既存本文');
       check(find.byKey(const Key('memo_ai_scan_button'))).findsOne();
 
       // 2. 末尾に追記 -> 既存タイトルを保持し本文末尾へ追記
@@ -4525,10 +4551,16 @@ void main() {
       await tester.pumpAndSettle();
 
       fields = tester.widgetList<TextField>(find.byType(TextField));
-      check(fields.elementAt(0).controller!.text).equals('既存タイトル');
-      check(fields.elementAt(1).controller!.text).equals(
-        '既存本文\n\n打ち合わせ時のコーヒー購入\n\n金額: 1,280\n日付: 2026-12-19\nタグ: #レシート #経費',
-      );
+      check(fields.elementAt(0).controller)
+          .isNotNull()
+          .has((controller) => controller.text, 'text')
+          .equals('既存タイトル');
+      check(fields.elementAt(1).controller)
+          .isNotNull()
+          .has((controller) => controller.text, 'text')
+          .equals(
+            '既存本文\n\n打ち合わせ時のコーヒー購入\n\n金額: 1,280\n日付: 2026-12-19\nタグ: #レシート #経費',
+          );
 
       // 3. 上書き -> 全項目置換
       await tester.tap(find.byKey(const Key('memo_ai_rescan_button')));
@@ -4540,8 +4572,13 @@ void main() {
       await tester.pumpAndSettle();
 
       fields = tester.widgetList<TextField>(find.byType(TextField));
-      check(fields.elementAt(0).controller!.text).equals('スターバックス領収書');
-      check(fields.elementAt(1).controller!.text)
+      check(fields.elementAt(0).controller)
+          .isNotNull()
+          .has((controller) => controller.text, 'text')
+          .equals('スターバックス領収書');
+      check(fields.elementAt(1).controller)
+          .isNotNull()
+          .has((controller) => controller.text, 'text')
           .equals('打ち合わせ時のコーヒー購入\n\n金額: 1,280\n日付: 2026-12-19\nタグ: #レシート #経費');
     });
 
@@ -4721,26 +4758,31 @@ void main() {
         ),
       ).called(1);
 
-      // 2. パースエラー
+      // 2. パースエラー（ログと例外の両方から抽出値を除外すること）
       clearInteractions(mockTalker);
       when(
         () => mockScanner.scanDocument(
           imageBytes: any(named: 'imageBytes'),
           prompt: any(named: 'prompt'),
         ),
-      ).thenThrow(const DocumentScanParseException(message: 'broken'));
+      ).thenThrow(const DocumentScanParseException(message: 'sensitive-value'));
       await tester.tap(find.byKey(const Key('memo_ai_scan_retry_button')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('写真から選択'));
       await tester.pumpAndSettle();
       check(find.text('画像の解析結果を読み取れませんでした。')).findsOne();
-      verify(
+      final captured = verify(
         () => mockTalker.handle(
-          any<Object>(),
+          captureAny<Object>(),
           any<StackTrace?>(),
-          any<String?>(),
+          captureAny<String?>(),
         ),
-      ).called(1);
+      ).captured;
+      check(captured[0])
+          .isA<DocumentScanParseException>()
+          .has((err) => err.message, 'message')
+          .isNull();
+      check(captured[1]).equals('AI書類解析結果のパースに失敗しました');
 
       // 3. 予期せぬ例外
       clearInteractions(mockTalker);
@@ -4812,7 +4854,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       final fields = tester.widgetList<TextField>(find.byType(TextField));
-      check(fields.elementAt(0).controller!.text).equals('');
+      check(fields.elementAt(0).controller)
+          .isNotNull()
+          .has((controller) => controller.text, 'text')
+          .equals('');
       check(find.byKey(const Key('memo_ai_scan_preview_card'))).findsNothing();
       check(find.byKey(const Key('memo_ai_scan_button'))).findsOne();
     });
@@ -4820,6 +4865,7 @@ void main() {
     testWidgets('animateCheck: true 指定時に完了チェックアニメーションが 0.0 → 1.0 へ再生されること', (
       tester,
     ) async {
+      setFixedCalendarViewport(tester);
       await tester.pumpWidget(
         MaterialApp(
           localizationsDelegates: [
@@ -4849,14 +4895,100 @@ void main() {
       final lottie = tester.widget<AppLottieWidget>(
         find.byType(AppLottieWidget),
       );
-      check(lottie.controller!.value).equals(0);
+      check(lottie.controller)
+          .isNotNull()
+          .has((controller) => controller.value, 'value')
+          .equals(0);
 
       await tester.pump(const Duration(milliseconds: 700));
-      check(lottie.controller!.value).equals(1);
+      check(lottie.controller)
+          .isNotNull()
+          .has((controller) => controller.value, 'value')
+          .equals(1);
+    });
+
+    testWidgets('画像選択中にオフラインへ変化した場合、scanDocument を呼ばずエラー案内を表示すること', (
+      tester,
+    ) async {
+      final pickCompleter = Completer<XFile?>();
+      when(() => mockImagePicker.pickImage(source: ImagePickSource.gallery))
+          .thenAnswer((_) => pickCompleter.future);
+
+      final container = await pumpAiScanForm(tester, useMutableOnline: true);
+
+      await tester.tap(find.byKey(const Key('memo_ai_scan_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('写真から選択'));
+      await tester.pump();
+
+      // 画像選択中にオフラインへ変化
+      container.read(_testIsOnlineProvider.notifier).isOnline = false;
+      pickCompleter.complete(
+        XFile.fromData(_sampleReceiptPngBytes, name: 'receipt.png'),
+      );
+      await tester.pumpAndSettle();
+
+      check(find.byKey(const Key('memo_ai_scan_error_banner'))).findsOne();
+      check(find.text('オフライン中はAI解析を利用できません')).findsOne();
+      verifyNever(
+        () => mockScanner.scanDocument(
+          imageBytes: any(named: 'imageBytes'),
+          prompt: any(named: 'prompt'),
+        ),
+      );
+    });
+
+    testWidgets('80文字の長いタグでもプレビューチップ幅内で折り返されオーバーフローしないこと', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final longTag = List.filled(80, '長').join();
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: [
+            MockLocalizationsDelegate(mockL10n),
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(24),
+              child: AiDocumentScanSection(
+                state: AiScanState.completed(
+                  imageBytes: _sampleReceiptPngBytes,
+                  data: ScannedDocumentData(
+                    title: '長いタグテスト',
+                    summary: '要約',
+                    category: ScannedDocumentCategory.work,
+                    tags: [longTag],
+                  ),
+                ),
+                isOnline: true,
+                isBusy: false,
+                onScanPressed: () {},
+                onDismissError: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      check(find.text(longTag)).findsOne();
+      check(tester.takeException()).isNull();
     });
   });
 }
 
 final _testUserIdProvider = NotifierProvider<_TestUserIdNotifier, String?>(
   _TestUserIdNotifier.new,
+);
+
+final _testIsOnlineProvider = NotifierProvider<_TestIsOnlineNotifier, bool>(
+  _TestIsOnlineNotifier.new,
 );

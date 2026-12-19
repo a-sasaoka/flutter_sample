@@ -33,9 +33,12 @@ void main() {
     });
 
     test('各種 DocumentScanException が生成できること', () {
-      const unsupported = DocumentScanUnsupportedImageException();
-      const empty = DocumentScanEmptyResponseException();
-      const parse = DocumentScanParseException(message: 'broken json');
+      // ignore: prefer_const_constructors, testing non-const constructor for coverage
+      final unsupported = DocumentScanUnsupportedImageException();
+      // ignore: prefer_const_constructors, testing non-const constructor for coverage
+      final empty = DocumentScanEmptyResponseException();
+      // ignore: prefer_const_constructors, testing non-const constructor for coverage
+      final parse = DocumentScanParseException(message: 'broken json');
 
       check(unsupported).isA<DocumentScanException>();
       check(empty).isA<DocumentScanException>();

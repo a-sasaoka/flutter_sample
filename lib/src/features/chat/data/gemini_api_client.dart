@@ -237,6 +237,9 @@ class GeminiApiClient implements ChatApiClient {
         'structuredModel must be provided to call generateStructuredJson.',
       );
     }
+    if (imageBytes.isEmpty) {
+      throw ChatUnsupportedImageFormatException();
+    }
     final response = await structuredModel.generateContent([
       buildContent(prompt, imageBytes),
     ]);

@@ -95,14 +95,20 @@ sealed class AiExtractedDocument with _$AiExtractedDocument {
     if (match == null) {
       return null;
     }
-    final year = int.parse(match.group(1)!);
-    final month = int.parse(match.group(2)!);
-    final day = int.parse(match.group(3)!);
-    final parsed = DateTime(year, month, day);
-    if (parsed.year != year || parsed.month != month || parsed.day != day) {
-      return null;
+    if (match.groups([1, 2, 3]) case [
+      final String yearText,
+      final String monthText,
+      final String dayText,
+    ]) {
+      final year = int.parse(yearText);
+      final month = int.parse(monthText);
+      final day = int.parse(dayText);
+      final parsed = DateTime(year, month, day);
+      if (parsed.year == year && parsed.month == month && parsed.day == day) {
+        return parsed;
+      }
     }
-    return parsed;
+    return null;
   }
 
   /// [date] フィールドをローカル暦日の [DateTime] として返す（未設定時は null）
@@ -133,9 +139,7 @@ sealed class AiExtractedDocument with _$AiExtractedDocument {
     }
     const allowedCategories = {'work', 'personal', 'idea'};
     if (!allowedCategories.contains(value)) {
-      throw DataParseException(
-        message: 'Field "$key" has unsupported value: $value',
-      );
+      throw DataParseException(message: 'Field "$key" has unsupported value.');
     }
     return value;
   }
@@ -169,7 +173,7 @@ sealed class AiExtractedDocument with _$AiExtractedDocument {
     final trimmed = value.trim();
     if (tryParseIsoLocalDate(trimmed) == null) {
       throw DataParseException(
-        message: 'Field "$key" must be a valid YYYY-MM-DD date: $trimmed',
+        message: 'Field "$key" must be a valid YYYY-MM-DD date.',
       );
     }
     return trimmed;

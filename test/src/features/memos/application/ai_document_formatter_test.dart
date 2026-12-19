@@ -93,9 +93,10 @@ void main() {
         l10n: mockL10n,
       );
 
-      check(merged.title).equals('新タイトル');
-      check(merged.content).equals('新要約\n\n金額: 500\n日付: 2026-12-19\nタグ: #レシート');
-      check(merged.category).equals(MemoCategory.work);
+      final (:title, :content, :category) = merged;
+      check(title).equals('新タイトル');
+      check(content).equals('新要約\n\n金額: 500\n日付: 2026-12-19\nタグ: #レシート');
+      check(category).equals(MemoCategory.work);
     });
 
     test('mergeScannedDocument: append モード（既存値あり）は既存を保持して末尾追記すること', () {
@@ -114,9 +115,10 @@ void main() {
         l10n: mockL10n,
       );
 
-      check(merged.title).equals('既存タイトル');
-      check(merged.content).equals('既存本文\n\nAI要約');
-      check(merged.category).equals(MemoCategory.personal);
+      final (:title, :content, :category) = merged;
+      check(title).equals('既存タイトル');
+      check(content).equals('既存本文\n\nAI要約');
+      check(category).equals(MemoCategory.personal);
     });
 
     test('mergeScannedDocument: append モード（既存が空/null）はAI抽出値で補完すること', () {
@@ -135,9 +137,10 @@ void main() {
         l10n: mockL10n,
       );
 
-      check(merged.title).equals('AIタイトル');
-      check(merged.content).equals('AI要約');
-      check(merged.category).equals(MemoCategory.idea);
+      final (:title, :content, :category) = merged;
+      check(title).equals('AIタイトル');
+      check(content).equals('AI要約');
+      check(category).equals(MemoCategory.idea);
     });
   });
 }

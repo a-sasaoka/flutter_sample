@@ -130,10 +130,13 @@ void main() {
         ),
       ).throws<DataParseException>();
       check(
-        () => AiExtractedDocument.parseFromRawJson(
-          '{"title":"ok","summary":"sum","category":"receipt"}',
-        ),
-      ).throws<DataParseException>();
+            () => AiExtractedDocument.parseFromRawJson(
+              '{"title":"ok","summary":"sum","category":"receipt"}',
+            ),
+          )
+          .throws<DataParseException>()
+          .has((err) => err.message, 'message')
+          .equals('Field "category" has unsupported value.');
     });
 
     test('異常系: amount が文字列・小数・bool・負数の場合 DataParseException', () {
@@ -168,6 +171,15 @@ void main() {
           ),
         ).throws<DataParseException>();
       }
+      check(
+            () => AiExtractedDocument.parseFromRawJson(
+              '{"title":"ok","summary":"sum","category":"work",'
+              '"date":"secret-name-or-bad-date"}',
+            ),
+          )
+          .throws<DataParseException>()
+          .has((err) => err.message, 'message')
+          .equals('Field "date" must be a valid YYYY-MM-DD date.');
     });
 
     test('異常系: tags が非Listまたは非String要素を含む場合 DataParseException', () {
