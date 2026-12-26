@@ -236,9 +236,13 @@ void main() {
       check(initial).equals(const MockBillingConfig());
 
       final readCompleter = Completer<String?>();
+      final readStarted = Completer<void>();
       when(() => mockPrefs.getString(any())).thenAnswer((inv) async {
         final key = inv.positionalArguments[0] as String;
         if (key.endsWith('dev-user')) {
+          if (!readStarted.isCompleted) {
+            readStarted.complete();
+          }
           return await readCompleter.future;
         }
         return storage[key];
@@ -247,6 +251,7 @@ void main() {
       final inflightUpdate = container
           .read(subscriptionDevToolsProvider.notifier)
           .setPurchaseScenario(MockBillingScenario.paymentError);
+      await readStarted.future;
       final clearFuture = mockGateway.clearUserData(userId: 'dev-user');
       readCompleter.complete(null);
       await Future.wait([inflightUpdate, clearFuture]);

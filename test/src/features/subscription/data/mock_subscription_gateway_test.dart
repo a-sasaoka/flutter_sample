@@ -414,9 +414,13 @@ void main() {
       check(storage.keys.where((k) => k.endsWith('u-upd-q'))).isEmpty();
 
       final updReadCompleter = Completer<String?>();
+      final updReadStarted = Completer<void>();
       when(() => mockPrefs.getString(any())).thenAnswer((inv) async {
         final key = inv.positionalArguments[0] as String;
         if (key.endsWith('u-upd-r')) {
+          if (!updReadStarted.isCompleted) {
+            updReadStarted.complete();
+          }
           return await updReadCompleter.future;
         }
         return storage[key];
@@ -426,6 +430,7 @@ void main() {
         transform: (c) =>
             c.copyWith(restoreScenario: MockRestoreScenario.restoreError),
       );
+      await updReadStarted.future;
       final clearUpdR = gateway.clearUserData(userId: 'u-upd-r');
       updReadCompleter.complete(null);
       check(await midReadUpdate).isNull();
