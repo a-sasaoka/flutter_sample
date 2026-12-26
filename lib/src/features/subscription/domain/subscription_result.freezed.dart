@@ -56,12 +56,13 @@ extension SubscriptionPurchaseResultPatterns on SubscriptionPurchaseResult {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SubscriptionPurchaseSucceeded value)?  purchased,TResult Function( SubscriptionPurchaseCancelled value)?  cancelled,TResult Function( SubscriptionPurchaseFailed value)?  failed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SubscriptionPurchaseSucceeded value)?  purchased,TResult Function( SubscriptionPurchaseCancelled value)?  cancelled,TResult Function( SubscriptionPurchaseSuperseded value)?  superseded,TResult Function( SubscriptionPurchaseFailed value)?  failed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SubscriptionPurchaseSucceeded() when purchased != null:
 return purchased(_that);case SubscriptionPurchaseCancelled() when cancelled != null:
-return cancelled(_that);case SubscriptionPurchaseFailed() when failed != null:
+return cancelled(_that);case SubscriptionPurchaseSuperseded() when superseded != null:
+return superseded(_that);case SubscriptionPurchaseFailed() when failed != null:
 return failed(_that);case _:
   return orElse();
 
@@ -80,12 +81,13 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SubscriptionPurchaseSucceeded value)  purchased,required TResult Function( SubscriptionPurchaseCancelled value)  cancelled,required TResult Function( SubscriptionPurchaseFailed value)  failed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SubscriptionPurchaseSucceeded value)  purchased,required TResult Function( SubscriptionPurchaseCancelled value)  cancelled,required TResult Function( SubscriptionPurchaseSuperseded value)  superseded,required TResult Function( SubscriptionPurchaseFailed value)  failed,}){
 final _that = this;
 switch (_that) {
 case SubscriptionPurchaseSucceeded():
 return purchased(_that);case SubscriptionPurchaseCancelled():
-return cancelled(_that);case SubscriptionPurchaseFailed():
+return cancelled(_that);case SubscriptionPurchaseSuperseded():
+return superseded(_that);case SubscriptionPurchaseFailed():
 return failed(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -100,12 +102,13 @@ return failed(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SubscriptionPurchaseSucceeded value)?  purchased,TResult? Function( SubscriptionPurchaseCancelled value)?  cancelled,TResult? Function( SubscriptionPurchaseFailed value)?  failed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SubscriptionPurchaseSucceeded value)?  purchased,TResult? Function( SubscriptionPurchaseCancelled value)?  cancelled,TResult? Function( SubscriptionPurchaseSuperseded value)?  superseded,TResult? Function( SubscriptionPurchaseFailed value)?  failed,}){
 final _that = this;
 switch (_that) {
 case SubscriptionPurchaseSucceeded() when purchased != null:
 return purchased(_that);case SubscriptionPurchaseCancelled() when cancelled != null:
-return cancelled(_that);case SubscriptionPurchaseFailed() when failed != null:
+return cancelled(_that);case SubscriptionPurchaseSuperseded() when superseded != null:
+return superseded(_that);case SubscriptionPurchaseFailed() when failed != null:
 return failed(_that);case _:
   return null;
 
@@ -123,11 +126,12 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( SubscriptionEntitlement entitlement)?  purchased,TResult Function()?  cancelled,TResult Function( SubscriptionFailureReason reason)?  failed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( SubscriptionEntitlement entitlement)?  purchased,TResult Function()?  cancelled,TResult Function()?  superseded,TResult Function( SubscriptionFailureReason reason)?  failed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SubscriptionPurchaseSucceeded() when purchased != null:
 return purchased(_that.entitlement);case SubscriptionPurchaseCancelled() when cancelled != null:
-return cancelled();case SubscriptionPurchaseFailed() when failed != null:
+return cancelled();case SubscriptionPurchaseSuperseded() when superseded != null:
+return superseded();case SubscriptionPurchaseFailed() when failed != null:
 return failed(_that.reason);case _:
   return orElse();
 
@@ -146,11 +150,12 @@ return failed(_that.reason);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( SubscriptionEntitlement entitlement)  purchased,required TResult Function()  cancelled,required TResult Function( SubscriptionFailureReason reason)  failed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( SubscriptionEntitlement entitlement)  purchased,required TResult Function()  cancelled,required TResult Function()  superseded,required TResult Function( SubscriptionFailureReason reason)  failed,}) {final _that = this;
 switch (_that) {
 case SubscriptionPurchaseSucceeded():
 return purchased(_that.entitlement);case SubscriptionPurchaseCancelled():
-return cancelled();case SubscriptionPurchaseFailed():
+return cancelled();case SubscriptionPurchaseSuperseded():
+return superseded();case SubscriptionPurchaseFailed():
 return failed(_that.reason);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -165,11 +170,12 @@ return failed(_that.reason);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( SubscriptionEntitlement entitlement)?  purchased,TResult? Function()?  cancelled,TResult? Function( SubscriptionFailureReason reason)?  failed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( SubscriptionEntitlement entitlement)?  purchased,TResult? Function()?  cancelled,TResult? Function()?  superseded,TResult? Function( SubscriptionFailureReason reason)?  failed,}) {final _that = this;
 switch (_that) {
 case SubscriptionPurchaseSucceeded() when purchased != null:
 return purchased(_that.entitlement);case SubscriptionPurchaseCancelled() when cancelled != null:
-return cancelled();case SubscriptionPurchaseFailed() when failed != null:
+return cancelled();case SubscriptionPurchaseSuperseded() when superseded != null:
+return superseded();case SubscriptionPurchaseFailed() when failed != null:
 return failed(_that.reason);case _:
   return null;
 
@@ -290,6 +296,38 @@ String toString() {
 /// @nodoc
 
 
+class SubscriptionPurchaseSuperseded implements SubscriptionPurchaseResult {
+  const SubscriptionPurchaseSuperseded();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SubscriptionPurchaseSuperseded);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SubscriptionPurchaseResult.superseded()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
 class SubscriptionPurchaseFailed implements SubscriptionPurchaseResult {
   const SubscriptionPurchaseFailed(this.reason);
   
@@ -399,13 +437,14 @@ extension SubscriptionRestoreResultPatterns on SubscriptionRestoreResult {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SubscriptionRestoreSucceeded value)?  restored,TResult Function( SubscriptionRestoreExpired value)?  expired,TResult Function( SubscriptionRestoreEmpty value)?  empty,TResult Function( SubscriptionRestoreFailed value)?  failed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SubscriptionRestoreSucceeded value)?  restored,TResult Function( SubscriptionRestoreExpired value)?  expired,TResult Function( SubscriptionRestoreEmpty value)?  empty,TResult Function( SubscriptionRestoreSuperseded value)?  superseded,TResult Function( SubscriptionRestoreFailed value)?  failed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SubscriptionRestoreSucceeded() when restored != null:
 return restored(_that);case SubscriptionRestoreExpired() when expired != null:
 return expired(_that);case SubscriptionRestoreEmpty() when empty != null:
-return empty(_that);case SubscriptionRestoreFailed() when failed != null:
+return empty(_that);case SubscriptionRestoreSuperseded() when superseded != null:
+return superseded(_that);case SubscriptionRestoreFailed() when failed != null:
 return failed(_that);case _:
   return orElse();
 
@@ -424,13 +463,14 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SubscriptionRestoreSucceeded value)  restored,required TResult Function( SubscriptionRestoreExpired value)  expired,required TResult Function( SubscriptionRestoreEmpty value)  empty,required TResult Function( SubscriptionRestoreFailed value)  failed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SubscriptionRestoreSucceeded value)  restored,required TResult Function( SubscriptionRestoreExpired value)  expired,required TResult Function( SubscriptionRestoreEmpty value)  empty,required TResult Function( SubscriptionRestoreSuperseded value)  superseded,required TResult Function( SubscriptionRestoreFailed value)  failed,}){
 final _that = this;
 switch (_that) {
 case SubscriptionRestoreSucceeded():
 return restored(_that);case SubscriptionRestoreExpired():
 return expired(_that);case SubscriptionRestoreEmpty():
-return empty(_that);case SubscriptionRestoreFailed():
+return empty(_that);case SubscriptionRestoreSuperseded():
+return superseded(_that);case SubscriptionRestoreFailed():
 return failed(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -445,13 +485,14 @@ return failed(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SubscriptionRestoreSucceeded value)?  restored,TResult? Function( SubscriptionRestoreExpired value)?  expired,TResult? Function( SubscriptionRestoreEmpty value)?  empty,TResult? Function( SubscriptionRestoreFailed value)?  failed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SubscriptionRestoreSucceeded value)?  restored,TResult? Function( SubscriptionRestoreExpired value)?  expired,TResult? Function( SubscriptionRestoreEmpty value)?  empty,TResult? Function( SubscriptionRestoreSuperseded value)?  superseded,TResult? Function( SubscriptionRestoreFailed value)?  failed,}){
 final _that = this;
 switch (_that) {
 case SubscriptionRestoreSucceeded() when restored != null:
 return restored(_that);case SubscriptionRestoreExpired() when expired != null:
 return expired(_that);case SubscriptionRestoreEmpty() when empty != null:
-return empty(_that);case SubscriptionRestoreFailed() when failed != null:
+return empty(_that);case SubscriptionRestoreSuperseded() when superseded != null:
+return superseded(_that);case SubscriptionRestoreFailed() when failed != null:
 return failed(_that);case _:
   return null;
 
@@ -469,12 +510,13 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( SubscriptionEntitlement entitlement)?  restored,TResult Function( SubscriptionEntitlement entitlement)?  expired,TResult Function()?  empty,TResult Function( SubscriptionFailureReason reason)?  failed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( SubscriptionEntitlement entitlement)?  restored,TResult Function( SubscriptionEntitlement entitlement)?  expired,TResult Function()?  empty,TResult Function()?  superseded,TResult Function( SubscriptionFailureReason reason)?  failed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SubscriptionRestoreSucceeded() when restored != null:
 return restored(_that.entitlement);case SubscriptionRestoreExpired() when expired != null:
 return expired(_that.entitlement);case SubscriptionRestoreEmpty() when empty != null:
-return empty();case SubscriptionRestoreFailed() when failed != null:
+return empty();case SubscriptionRestoreSuperseded() when superseded != null:
+return superseded();case SubscriptionRestoreFailed() when failed != null:
 return failed(_that.reason);case _:
   return orElse();
 
@@ -493,12 +535,13 @@ return failed(_that.reason);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( SubscriptionEntitlement entitlement)  restored,required TResult Function( SubscriptionEntitlement entitlement)  expired,required TResult Function()  empty,required TResult Function( SubscriptionFailureReason reason)  failed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( SubscriptionEntitlement entitlement)  restored,required TResult Function( SubscriptionEntitlement entitlement)  expired,required TResult Function()  empty,required TResult Function()  superseded,required TResult Function( SubscriptionFailureReason reason)  failed,}) {final _that = this;
 switch (_that) {
 case SubscriptionRestoreSucceeded():
 return restored(_that.entitlement);case SubscriptionRestoreExpired():
 return expired(_that.entitlement);case SubscriptionRestoreEmpty():
-return empty();case SubscriptionRestoreFailed():
+return empty();case SubscriptionRestoreSuperseded():
+return superseded();case SubscriptionRestoreFailed():
 return failed(_that.reason);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -513,12 +556,13 @@ return failed(_that.reason);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( SubscriptionEntitlement entitlement)?  restored,TResult? Function( SubscriptionEntitlement entitlement)?  expired,TResult? Function()?  empty,TResult? Function( SubscriptionFailureReason reason)?  failed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( SubscriptionEntitlement entitlement)?  restored,TResult? Function( SubscriptionEntitlement entitlement)?  expired,TResult? Function()?  empty,TResult? Function()?  superseded,TResult? Function( SubscriptionFailureReason reason)?  failed,}) {final _that = this;
 switch (_that) {
 case SubscriptionRestoreSucceeded() when restored != null:
 return restored(_that.entitlement);case SubscriptionRestoreExpired() when expired != null:
 return expired(_that.entitlement);case SubscriptionRestoreEmpty() when empty != null:
-return empty();case SubscriptionRestoreFailed() when failed != null:
+return empty();case SubscriptionRestoreSuperseded() when superseded != null:
+return superseded();case SubscriptionRestoreFailed() when failed != null:
 return failed(_that.reason);case _:
   return null;
 
@@ -705,6 +749,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'SubscriptionRestoreResult.empty()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class SubscriptionRestoreSuperseded implements SubscriptionRestoreResult {
+  const SubscriptionRestoreSuperseded();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SubscriptionRestoreSuperseded);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SubscriptionRestoreResult.superseded()';
 }
 
 

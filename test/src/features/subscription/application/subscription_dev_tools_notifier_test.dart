@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:checks/checks.dart';
 import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
@@ -168,6 +170,62 @@ void main() {
           restoreScenario: MockRestoreScenario.noPurchaseHistory,
         ),
       );
+    });
+
+    test('並行のシナリオ変更が直列化され、失敗後も後続更新が継続し、破棄後も再取得できること', () async {
+      final container = createContainer();
+      final devSub = container.listen(subscriptionDevToolsProvider, (_, _) {});
+      final subSub = container.listen(subscriptionProvider, (_, _) {});
+      await container.read(subscriptionProvider.future);
+      await container.read(subscriptionDevToolsProvider.future);
+
+      // 並行実行でも双方の変更が失われないこと
+      final notifier = container.read(subscriptionDevToolsProvider.notifier);
+      await Future.wait([
+        notifier.setPurchaseScenario(MockBillingScenario.paymentError),
+        notifier.setRestoreScenario(MockRestoreScenario.restoreError),
+      ]);
+      check(await mockGateway.loadMockConfig(userId: 'dev-user')).equals(
+        const MockBillingConfig(
+          purchaseScenario: MockBillingScenario.paymentError,
+          restoreScenario: MockRestoreScenario.restoreError,
+        ),
+      );
+
+      // 保存失敗が伝播しても、次のキュー処理は正常に継続すること
+      var failOnce = true;
+      when(() => mockPrefs.setString(any(), any())).thenAnswer((inv) async {
+        if (failOnce) {
+          failOnce = false;
+          throw Exception('write failed');
+        }
+        storage[inv.positionalArguments[0] as String] =
+            inv.positionalArguments[1] as String;
+      });
+      await check(
+        notifier.setPurchaseScenario(MockBillingScenario.userCancelled),
+      ).throws<Exception>();
+      await notifier.setRestoreScenario(MockRestoreScenario.expiredReceipt);
+      check(
+        (await mockGateway.loadMockConfig(userId: 'dev-user')).restoreScenario,
+      ).equals(MockRestoreScenario.expiredReceipt);
+
+      // 保存待機中に DevTools が破棄されても UnmountedRefException なく refresh されること
+      final saveCompleter = Completer<void>();
+      when(() => mockPrefs.setString(any(), any())).thenAnswer((inv) async {
+        storage[inv.positionalArguments[0] as String] =
+            inv.positionalArguments[1] as String;
+        await saveCompleter.future;
+      });
+      final inflightGrant = notifier.grantYearlyPro();
+      devSub.close();
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      saveCompleter.complete();
+      await inflightGrant;
+      check(container.read(isProProvider)).isTrue();
+      check(container.read(subscriptionProvider).value?.entitlement.plan)
+          .equals(SubscriptionPlanId.proYearly);
+      subSub.close();
     });
   });
 }

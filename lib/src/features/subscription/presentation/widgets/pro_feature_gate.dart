@@ -15,6 +15,7 @@ class ProFeatureGate extends ConsumerWidget {
     this.title,
     this.description,
     this.onUpgradeTap,
+    this.enabled = true,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class ProFeatureGate extends ConsumerWidget {
 
   /// アップグレードボタン押下時の処理（未指定時はペイウォール画面へ遷移）
   final VoidCallback? onUpgradeTap;
+
+  /// アップグレードボタンを有効にするかどうか
+  final bool enabled;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -98,9 +102,10 @@ class ProFeatureGate extends ConsumerWidget {
             const SizedBox(height: 16),
             FilledButton.icon(
               key: const Key('pro_gate_upgrade_button'),
-              onPressed:
-                  onUpgradeTap ??
-                  () => const SubscriptionRoute().push<void>(context),
+              onPressed: enabled
+                  ? (onUpgradeTap ??
+                        () => const SubscriptionRoute().push<void>(context))
+                  : null,
               icon: const Icon(Icons.workspace_premium_outlined),
               label: Text(l10n.proGateUpgradeButton),
             ),

@@ -31,6 +31,9 @@ sealed class SubscriptionPurchaseResult with _$SubscriptionPurchaseResult {
   /// ユーザーによるキャンセル（エラー扱いしない）
   const factory cancelled() = SubscriptionPurchaseCancelled;
 
+  /// 認証切替・ログアウト等により結果が無効化された状態（UI通知を抑止）
+  const factory superseded() = SubscriptionPurchaseSuperseded;
+
   /// 購入失敗
   const factory failed(SubscriptionFailureReason reason) =
       SubscriptionPurchaseFailed;
@@ -49,6 +52,9 @@ sealed class SubscriptionRestoreResult with _$SubscriptionRestoreResult {
 
   /// 復元できる購入履歴が存在しない
   const factory empty() = SubscriptionRestoreEmpty;
+
+  /// 認証切替・ログアウト等により結果が無効化された状態（UI通知を抑止）
+  const factory superseded() = SubscriptionRestoreSuperseded;
 
   /// 復元処理失敗
   const factory failed(SubscriptionFailureReason reason) =

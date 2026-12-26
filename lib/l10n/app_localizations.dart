@@ -3464,6 +3464,12 @@ abstract class AppLocalizations {
   /// **'Expired'**
   String get subscriptionBadgeExpired;
 
+  /// No description provided for @subscriptionBadgeLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking'**
+  String get subscriptionBadgeLoading;
+
   /// No description provided for @subscriptionMockBanner.
   ///
   /// In en, this message translates to:

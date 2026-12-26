@@ -9,10 +9,14 @@ import 'package:flutter_sample/src/core/utils/date_time_provider.dart';
 import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/core/widgets/not_found_screen.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
+import 'package:flutter_sample/src/features/subscription/application/subscription_notifier.dart';
 import 'package:flutter_sample/src/features/subscription/data/mock_subscription_gateway.dart';
 import 'package:flutter_sample/src/features/subscription/data/subscription_gateway.dart';
 import 'package:flutter_sample/src/features/subscription/data/subscription_local_store.dart';
 import 'package:flutter_sample/src/features/subscription/data/unconfigured_subscription_gateway.dart';
+import 'package:flutter_sample/src/features/subscription/domain/mock_billing_config.dart';
+import 'package:flutter_sample/src/features/subscription/domain/subscription_entitlement.dart';
+import 'package:flutter_sample/src/features/subscription/domain/subscription_plan.dart';
 import 'package:flutter_sample/src/features/subscription/presentation/subscription_dev_tools_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -155,6 +159,9 @@ void main() {
       // 購入シナリオ切替
       await tester.tap(find.byKey(const Key('purchase_scenario_paymentError')));
       await tester.pumpAndSettle();
+      check(
+        (await mockGateway.loadMockConfig(userId: 'dev-user')).purchaseScenario,
+      ).equals(MockBillingScenario.paymentError);
 
       // 復元シナリオ切替
       final restoreChip = find.byKey(
@@ -167,13 +174,40 @@ void main() {
       );
       await tester.tap(restoreChip);
       await tester.pumpAndSettle();
+      check(
+        (await mockGateway.loadMockConfig(userId: 'dev-user')).restoreScenario,
+      ).equals(MockRestoreScenario.expiredReceipt);
 
-      // クイック状態切替
-      for (final key in [
-        'dev_grant_monthly_pro',
-        'dev_grant_yearly_pro',
-        'dev_expire_now',
-        'dev_reset_free',
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(SubscriptionDevToolsScreen)),
+      );
+
+      // クイック状態切替と各操作後の状態検証
+      for (final (key, expectedPlan, expectedStatus, expectedIsPro) in const [
+        (
+          'dev_grant_monthly_pro',
+          SubscriptionPlanId.proMonthly,
+          SubscriptionStatus.active,
+          true,
+        ),
+        (
+          'dev_grant_yearly_pro',
+          SubscriptionPlanId.proYearly,
+          SubscriptionStatus.active,
+          true,
+        ),
+        (
+          'dev_expire_now',
+          SubscriptionPlanId.proYearly,
+          SubscriptionStatus.expired,
+          false,
+        ),
+        (
+          'dev_reset_free',
+          SubscriptionPlanId.free,
+          SubscriptionStatus.free,
+          false,
+        ),
       ]) {
         final btn = find.byKey(Key(key));
         await tester.dragUntilVisible(
@@ -183,6 +217,13 @@ void main() {
         );
         await tester.tap(btn);
         await tester.pumpAndSettle();
+        final entitlement = container
+            .read(subscriptionProvider)
+            .value
+            ?.entitlement;
+        check(entitlement?.plan).equals(expectedPlan);
+        check(entitlement?.status).equals(expectedStatus);
+        check(container.read(isProProvider)).equals(expectedIsPro);
       }
 
       // リフレッシュアイコン押下
@@ -210,6 +251,18 @@ void main() {
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
       check(find.text('サブスクリプション情報の読み込みに失敗しました')).findsOne();
+    });
+
+    testWidgets('保存操作が失敗した場合はエラーSnackBarを表示すること', (tester) async {
+      when(() => mockPrefs.setString(any(), any()))
+          .thenThrow(Exception('write failed'));
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('purchase_scenario_paymentError')));
+      await tester.pumpAndSettle();
+      check(find.byType(SnackBar)).findsOne();
+      check(find.text('エラーが発生しました。アプリの再起動や、時間をおいての実行をお試しください。')).findsOne();
     });
   });
 }

@@ -228,6 +228,7 @@ void main() {
     when(() => mockL10n.subscriptionBadgeFree).thenReturn('Free');
     when(() => mockL10n.subscriptionBadgePro).thenReturn('Pro');
     when(() => mockL10n.subscriptionBadgeExpired).thenReturn('期限切れ');
+    when(() => mockL10n.subscriptionBadgeLoading).thenReturn('確認中');
     when(() => mockL10n.settingsThemeSection).thenReturn('テーマ設定');
     when(() => mockL10n.settingsThemeSystem).thenReturn('システム');
     when(() => mockL10n.settingsThemeLight).thenReturn('ライト');
@@ -1348,6 +1349,25 @@ void main() {
           await tester.tap(find.byKey(const Key('subscription_tile')));
           await tester.pumpAndSettle();
           check(find.text('Navigated to /settings/subscription')).findsOne();
+        });
+
+        testWidgets('サブスクリプション利用権の読み込み中は未確定バッジ（確認中）を表示すること', (tester) async {
+          setMobileView(tester);
+          final pendingCompleter = Completer<SubscriptionEntitlement>();
+          when(
+            () => mockSubscriptionGateway.loadEntitlement(
+              userId: any(named: 'userId'),
+            ),
+          ).thenAnswer((_) => pendingCompleter.future);
+
+          await tester.pumpWidget(createTestWidget());
+          await tester.pump();
+          check(find.text('確認中')).findsOne();
+          check(find.text('Free')).findsNothing();
+
+          pendingCompleter.complete(SubscriptionEntitlement.free());
+          await tester.pumpAndSettle();
+          check(find.text('Free')).findsOne();
         });
       });
     });

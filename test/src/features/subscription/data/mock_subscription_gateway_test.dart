@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:checks/checks.dart';
 import 'package:flutter_sample/src/core/config/flavor_provider.dart';
 import 'package:flutter_sample/src/core/storage/shared_preferences_provider.dart';
@@ -284,6 +286,109 @@ void main() {
       await gateway.clearUserData(userId: 'u1');
       check(await gateway.loadMockConfig(userId: 'u1'))
           .equals(const MockBillingConfig());
+    });
+
+    test('clearUserData が進行中の購入・復元・保存・期限正規化を無効化し、再作成を防ぐこと', () async {
+      final readCompleter = Completer<String?>();
+      var interceptRead = false;
+      when(() => mockPrefs.getString(any())).thenAnswer((inv) async {
+        final key = inv.positionalArguments[0] as String;
+        if (interceptRead && key.endsWith('u-del')) {
+          return await readCompleter.future;
+        }
+        return storage[key];
+      });
+
+      // 1. purchase の遅延待機中に clearUserData
+      final slowGateway = MockSubscriptionGateway(
+        localStore: localStore,
+        clock: () => now,
+        talker: talker,
+        simulatedDelay: const Duration(milliseconds: 20),
+      );
+      final inflightPurchase = slowGateway.purchase(
+        userId: 'u-del',
+        plan: SubscriptionPlanId.proYearly,
+      );
+      final clear1 = slowGateway.clearUserData(userId: 'u-del');
+      final purchaseResult = await inflightPurchase;
+      await clear1;
+      check(purchaseResult).isA<SubscriptionPurchaseSuperseded>();
+      check(await slowGateway.loadEntitlement(userId: 'u-del'))
+          .equals(SubscriptionEntitlement.free());
+
+      // 2. restorePurchases の遅延待機中に clearUserData
+      final inflightRestore = slowGateway.restorePurchases(userId: 'u-del');
+      final clear2 = slowGateway.clearUserData(userId: 'u-del');
+      final restoreResult = await inflightRestore;
+      await clear2;
+      check(restoreResult).isA<SubscriptionRestoreSuperseded>();
+
+      // 3. loadMockConfig / saveMockConfig / applyEntitlementOverride / loadEntitlement 途中の clearUserData
+      interceptRead = true;
+      final readStarted = gateway.purchase(
+        userId: 'u-del',
+        plan: SubscriptionPlanId.proMonthly,
+      );
+      final saveCfg = gateway.saveMockConfig(
+        userId: 'u-del',
+        config: const MockBillingConfig(
+          purchaseScenario: MockBillingScenario.paymentError,
+        ),
+      );
+      final saveEnt = gateway.applyEntitlementOverride(
+        userId: 'u-del',
+        entitlement: gateway.buildActiveEntitlement(
+          plan: SubscriptionPlanId.proMonthly,
+        ),
+      );
+      final clear3 = gateway.clearUserData(userId: 'u-del');
+      readCompleter.complete(null);
+      check(await readStarted).isA<SubscriptionPurchaseSuperseded>();
+      await Future.wait([clear3, saveCfg, saveEnt]);
+      interceptRead = false;
+
+      // restorePurchases の loadMockConfig 待機中に clearUserData が割り込んだ場合も無効化すること
+      final restoreRead = Completer<String?>();
+      when(() => mockPrefs.getString(any())).thenAnswer((inv) async {
+        final key = inv.positionalArguments[0] as String;
+        if (key.endsWith('u-rest')) {
+          return await restoreRead.future;
+        }
+        return storage[key];
+      });
+      final restoreStarted = gateway.restorePurchases(userId: 'u-rest');
+      final clearRest = gateway.clearUserData(userId: 'u-rest');
+      restoreRead.complete(null);
+      check(await restoreStarted).isA<SubscriptionRestoreSuperseded>();
+      await clearRest;
+
+      // 削除済みユーザーのデータが再作成されていないこと
+      check(storage.keys.where((k) => k.endsWith('u-del'))).isEmpty();
+      // 期限正規化の書き込み途中で clearUserData が割り込んだ場合も上書きしないこと
+      await gateway.applyEntitlementOverride(
+        userId: 'u-exp',
+        entitlement: gateway.buildActiveEntitlement(
+          plan: SubscriptionPlanId.proMonthly,
+        ),
+      );
+      now = now.add(const Duration(days: 31));
+      final expRead = Completer<String?>();
+      final savedJson = storage.entries
+          .firstWhere((e) => e.key.endsWith('u-exp'))
+          .value;
+      when(() => mockPrefs.getString(any())).thenAnswer((inv) async {
+        final key = inv.positionalArguments[0] as String;
+        if (key.endsWith('u-exp')) {
+          return await expRead.future;
+        }
+        return storage[key];
+      });
+      final loadExp = gateway.loadEntitlement(userId: 'u-exp');
+      final clearExp = gateway.clearUserData(userId: 'u-exp');
+      expRead.complete(savedJson);
+      await Future.wait([loadExp, clearExp]);
+      check(storage.keys.where((k) => k.endsWith('u-exp'))).isEmpty();
     });
   });
 

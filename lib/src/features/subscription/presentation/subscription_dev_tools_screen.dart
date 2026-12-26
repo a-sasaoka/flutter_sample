@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/app/router/app_router.dart';
 import 'package:flutter_sample/src/core/config/flavor_provider.dart';
+import 'package:flutter_sample/src/core/ui/error_handler.dart';
 import 'package:flutter_sample/src/core/ui/l10n_extension.dart';
 import 'package:flutter_sample/src/core/ui/snackbar_extension.dart';
+import 'package:flutter_sample/src/core/utils/logger_provider.dart';
 import 'package:flutter_sample/src/core/widgets/not_found_screen.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
 import 'package:flutter_sample/src/features/subscription/application/subscription_dev_tools_notifier.dart';
@@ -48,10 +50,12 @@ class SubscriptionDevToolsScreen extends ConsumerWidget {
           IconButton(
             tooltip: l10n.devNotificationRefresh,
             icon: const Icon(Icons.refresh_rounded),
-            onPressed: () {
-              unawaited(ref.read(subscriptionProvider.notifier).refresh());
-              ref.invalidate(subscriptionDevToolsProvider);
-            },
+            onPressed: () => unawaited(
+              _runDevAction(context, ref, () async {
+                await ref.read(subscriptionProvider.notifier).refresh();
+                ref.invalidate(subscriptionDevToolsProvider);
+              }),
+            ),
           ),
         ],
       ),
@@ -76,9 +80,13 @@ class SubscriptionDevToolsScreen extends ConsumerWidget {
                 _PurchaseScenarioCard(
                   selected: config.purchaseScenario,
                   onChanged: (scenario) => unawaited(
-                    ref
-                        .read(subscriptionDevToolsProvider.notifier)
-                        .setPurchaseScenario(scenario),
+                    _runDevAction(
+                      context,
+                      ref,
+                      () => ref
+                          .read(subscriptionDevToolsProvider.notifier)
+                          .setPurchaseScenario(scenario),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -87,9 +95,13 @@ class SubscriptionDevToolsScreen extends ConsumerWidget {
                 _RestoreScenarioCard(
                   selected: config.restoreScenario,
                   onChanged: (scenario) => unawaited(
-                    ref
-                        .read(subscriptionDevToolsProvider.notifier)
-                        .setRestoreScenario(scenario),
+                    _runDevAction(
+                      context,
+                      ref,
+                      () => ref
+                          .read(subscriptionDevToolsProvider.notifier)
+                          .setRestoreScenario(scenario),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -332,11 +344,13 @@ class _QuickActionsCard extends ConsumerWidget {
     final l10n = context.l10n;
     final notifier = ref.read(subscriptionDevToolsProvider.notifier);
 
-    Future<void> runAction(Future<void> Function() action) async {
-      await action();
-      if (context.mounted) {
-        context.showSuccessSnackBar(l10n.devSubscriptionStateUpdated);
-      }
+    Future<void> runAction(Future<void> Function() action) {
+      return _runDevAction(
+        context,
+        ref,
+        action,
+        successMessage: l10n.devSubscriptionStateUpdated,
+      );
     }
 
     return Card(
@@ -398,6 +412,27 @@ String _purchaseScenarioLabel(
     MockBillingScenario.expiredImmediately =>
       l10n.devSubscriptionScenarioExpired,
   };
+}
+
+Future<void> _runDevAction(
+  BuildContext context,
+  WidgetRef ref,
+  Future<void> Function() action, {
+  String? successMessage,
+}) async {
+  try {
+    await action();
+    if (successMessage != null && context.mounted) {
+      context.showSuccessSnackBar(successMessage);
+    }
+  } on Object catch (e, st) {
+    ref
+        .read(loggerProvider)
+        .handle(e, st, '[SubscriptionDevToolsScreen] DevTools action failed');
+    if (context.mounted) {
+      ErrorHandler.showSnackBar(context, e);
+    }
+  }
 }
 
 String _restoreScenarioLabel(

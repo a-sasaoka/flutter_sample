@@ -48,6 +48,7 @@ void main() {
   late Talker talker;
   late DateTime now;
   late bool lockSuppressionCalled;
+  bool? lastLockSuppressionIsSuccess;
 
   setUpAll(() {
     registerFallbackValue(SubscriptionPlanId.proYearly);
@@ -60,6 +61,7 @@ void main() {
     talker = Talker(settings: TalkerSettings(enabled: false));
     now = DateTime.utc(2026, 12, 26, 12);
     lockSuppressionCalled = false;
+    lastLockSuppressionIsSuccess = null;
 
     when(() => mockGateway.isMockEngine).thenReturn(true);
     when(() => mockGateway.fetchProducts())
@@ -99,7 +101,9 @@ void main() {
           isSuccess,
         }) async {
           lockSuppressionCalled = true;
-          return await action();
+          final result = await action();
+          lastLockSuppressionIsSuccess = isSuccess?.call(result);
+          return result;
         }),
       ],
     );
@@ -141,6 +145,7 @@ void main() {
           .purchase(SubscriptionPlanId.proYearly);
       check(result).equals(SubscriptionPurchaseResult.purchased(active));
       check(lockSuppressionCalled).isTrue();
+      check(lastLockSuppressionIsSuccess).equals(true);
       check(container.read(isProProvider)).isTrue();
       verify(
         () => mockAnalytics.logEvent(
@@ -165,6 +170,7 @@ void main() {
           .read(subscriptionProvider.notifier)
           .purchase(SubscriptionPlanId.proMonthly);
       check(expResult).equals(SubscriptionPurchaseResult.purchased(expired));
+      check(lastLockSuppressionIsSuccess).equals(false);
       check(container.read(isProProvider)).isFalse();
 
       // キャンセル
@@ -179,6 +185,7 @@ void main() {
             .read(subscriptionProvider.notifier)
             .purchase(SubscriptionPlanId.proMonthly),
       ).equals(const SubscriptionPurchaseResult.cancelled());
+      check(lastLockSuppressionIsSuccess).equals(false);
 
       // 失敗
       when(
@@ -267,6 +274,7 @@ void main() {
       check(
         await container.read(subscriptionProvider.notifier).restorePurchases(),
       ).equals(SubscriptionRestoreResult.restored(active));
+      check(lastLockSuppressionIsSuccess).equals(true);
       check(container.read(isProProvider)).isTrue();
       verify(
         () => mockAnalytics.logEvent(
@@ -303,6 +311,7 @@ void main() {
       check(
         await container.read(subscriptionProvider.notifier).restorePurchases(),
       ).equals(const SubscriptionRestoreResult.empty());
+      check(lastLockSuppressionIsSuccess).equals(false);
 
       // failed
       when(() => mockGateway.restorePurchases(userId: 'user-1')).thenAnswer(
@@ -384,10 +393,23 @@ void main() {
       userNotifier.userId = 'user-b';
       await container.read(subscriptionProvider.future);
       purchaseCompleter.complete(SubscriptionPurchaseResult.purchased(proA));
-      await inflightPurchase;
+      final staleResult = await inflightPurchase;
 
-      // user-a の購入結果が user-b に混入しないこと
+      // user-a の購入結果が user-b に混入せず、superseded として返ること
+      check(staleResult).isA<SubscriptionPurchaseSuperseded>();
       check(container.read(isProProvider)).isFalse();
+
+      // 復元処理中にユーザーを切り替えた場合も superseded として返ること
+      final restoreCompleter = Completer<SubscriptionRestoreResult>();
+      when(() => mockGateway.restorePurchases(userId: 'user-b'))
+          .thenAnswer((_) => restoreCompleter.future);
+      final inflightRestore = container
+          .read(subscriptionProvider.notifier)
+          .restorePurchases();
+      userNotifier.userId = 'user-a';
+      await container.read(subscriptionProvider.future);
+      restoreCompleter.complete(SubscriptionRestoreResult.restored(proA));
+      check(await inflightRestore).isA<SubscriptionRestoreSuperseded>();
 
       // refresh: 未ログイン時
       userNotifier.userId = null;
@@ -497,6 +519,97 @@ void main() {
       await inflightExpire;
       await container.read(subscriptionProvider.future);
       check(container.read(isProProvider)).isFalse();
+    });
+
+    test('refresh が進行中の購入フラグを解除せず、処理中の期限確認は完了後に実行され、 '
+        '期限確認中に開始された購入フラグも保持すること', () async {
+      final lifecycle = _FakeAppLifecycle();
+      final active = SubscriptionEntitlement(
+        plan: SubscriptionPlanId.proMonthly,
+        status: SubscriptionStatus.active,
+        expiresAt: now.add(const Duration(days: 1)),
+        autoRenewing: true,
+      );
+      when(() => mockGateway.loadEntitlement(userId: 'user-1'))
+          .thenAnswer((_) async => active);
+
+      final container = createContainer(lifecycle: lifecycle);
+      final sub = container.listen(subscriptionProvider, (_, _) {});
+      addTearDown(sub.close);
+      await container.read(subscriptionProvider.future);
+
+      // 1. 復元待機中に refresh() と期限超過 + resumed を発生させる
+      final restoreCompleter = Completer<SubscriptionRestoreResult>();
+      when(() => mockGateway.restorePurchases(userId: 'user-1'))
+          .thenAnswer((_) => restoreCompleter.future);
+      final inflightRestore = container
+          .read(subscriptionProvider.notifier)
+          .restorePurchases();
+
+      await container.read(subscriptionProvider.notifier).refresh();
+      check(container.read(subscriptionProvider).value?.isProcessing)
+          .equals(true);
+
+      now = now.add(const Duration(days: 2));
+      when(() => mockGateway.loadEntitlement(userId: 'user-1')).thenAnswer(
+        (_) async => active.copyWith(
+          status: SubscriptionStatus.expired,
+          autoRenewing: false,
+        ),
+      );
+      lifecycle
+        ..lifecycleState = AppLifecycleState.paused
+        ..lifecycleState = AppLifecycleState.resumed;
+
+      // 復元が empty で終わると保留していた期限確認が自動実行され expired へ降格すること
+      restoreCompleter.complete(const SubscriptionRestoreResult.empty());
+      await inflightRestore;
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      check(container.read(isProProvider)).isFalse();
+      check(container.read(subscriptionProvider).value?.isProcessing)
+          .equals(false);
+
+      // 2. checkExpiration() 待機中に購入が始まった場合も isProcessing: true を保持すること
+      now = DateTime.utc(2026, 12, 26, 12);
+      when(() => mockGateway.loadEntitlement(userId: 'user-1'))
+          .thenAnswer((_) async => active);
+      await container.read(subscriptionProvider.notifier).refresh();
+      check(container.read(isProProvider)).isTrue();
+
+      now = now.add(const Duration(days: 2));
+      final expireCompleter = Completer<SubscriptionEntitlement>();
+      when(() => mockGateway.loadEntitlement(userId: 'user-1'))
+          .thenAnswer((_) => expireCompleter.future);
+      final inflightExpire = container
+          .read(subscriptionProvider.notifier)
+          .checkExpiration();
+
+      final purchaseCompleter = Completer<SubscriptionPurchaseResult>();
+      when(
+        () => mockGateway.purchase(
+          userId: 'user-1',
+          plan: SubscriptionPlanId.proYearly,
+        ),
+      ).thenAnswer((_) => purchaseCompleter.future);
+      final inflightPurchase = container
+          .read(subscriptionProvider.notifier)
+          .purchase(SubscriptionPlanId.proYearly);
+
+      expireCompleter.complete(
+        active.copyWith(
+          status: SubscriptionStatus.expired,
+          autoRenewing: false,
+        ),
+      );
+      await inflightExpire;
+      check(container.read(subscriptionProvider).value?.isProcessing)
+          .equals(true);
+
+      purchaseCompleter.complete(const SubscriptionPurchaseResult.cancelled());
+      await inflightPurchase;
+      check(container.read(subscriptionProvider).value?.isProcessing)
+          .equals(false);
     });
   });
 }

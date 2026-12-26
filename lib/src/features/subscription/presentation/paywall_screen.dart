@@ -106,6 +106,8 @@ class PaywallScreen extends HookConsumerWidget {
         }
       case SubscriptionPurchaseCancelled():
         context.showSnackBar(l10n.subscriptionPurchaseCancelled);
+      case SubscriptionPurchaseSuperseded():
+        return;
       case SubscriptionPurchaseFailed(:final reason):
         context.showErrorSnackBar(_failureMessage(l10n, reason));
     }
@@ -125,6 +127,8 @@ class PaywallScreen extends HookConsumerWidget {
         context.showSnackBar(l10n.subscriptionRestoreExpired);
       case SubscriptionRestoreEmpty():
         context.showSnackBar(l10n.subscriptionRestoreEmpty);
+      case SubscriptionRestoreSuperseded():
+        return;
       case SubscriptionRestoreFailed(:final reason):
         context.showErrorSnackBar(_failureMessage(l10n, reason));
     }
@@ -318,7 +322,8 @@ class _PaywallContent extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         ProFeatureGate(
-          onUpgradeTap: state.isProcessing ? null : onPurchase,
+          enabled: !state.isProcessing,
+          onUpgradeTap: onPurchase,
           child: Card(
             key: const Key('pro_feature_gate_unlocked'),
             elevation: 0,

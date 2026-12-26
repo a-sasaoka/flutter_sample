@@ -835,6 +835,7 @@
   "subscriptionBadgeFree": "Free",
   "subscriptionBadgePro": "Pro",
   "subscriptionBadgeExpired": "Expired",
+  "subscriptionBadgeLoading": "Checking",
   "subscriptionMockBanner": "Simulation mode (no real charges will be made)",
   "subscriptionUnconfiguredBanner": "Billing engine is not connected yet (coming soon)",
   "subscriptionHeroFreeTitle": "Get more with Pro",

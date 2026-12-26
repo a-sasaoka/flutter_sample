@@ -1838,6 +1838,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptionBadgeExpired => 'Expired';
 
   @override
+  String get subscriptionBadgeLoading => 'Checking';
+
+  @override
   String get subscriptionMockBanner =>
       'Simulation mode (no real charges will be made)';
 

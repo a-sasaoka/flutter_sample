@@ -145,9 +145,7 @@ class _SubscriptionCard extends ConsumerWidget {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
     final status = ref.watch(
-      subscriptionProvider.select(
-        (s) => s.value?.entitlement.status ?? SubscriptionStatus.free,
-      ),
+      subscriptionProvider.select((s) => s.value?.entitlement.status),
     );
 
     final (badgeLabel, backgroundColor, foregroundColor) = switch (status) {
@@ -165,6 +163,11 @@ class _SubscriptionCard extends ConsumerWidget {
         l10n.subscriptionBadgeFree,
         colorScheme.secondaryContainer,
         colorScheme.onSecondaryContainer,
+      ),
+      null => (
+        l10n.subscriptionBadgeLoading,
+        colorScheme.surfaceContainerHighest,
+        colorScheme.onSurfaceVariant,
       ),
     };
 

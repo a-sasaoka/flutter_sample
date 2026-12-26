@@ -48,6 +48,7 @@ void main() {
       when(() => mockL10n.subscriptionBadgeFree).thenReturn('Free');
       when(() => mockL10n.subscriptionBadgePro).thenReturn('Pro');
       when(() => mockL10n.subscriptionBadgeExpired).thenReturn('期限切れ');
+      when(() => mockL10n.subscriptionBadgeLoading).thenReturn('確認中');
       when(() => mockL10n.settingsThemeSection).thenReturn('テーマ設定');
       when(() => mockL10n.settingsThemeSystem).thenReturn('システム');
       when(() => mockL10n.settingsThemeLight).thenReturn('ライト');

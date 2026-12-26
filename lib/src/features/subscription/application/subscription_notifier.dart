@@ -22,6 +22,8 @@ part 'subscription_notifier.g.dart';
 @Riverpod(keepAlive: true)
 class SubscriptionNotifier extends _$SubscriptionNotifier {
   int _authGeneration = 0;
+  bool _isMutating = false;
+  bool _pendingExpirationCheck = false;
 
   @override
   Future<SubscriptionState> build() async {
@@ -31,6 +33,8 @@ class SubscriptionNotifier extends _$SubscriptionNotifier {
       ..listen<String?>(currentUserIdProvider, (previous, next) {
         if (previous != next) {
           _authGeneration++;
+          _isMutating = false;
+          _pendingExpirationCheck = false;
         }
       })
       // フォアグラウンド復帰時に有効期限切れを自動再評価する
@@ -66,6 +70,7 @@ class SubscriptionNotifier extends _$SubscriptionNotifier {
     return SubscriptionState(
       products: products,
       entitlement: entitlement,
+      isProcessing: _isMutating,
       isMockEngine: gateway.isMockEngine,
     );
   }
@@ -73,7 +78,7 @@ class SubscriptionNotifier extends _$SubscriptionNotifier {
   /// 指定プランの購入を実行する
   Future<SubscriptionPurchaseResult> purchase(SubscriptionPlanId plan) async {
     final current = state.value;
-    if (current == null || current.isProcessing) {
+    if (current == null || _isMutating) {
       return const SubscriptionPurchaseResult.cancelled();
     }
 
@@ -91,23 +96,28 @@ class SubscriptionNotifier extends _$SubscriptionNotifier {
     final analytics = ref.read(analyticsServiceProvider);
     final generation = _authGeneration;
 
+    _isMutating = true;
     state = AsyncData(current.copyWith(isProcessing: true));
 
     try {
-      // OS決済シート表示中にバックグラウンド誤ロックが発生しないよう抑止する
+      // OS決済シート表示中にバックグラウンド誤ロックが発生しないよう抑止し、
+      // 実際に有効な購入完了時のみ次回復帰ロックのスキップを許可する
       final result = await runWithLockSuppression(
         () => gateway.purchase(userId: userId, plan: plan),
+        isSuccess: (r) =>
+            r is SubscriptionPurchaseSucceeded &&
+            r.entitlement.status == SubscriptionStatus.active,
       );
 
       if (!ref.mounted || generation != _authGeneration) {
-        return result;
+        return const SubscriptionPurchaseResult.superseded();
       }
 
       switch (result) {
         case SubscriptionPurchaseSucceeded(:final entitlement):
           final normalized = entitlement.normalizeAt(clock());
           state = AsyncData(
-            current.copyWith(entitlement: normalized, isProcessing: false),
+            (state.value ?? current).copyWith(entitlement: normalized),
           );
           if (normalized.status == SubscriptionStatus.active) {
             unawaited(
@@ -124,28 +134,26 @@ class SubscriptionNotifier extends _$SubscriptionNotifier {
 
         case SubscriptionPurchaseCancelled():
           talker.info('[SubscriptionNotifier] Purchase cancelled by user.');
-          state = AsyncData(current.copyWith(isProcessing: false));
           return result;
 
         case SubscriptionPurchaseFailed():
-          state = AsyncData(current.copyWith(isProcessing: false));
+        case SubscriptionPurchaseSuperseded():
           return result;
       }
     } on Object catch (e, st) {
       talker.handle(e, st, '[SubscriptionNotifier] Unexpected purchase error');
-      if (ref.mounted && generation == _authGeneration) {
-        state = AsyncData(current.copyWith(isProcessing: false));
-      }
       return const SubscriptionPurchaseResult.failed(
         SubscriptionFailureReason.unknown,
       );
+    } finally {
+      _finishMutation(generation: generation);
     }
   }
 
   /// 過去の購入履歴を復元する
   Future<SubscriptionRestoreResult> restorePurchases() async {
     final current = state.value;
-    if (current == null || current.isProcessing) {
+    if (current == null || _isMutating) {
       return const SubscriptionRestoreResult.empty();
     }
 
@@ -163,22 +171,26 @@ class SubscriptionNotifier extends _$SubscriptionNotifier {
     final analytics = ref.read(analyticsServiceProvider);
     final generation = _authGeneration;
 
+    _isMutating = true;
     state = AsyncData(current.copyWith(isProcessing: true));
 
     try {
       final result = await runWithLockSuppression(
         () => gateway.restorePurchases(userId: userId),
+        isSuccess: (r) =>
+            r is SubscriptionRestoreSucceeded &&
+            r.entitlement.status == SubscriptionStatus.active,
       );
 
       if (!ref.mounted || generation != _authGeneration) {
-        return result;
+        return const SubscriptionRestoreResult.superseded();
       }
 
       switch (result) {
         case SubscriptionRestoreSucceeded(:final entitlement):
           final normalized = entitlement.normalizeAt(clock());
           state = AsyncData(
-            current.copyWith(entitlement: normalized, isProcessing: false),
+            (state.value ?? current).copyWith(entitlement: normalized),
           );
           if (normalized.status == SubscriptionStatus.active) {
             unawaited(
@@ -196,23 +208,22 @@ class SubscriptionNotifier extends _$SubscriptionNotifier {
 
         case SubscriptionRestoreExpired(:final entitlement):
           state = AsyncData(
-            current.copyWith(entitlement: entitlement, isProcessing: false),
+            (state.value ?? current).copyWith(entitlement: entitlement),
           );
           return result;
 
         case SubscriptionRestoreEmpty():
         case SubscriptionRestoreFailed():
-          state = AsyncData(current.copyWith(isProcessing: false));
+        case SubscriptionRestoreSuperseded():
           return result;
       }
     } on Object catch (e, st) {
       talker.handle(e, st, '[SubscriptionNotifier] Unexpected restore error');
-      if (ref.mounted && generation == _authGeneration) {
-        state = AsyncData(current.copyWith(isProcessing: false));
-      }
       return const SubscriptionRestoreResult.failed(
         SubscriptionFailureReason.unknown,
       );
+    } finally {
+      _finishMutation(generation: generation);
     }
   }
 
@@ -229,6 +240,7 @@ class SubscriptionNotifier extends _$SubscriptionNotifier {
           entitlement: SubscriptionEntitlement.free(
             isMock: gateway.isMockEngine,
           ),
+          isProcessing: _isMutating,
           isMockEngine: gateway.isMockEngine,
         ),
       );
@@ -243,10 +255,12 @@ class SubscriptionNotifier extends _$SubscriptionNotifier {
       return;
     }
 
+    // 進行中の購入・復元フラグを上書きしないよう現在の _isMutating を維持する
     state = AsyncData(
       SubscriptionState(
         products: products,
         entitlement: entitlement,
+        isProcessing: _isMutating,
         isMockEngine: gateway.isMockEngine,
       ),
     );
@@ -256,8 +270,13 @@ class SubscriptionNotifier extends _$SubscriptionNotifier {
   Future<void> checkExpiration() async {
     final current = state.value;
     if (current == null ||
-        current.isProcessing ||
         current.entitlement.status != SubscriptionStatus.active) {
+      return;
+    }
+
+    // 購入・復元待機中に復帰した場合は保留し、処理完了後に必ず再確認する
+    if (_isMutating) {
+      _pendingExpirationCheck = true;
       return;
     }
 
@@ -281,7 +300,28 @@ class SubscriptionNotifier extends _$SubscriptionNotifier {
       return;
     }
 
-    state = AsyncData(current.copyWith(entitlement: refreshed));
+    final latest = state.value;
+    if (latest == null) {
+      return;
+    }
+    // 待機中に購入・復元が開始されていても最新の実行中フラグを保持する
+    state = AsyncData(
+      latest.copyWith(entitlement: refreshed, isProcessing: _isMutating),
+    );
+  }
+
+  void _finishMutation({required int generation}) {
+    if (!ref.mounted || generation != _authGeneration) {
+      return;
+    }
+    _isMutating = false;
+    if (state.value case final SubscriptionState latest) {
+      state = AsyncData(latest.copyWith(isProcessing: false));
+    }
+    if (_pendingExpirationCheck) {
+      _pendingExpirationCheck = false;
+      unawaited(checkExpiration());
+    }
   }
 }
 

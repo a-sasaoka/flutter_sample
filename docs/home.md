@@ -29,7 +29,7 @@ AI チャット、グラフ、メモ帳、ユーザー一覧などの主要な�
 - **再ビルド最適化検証 (RebuildDemoScreen)**: 不要な再描画の撲滅（Badモード vs Goodモード）を比較し、再ビルド回数バッジで視覚的に検証できます。
 - **SNSシェア機能 (ShareDemoScreen)**: テキスト・URL・画像のOS標準シェアシート起動、X / LINE への直接投稿リンク、およびiPadポップオーバー座標制御とアプリロック誤作動抑止を検証できます。
 - **PDF・CSVレポート出力 (PdfExportScreen)**: メモ一覧および売上集計データの日本語PDF（A4複数ページ）プレビュー、OS標準印刷、PDF/CSV（UTF-8 BOM切替対応）共有・保存を検証できます（`prod` 環境以外で表示）。
-- **サブスクリプション検証 (SubscriptionDevToolsScreen)**: モック課金エンジンの購入シナリオ（成功・キャンセル・決済エラー・即期限切れ）・復元シナリオ・クイック状態切替および `ProFeatureGate` を検証できます（`prod` 環境以外で表示）。
+- **サブスクリプション検証 (SubscriptionDevToolsScreen)**: 画面は `prod` 環境以外で表示し、モック操作（購入・復元シナリオ切替、クイック状態切替）は `local` / `dev` 環境のみで利用できます（`stg` 環境では利用不可メッセージを表示、`ProFeatureGate` とペイウォール遷移は確認可能）。
 - **クラッシュテスト**: Firebase Crashlytics が正しく動作するかを検証するための強制クラッシュ機能。
 - **分析テスト**: Firebase Analytics へのイベント送信をテストします。
 

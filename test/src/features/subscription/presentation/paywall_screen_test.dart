@@ -274,6 +274,20 @@ void main() {
       await tester.pumpAndSettle();
       check(find.text('購入がキャンセルされました')).findsOne();
 
+      // 認証切替で無効化（SnackBar が出ないこと）
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold)))
+          .clearSnackBars();
+      await tester.pumpAndSettle();
+      when(
+        () => mockGateway.purchase(
+          userId: 'test-user',
+          plan: SubscriptionPlanId.proYearly,
+        ),
+      ).thenAnswer((_) async => const SubscriptionPurchaseResult.superseded());
+      await tester.tap(purchaseBtn);
+      await tester.pumpAndSettle();
+      check(find.byType(SnackBar)).findsNothing();
+
       // 決済エラー
       when(
         () => mockGateway.purchase(
@@ -349,6 +363,17 @@ void main() {
       await tester.tap(restoreBtn);
       await tester.pumpAndSettle();
       check(find.text('購入を復元しました')).findsOne();
+
+      // 復元が認証切替で無効化された場合は通知を出さないこと
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold)))
+          .clearSnackBars();
+      await tester.pumpAndSettle();
+      when(
+        () => mockGateway.restorePurchases(userId: 'test-user'),
+      ).thenAnswer((_) async => const SubscriptionRestoreResult.superseded());
+      await tester.tap(restoreBtn);
+      await tester.pumpAndSettle();
+      check(find.byType(SnackBar)).findsNothing();
     });
 
     testWidgets('管理ボタン: モック時は案内SnackBar、非モック時はストアURL起動（失敗時はエラー表示）を行うこと', (
@@ -396,6 +421,7 @@ void main() {
           'https://apps.apple.com/account/subscriptions',
         ),
       ).called(1);
+      check(find.text('リンクを開けませんでした')).findsOne();
     });
 
     testWidgets('非モック管理ボタンが Android URL を開くこと', (tester) async {
@@ -481,6 +507,14 @@ void main() {
       await tester.tap(purchaseBtn);
       await tester.pump();
       check(find.byType(CircularProgressIndicator)).findsOne();
+      check(tester.widget<FilledButton>(purchaseBtn).onPressed).isNull();
+      final demoGateBtn = find.byKey(const Key('pro_gate_upgrade_button'));
+      await tester.dragUntilVisible(
+        demoGateBtn,
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      check(tester.widget<FilledButton>(demoGateBtn).onPressed).isNull();
 
       completer.complete(const SubscriptionPurchaseResult.cancelled());
       await tester.pumpAndSettle();
@@ -569,10 +603,13 @@ void main() {
         const Offset(0, -300),
       );
 
-      for (final reason in [
-        SubscriptionFailureReason.networkError,
-        SubscriptionFailureReason.unauthenticated,
-        SubscriptionFailureReason.unknown,
+      for (final (reason, expectedMessage) in const [
+        (SubscriptionFailureReason.networkError, 'インターネット接続を確認してください。'),
+        (SubscriptionFailureReason.unauthenticated, 'ログインが必要です。再度ログインしてください。'),
+        (
+          SubscriptionFailureReason.unknown,
+          'エラーが発生しました。アプリの再起動や、時間をおいての実行をお試しください。',
+        ),
       ]) {
         when(
           () => mockGateway.purchase(
@@ -582,8 +619,8 @@ void main() {
         ).thenAnswer((_) async => SubscriptionPurchaseResult.failed(reason));
         await tester.tap(purchaseBtn);
         await tester.pumpAndSettle();
+        check(find.text(expectedMessage)).findsOne();
       }
-      check(find.byType(SnackBar)).findsOne();
     });
   });
 }

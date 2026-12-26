@@ -1779,6 +1779,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get subscriptionBadgeExpired => '期限切れ';
 
   @override
+  String get subscriptionBadgeLoading => '確認中';
+
+  @override
   String get subscriptionMockBanner => 'シミュレーションモード（実際の課金は発生しません）';
 
   @override
