@@ -562,3 +562,18 @@ OS標準シェアシートや特定SNSへの直接投稿を検証するデモ画
   - 中央プレビュー領域にページ数表示（全 2 ページ）とピンチ操作案内、およびドロップシャドウ付きの A4 比率ページカードが正しく描画されているか。
   - 下部アクションバーに「印刷」「PDF共有」「CSV共有」の3ボタンが横並びで欠け・テキスト溢れなく配置され、ライト／ダーク双方で良好なコントラストが保たれているか。
 - **画像リンク**: [📷 画像を表示する (pdf_export_screen.png)](../test/src/features/pdf_export/presentation/goldens/macos/pdf_export_screen.png)
+
+---
+
+### 13. サブスクリプション＆ペイウォール機能 (Subscription Features)
+
+#### 13.1 ペイウォール画面 (PaywallScreen)
+
+月額・年額プランの比較、購入・復元操作、契約状況確認、および `ProFeatureGate` 体験デモを表示する画面です（定義元: [paywall_screen_golden_test.dart](../test/src/features/subscription/presentation/paywall_screen_golden_test.dart)）。
+
+- **テスト対象**: Free（ライト / ダーク）、Pro Active 年額（ライト / ダーク）、Expired（ライト）、Unconfigured 本番スタブ（ライト）の計 6 状態
+- **チェックポイント**:
+  - 上部の環境バナー（シミュレーションモード / 未接続スタブ）とヒーローカードのステータスバッジ（`Free` / `Pro` / `期限切れ`）が明確に識別できるか。
+  - Free・Expired 状態では年額（おすすめ・割引バッジ付き）・月額カード、アップグレードボタン、自動更新規約の説明、復元ボタン、利用規約・プライバシーポリシーリンクが欠けなく配置されているか。
+  - Pro Active 状態では加入中サマリーカード・管理ボタンと解放済み `ProFeatureGate` デモが表示され、ライト／ダーク双方で十分なコントラストが維持されているか。
+- **画像リンク**: [📷 画像を表示する (paywall_screen.png)](../test/src/features/subscription/presentation/goldens/macos/paywall_screen.png)

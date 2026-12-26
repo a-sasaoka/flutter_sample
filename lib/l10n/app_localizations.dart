@@ -3433,6 +3433,480 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An error occurred during AI analysis. Please try again later.'**
   String get memoAiScanErrorGeneric;
+
+  /// No description provided for @subscriptionSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get subscriptionSectionTitle;
+
+  /// No description provided for @subscriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan & Pro Upgrade'**
+  String get subscriptionTitle;
+
+  /// No description provided for @subscriptionBadgeFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get subscriptionBadgeFree;
+
+  /// No description provided for @subscriptionBadgePro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro'**
+  String get subscriptionBadgePro;
+
+  /// No description provided for @subscriptionBadgeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get subscriptionBadgeExpired;
+
+  /// No description provided for @subscriptionMockBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation mode (no real charges will be made)'**
+  String get subscriptionMockBanner;
+
+  /// No description provided for @subscriptionUnconfiguredBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing engine is not connected yet (coming soon)'**
+  String get subscriptionUnconfiguredBanner;
+
+  /// No description provided for @subscriptionHeroFreeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get more with Pro'**
+  String get subscriptionHeroFreeTitle;
+
+  /// No description provided for @subscriptionHeroFreeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a monthly or annual plan that you can manage or cancel anytime.'**
+  String get subscriptionHeroFreeSubtitle;
+
+  /// No description provided for @subscriptionHeroProTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on the Pro plan'**
+  String get subscriptionHeroProTitle;
+
+  /// No description provided for @subscriptionHeroProSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All Pro benefits are currently unlocked.'**
+  String get subscriptionHeroProSubtitle;
+
+  /// No description provided for @subscriptionHeroExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Pro plan has expired'**
+  String get subscriptionHeroExpiredTitle;
+
+  /// No description provided for @subscriptionHeroExpiredSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade again or restore your previous purchase.'**
+  String get subscriptionHeroExpiredSubtitle;
+
+  /// No description provided for @subscriptionBenefitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro Benefits'**
+  String get subscriptionBenefitsTitle;
+
+  /// No description provided for @subscriptionBenefitAiLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Expanded limits for AI chat and auto-fill'**
+  String get subscriptionBenefitAiLimit;
+
+  /// No description provided for @subscriptionBenefitPdfExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock advanced report export templates'**
+  String get subscriptionBenefitPdfExport;
+
+  /// No description provided for @subscriptionBenefitThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional custom themes and visual polish'**
+  String get subscriptionBenefitThemes;
+
+  /// No description provided for @subscriptionBenefitPrioritySupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Early access to upcoming features'**
+  String get subscriptionBenefitPrioritySupport;
+
+  /// No description provided for @subscriptionSelectPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a plan'**
+  String get subscriptionSelectPlanTitle;
+
+  /// No description provided for @subscriptionPlanMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro Monthly'**
+  String get subscriptionPlanMonthly;
+
+  /// No description provided for @subscriptionPlanYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro Yearly'**
+  String get subscriptionPlanYearly;
+
+  /// No description provided for @subscriptionPriceMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'\$4.99'**
+  String get subscriptionPriceMonthly;
+
+  /// No description provided for @subscriptionPriceYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'\$39.99'**
+  String get subscriptionPriceYearly;
+
+  /// No description provided for @subscriptionPeriodMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'/ month'**
+  String get subscriptionPeriodMonthly;
+
+  /// No description provided for @subscriptionPeriodYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'/ year'**
+  String get subscriptionPeriodYearly;
+
+  /// No description provided for @subscriptionYearlyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Save 33%'**
+  String get subscriptionYearlyBadge;
+
+  /// No description provided for @subscriptionYearlyMonthlyEquivalent.
+  ///
+  /// In en, this message translates to:
+  /// **'~\$3.33/month (Save \$19.89/year)'**
+  String get subscriptionYearlyMonthlyEquivalent;
+
+  /// No description provided for @subscriptionUpgradeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Pro'**
+  String get subscriptionUpgradeButton;
+
+  /// No description provided for @subscriptionRestoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Purchases'**
+  String get subscriptionRestoreButton;
+
+  /// No description provided for @subscriptionManageButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Subscription'**
+  String get subscriptionManageButton;
+
+  /// No description provided for @subscriptionManageMockNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'OS store subscription management is simulated in mock mode.'**
+  String get subscriptionManageMockNotice;
+
+  /// No description provided for @subscriptionCurrentPlanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Plan'**
+  String get subscriptionCurrentPlanLabel;
+
+  /// No description provided for @subscriptionExpiresAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires / Renews'**
+  String get subscriptionExpiresAtLabel;
+
+  /// No description provided for @subscriptionAutoRenewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-Renewal'**
+  String get subscriptionAutoRenewLabel;
+
+  /// No description provided for @subscriptionAutoRenewOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get subscriptionAutoRenewOn;
+
+  /// No description provided for @subscriptionAutoRenewOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get subscriptionAutoRenewOff;
+
+  /// No description provided for @subscriptionAutoRenewNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment is charged to your store account at confirmation. Subscriptions automatically renew unless cancelled at least 24 hours before the end of the current period. You can manage or cancel anytime in your store account settings.'**
+  String get subscriptionAutoRenewNotice;
+
+  /// No description provided for @subscriptionPurchaseSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade complete!'**
+  String get subscriptionPurchaseSuccessTitle;
+
+  /// No description provided for @subscriptionPurchaseSuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} is now active.'**
+  String subscriptionPurchaseSuccessBody(String plan);
+
+  /// No description provided for @subscriptionPurchaseSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro plan is now active'**
+  String get subscriptionPurchaseSuccess;
+
+  /// No description provided for @subscriptionPurchaseCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase was cancelled'**
+  String get subscriptionPurchaseCancelled;
+
+  /// No description provided for @subscriptionPurchaseExpiredNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded as an expired mock receipt'**
+  String get subscriptionPurchaseExpiredNotice;
+
+  /// No description provided for @subscriptionRestoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases restored successfully'**
+  String get subscriptionRestoreSuccess;
+
+  /// No description provided for @subscriptionRestoreExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase history found, but the plan has expired'**
+  String get subscriptionRestoreExpired;
+
+  /// No description provided for @subscriptionRestoreEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchases found to restore'**
+  String get subscriptionRestoreEmpty;
+
+  /// No description provided for @subscriptionErrorPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed. Please try again later.'**
+  String get subscriptionErrorPaymentFailed;
+
+  /// No description provided for @subscriptionErrorNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing is not configured in this environment yet.'**
+  String get subscriptionErrorNotConfigured;
+
+  /// No description provided for @subscriptionLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load subscription information'**
+  String get subscriptionLoadError;
+
+  /// No description provided for @proGateDefaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro feature'**
+  String get proGateDefaultTitle;
+
+  /// No description provided for @proGateDefaultDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Pro to immediately unlock this demo content.'**
+  String get proGateDefaultDescription;
+
+  /// No description provided for @proGateUpgradeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'View Pro Plans'**
+  String get proGateUpgradeButton;
+
+  /// No description provided for @proGateDemoSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro Feature Gate Demo'**
+  String get proGateDemoSectionTitle;
+
+  /// No description provided for @proGateDemoUnlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro demo content is unlocked'**
+  String get proGateDemoUnlockedTitle;
+
+  /// No description provided for @proGateDemoUnlockedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible because the entitlement check (isProProvider) is true.'**
+  String get proGateDemoUnlockedDescription;
+
+  /// No description provided for @devSubscriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription DevTools'**
+  String get devSubscriptionTitle;
+
+  /// No description provided for @devSubscriptionStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Entitlement'**
+  String get devSubscriptionStatusTitle;
+
+  /// No description provided for @devSubscriptionUserIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'User ID'**
+  String get devSubscriptionUserIdLabel;
+
+  /// No description provided for @devSubscriptionStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get devSubscriptionStatusLabel;
+
+  /// No description provided for @devSubscriptionEngineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing Engine'**
+  String get devSubscriptionEngineLabel;
+
+  /// No description provided for @devSubscriptionMockUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock billing controls are unavailable in this environment or while signed out.'**
+  String get devSubscriptionMockUnavailable;
+
+  /// No description provided for @devSubscriptionPurchaseScenarioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Simulation Scenario'**
+  String get devSubscriptionPurchaseScenarioTitle;
+
+  /// No description provided for @devSubscriptionRestoreScenarioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Simulation Scenario'**
+  String get devSubscriptionRestoreScenarioTitle;
+
+  /// No description provided for @devSubscriptionScenarioSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Success'**
+  String get devSubscriptionScenarioSuccess;
+
+  /// No description provided for @devSubscriptionScenarioCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get devSubscriptionScenarioCancel;
+
+  /// No description provided for @devSubscriptionScenarioPaymentError.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Error'**
+  String get devSubscriptionScenarioPaymentError;
+
+  /// No description provided for @devSubscriptionScenarioExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expire Immediately'**
+  String get devSubscriptionScenarioExpired;
+
+  /// No description provided for @devSubscriptionRestoreFollowPersisted.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Saved Receipt'**
+  String get devSubscriptionRestoreFollowPersisted;
+
+  /// No description provided for @devSubscriptionRestoreActiveMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Active (Monthly)'**
+  String get devSubscriptionRestoreActiveMonthly;
+
+  /// No description provided for @devSubscriptionRestoreActiveYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Active (Yearly)'**
+  String get devSubscriptionRestoreActiveYearly;
+
+  /// No description provided for @devSubscriptionRestoreExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get devSubscriptionRestoreExpired;
+
+  /// No description provided for @devSubscriptionRestoreEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No History'**
+  String get devSubscriptionRestoreEmpty;
+
+  /// No description provided for @devSubscriptionRestoreError.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Error'**
+  String get devSubscriptionRestoreError;
+
+  /// No description provided for @devSubscriptionQuickActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick State Overrides'**
+  String get devSubscriptionQuickActionsTitle;
+
+  /// No description provided for @devSubscriptionGrantMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant Monthly Pro'**
+  String get devSubscriptionGrantMonthly;
+
+  /// No description provided for @devSubscriptionGrantYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant Yearly Pro'**
+  String get devSubscriptionGrantYearly;
+
+  /// No description provided for @devSubscriptionExpireNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Expire Now'**
+  String get devSubscriptionExpireNow;
+
+  /// No description provided for @devSubscriptionResetFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to Free'**
+  String get devSubscriptionResetFree;
+
+  /// No description provided for @devSubscriptionStateUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock entitlement updated'**
+  String get devSubscriptionStateUpdated;
+
+  /// No description provided for @devSubscriptionOpenPaywall.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Paywall Screen'**
+  String get devSubscriptionOpenPaywall;
 }
 
 class _AppLocalizationsDelegate

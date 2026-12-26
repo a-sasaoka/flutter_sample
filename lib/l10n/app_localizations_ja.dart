@@ -1762,4 +1762,248 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memoAiScanErrorGeneric => 'AI解析中にエラーが発生しました。時間をおいて再度お試しください。';
+
+  @override
+  String get subscriptionSectionTitle => 'サブスクリプション';
+
+  @override
+  String get subscriptionTitle => 'プラン管理・Proアップグレード';
+
+  @override
+  String get subscriptionBadgeFree => 'Free';
+
+  @override
+  String get subscriptionBadgePro => 'Pro';
+
+  @override
+  String get subscriptionBadgeExpired => '期限切れ';
+
+  @override
+  String get subscriptionMockBanner => 'シミュレーションモード（実際の課金は発生しません）';
+
+  @override
+  String get subscriptionUnconfiguredBanner => '課金エンジンは未接続です（準備中）';
+
+  @override
+  String get subscriptionHeroFreeTitle => 'Proプランでもっと快適に';
+
+  @override
+  String get subscriptionHeroFreeSubtitle => 'いつでも変更・解約できる月額・年額プランから選べます。';
+
+  @override
+  String get subscriptionHeroProTitle => 'Proプランをご利用中です';
+
+  @override
+  String get subscriptionHeroProSubtitle => 'すべてのPro特典が解放されています。';
+
+  @override
+  String get subscriptionHeroExpiredTitle => 'Proプランの有効期限が切れました';
+
+  @override
+  String get subscriptionHeroExpiredSubtitle => '再度アップグレードするか、購入を復元してください。';
+
+  @override
+  String get subscriptionBenefitsTitle => 'Proプランの特典';
+
+  @override
+  String get subscriptionBenefitAiLimit => 'AIチャット・自動入力の利用枠を拡張';
+
+  @override
+  String get subscriptionBenefitPdfExport => '高度なレポート出力テンプレートを解放';
+
+  @override
+  String get subscriptionBenefitThemes => 'カスタムテーマ・UI演出の拡張利用';
+
+  @override
+  String get subscriptionBenefitPrioritySupport => '今後の新機能を先行して体験';
+
+  @override
+  String get subscriptionSelectPlanTitle => 'プランを選択';
+
+  @override
+  String get subscriptionPlanMonthly => 'Pro 月額プラン';
+
+  @override
+  String get subscriptionPlanYearly => 'Pro 年額プラン';
+
+  @override
+  String get subscriptionPriceMonthly => '¥680';
+
+  @override
+  String get subscriptionPriceYearly => '¥5,800';
+
+  @override
+  String get subscriptionPeriodMonthly => '/ 月';
+
+  @override
+  String get subscriptionPeriodYearly => '/ 年';
+
+  @override
+  String get subscriptionYearlyBadge => '約29%お得';
+
+  @override
+  String get subscriptionYearlyMonthlyEquivalent => '月あたり約¥483（年間¥2,360お得）';
+
+  @override
+  String get subscriptionUpgradeButton => 'Proにアップグレード';
+
+  @override
+  String get subscriptionRestoreButton => '購入を復元';
+
+  @override
+  String get subscriptionManageButton => 'サブスクリプションを管理';
+
+  @override
+  String get subscriptionManageMockNotice =>
+      'シミュレーションモードのため、OSストアの定期購入管理画面は開かれません。';
+
+  @override
+  String get subscriptionCurrentPlanLabel => '現在のプラン';
+
+  @override
+  String get subscriptionExpiresAtLabel => '有効期限 / 次回更新';
+
+  @override
+  String get subscriptionAutoRenewLabel => '自動更新';
+
+  @override
+  String get subscriptionAutoRenewOn => 'オン';
+
+  @override
+  String get subscriptionAutoRenewOff => 'オフ';
+
+  @override
+  String get subscriptionAutoRenewNotice =>
+      'お支払いは確認時にストアアカウントへ請求されます。現在の期間終了の24時間前までに解約しない限り、同じ価格で自動更新されます。購入後はストアのアカウント設定からいつでも管理・解約できます。';
+
+  @override
+  String get subscriptionPurchaseSuccessTitle => 'アップグレード完了！';
+
+  @override
+  String subscriptionPurchaseSuccessBody(String plan) {
+    return '$plan が有効になりました。';
+  }
+
+  @override
+  String get subscriptionPurchaseSuccess => 'Proプランが有効になりました';
+
+  @override
+  String get subscriptionPurchaseCancelled => '購入がキャンセルされました';
+
+  @override
+  String get subscriptionPurchaseExpiredNotice => '期限切れ状態のモックレシートとして記録されました';
+
+  @override
+  String get subscriptionRestoreSuccess => '購入を復元しました';
+
+  @override
+  String get subscriptionRestoreExpired => '購入履歴は見つかりましたが、有効期限が切れています';
+
+  @override
+  String get subscriptionRestoreEmpty => '復元できる購入履歴が見つかりませんでした';
+
+  @override
+  String get subscriptionErrorPaymentFailed => '決済処理に失敗しました。時間をおいて再度お試しください。';
+
+  @override
+  String get subscriptionErrorNotConfigured => '現在この環境では課金機能が未接続のため利用できません。';
+
+  @override
+  String get subscriptionLoadError => 'サブスクリプション情報の読み込みに失敗しました';
+
+  @override
+  String get proGateDefaultTitle => 'この機能は Pro プラン限定です';
+
+  @override
+  String get proGateDefaultDescription =>
+      'アップグレードすると、Pro 向けのデモコンテンツが即座に解放されます。';
+
+  @override
+  String get proGateUpgradeButton => 'Proプランを見る';
+
+  @override
+  String get proGateDemoSectionTitle => 'Pro機能ロック解除デモ';
+
+  @override
+  String get proGateDemoUnlockedTitle => 'Pro限定コンテンツが解放されています';
+
+  @override
+  String get proGateDemoUnlockedDescription =>
+      'Entitlement 判定（isProProvider）が true のため表示中です。';
+
+  @override
+  String get devSubscriptionTitle => 'サブスクリプション検証';
+
+  @override
+  String get devSubscriptionStatusTitle => '現在の利用権（Entitlement）';
+
+  @override
+  String get devSubscriptionUserIdLabel => 'ユーザーID';
+
+  @override
+  String get devSubscriptionStatusLabel => 'ステータス';
+
+  @override
+  String get devSubscriptionEngineLabel => '課金エンジン';
+
+  @override
+  String get devSubscriptionMockUnavailable =>
+      'この環境（または未ログイン状態）ではモック課金設定を利用できません。';
+
+  @override
+  String get devSubscriptionPurchaseScenarioTitle => '購入シミュレーション設定';
+
+  @override
+  String get devSubscriptionRestoreScenarioTitle => '復元シミュレーション設定';
+
+  @override
+  String get devSubscriptionScenarioSuccess => '成功';
+
+  @override
+  String get devSubscriptionScenarioCancel => 'キャンセル';
+
+  @override
+  String get devSubscriptionScenarioPaymentError => '決済エラー';
+
+  @override
+  String get devSubscriptionScenarioExpired => '即期限切れ';
+
+  @override
+  String get devSubscriptionRestoreFollowPersisted => '保存済みレシート参照';
+
+  @override
+  String get devSubscriptionRestoreActiveMonthly => '有効（月額）';
+
+  @override
+  String get devSubscriptionRestoreActiveYearly => '有効（年額）';
+
+  @override
+  String get devSubscriptionRestoreExpired => '期限切れ';
+
+  @override
+  String get devSubscriptionRestoreEmpty => '履歴なし';
+
+  @override
+  String get devSubscriptionRestoreError => '復元エラー';
+
+  @override
+  String get devSubscriptionQuickActionsTitle => 'クイック状態切替';
+
+  @override
+  String get devSubscriptionGrantMonthly => 'Pro月額を付与';
+
+  @override
+  String get devSubscriptionGrantYearly => 'Pro年額を付与';
+
+  @override
+  String get devSubscriptionExpireNow => '期限切れにする';
+
+  @override
+  String get devSubscriptionResetFree => 'Freeへリセット';
+
+  @override
+  String get devSubscriptionStateUpdated => 'モック利用権を更新しました';
+
+  @override
+  String get devSubscriptionOpenPaywall => 'ペイウォール画面を開く';
 }

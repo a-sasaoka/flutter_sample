@@ -45,4 +45,10 @@ abstract final class SharedPrefKeys {
 
   /// 文字サイズ倍率設定 (small / normal / large)
   static const textScale = 'text_scale';
+
+  /// サブスクリプション権利状態プレフィックス（末尾にユーザーIDを付与）
+  static const subscriptionEntitlementPrefix = 'subscription_entitlement_';
+
+  /// サブスクリプションモック設定プレフィックス（末尾にユーザーIDを付与）
+  static const subscriptionMockConfigPrefix = 'subscription_mock_config_';
 }

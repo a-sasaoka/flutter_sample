@@ -35,6 +35,9 @@ import 'package:flutter_sample/src/features/memos/data/memo_repository.dart';
 import 'package:flutter_sample/src/features/profile/data/storage_service.dart';
 import 'package:flutter_sample/src/features/qr_scanner/data/qr_scan_histories_dao.dart';
 import 'package:flutter_sample/src/features/settings/presentation/settings_screen.dart';
+import 'package:flutter_sample/src/features/subscription/data/subscription_gateway.dart';
+import 'package:flutter_sample/src/features/subscription/domain/subscription_entitlement.dart';
+import 'package:flutter_sample/src/features/subscription/domain/subscription_plan.dart';
 import 'package:flutter_sample/src/features/user/data/user_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -58,6 +61,8 @@ class MockStorageService extends Mock implements StorageService;
 class MockMemoRepository extends Mock implements MemoRepository;
 
 class MockQrScanHistoriesDao extends Mock implements QrScanHistoriesDao;
+
+class MockSubscriptionGateway extends Mock implements SubscriptionGateway;
 
 class MockCacheManager extends Mock implements CacheManager;
 
@@ -187,6 +192,7 @@ class MockLocalizationsDelegate
 
 void main() {
   late MockAuthService mockAuthService;
+  late MockSubscriptionGateway mockSubscriptionGateway;
   late MockAppLocalizations mockL10n;
   late FakeThemeSchemeNotifier fakeThemeSchemeNotifier;
   late FakeTextScaleNotifier fakeTextScaleNotifier;
@@ -195,7 +201,19 @@ void main() {
 
   setUp(() {
     mockAuthService = MockAuthService();
+    mockSubscriptionGateway = MockSubscriptionGateway();
     mockL10n = MockAppLocalizations();
+
+    when(() => mockSubscriptionGateway.isMockEngine).thenReturn(true);
+    when(() => mockSubscriptionGateway.fetchProducts())
+        .thenAnswer((_) async => subscriptionProductCatalog);
+    when(
+      () =>
+          mockSubscriptionGateway.loadEntitlement(userId: any(named: 'userId')),
+    ).thenAnswer((_) async => SubscriptionEntitlement.free());
+    when(
+      () => mockSubscriptionGateway.clearUserData(userId: any(named: 'userId')),
+    ).thenAnswer((_) async {});
 
     fakeThemeSchemeNotifier = FakeThemeSchemeNotifier();
     fakeTextScaleNotifier = FakeTextScaleNotifier();
@@ -205,6 +223,11 @@ void main() {
     // 翻訳モックの設定
     when(() => mockL10n.settingsTitle).thenReturn('設定');
     when(() => mockL10n.profileTitle).thenReturn('プロフィール');
+    when(() => mockL10n.subscriptionSectionTitle).thenReturn('サブスクリプション');
+    when(() => mockL10n.subscriptionTitle).thenReturn('プラン管理・Proアップグレード');
+    when(() => mockL10n.subscriptionBadgeFree).thenReturn('Free');
+    when(() => mockL10n.subscriptionBadgePro).thenReturn('Pro');
+    when(() => mockL10n.subscriptionBadgeExpired).thenReturn('期限切れ');
     when(() => mockL10n.settingsThemeSection).thenReturn('テーマ設定');
     when(() => mockL10n.settingsThemeSystem).thenReturn('システム');
     when(() => mockL10n.settingsThemeLight).thenReturn('ライト');
@@ -315,6 +338,8 @@ void main() {
           ),
         ),
         isAuthenticatedProvider.overrideWithValue(isAuthed),
+        currentUserIdProvider.overrideWithValue(isAuthed ? 'test-user' : null),
+        subscriptionGatewayProvider.overrideWithValue(mockSubscriptionGateway),
         authServiceProvider.overrideWithValue(mockAuthService),
         themeSchemeProvider.overrideWith(
           themeSchemeOverride ?? () => fakeThemeSchemeNotifier,
@@ -456,6 +481,7 @@ void main() {
       testWidgets(
         'テーマカラーのChoiceChipを変更した時、ThemeSchemeNotifier.setSchemeが呼ばれること',
         (tester) async {
+          setMobileView(tester);
           await tester.pumpWidget(createTestWidget());
           await tester.pumpAndSettle();
 
@@ -620,6 +646,7 @@ void main() {
       testWidgets('プライバシーポリシーをタップした際、PrivacyPolicyRouteへ遷移すること', (
         tester,
       ) async {
+        setMobileView(tester);
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
@@ -629,6 +656,7 @@ void main() {
           find.byType(ListView),
           const Offset(0, -300),
         );
+        await tester.pumpAndSettle();
 
         await tester.tap(tileFinder);
         await tester.pumpAndSettle();
@@ -1025,6 +1053,10 @@ void main() {
                 ),
               ),
               isAuthenticatedProvider.overrideWithValue(true),
+              currentUserIdProvider.overrideWithValue('uid-wired'),
+              subscriptionGatewayProvider.overrideWithValue(
+                mockSubscriptionGateway,
+              ),
               loggerProvider.overrideWithValue(quietTalker),
               dioProvider.overrideWith((ref) {
                 final dio = Dio(
@@ -1285,6 +1317,37 @@ void main() {
             find.byKey(const Key('account_deletion_step1_cancel')),
           );
           await tester.pumpAndSettle();
+        });
+
+        testWidgets('サブスクリプションタイルにステータスバッジが表示され、タップで遷移すること', (tester) async {
+          setMobileView(tester);
+          for (final (status, expectedBadge) in [
+            (SubscriptionStatus.free, 'Free'),
+            (SubscriptionStatus.active, 'Pro'),
+            (SubscriptionStatus.expired, '期限切れ'),
+          ]) {
+            when(
+              () => mockSubscriptionGateway.loadEntitlement(
+                userId: any(named: 'userId'),
+              ),
+            ).thenAnswer(
+              (_) async => SubscriptionEntitlement(
+                plan: status == SubscriptionStatus.free
+                    ? SubscriptionPlanId.free
+                    : SubscriptionPlanId.proYearly,
+                status: status,
+              ),
+            );
+            await tester.pumpWidget(
+              KeyedSubtree(key: ValueKey(status), child: createTestWidget()),
+            );
+            await tester.pumpAndSettle();
+            check(find.text(expectedBadge)).findsOne();
+          }
+
+          await tester.tap(find.byKey(const Key('subscription_tile')));
+          await tester.pumpAndSettle();
+          check(find.text('Navigated to /settings/subscription')).findsOne();
         });
       });
     });

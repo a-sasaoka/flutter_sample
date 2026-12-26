@@ -16,6 +16,12 @@ enum AnalyticsEvent {
   /// アカウント退会（完全削除）完了
   accountDeleted('account_deleted'),
 
+  /// サブスクリプション購入完了
+  subscriptionPurchased('subscription_purchased'),
+
+  /// サブスクリプション購入復元完了
+  subscriptionRestored('subscription_restored'),
+
   /// エラー発生
   errorOccurred('error_occurred');
 

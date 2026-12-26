@@ -19,6 +19,7 @@ import 'package:flutter_sample/src/features/memos/data/memo_repository.dart';
 import 'package:flutter_sample/src/features/profile/data/profile_repository.dart';
 import 'package:flutter_sample/src/features/profile/data/storage_service.dart';
 import 'package:flutter_sample/src/features/qr_scanner/data/qr_scan_histories_dao.dart';
+import 'package:flutter_sample/src/features/subscription/data/subscription_gateway.dart';
 import 'package:flutter_sample/src/features/user/data/user_repository.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -76,6 +77,7 @@ AuthService authService(Ref ref) {
     storageService: ref.watch(storageServiceProvider),
     memoRepository: ref.watch(memoRepositoryProvider),
     qrScanHistoriesDao: ref.watch(qrScanHistoriesDaoProvider),
+    subscriptionGateway: ref.watch(subscriptionGatewayProvider),
     cacheManager: ref.watch(cacheManagerProvider),
     analyticsService: ref.watch(analyticsServiceProvider),
     accountDeletionNoticeNotifier: ref.watch(
@@ -100,6 +102,7 @@ class AuthService {
     required this._storageService,
     required this._memoRepository,
     required this._qrScanHistoriesDao,
+    required this._subscriptionGateway,
     required this._cacheManager,
     required this._analyticsService,
     required this._accountDeletionNoticeNotifier,
@@ -117,6 +120,7 @@ class AuthService {
   final StorageService _storageService;
   final MemoRepository _memoRepository;
   final QrScanHistoriesDao _qrScanHistoriesDao;
+  final SubscriptionGateway _subscriptionGateway;
   final CacheManager _cacheManager;
   final AnalyticsService _analyticsService;
   final AccountDeletionNoticeNotifier _accountDeletionNoticeNotifier;
@@ -314,6 +318,10 @@ class AuthService {
     await _runLocalCleanupBestEffort(
       label: 'local memos',
       action: () => _memoRepository.deleteAllMemosByUser(targetUserId),
+    );
+    await _runLocalCleanupBestEffort(
+      label: 'subscription data',
+      action: () => _subscriptionGateway.clearUserData(userId: targetUserId),
     );
     if (shouldTerminateSession) {
       await _runLocalCleanupBestEffort(

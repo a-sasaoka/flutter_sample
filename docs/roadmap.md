@@ -14,6 +14,7 @@
 | 📢 SNSシェア | `share_plus` によるOS標準共有（テキスト・URL・画像）とiPadポップオーバー対応、特定SNS（X/LINE）直接投稿連携、アプリロック誤作動抑止 (✅ 完了) |
 | 📱 ウィジェット連携 | iOS WidgetKit / Android AppWidget によるホーム画面ウィジェット連携、メモデータ自動同期、およびディープリンクタップ起動 (✅ 完了) |
 | 📄 PDF・CSVレポート | `pdf` + `printing` + 同梱日本語フォントによるA4複数ページPDF生成、独自ズームプレビュー、OS印刷・共有、RFC 4180準拠＆UTF-8 BOM選択式CSV出力 (✅ 完了) |
+| 💎 サブスクリプション | 抽象ゲートウェイ（DIP）による月額・年額ペイウォール画面、ローカルモック課金エンジン＆DevTools連動、ユーザーID別永続化・自律リセット・退会時削除、審査必須表記・購入復元・`ProFeatureGate`（Issue #329）(✅ 完了。※実課金SDK接続は今後対応) |
 | 🤖 AI機能の拡張 | Gemini API のマルチモーダル対応（画像解析）(✅ 完了)、Function Calling によるアプリ操作エージェント機能（メモ操作・テーマ変更）(✅ 完了)、Structured Outputs（`responseSchema`）による写真からの自動入力スキャナー（Issue #328）(✅ 完了) |
 | 🔔 通知・連携 | Firebase Cloud Messaging (FCM) の導入、ローカル通知 (`flutter_local_notifications`) とスケジュール予約（`timezone` / `flutter_timezone`）、メモのリマインダー連動・通知タップ時の編集ディープリンク遷移 (✅ 完了。※iOS Universal Links は今後対応) |
 | 🧠 高度なテスト | Maestro による E2E テストの導入（iOS 達成）。今後はテストケースの拡充および CI (GitHub Actions) での自動実行の整備 |

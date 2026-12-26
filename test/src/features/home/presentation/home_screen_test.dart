@@ -149,6 +149,7 @@ void main() {
     when(() => mockL10n.homeQrScannerTitle).thenReturn('QRコードリーダー');
     when(() => mockL10n.homeShareTitle).thenReturn('SNSシェアデモ');
     when(() => mockL10n.homePdfExportTitle).thenReturn('PDF・CSVレポート出力');
+    when(() => mockL10n.devSubscriptionTitle).thenReturn('サブスクリプション検証');
     when(() => mockL10n.notificationBannerTitle)
         .thenReturn('通知をオンにして最新情報を受け取ろう');
     when(() => mockL10n.notificationBannerBody)
@@ -693,6 +694,31 @@ void main() {
       await tester.pumpAndSettle();
 
       check(find.text('PdfExport Destination')).findsOne();
+    });
+
+    testWidgets('サブスクリプション検証メニューをタップすると該当ルートへ遷移すること', (tester) async {
+      await setupWidget(
+        tester,
+        additionalRoutes: [
+          GoRoute(
+            path: '/dev-tools/subscription',
+            builder: (context, state) =>
+                const Scaffold(body: Text('SubscriptionDevTools Destination')),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      final finder = find.widgetWithText(ListTile, 'サブスクリプション検証');
+      await tester.dragUntilVisible(
+        finder,
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+
+      check(find.text('SubscriptionDevTools Destination')).findsOne();
     });
 
     testWidgets('通知権限が未設定(notDetermined)の場合、HomeScreen上部に通知プロンプトバナーが表示されること', (
