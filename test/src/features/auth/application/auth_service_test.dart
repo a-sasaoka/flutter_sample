@@ -24,6 +24,7 @@ import 'package:flutter_sample/src/features/profile/data/profile_repository.dart
 import 'package:flutter_sample/src/features/profile/data/storage_service.dart';
 import 'package:flutter_sample/src/features/profile/domain/user_profile.dart';
 import 'package:flutter_sample/src/features/qr_scanner/data/qr_scan_histories_dao.dart';
+import 'package:flutter_sample/src/features/subscription/data/subscription_gateway.dart';
 import 'package:flutter_sample/src/features/user/data/user_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -41,6 +42,8 @@ class MockStorageService extends Mock implements StorageService;
 class MockMemoRepository extends Mock implements MemoRepository;
 
 class MockQrScanHistoriesDao extends Mock implements QrScanHistoriesDao;
+
+class MockSubscriptionGateway extends Mock implements SubscriptionGateway;
 
 class MockCacheManager extends Mock implements CacheManager;
 
@@ -111,6 +114,7 @@ void main() {
   late MockStorageService mockStorageService;
   late MockMemoRepository mockMemoRepo;
   late MockQrScanHistoriesDao mockQrDao;
+  late MockSubscriptionGateway mockSubscriptionGateway;
   late MockCacheManager mockCacheManager;
   late MockAnalyticsService mockAnalyticsService;
   late MockTokenStorage mockTokenStorage;
@@ -128,6 +132,7 @@ void main() {
     mockStorageService = MockStorageService();
     mockMemoRepo = MockMemoRepository();
     mockQrDao = MockQrScanHistoriesDao();
+    mockSubscriptionGateway = MockSubscriptionGateway();
     mockCacheManager = MockCacheManager();
     mockAnalyticsService = MockAnalyticsService();
     mockTokenStorage = MockTokenStorage();
@@ -178,6 +183,7 @@ void main() {
         storageServiceProvider.overrideWithValue(mockStorageService),
         memoRepositoryProvider.overrideWithValue(mockMemoRepo),
         qrScanHistoriesDaoProvider.overrideWithValue(mockQrDao),
+        subscriptionGatewayProvider.overrideWithValue(mockSubscriptionGateway),
         cacheManagerProvider.overrideWithValue(mockCacheManager),
         analyticsServiceProvider.overrideWithValue(mockAnalyticsService),
         clockProvider.overrideWithValue(() => fixedNow),
@@ -527,6 +533,12 @@ void main() {
             callOrder?.add('local_memos');
             return 3;
           });
+      when(
+        () =>
+            mockSubscriptionGateway.clearUserData(userId: any(named: 'userId')),
+      ).thenAnswer((_) async {
+        callOrder?.add('local_subscription');
+      });
       when(() => mockQrDao.deleteAllHistories()).thenAnswer((_) async {
         callOrder?.add('local_qr');
         return 2;
@@ -598,6 +610,7 @@ void main() {
         'server_db',
         'firebase_auth',
         'local_memos',
+        'local_subscription',
         'local_qr',
         'local_cache',
         'analytics',
@@ -854,6 +867,7 @@ void main() {
           'server_db',
           'custom_auth',
           'local_memos',
+          'local_subscription',
           'local_qr',
           'local_cache',
           'analytics',
@@ -887,6 +901,9 @@ void main() {
       check(container.read(accountDeletionNoticeProvider))
           .equals(AccountDeletionNoticeStatus.none);
       verify(() => mockMemoRepo.deleteAllMemosByUser('custom-uid-1')).called(1);
+      verify(
+        () => mockSubscriptionGateway.clearUserData(userId: 'custom-uid-1'),
+      ).called(1);
       verify(
         () =>
             mockAnalyticsService.logEvent(event: AnalyticsEvent.accountDeleted),
@@ -935,6 +952,9 @@ void main() {
           storageServiceProvider.overrideWithValue(mockStorageService),
           memoRepositoryProvider.overrideWithValue(mockMemoRepo),
           qrScanHistoriesDaoProvider.overrideWithValue(mockQrDao),
+          subscriptionGatewayProvider.overrideWithValue(
+            mockSubscriptionGateway,
+          ),
           cacheManagerProvider.overrideWithValue(mockCacheManager),
           analyticsServiceProvider.overrideWithValue(mockAnalyticsService),
           clockProvider.overrideWithValue(() => fixedNow),

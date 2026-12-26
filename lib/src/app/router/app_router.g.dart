@@ -15,12 +15,14 @@ List<RouteBase> get $appRoutes => [
   $imageCacheDemoRoute,
   $rebuildDemoRoute,
   $shareDemoRoute,
+  $subscriptionDevToolsRoute,
   $termsRoute,
   $privacyPolicyRoute,
   $onboardingRoute,
   $pdfExportRoute,
   $appShellRouteData,
   $splashRoute,
+  $subscriptionRoute,
 ];
 
 RouteBase get $loginRoute => GoRouteData.$route(
@@ -256,6 +258,33 @@ mixin $ShareDemoRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/dev-tools/share');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $subscriptionDevToolsRoute => GoRouteData.$route(
+  path: '/dev-tools/subscription',
+  hasOverriddenOnExit: false,
+  factory: $SubscriptionDevToolsRoute._fromState,
+);
+
+mixin $SubscriptionDevToolsRoute on GoRouteData {
+  static SubscriptionDevToolsRoute _fromState(GoRouterState state) =>
+      const SubscriptionDevToolsRoute();
+
+  @override
+  String get location => GoRouteData.$location('/dev-tools/subscription');
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -765,6 +794,33 @@ mixin $SplashRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/splash');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $subscriptionRoute => GoRouteData.$route(
+  path: '/settings/subscription',
+  hasOverriddenOnExit: false,
+  factory: $SubscriptionRoute._fromState,
+);
+
+mixin $SubscriptionRoute on GoRouteData {
+  static SubscriptionRoute _fromState(GoRouterState state) =>
+      const SubscriptionRoute();
+
+  @override
+  String get location => GoRouteData.$location('/settings/subscription');
 
   @override
   void go(BuildContext context) => context.go(location);

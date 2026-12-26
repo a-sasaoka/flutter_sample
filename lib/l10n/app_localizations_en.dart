@@ -1821,4 +1821,267 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get memoAiScanErrorGeneric =>
       'An error occurred during AI analysis. Please try again later.';
+
+  @override
+  String get subscriptionSectionTitle => 'Subscription';
+
+  @override
+  String get subscriptionTitle => 'Plan & Pro Upgrade';
+
+  @override
+  String get subscriptionBadgeFree => 'Free';
+
+  @override
+  String get subscriptionBadgePro => 'Pro';
+
+  @override
+  String get subscriptionBadgeExpired => 'Expired';
+
+  @override
+  String get subscriptionBadgeLoading => 'Checking';
+
+  @override
+  String get subscriptionMockBanner =>
+      'Simulation mode (no real charges will be made)';
+
+  @override
+  String get subscriptionUnconfiguredBanner =>
+      'Billing engine is not connected yet (coming soon)';
+
+  @override
+  String get subscriptionHeroFreeTitle => 'Get more with Pro';
+
+  @override
+  String get subscriptionHeroFreeSubtitle =>
+      'Choose a monthly or annual plan that you can manage or cancel anytime.';
+
+  @override
+  String get subscriptionHeroProTitle => 'You are on the Pro plan';
+
+  @override
+  String get subscriptionHeroProSubtitle =>
+      'All Pro benefits are currently unlocked.';
+
+  @override
+  String get subscriptionHeroExpiredTitle => 'Your Pro plan has expired';
+
+  @override
+  String get subscriptionHeroExpiredSubtitle =>
+      'Upgrade again or restore your previous purchase.';
+
+  @override
+  String get subscriptionBenefitsTitle => 'Pro Benefits';
+
+  @override
+  String get subscriptionBenefitAiLimit =>
+      'Expanded limits for AI chat and auto-fill';
+
+  @override
+  String get subscriptionBenefitPdfExport =>
+      'Unlock advanced report export templates';
+
+  @override
+  String get subscriptionBenefitThemes =>
+      'Additional custom themes and visual polish';
+
+  @override
+  String get subscriptionBenefitPrioritySupport =>
+      'Early access to upcoming features';
+
+  @override
+  String get subscriptionSelectPlanTitle => 'Choose a plan';
+
+  @override
+  String get subscriptionPlanMonthly => 'Pro Monthly';
+
+  @override
+  String get subscriptionPlanYearly => 'Pro Yearly';
+
+  @override
+  String get subscriptionPriceMonthly => '\$4.99';
+
+  @override
+  String get subscriptionPriceYearly => '\$39.99';
+
+  @override
+  String get subscriptionPeriodMonthly => '/ month';
+
+  @override
+  String get subscriptionPeriodYearly => '/ year';
+
+  @override
+  String get subscriptionYearlyBadge => 'Save 33%';
+
+  @override
+  String get subscriptionYearlyMonthlyEquivalent =>
+      '~\$3.33/month (Save \$19.89/year)';
+
+  @override
+  String get subscriptionUpgradeButton => 'Upgrade to Pro';
+
+  @override
+  String get subscriptionRestoreButton => 'Restore Purchases';
+
+  @override
+  String get subscriptionManageButton => 'Manage Subscription';
+
+  @override
+  String get subscriptionManageMockNotice =>
+      'OS store subscription management is simulated in mock mode.';
+
+  @override
+  String get subscriptionCurrentPlanLabel => 'Current Plan';
+
+  @override
+  String get subscriptionExpiresAtLabel => 'Expires / Renews';
+
+  @override
+  String get subscriptionAutoRenewLabel => 'Auto-Renewal';
+
+  @override
+  String get subscriptionAutoRenewOn => 'On';
+
+  @override
+  String get subscriptionAutoRenewOff => 'Off';
+
+  @override
+  String get subscriptionAutoRenewNotice =>
+      'Payment is charged to your store account at confirmation. Subscriptions automatically renew unless cancelled at least 24 hours before the end of the current period. You can manage or cancel anytime in your store account settings.';
+
+  @override
+  String get subscriptionPurchaseSuccessTitle => 'Upgrade complete!';
+
+  @override
+  String subscriptionPurchaseSuccessBody(String plan) {
+    return '$plan is now active.';
+  }
+
+  @override
+  String get subscriptionPurchaseSuccess => 'Pro plan is now active';
+
+  @override
+  String get subscriptionPurchaseCancelled => 'Purchase was cancelled';
+
+  @override
+  String get subscriptionPurchaseExpiredNotice =>
+      'Recorded as an expired mock receipt';
+
+  @override
+  String get subscriptionRestoreSuccess => 'Purchases restored successfully';
+
+  @override
+  String get subscriptionRestoreExpired =>
+      'Purchase history found, but the plan has expired';
+
+  @override
+  String get subscriptionRestoreEmpty => 'No purchases found to restore';
+
+  @override
+  String get subscriptionErrorPaymentFailed =>
+      'Payment failed. Please try again later.';
+
+  @override
+  String get subscriptionErrorNotConfigured =>
+      'Billing is not configured in this environment yet.';
+
+  @override
+  String get subscriptionLoadError => 'Failed to load subscription information';
+
+  @override
+  String get proGateDefaultTitle => 'Pro feature';
+
+  @override
+  String get proGateDefaultDescription =>
+      'Upgrade to Pro to immediately unlock this demo content.';
+
+  @override
+  String get proGateUpgradeButton => 'View Pro Plans';
+
+  @override
+  String get proGateDemoSectionTitle => 'Pro Feature Gate Demo';
+
+  @override
+  String get proGateDemoUnlockedTitle => 'Pro demo content is unlocked';
+
+  @override
+  String get proGateDemoUnlockedDescription =>
+      'Visible because the entitlement check (isProProvider) is true.';
+
+  @override
+  String get devSubscriptionTitle => 'Subscription DevTools';
+
+  @override
+  String get devSubscriptionStatusTitle => 'Current Entitlement';
+
+  @override
+  String get devSubscriptionUserIdLabel => 'User ID';
+
+  @override
+  String get devSubscriptionStatusLabel => 'Status';
+
+  @override
+  String get devSubscriptionEngineLabel => 'Billing Engine';
+
+  @override
+  String get devSubscriptionMockUnavailable =>
+      'Mock billing controls are unavailable in this environment or while signed out.';
+
+  @override
+  String get devSubscriptionPurchaseScenarioTitle =>
+      'Purchase Simulation Scenario';
+
+  @override
+  String get devSubscriptionRestoreScenarioTitle =>
+      'Restore Simulation Scenario';
+
+  @override
+  String get devSubscriptionScenarioSuccess => 'Success';
+
+  @override
+  String get devSubscriptionScenarioCancel => 'Cancelled';
+
+  @override
+  String get devSubscriptionScenarioPaymentError => 'Payment Error';
+
+  @override
+  String get devSubscriptionScenarioExpired => 'Expire Immediately';
+
+  @override
+  String get devSubscriptionRestoreFollowPersisted => 'Use Saved Receipt';
+
+  @override
+  String get devSubscriptionRestoreActiveMonthly => 'Active (Monthly)';
+
+  @override
+  String get devSubscriptionRestoreActiveYearly => 'Active (Yearly)';
+
+  @override
+  String get devSubscriptionRestoreExpired => 'Expired';
+
+  @override
+  String get devSubscriptionRestoreEmpty => 'No History';
+
+  @override
+  String get devSubscriptionRestoreError => 'Restore Error';
+
+  @override
+  String get devSubscriptionQuickActionsTitle => 'Quick State Overrides';
+
+  @override
+  String get devSubscriptionGrantMonthly => 'Grant Monthly Pro';
+
+  @override
+  String get devSubscriptionGrantYearly => 'Grant Yearly Pro';
+
+  @override
+  String get devSubscriptionExpireNow => 'Expire Now';
+
+  @override
+  String get devSubscriptionResetFree => 'Reset to Free';
+
+  @override
+  String get devSubscriptionStateUpdated => 'Mock entitlement updated';
+
+  @override
+  String get devSubscriptionOpenPaywall => 'Open Paywall Screen';
 }

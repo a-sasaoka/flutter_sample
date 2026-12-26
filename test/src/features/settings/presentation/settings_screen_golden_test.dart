@@ -10,6 +10,9 @@ import 'package:flutter_sample/src/core/config/theme_mode_provider.dart';
 import 'package:flutter_sample/src/core/config/theme_scheme_provider.dart';
 import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
 import 'package:flutter_sample/src/features/settings/presentation/settings_screen.dart';
+import 'package:flutter_sample/src/features/subscription/data/subscription_gateway.dart';
+import 'package:flutter_sample/src/features/subscription/domain/subscription_entitlement.dart';
+import 'package:flutter_sample/src/features/subscription/domain/subscription_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -21,14 +24,31 @@ import 'settings_screen_test.dart';
 void main() {
   group('SettingsScreen Golden Tests', () {
     late MockAuthService mockAuthService;
+    late MockSubscriptionGateway mockSubscriptionGateway;
     late MockAppLocalizations mockL10n;
 
     setUp(() {
       mockAuthService = MockAuthService();
+      mockSubscriptionGateway = MockSubscriptionGateway();
       mockL10n = MockAppLocalizations();
+
+      when(() => mockSubscriptionGateway.isMockEngine).thenReturn(true);
+      when(() => mockSubscriptionGateway.fetchProducts())
+          .thenAnswer((_) async => subscriptionProductCatalog);
+      when(
+        () => mockSubscriptionGateway.loadEntitlement(
+          userId: any(named: 'userId'),
+        ),
+      ).thenAnswer((_) async => SubscriptionEntitlement.free());
 
       when(() => mockL10n.settingsTitle).thenReturn('設定');
       when(() => mockL10n.profileTitle).thenReturn('プロフィール');
+      when(() => mockL10n.subscriptionSectionTitle).thenReturn('サブスクリプション');
+      when(() => mockL10n.subscriptionTitle).thenReturn('プラン管理・Proアップグレード');
+      when(() => mockL10n.subscriptionBadgeFree).thenReturn('Free');
+      when(() => mockL10n.subscriptionBadgePro).thenReturn('Pro');
+      when(() => mockL10n.subscriptionBadgeExpired).thenReturn('期限切れ');
+      when(() => mockL10n.subscriptionBadgeLoading).thenReturn('確認中');
       when(() => mockL10n.settingsThemeSection).thenReturn('テーマ設定');
       when(() => mockL10n.settingsThemeSystem).thenReturn('システム');
       when(() => mockL10n.settingsThemeLight).thenReturn('ライト');
@@ -115,6 +135,10 @@ void main() {
             ),
           ),
           isAuthenticatedProvider.overrideWithValue(true),
+          currentUserIdProvider.overrideWithValue('golden-user'),
+          subscriptionGatewayProvider.overrideWithValue(
+            mockSubscriptionGateway,
+          ),
           authServiceProvider.overrideWithValue(mockAuthService),
           themeSchemeProvider.overrideWith(() => fakeThemeSchemeNotifier),
           textScaleProvider.overrideWith(() => fakeTextScaleNotifier),
@@ -146,7 +170,7 @@ void main() {
             name: 'Light Mode',
             child: SizedBox(
               width: 390,
-              height: 1460,
+              height: 1580,
               child: buildSettingsForGolden(themeMode: ThemeMode.light),
             ),
           ),
@@ -154,7 +178,7 @@ void main() {
             name: 'Dark Mode',
             child: SizedBox(
               width: 390,
-              height: 1460,
+              height: 1580,
               child: buildSettingsForGolden(themeMode: ThemeMode.dark),
             ),
           ),

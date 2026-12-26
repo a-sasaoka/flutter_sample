@@ -73,3 +73,16 @@ class ShareDemoRoute extends GoRouteData with $ShareDemoRoute {
     return const ShareDemoScreen();
   }
 }
+
+/// 開発者向けサブスクリプション（モック課金）検証画面のルート
+@TypedGoRoute<SubscriptionDevToolsRoute>(path: '/dev-tools/subscription')
+class SubscriptionDevToolsRoute extends GoRouteData
+    with $SubscriptionDevToolsRoute {
+  /// コンストラクタ
+  const new();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const SubscriptionDevToolsScreen();
+  }
+}

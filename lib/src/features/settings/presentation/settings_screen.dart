@@ -13,6 +13,8 @@ import 'package:flutter_sample/src/features/auth/application/auth_service.dart';
 import 'package:flutter_sample/src/features/auth/domain/account_deletion_precheck.dart';
 import 'package:flutter_sample/src/features/settings/presentation/widgets/account_deletion_dialogs.dart';
 import 'package:flutter_sample/src/features/settings/presentation/widgets/reauthenticate_dialog.dart';
+import 'package:flutter_sample/src/features/subscription/application/subscription_notifier.dart';
+import 'package:flutter_sample/src/features/subscription/domain/subscription_entitlement.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,6 +46,12 @@ class SettingsScreen extends ConsumerWidget {
               },
             ),
           ),
+          const SizedBox(height: 32),
+
+          // サブスクリプション設定セクション
+          _SectionHeader(title: l10n.subscriptionSectionTitle),
+          const SizedBox(height: 8),
+          const _SubscriptionCard(),
           const SizedBox(height: 32),
 
           // テーマ設定セクション
@@ -123,6 +131,71 @@ class _SectionHeader extends StatelessWidget {
           fontWeight: FontWeight.bold,
           color: Theme.of(context).colorScheme.primary,
         ),
+      ),
+    );
+  }
+}
+
+/// サブスクリプション導線カード
+class _SubscriptionCard extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+    final status = ref.watch(
+      subscriptionProvider.select((s) => s.value?.entitlement.status),
+    );
+
+    final (badgeLabel, backgroundColor, foregroundColor) = switch (status) {
+      SubscriptionStatus.active => (
+        l10n.subscriptionBadgePro,
+        colorScheme.primaryContainer,
+        colorScheme.onPrimaryContainer,
+      ),
+      SubscriptionStatus.expired => (
+        l10n.subscriptionBadgeExpired,
+        colorScheme.errorContainer,
+        colorScheme.onErrorContainer,
+      ),
+      SubscriptionStatus.free => (
+        l10n.subscriptionBadgeFree,
+        colorScheme.secondaryContainer,
+        colorScheme.onSecondaryContainer,
+      ),
+      null => (
+        l10n.subscriptionBadgeLoading,
+        colorScheme.surfaceContainerHighest,
+        colorScheme.onSurfaceVariant,
+      ),
+    };
+
+    return Card(
+      child: ListTile(
+        key: const Key('subscription_tile'),
+        leading: const Icon(Icons.workspace_premium_outlined),
+        title: Text(l10n.subscriptionTitle),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Chip(
+              label: Text(
+                badgeLabel,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: foregroundColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              backgroundColor: backgroundColor,
+              side: BorderSide.none,
+              visualDensity: VisualDensity.compact,
+            ),
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right),
+          ],
+        ),
+        onTap: () => const SubscriptionRoute().push<void>(context),
       ),
     );
   }

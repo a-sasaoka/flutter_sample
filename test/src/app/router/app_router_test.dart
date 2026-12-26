@@ -8,6 +8,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_checks/flutter_checks.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter_sample/l10n/app_localizations.dart';
 import 'package:flutter_sample/src/app/router/app_router.dart';
 import 'package:flutter_sample/src/app/router/main_shell_screen.dart';
 import 'package:flutter_sample/src/core/analytics/analytics_service.dart';
@@ -61,6 +62,11 @@ import 'package:flutter_sample/src/features/settings/presentation/settings_scree
 import 'package:flutter_sample/src/features/share/presentation/share_demo_screen.dart';
 import 'package:flutter_sample/src/features/splash/presentation/splash_screen.dart';
 import 'package:flutter_sample/src/features/splash/presentation/splash_state_provider.dart';
+import 'package:flutter_sample/src/features/subscription/data/subscription_gateway.dart';
+import 'package:flutter_sample/src/features/subscription/domain/subscription_entitlement.dart';
+import 'package:flutter_sample/src/features/subscription/domain/subscription_plan.dart';
+import 'package:flutter_sample/src/features/subscription/presentation/paywall_screen.dart';
+import 'package:flutter_sample/src/features/subscription/presentation/subscription_dev_tools_screen.dart';
 import 'package:flutter_sample/src/features/user/presentation/user_list_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -93,6 +99,8 @@ class MockChatRepository extends Mock implements ChatRepository;
 class MockMemoRepository extends Mock implements MemoRepository;
 
 class MockHomeWidgetService extends Mock implements HomeWidgetService;
+
+class MockSubscriptionGateway extends Mock implements SubscriptionGateway;
 
 // --- SplashStateのフェイク定義 ---
 class FakeSplashState extends SplashState {
@@ -404,6 +412,8 @@ void main() {
     when(() => mockL10n.termsOfServiceTitle).thenReturn('利用規約');
     when(() => mockL10n.privacyPolicyTitle).thenReturn('プライバシーポリシー');
     when(() => mockL10n.homePdfExportTitle).thenReturn('PDF Export');
+    when(() => mockL10n.devSubscriptionTitle)
+        .thenReturn('Subscription DevTools');
     when(() => mockL10n.memoExportReport).thenReturn('Export Report');
     when(() => mockL10n.memoAiScanButton)
         .thenReturn('Auto-fill from Photo with AI');
@@ -1277,6 +1287,25 @@ void main() {
       check(widget).isA<ShareDemoScreen>();
     });
 
+    test('SubscriptionRoute.build: PaywallScreen を返すこと', () {
+      final widget = const SubscriptionRoute().build(
+        MockBuildContext(),
+        MockGoRouterState(),
+      );
+      check(widget).isA<PaywallScreen>();
+    });
+
+    test(
+      'SubscriptionDevToolsRoute.build: SubscriptionDevToolsScreen を返すこと',
+      () {
+        final widget = const SubscriptionDevToolsRoute().build(
+          MockBuildContext(),
+          MockGoRouterState(),
+        );
+        check(widget).isA<SubscriptionDevToolsScreen>();
+      },
+    );
+
     test(
       'PdfExportRoute.build: queryに応じた initialSource の PdfExportScreen を返すこと',
       () {
@@ -1519,5 +1548,110 @@ void main() {
 
       await teardownWidget(tester, container);
     });
+
+    testWidgets(
+      'DevTools（ルート直下）およびSettings（Shell内）から /settings/subscription を push しても '
+      'ページキーが重複せず PaywallScreen が表示されること',
+      (tester) async {
+        final mockGateway = MockSubscriptionGateway();
+        when(() => mockGateway.isMockEngine).thenReturn(false);
+        when(mockGateway.fetchProducts)
+            .thenAnswer((_) async => subscriptionProductCatalog);
+        when(
+          () => mockGateway.loadEntitlement(userId: any(named: 'userId')),
+        ).thenAnswer((_) async => SubscriptionEntitlement.free(isMock: false));
+
+        final container = ProviderContainer(
+          overrides: [
+            flavorProvider.overrideWithValue(Flavor.dev),
+            firebaseAnalyticsProvider.overrideWithValue(mockAnalytics),
+            loggerProvider.overrideWithValue(mockTalker),
+            chatRepositoryProvider.overrideWithValue(mockChatRepository),
+            memoRepositoryProvider.overrideWithValue(mockMemoRepository),
+            homeWidgetServiceProvider.overrideWithValue(mockHomeWidgetService),
+            subscriptionGatewayProvider.overrideWithValue(mockGateway),
+            envConfigProvider.overrideWithValue(
+              const EnvConfigState(
+                baseUrl: 'https://test.example.com',
+                imageBaseUrl: defaultImageBaseUrl,
+                aiModel: 'test-model',
+                connectTimeout: 10,
+                receiveTimeout: 15,
+                sendTimeout: 10,
+                useFirebaseAuth: true,
+                useAgentPlatform: true,
+              ),
+            ),
+            authStateProvider.overrideWith(
+              () => _FakeAuthStateNotifier(isLoggedIn: true),
+            ),
+            firebaseAuthStateProvider.overrideWith(
+              () => _FakeFirebaseAuthStateNotifier(
+                isLoggedIn: true,
+                mockUser: mockUser,
+              ),
+            ),
+            splashStateProvider.overrideWith(
+              () => FakeSplashState(initialValue: true),
+            ),
+            onboardingProvider.overrideWith(
+              () => _FakeOnboardingNotifier(completed: true),
+            ),
+            notificationProvider.overrideWith(_FakeNotificationNotifier.new),
+            appLockServiceProvider.overrideWith(_FakeAppLockService.new),
+            featureFlagsProvider.overrideWithValue(const FeatureFlags()),
+          ],
+        )..listen(routerProvider, (_, _) {});
+
+        tester.view.physicalSize = const Size(1080, 1920);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final router = container.read(routerProvider);
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp.router(
+              routerConfig: router,
+              locale: const Locale('ja'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        check(find.byType(HomeScreen)).findsOne();
+
+        // 1. Home -> /dev-tools/subscription (ルート直下) -> /settings/subscription (push)
+        unawaited(router.push('/dev-tools/subscription'));
+        await tester.pumpAndSettle();
+        check(find.byType(SubscriptionDevToolsScreen)).findsOne();
+
+        unawaited(router.push('/settings/subscription'));
+        await tester.pumpAndSettle();
+        check(find.byType(PaywallScreen)).findsOne();
+        check(tester.takeException()).isNull();
+
+        // 2. 戻ってから /settings (Shell内) -> /settings/subscription (push)
+        router.go('/settings');
+        await tester.pumpAndSettle();
+        check(find.byType(SettingsScreen)).findsOne();
+
+        unawaited(router.push('/settings/subscription'));
+        await tester.pumpAndSettle();
+        check(find.byType(PaywallScreen)).findsOne();
+        check(tester.takeException()).isNull();
+
+        await teardownWidget(tester, container);
+      },
+    );
   });
 }

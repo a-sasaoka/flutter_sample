@@ -58,6 +58,7 @@ Flutter開発のサンプルプロジェクトです。\
 - [SNSシェア機能 (SNS Share)](docs/share.md)
 - [ホーム画面ウィジェット連携 (Home Widget)](docs/home_widget.md)
 - [日本語PDFレポート＆CSV出力機能 (PDF Export)](docs/pdf_export.md)
+- [サブスクリプション＆ペイウォール機能 (Subscription)](docs/subscription.md)
 
 ### E. 開発運用
 

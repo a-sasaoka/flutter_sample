@@ -45,6 +45,8 @@ import 'package:flutter_sample/src/features/settings/presentation/settings_scree
 import 'package:flutter_sample/src/features/share/presentation/share_demo_screen.dart';
 import 'package:flutter_sample/src/features/splash/presentation/splash_screen.dart';
 import 'package:flutter_sample/src/features/splash/presentation/splash_state_provider.dart';
+import 'package:flutter_sample/src/features/subscription/presentation/paywall_screen.dart';
+import 'package:flutter_sample/src/features/subscription/presentation/subscription_dev_tools_screen.dart';
 import 'package:flutter_sample/src/features/user/presentation/user_list_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -63,6 +65,7 @@ part 'routes/onboarding_routes.dart';
 part 'routes/pdf_export_routes.dart';
 part 'routes/shell_routes.dart';
 part 'routes/splash_routes.dart';
+part 'routes/subscription_routes.dart';
 part 'routes/user_tab_routes.dart';
 
 /// 🌐 GoRouterのインスタンスをRiverpodで提供

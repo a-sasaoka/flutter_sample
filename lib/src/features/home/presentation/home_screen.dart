@@ -189,6 +189,13 @@ class _HomeBody extends ConsumerWidget {
                 ),
                 const Divider(height: 1, indent: 56),
                 _MenuTile(
+                  icon: Icons.workspace_premium_outlined,
+                  title: l10n.devSubscriptionTitle,
+                  onTap: () =>
+                      const SubscriptionDevToolsRoute().push<void>(context),
+                ),
+                const Divider(height: 1, indent: 56),
+                _MenuTile(
                   icon: Icons.terminal_outlined,
                   title: l10n.developerLogTitle,
                   onTap: () => Navigator.of(context).push(
