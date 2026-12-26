@@ -313,6 +313,13 @@ void main() {
       });
       await tester.pumpWidget(buildApp(logger: recordingTalker));
       await tester.pumpAndSettle();
+      final failureLogsBefore = recordingTalker.history
+          .where(
+            (entry) =>
+                entry.message ==
+                '[SubscriptionDevToolsScreen] DevTools action failed',
+          )
+          .length;
       final refreshCompleter = Completer<String?>();
       when(() => mockPrefs.getString(any()))
           .thenAnswer((_) => refreshCompleter.future);
@@ -327,6 +334,15 @@ void main() {
       refreshCompleter.complete(null);
       await tester.pumpAndSettle();
       check(tester.takeException()).isNull();
+      check(
+        recordingTalker.history
+            .where(
+              (entry) =>
+                  entry.message ==
+                  '[SubscriptionDevToolsScreen] DevTools action failed',
+            )
+            .length,
+      ).equals(failureLogsBefore);
     });
   });
 }

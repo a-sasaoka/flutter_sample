@@ -329,11 +329,13 @@ void main() {
       check(restoreResult).isA<SubscriptionRestoreSuperseded>();
 
       // 3. loadMockConfig / saveMockConfig / applyEntitlementOverride / loadEntitlement 途中の clearUserData
+      clearInteractions(mockPrefs);
       interceptRead = true;
       final readStarted = gateway.purchase(
         userId: 'u-del',
         plan: SubscriptionPlanId.proMonthly,
       );
+      await purchaseReadStarted.future;
       final saveCfg = gateway.saveMockConfig(
         userId: 'u-del',
         config: const MockBillingConfig(
@@ -346,11 +348,11 @@ void main() {
           plan: SubscriptionPlanId.proMonthly,
         ),
       );
-      await purchaseReadStarted.future;
       final clear3 = gateway.clearUserData(userId: 'u-del');
       readCompleter.complete(null);
       check(await readStarted).isA<SubscriptionPurchaseSuperseded>();
       await Future.wait([clear3, saveCfg, saveEnt]);
+      verifyNever(() => mockPrefs.setString(any(), any()));
       interceptRead = false;
 
       // restorePurchases の loadMockConfig 待機中に clearUserData が割り込んだ場合も無効化すること
@@ -398,11 +400,13 @@ void main() {
         }
         return storage[key];
       });
+      clearInteractions(mockPrefs);
       final loadExp = gateway.loadEntitlement(userId: 'u-exp');
       await expReadStarted.future;
       final clearExp = gateway.clearUserData(userId: 'u-exp');
       expRead.complete(savedJson);
       await Future.wait([loadExp, clearExp]);
+      verifyNever(() => mockPrefs.setString(any(), any()));
       check(storage.keys.where((k) => k.endsWith('u-exp'))).isEmpty();
 
       // 4. updateMockConfig: キュー待機中および loadMockConfig 待機中に
