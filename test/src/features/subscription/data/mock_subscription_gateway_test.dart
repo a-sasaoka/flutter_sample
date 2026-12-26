@@ -290,10 +290,14 @@ void main() {
 
     test('clearUserData が進行中の購入・復元・保存・期限正規化を無効化し、再作成を防ぐこと', () async {
       final readCompleter = Completer<String?>();
+      final purchaseReadStarted = Completer<void>();
       var interceptRead = false;
       when(() => mockPrefs.getString(any())).thenAnswer((inv) async {
         final key = inv.positionalArguments[0] as String;
         if (interceptRead && key.endsWith('u-del')) {
+          if (!purchaseReadStarted.isCompleted) {
+            purchaseReadStarted.complete();
+          }
           return await readCompleter.future;
         }
         return storage[key];
@@ -342,6 +346,7 @@ void main() {
           plan: SubscriptionPlanId.proMonthly,
         ),
       );
+      await purchaseReadStarted.future;
       final clear3 = gateway.clearUserData(userId: 'u-del');
       readCompleter.complete(null);
       check(await readStarted).isA<SubscriptionPurchaseSuperseded>();
@@ -350,14 +355,19 @@ void main() {
 
       // restorePurchases の loadMockConfig 待機中に clearUserData が割り込んだ場合も無効化すること
       final restoreRead = Completer<String?>();
+      final restoreReadStarted = Completer<void>();
       when(() => mockPrefs.getString(any())).thenAnswer((inv) async {
         final key = inv.positionalArguments[0] as String;
         if (key.endsWith('u-rest')) {
+          if (!restoreReadStarted.isCompleted) {
+            restoreReadStarted.complete();
+          }
           return await restoreRead.future;
         }
         return storage[key];
       });
       final restoreStarted = gateway.restorePurchases(userId: 'u-rest');
+      await restoreReadStarted.future;
       final clearRest = gateway.clearUserData(userId: 'u-rest');
       restoreRead.complete(null);
       check(await restoreStarted).isA<SubscriptionRestoreSuperseded>();
@@ -374,17 +384,22 @@ void main() {
       );
       now = now.add(const Duration(days: 31));
       final expRead = Completer<String?>();
+      final expReadStarted = Completer<void>();
       final savedJson = storage.entries
           .firstWhere((e) => e.key.endsWith('u-exp'))
           .value;
       when(() => mockPrefs.getString(any())).thenAnswer((inv) async {
         final key = inv.positionalArguments[0] as String;
         if (key.endsWith('u-exp')) {
+          if (!expReadStarted.isCompleted) {
+            expReadStarted.complete();
+          }
           return await expRead.future;
         }
         return storage[key];
       });
       final loadExp = gateway.loadEntitlement(userId: 'u-exp');
+      await expReadStarted.future;
       final clearExp = gateway.clearUserData(userId: 'u-exp');
       expRead.complete(savedJson);
       await Future.wait([loadExp, clearExp]);

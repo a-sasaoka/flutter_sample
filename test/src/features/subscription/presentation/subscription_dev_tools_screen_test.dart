@@ -61,6 +61,15 @@ void main() {
     );
   });
 
+  void setPhoneViewport(WidgetTester tester) {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+  }
+
   Widget buildApp({
     Flavor flavor = Flavor.local,
     SubscriptionGateway? gateway,
@@ -149,12 +158,7 @@ void main() {
     });
 
     testWidgets('シナリオ切替・クイック操作・リフレッシュ・ペイウォール遷移が動作すること', (tester) async {
-      tester.view.physicalSize = const Size(390, 900);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+      setPhoneViewport(tester);
 
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
@@ -257,6 +261,7 @@ void main() {
     });
 
     testWidgets('保存操作が失敗した場合はエラーSnackBarを表示すること', (tester) async {
+      setPhoneViewport(tester);
       when(() => mockPrefs.setString(any(), any()))
           .thenThrow(Exception('write failed'));
       await tester.pumpWidget(buildApp());
@@ -271,6 +276,7 @@ void main() {
     testWidgets('操作・リフレッシュ待機中に画面破棄されても WidgetRef 例外を起こさずログ記録すること', (
       tester,
     ) async {
+      setPhoneViewport(tester);
       final recordingTalker = Talker(
         settings: TalkerSettings(useConsoleLogs: false),
       );
