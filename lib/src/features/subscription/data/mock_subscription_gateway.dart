@@ -257,6 +257,29 @@ class MockSubscriptionGateway implements SubscriptionGateway {
     });
   }
 
+  /// DevTools 用: モック課金設定を原子的に読み込んで更新・保存する
+  ///
+  /// 退会削除（[clearUserData]）が待機前または読込中に割り込んだ場合は
+  /// 保存を行わず `null` を返してデータ再作成を防ぎます。
+  Future<MockBillingConfig?> updateMockConfig({
+    required String userId,
+    required MockBillingConfig Function(MockBillingConfig current) transform,
+  }) {
+    final startEpoch = _epochFor(userId);
+    return _runQueued(userId, () async {
+      if (_epochFor(userId) != startEpoch) {
+        return null;
+      }
+      final latest = await _localStore.loadMockConfig(userId: userId);
+      if (_epochFor(userId) != startEpoch) {
+        return null;
+      }
+      final updated = transform(latest);
+      await _localStore.saveMockConfig(userId: userId, config: updated);
+      return updated;
+    });
+  }
+
   /// DevTools 用: 任意の利用権状態を直接保存する
   Future<void> applyEntitlementOverride({
     required String userId,

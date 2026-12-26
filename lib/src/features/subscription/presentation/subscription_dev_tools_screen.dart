@@ -53,6 +53,7 @@ class SubscriptionDevToolsScreen extends ConsumerWidget {
             onPressed: () => unawaited(
               _runDevAction(context, ref, () async {
                 await ref.read(subscriptionProvider.notifier).refresh();
+                if (!context.mounted) return;
                 ref.invalidate(subscriptionDevToolsProvider);
               }),
             ),
@@ -420,15 +421,15 @@ Future<void> _runDevAction(
   Future<void> Function() action, {
   String? successMessage,
 }) async {
+  // await 後に画面が破棄されていても WidgetRef に触れずログ記録できるよう先に取得
+  final logger = ref.read(loggerProvider);
   try {
     await action();
     if (successMessage != null && context.mounted) {
       context.showSuccessSnackBar(successMessage);
     }
   } on Object catch (e, st) {
-    ref
-        .read(loggerProvider)
-        .handle(e, st, '[SubscriptionDevToolsScreen] DevTools action failed');
+    logger.handle(e, st, '[SubscriptionDevToolsScreen] DevTools action failed');
     if (context.mounted) {
       ErrorHandler.showSnackBar(context, e);
     }

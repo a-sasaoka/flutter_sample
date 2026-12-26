@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:checks/checks.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_checks/flutter_checks.dart';
@@ -64,6 +66,7 @@ void main() {
     SubscriptionGateway? gateway,
     String? userId = 'dev-user',
     bool useRouter = true,
+    Talker? logger,
   }) {
     final effectiveGateway = gateway ?? mockGateway;
     final overrides = [
@@ -71,7 +74,7 @@ void main() {
       currentUserIdProvider.overrideWithValue(userId),
       subscriptionGatewayProvider.overrideWithValue(effectiveGateway),
       clockProvider.overrideWithValue(() => now),
-      loggerProvider.overrideWithValue(talker),
+      loggerProvider.overrideWithValue(logger ?? talker),
     ];
 
     if (!useRouter) {
@@ -263,6 +266,61 @@ void main() {
       await tester.pumpAndSettle();
       check(find.byType(SnackBar)).findsOne();
       check(find.text('エラーが発生しました。アプリの再起動や、時間をおいての実行をお試しください。')).findsOne();
+    });
+
+    testWidgets('操作・リフレッシュ待機中に画面破棄されても WidgetRef 例外を起こさずログ記録すること', (
+      tester,
+    ) async {
+      final recordingTalker = Talker(
+        settings: TalkerSettings(useConsoleLogs: false),
+      );
+      await tester.pumpWidget(buildApp(logger: recordingTalker));
+      await tester.pumpAndSettle();
+
+      // 1. 保存失敗前に別画面へ遷移しても事前取得した logger で記録すること
+      final writeCompleter = Completer<void>();
+      when(() => mockPrefs.setString(any(), any()))
+          .thenAnswer((_) => writeCompleter.future);
+      final router = GoRouter.of(
+        tester.element(find.byType(SubscriptionDevToolsScreen)),
+      );
+      await tester.tap(find.byKey(const Key('purchase_scenario_paymentError')));
+      await tester.pump();
+      router.go('/settings/subscription');
+      await tester.pumpAndSettle();
+
+      writeCompleter.completeError(Exception('write after unmount'));
+      await tester.pumpAndSettle();
+      check(tester.takeException()).isNull();
+      check(
+        recordingTalker.history.any(
+          (entry) =>
+              entry.message ==
+              '[SubscriptionDevToolsScreen] DevTools action failed',
+        ),
+      ).isTrue();
+
+      // 2. リフレッシュ待機中に別画面へ遷移しても ref.invalidate を呼ばず正常終了すること
+      when(() => mockPrefs.setString(any(), any())).thenAnswer((inv) async {
+        storage[inv.positionalArguments[0] as String] =
+            inv.positionalArguments[1] as String;
+      });
+      await tester.pumpWidget(buildApp(logger: recordingTalker));
+      await tester.pumpAndSettle();
+      final refreshCompleter = Completer<String?>();
+      when(() => mockPrefs.getString(any()))
+          .thenAnswer((_) => refreshCompleter.future);
+      final router2 = GoRouter.of(
+        tester.element(find.byType(SubscriptionDevToolsScreen)),
+      );
+      await tester.tap(find.byIcon(Icons.refresh_rounded));
+      await tester.pump();
+      router2.go('/settings/subscription');
+      await tester.pumpAndSettle();
+
+      refreshCompleter.complete(null);
+      await tester.pumpAndSettle();
+      check(tester.takeException()).isNull();
     });
   });
 }

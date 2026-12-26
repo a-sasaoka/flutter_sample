@@ -389,6 +389,48 @@ void main() {
       expRead.complete(savedJson);
       await Future.wait([loadExp, clearExp]);
       check(storage.keys.where((k) => k.endsWith('u-exp'))).isEmpty();
+
+      // 4. updateMockConfig: キュー待機中および loadMockConfig 待機中に
+      // clearUserData が割り込んでも再作成しないこと
+      final updQueueBlocker = Completer<String?>();
+      when(() => mockPrefs.getString(any())).thenAnswer((inv) async {
+        final key = inv.positionalArguments[0] as String;
+        if (key.endsWith('u-upd-q')) {
+          return await updQueueBlocker.future;
+        }
+        return storage[key];
+      });
+      final blockerLoad = gateway.loadMockConfig(userId: 'u-upd-q');
+      final queuedUpdate = gateway.updateMockConfig(
+        userId: 'u-upd-q',
+        transform: (c) =>
+            c.copyWith(purchaseScenario: MockBillingScenario.paymentError),
+      );
+      final clearUpdQ = gateway.clearUserData(userId: 'u-upd-q');
+      updQueueBlocker.complete(null);
+      await blockerLoad;
+      check(await queuedUpdate).isNull();
+      await clearUpdQ;
+      check(storage.keys.where((k) => k.endsWith('u-upd-q'))).isEmpty();
+
+      final updReadCompleter = Completer<String?>();
+      when(() => mockPrefs.getString(any())).thenAnswer((inv) async {
+        final key = inv.positionalArguments[0] as String;
+        if (key.endsWith('u-upd-r')) {
+          return await updReadCompleter.future;
+        }
+        return storage[key];
+      });
+      final midReadUpdate = gateway.updateMockConfig(
+        userId: 'u-upd-r',
+        transform: (c) =>
+            c.copyWith(restoreScenario: MockRestoreScenario.restoreError),
+      );
+      final clearUpdR = gateway.clearUserData(userId: 'u-upd-r');
+      updReadCompleter.complete(null);
+      check(await midReadUpdate).isNull();
+      await clearUpdR;
+      check(storage.keys.where((k) => k.endsWith('u-upd-r'))).isEmpty();
     });
   });
 

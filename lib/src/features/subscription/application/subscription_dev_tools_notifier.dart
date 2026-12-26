@@ -12,9 +12,6 @@ part 'subscription_dev_tools_notifier.g.dart';
 /// 開発者ツール（モック課金シミュレーション）用の設定・クイック状態操作 Notifier
 @riverpod
 class SubscriptionDevToolsNotifier extends _$SubscriptionDevToolsNotifier {
-  /// 設定の読込・変換・保存を直列化して並行更新による上書き消失を防ぐキュー
-  Future<void> _configQueue = Future<void>.value();
-
   @override
   Future<MockBillingConfig?> build() async {
     final userId = ref.watch(currentUserIdProvider);
@@ -99,26 +96,18 @@ class SubscriptionDevToolsNotifier extends _$SubscriptionDevToolsNotifier {
 
   Future<void> _updateConfig(
     MockBillingConfig Function(MockBillingConfig current) transform,
-  ) {
+  ) async {
     final context = _resolveContext();
-    if (context == null) return Future<void>.value();
+    if (context == null) return;
     final operationRef = ref;
-    final nextTask = _configQueue.then((_) async {
-      final latest = await context.gateway.loadMockConfig(
-        userId: context.userId,
-      );
-      final updated = transform(latest);
-      await context.gateway.saveMockConfig(
-        userId: context.userId,
-        config: updated,
-      );
-      // 認証切替で再構築された古い世代の Ref からの状態上書きを防ぐ
-      if (operationRef.mounted) {
-        state = AsyncData(updated);
-      }
-    });
-    _configQueue = nextTask.then<void>((_) {}, onError: (Object _) {});
-    return nextTask;
+    final updated = await context.gateway.updateMockConfig(
+      userId: context.userId,
+      transform: transform,
+    );
+    // 退会削除で無効化された場合、または認証切替で再構築された古い世代の Ref からの状態上書きを防ぐ
+    if (updated != null && operationRef.mounted) {
+      state = AsyncData(updated);
+    }
   }
 
   ({String userId, MockSubscriptionGateway gateway})? _resolveContext() {

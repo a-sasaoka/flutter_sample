@@ -227,5 +227,33 @@ void main() {
           .equals(SubscriptionPlanId.proYearly);
       subSub.close();
     });
+
+    test('更新中に clearUserData が割り込んだ場合は state を上書きせず再作成もしないこと', () async {
+      final container = createContainer();
+      final devSub = container.listen(subscriptionDevToolsProvider, (_, _) {});
+      addTearDown(devSub.close);
+      final initial = await container.read(subscriptionDevToolsProvider.future);
+      check(initial).equals(const MockBillingConfig());
+
+      final readCompleter = Completer<String?>();
+      when(() => mockPrefs.getString(any())).thenAnswer((inv) async {
+        final key = inv.positionalArguments[0] as String;
+        if (key.endsWith('dev-user')) {
+          return await readCompleter.future;
+        }
+        return storage[key];
+      });
+
+      final inflightUpdate = container
+          .read(subscriptionDevToolsProvider.notifier)
+          .setPurchaseScenario(MockBillingScenario.paymentError);
+      final clearFuture = mockGateway.clearUserData(userId: 'dev-user');
+      readCompleter.complete(null);
+      await Future.wait([inflightUpdate, clearFuture]);
+
+      check(container.read(subscriptionDevToolsProvider).value)
+          .equals(const MockBillingConfig());
+      check(storage.keys.where((k) => k.endsWith('dev-user'))).isEmpty();
+    });
   });
 }
